@@ -1,0 +1,936 @@
+
+<blockquote>
+<p>通用 Canton 调用示例：通过 Fireblocks 金库和 SDK 或 CLI 领取 Canton 开发基金凭证。</p>
+</blockquote>
+<p>本指南展示了如何从您的 Fireblocks 金库调用一个通用的广州电话中获取州开发基金优惠券。 调用会练习<code>AmuletRules_Transfer</code>选择，将您的优惠券作为唯一的输入，所以完整的优惠券将返回到您自己的政党，成为Canton Coin。 这是一个关于如何构建通用的广州的优惠券的完整实例: 阅读您的合同，获取您需要的披露的合同，建造有效载荷并提交它。 关于端点本身，见 <a href="https://developers.fireblocks.com/docs/write-canton-transactions.md">写入 Canton 交易</a>。</p>
+<aside class="callout">
+<strong>警告</strong>
+<p>到期的优惠券丢失了，在<code>expiresAt</code>次优惠券之后，网络将优惠券存档并退还给基金。在<code>expiresAt</code>之前要求优惠券。</p>
+</aside>
+<h2 id="prerequisites">前置条件</h2>
+<ul>
+<li>持有Canton 钱包券的A 金库账户:主网票<code>CANTON</code>票测试网票<code>CANTON_TEST</code>票。</li>
+<li>工作空间已启用 Canton 和通用 Canton 调用功能。</li>
+<li>一个Fireblocks API 键和它的私钥文件。</li>
+<li><code>@fireblocks/ts-sdk</code> 37.1.0 或用Nde.js 18或更新，或<code>fireblocks-cli</code> 17.1.0 或更新。</li>
+<li>优惠券，与<code>getAcs</code>阅读或通过<code>ledger.canton.development_fund_coupon_received</code> Webhook活动收到。</li>
+</ul>
+<aside class="callout">
+<strong>说明</strong>
+<p>Webhook 优惠券是可选的。 为了让您的工作区使用，请联系您的客户成功管理者。 没有 Webhook, 与<code>getAcs</code> 的优惠券的民意测验，如 <a href="#step-1-read-the-coupon">步骤1</a> 所示。</p>
+</aside>
+<p>要一次运行整个流程，请跳到 <a href="#run-the-complete-example">运行完整示例</a>。 下面的步骤可以解释每个部分。</p>
+<h2 id="how-the-claim-works">B. 索赔如何运作</h2>
+<p>发展基金优惠券是一种类型的合同 <code>Splice.Amulet:DevelopmentFundCoupon</code>。要声明它，你发送一个 <code>ExerciseCommand</code> 在网络上 <code>AmuletRules</code> 合同 <code>AmuletRules_Transfer</code> 转账将你的党作为发件人和提供者，优惠券是它唯一的输入，没有输出。</p>
+<p>命令取决于您没有持有的两个合同: <code>AmuletRules</code> 和目前的开放式采矿回合。 您从公共的 Canton 注册处获取，并将它们包含在有效载荷中: <a href="https://docs.canton.network/reference/java/com-daml-ledger-javaapi-data/disclosedcontract">披露的合同</a>。</p>
+<p>整个流程:</p>
+<ol>
+<li>阅读优惠券。</li>
+<li>选择网络和它的注册。</li>
+<li>从登记处拿索赔合同来</li>
+<li>建立索赔的有效载荷。</li>
+<li>作为 Canton 调用提交。</li>
+<li>检查结果</li>
+</ol>
+<h2 id="step-1-read-the-coupon">步骤1:读取优惠券</h2>
+<p>您可以读取<a href="https://docs.canton.network/reference/json-api-reference/post-v2stateactive-contracts">现行合同</a> 由 <code>getAcs</code> 或 <a href="https://developers.fireblocks.com/docs/canton-transaction-webhooks.md">Canton 交易 Webhook (单位:千美元)</a> 退回的优惠券。 两者都有相同的优惠券字段。 请参见 <a href="https://docs.sync.global/app_dev/api/splice-amulet/Splice-Amulet.html"><code>Splice.Amulet</code> 模板参考</a> 的全部合同定义。</p>
+<h3 id="read-coupons-with-getacs">阅读getAcs张优惠券</h3>
+<p><code>getAcs</code> 个过滤器。 您的政党 ID 是金库账户的 Canton 钱包的充值地址个。 这个例子会发现该方，然后请求使用优惠券模板中的有效合同:</p>
+<pre><code class="language-typescript">const COUPON_TEMPLATE = '#splice-amulet:Splice.Amulet:DevelopmentFundCoupon';
+
+// Your party ID is the address of the vault's Canton deposit address
+const addresses = await fireblocks.vaults.getVaultAccountAssetAddressesPaginated({
+  vaultAccountId: '&lt;YOUR_VAULT_ACCOUNT_ID&gt;',
+  assetId: 'CANTON_TEST', // or CANTON
+});
+const party = addresses.data.addresses?.[0]?.address;
+
+const acs = await fireblocks.cantonBeta.getCantonActiveContracts({
+  activeContractsRequest: {
+    vaultAccountId: '&lt;YOUR_VAULT_ACCOUNT_ID&gt;',
+    blockchainId: 'CANTON_TEST', // or CANTON
+    payload: {
+      eventFormat: {
+        filtersByParty: {
+          [party]: { cumulative: [{ identifierFilter: { TemplateFilter: { value: { templateId: COUPON_TEMPLATE } } } }] },
+        },
+      },
+    },
+  },
+});
+</code></pre>
+<p>一张优惠券的回复是这样的:</p>
+<pre><code class="language-json">{
+  "activeContracts": [
+    {
+      "contractEntry": {
+        "JsActiveContract": {
+          "createdEvent": {
+            "contractId": "&lt;COUPON_CONTRACT_ID&gt;",
+            "templateId": "&lt;PACKAGE_ID&gt;:Splice.Amulet:DevelopmentFundCoupon",
+            "packageName": "splice-amulet",
+            "signatories": ["&lt;DSO_PARTY_ID&gt;"],
+            "observers": ["&lt;BENEFICIARY&gt;", "&lt;FUND_MANAGER&gt;"],
+            "createdAt": "2026-12-02T03:02:45.308105Z",
+            "createArgument": {
+              "dso": "&lt;DSO_PARTY_ID&gt;",
+              "beneficiary": "&lt;BENEFICIARY&gt;",
+              "fundManager": "&lt;FUND_MANAGER&gt;",
+              "amount": "100.0000000000",
+              "expiresAt": "2026-12-04T05:00:00Z",
+              "reason": "&lt;REASON_TEXT&gt;"
+            }
+          },
+          "synchronizerId": "&lt;SYNCHRONIZER_ID&gt;"
+        }
+      }
+    }
+  ]
+}
+</code></pre>
+<h3 id="coupon-fields">库邦字段</h3>
+<p>只有一些优惠券场进入了索赔范围，其余的都用在自己的支票上。</p>
+<table>
+<thead>
+<tr>
+<th>库邦字段</th>
+<th>In <code>getAcs</code></th>
+<th>在Webhook区</th>
+<th>用于</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第ID号合同</td>
+<td><code>createdEvent.contractId</code></td>
+<td><code>rawData.contract_id</code></td>
+<td><code>inputs[0].value</code></td>
+</tr>
+<tr>
+<td>受益方(您的政党)</td>
+<td><code>createArgument.beneficiary</code></td>
+<td><code>rawData.payload.beneficiary</code></td>
+<td><code>sender</code>和<code>provider</code></td>
+</tr>
+<tr>
+<td>DSO( 网络操作员)</td>
+<td><code>createArgument.dso</code></td>
+<td><code>rawData.payload.dso</code></td>
+<td><code>expectedDso</code></td>
+</tr>
+<tr>
+<td>数额</td>
+<td><code>createArgument.amount</code></td>
+<td><code>rawData.payload.amount</code></td>
+<td>只检查: 收到的金额</td>
+</tr>
+<tr>
+<td>有效期个</td>
+<td><code>createArgument.expiresAt</code></td>
+<td><code>rawData.payload.expiresAt</code></td>
+<td>仅检查: 这次之前的申报</td>
+</tr>
+<tr>
+<td>索要时间最短</td>
+<td><code>createArgument.mintAfter</code>( 未设定时缺少密钥)</td>
+<td><code>rawData.payload.mintAfter</code>(未设定时为<code>null</code>)</td>
+<td>仅选中: 如果设定了，此时间后提出索赔</td>
+</tr>
+<tr>
+<td>原因，基金管理人</td>
+<td><code>createArgument.reason</code>, <code>createArgument.fundManager</code></td>
+<td><code>rawData.payload.reason</code>, <code>rawData.payload.fundManager</code></td>
+<td>仅限信息</td>
+</tr>
+</tbody>
+</table>
+<p>在 <code>getAcs</code> 中，字段路径从 <code>activeContracts[].contractEntry.JsActiveContract.createdEvent</code> 开始。在 Webhook, <code>data.rawData</code> 是 JSON 字符串，所以先分析它。</p>
+<p>每个来源也有一个领域，而另一个则缺乏:</p>
+<ul>
+<li><strong><code>getAcs</code> 仅:</strong>,<code>synchronizerId</code>,<code>templateId</code>,<code>packageName</code>,<code>signatories</code>,<code>observers</code>和<code>createdAt</code>. 索赔没有使用这些，索赔从第3步算起为<code>synchronizerId</code>,而你只用<code>templateId</code>来寻找优惠券:最后为<code>:Splice.Amulet:DevelopmentFundCoupon</code>。</li>
+<li><strong>仅 Webhook:</strong> <code>data.fbMetadata.vaultAccountId</code>、 <code>data.fbMetadata.assetId</code>、 <code>rawData.transaction_id</code> 和 <code>rawData.effective_at</code>。 <code>vaultAccountId</code> 和 <code>assetId</code> 值为 4 步骤提供了金库和网络。</li>
+</ul>
+<h2 id="step-2-pick-the-network-and-registry">第2步:选择网络和登记册</h2>
+<p>您的 Canton 钱包的资产告诉你的网络: <code>CANTON</code> 是主网和 <code>CANTON_TEST</code> 是测试网。 Webhook 提供在 <code>fbMetadata.assetId</code>。使用网络的注册。</p>
+<p>注册处是一个公共网络服务，每个超级验证员都与扫描程序同时运行。它需要身份验证号。背景见<a href="https://docs.canton.network/appdev/deep-dives/token-standard">标准 Canton 代币</a>号。</p>
+<table>
+<thead>
+<tr>
+<th>网络</th>
+<th>Fireblocks 资产(<code>blockchainId</code>)</th>
+<th>注册基础 URL</th>
+<th>B. 后备登记册</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MainNet</td>
+<td><code>CANTON</code></td>
+<td><code>https://scan.sv-1.global.canton.network.sync.global/registry</code></td>
+<td><code>https://scan.sv-2.global.canton.network.digitalasset.com/registry</code></td>
+</tr>
+<tr>
+<td>TestNet</td>
+<td><code>CANTON_TEST</code></td>
+<td><code>https://scan.sv-1.test.global.canton.network.sync.global/registry</code></td>
+<td><code>https://scan.sv-2.test.global.canton.network.digitalasset.com/registry</code></td>
+</tr>
+</tbody>
+</table>
+<p>不是每个超级验证器都向公众开放其注册，有些返回 <code>403</code>。 使用此表格中的主机。 登记册允许每个IP 地址每分钟120个请求，所以不要对它进行测试。</p>
+<h2 id="step-3-get-the-claim-contracts-from-the-registry">第3步:从登记处获取索赔合同</h2>
+<p>向注册处的<a href="https://docs.canton.network/reference/splice-transfer-instruction-api/post-registrytransfer-instructionv1transfer-factory"><code>/transfer-instruction/v1/transfer-factory</code> 端点</a>号申请发送<code>POST</code>份申请。回复内容包括<code>AmuletRules</code>份合同和目前的公开采矿回合，以及你需要披露的内容。</p>
+<p>注册处读取请求体只是为了验证它的形状: 政党、 数量和日期不会改变响应。 身体必须仍然有效，所以使用真实的 ISO 8601 时间戳和<code>dso</code> 值从您的优惠券中找到。 占位符值返回 <code>400</code>。</p>
+<pre><code class="language-bash">REGISTRY=https://scan.sv-1.test.global.canton.network.sync.global/registry
+PARTY='&lt;BENEFICIARY&gt;'   # your party, from the coupon
+DSO='&lt;DSO_PARTY_ID&gt;'    # the coupon's dso field
+NOW=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+LATER=$(date -u -v+1d +%Y-%m-%dT%H:%M:%SZ 2&gt;/dev/null || date -u -d '+1 day' +%Y-%m-%dT%H:%M:%SZ)
+
+curl -s -X POST "$REGISTRY/transfer-instruction/v1/transfer-factory" \
+  -H 'Content-Type: application/json' \
+  -d @- &gt; factory.json &lt;&lt;EOF
+{
+  "excludeDebugFields": true,
+  "choiceArguments": {
+    "expectedAdmin": "$DSO",
+    "transfer": {
+      "sender": "$PARTY",
+      "receiver": "$PARTY",
+      "amount": "1.0",
+      "instrumentId": { "admin": "$DSO", "id": "Amulet" },
+      "requestedAt": "$NOW",
+      "executeBefore": "$LATER",
+      "inputHoldingCids": [],
+      "meta": { "values": {} }
+    },
+    "extraArgs": { "context": { "values": {} }, "meta": { "values": {} } }
+  }
+}
+EOF
+
+# The two contract IDs
+jq '.choiceContext.choiceContextData.values | {rules: ."amulet-rules".value, round: ."open-round".value}' factory.json
+
+# The disclosed contracts (each also contains createdEventBlob)
+jq '.choiceContext.disclosedContracts[] | {templateId, contractId, synchronizerId}' factory.json
+</code></pre>
+<p>将答复值划入索赔的有效载荷如下:</p>
+<table>
+<thead>
+<tr>
+<th>在登记处的答复中</th>
+<th>进入索赔的有效载荷</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>choiceContext.choiceContextData.values["amulet-rules"].value</code></td>
+<td><code>ExerciseCommand.contractId</code></td>
+</tr>
+<tr>
+<td><code>choiceContext.choiceContextData.values["open-round"].value</code></td>
+<td><code>context.openMiningRound</code></td>
+</tr>
+<tr>
+<td><code>contractId</code> 等于 <code>amulet-rules</code> 值的 <code>choiceContext.disclosedContracts[]</code> 项</td>
+<td><code>disclosedContracts[0]</code>: <code>templateId</code>, <code>contractId</code>, <code>createdEventBlob</code>, <code>synchronizerId</code></td>
+</tr>
+<tr>
+<td><code>contractId</code> 等于 <code>open-round</code> 值的 <code>choiceContext.disclosedContracts[]</code> 项</td>
+<td><code>disclosedContracts[1]</code>:相同的四个字段</td>
+</tr>
+<tr>
+<td><code>external-party-config-state</code>和转账工厂</td>
+<td>索赔未使用</td>
+</tr>
+</tbody>
+</table>
+<p>根据合同ID与披露的合同相匹配，而不是根据他们在清单中的位置。</p>
+<h2 id="step-4-build-the-claim-payload">第4步:建造索赔的有效载荷</h2>
+<p>有效载荷是<code>ExerciseCommand</code>对<code>AmuletRules</code>,<a href="https://docs.sync.global/app_dev/api/splice-amulet/Splice-AmuletRules.html"><code>AmuletRules_Transfer</code> 选择</a>。<code>commands</code>和<code>disclosedContracts</code>形状与Canton <a href="https://docs.canton.network/reference/json-api-reference/post-v2commandssubmit-and-wait-for-transaction">提交 API</a>相同。你的优惠券是唯一的输入，转账没有输出，所以全部数量会回到你身上。</p>
+<pre><code class="language-json">{
+  "type": "GENERIC_CANTON_CALL",
+  "vaultAccountId": "&lt;YOUR_VAULT_ACCOUNT_ID&gt;",
+  "blockchainId": "CANTON_TEST",
+  "payload": {
+    "commands": {
+      "commandId": "&lt;A_NEW_UNIQUE_ID&gt;",
+      "commands": [
+        {
+          "ExerciseCommand": {
+            "templateId": "#splice-amulet:Splice.AmuletRules:AmuletRules",
+            "contractId": "&lt;AMULETRULES_CONTRACT_ID&gt;",
+            "choice": "AmuletRules_Transfer",
+            "choiceArgument": {
+              "transfer": {
+                "sender": "&lt;BENEFICIARY&gt;",
+                "provider": "&lt;BENEFICIARY&gt;",
+                "inputs": [
+                  { "tag": "InputDevelopmentFundCoupon", "value": "&lt;COUPON_CONTRACT_ID&gt;" }
+                ],
+                "outputs": [],
+                "beneficiaries": null
+              },
+              "context": {
+                "openMiningRound": "&lt;OPEN_ROUND_CONTRACT_ID&gt;",
+                "issuingMiningRounds": [],
+                "validatorRights": [],
+                "featuredAppRight": null
+              },
+              "expectedDso": "&lt;DSO_PARTY_ID&gt;"
+            }
+          }
+        }
+      ],
+      "disclosedContracts": [
+        {
+          "templateId": "&lt;AMULETRULES_TEMPLATE_ID&gt;",
+          "contractId": "&lt;AMULETRULES_CONTRACT_ID&gt;",
+          "createdEventBlob": "&lt;AMULETRULES_CREATED_EVENT_BLOB&gt;",
+          "synchronizerId": "&lt;AMULETRULES_SYNCHRONIZER_ID&gt;"
+        },
+        {
+          "templateId": "&lt;OPEN_ROUND_TEMPLATE_ID&gt;",
+          "contractId": "&lt;OPEN_ROUND_CONTRACT_ID&gt;",
+          "createdEventBlob": "&lt;OPEN_ROUND_CREATED_EVENT_BLOB&gt;",
+          "synchronizerId": "&lt;OPEN_ROUND_SYNCHRONIZER_ID&gt;"
+        }
+      ]
+    }
+  }
+}
+</code></pre>
+<p>填写下列占位符:</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>值</th>
+<th>来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vaultAccountId</code></td>
+<td>发行优惠券的金库账户 Webhook在<code>fbMetadata.vaultAccountId</code>里提供</td>
+<td>你个...</td>
+</tr>
+<tr>
+<td><code>blockchainId</code></td>
+<td><code>CANTON</code> 用于主网或 <code>CANTON_TEST</code> 测试网.Webhook提供: <code>fbMetadata.assetId</code>.</td>
+<td>你个...</td>
+</tr>
+<tr>
+<td><code>commandId</code></td>
+<td>任何新的独有字符串，例如<code>claim-&lt;first 8 characters of the coupon ID&gt;-&lt;timestamp&gt;</code>。</td>
+<td>你个...</td>
+</tr>
+<tr>
+<td><code>sender</code>, <code>provider</code></td>
+<td>优惠券的<code>beneficiary</code>:你的派对。</td>
+<td>步骤1</td>
+</tr>
+<tr>
+<td><code>inputs[0].value</code></td>
+<td>优惠券合约的ID。</td>
+<td>步骤1</td>
+</tr>
+<tr>
+<td><code>expectedDso</code></td>
+<td>优惠券的<code>dso</code></td>
+<td>步骤1</td>
+</tr>
+<tr>
+<td><code>contractId</code>、<code>openMiningRound</code>和每个披露合同的四个领域</td>
+<td>第3步中绘制的值。</td>
+<td>步骤3</td>
+</tr>
+<tr>
+<td><code>templateId</code>, <code>choice</code>, <code>tag</code>, <code>outputs</code>, <code>beneficiaries</code>, <code>issuingMiningRounds</code>, <code>validatorRights</code>, <code>featuredAppRight</code></td>
+<td>如上所示，每件索赔都一样。</td>
+<td>固定</td>
+</tr>
+</tbody>
+</table>
+<p>有效载荷必须遵守这些规则:</p>
+<ul>
+<li><code>payload.commands.commands</code>包含一个命令</li>
+<li>不要在<code>payload.commands</code>顶端添加<code>userId</code>、<code>synchronizerId</code>、<code>submissionId</code>或<code>deduplicationPeriod</code>。Fireblocks设置它们，并发送其中任何一个返回 <code>400</code>。</li>
+<li>离开<code>actAs</code>。 Fireblocks提交您的金库账户的 Canton 党。 如果您真的发送它，它必须包含该党。</li>
+<li>整具尸体必须在128KB之下，一张折价券大约为6KB。</li>
+</ul>
+<h2 id="step-5-send-the-canton-call">步骤 5：发送 Canton 调用</h2>
+<p>将有效载荷发送到 <a href="https://developers.fireblocks.com/api-reference/canton/make-a-canton-call"><code>POST /v1/operations/canton/calls</code></a>( <code>createCantonCall</code> )。 该呼叫从您的金库创建了一个输出的交易，并返回 <code>201</code> 和交易 ID:</p>
+<pre><code class="language-json">{ "transactionId": "&lt;TRANSACTION_ID&gt;", "status": "SUBMITTED" }
+</code></pre>
+<p>第3步后立即发出呼叫，有效载荷的露天采矿在打开约20分钟后关闭。如果等待过长，请重复第3步并重建有效载荷。</p>
+<p>将有效载荷从第4步保存为第<code>claim-body.json</code>步，从第<code>"type"</code>步开始，然后用第CLI步或第SDK步发送。</p>
+<details open="">
+<summary>Fireblocks 命令行工具</summary>
+<p>需要 <code>fireblocks-cli</code> 17.1.0 或更新。 先用 <code>--dry-run</code> 预览请求: 它打印请求，然后不发送任何信息。 CLI 将 JSON 个文本输入 <code>--data</code>, 而不是文件名，所以以 <code>"$(cat claim-body.json)"</code> 传递。</p>
+<pre><code class="language-bash"># Once: store your API key and private key
+# (or pass --api-key and --secret-key, or --profile &lt;name&gt;)
+fireblocks configure
+
+# 1. Preview: prints the request and sends nothing
+fireblocks canton create-canton-call --data "$(cat claim-body.json)" --dry-run --no-confirm
+
+# 2. Send
+fireblocks canton create-canton-call --data "$(cat claim-body.json)" \
+  --idempotency-key "claim-&lt;first 8 characters of the coupon ID&gt;"
+</code></pre>
+</details>
+<details open="">
+<summary>TypeScript SDK</summary>
+<p>需要<code>@fireblocks/ts-sdk</code> 37.1.0或更新。 SDK读取的是JSON, 所以TypeScript不会输入字段。</p>
+<pre><code class="language-typescript">import { readFileSync } from 'fs';
+import { Fireblocks, BasePath } from '@fireblocks/ts-sdk';
+
+const fireblocks = new Fireblocks({
+  apiKey: process.env.FIREBLOCKS_API_KEY!,
+  secretKey: readFileSync('./fireblocks_secret.key', 'utf8'),
+  basePath: BasePath.US,
+});
+
+const claim = JSON.parse(readFileSync('claim-body.json', 'utf8'));
+
+const res = await fireblocks.canton.createCantonCall({
+  cantonCall: claim,
+  idempotencyKey: `claim-${claim.payload.commands.commandId}`,
+});
+
+console.log(res.data); // { transactionId: '...', status: 'SUBMITTED' }
+</code></pre>
+</details>
+<h2 id="step-6-check-the-result">步骤6:检查结果</h2>
+<ol>
+<li>
+<p>将交易人打到<code>COMPLETED</code>人为止，或跟随<a href="https://developers.fireblocks.com/docs/canton-transaction-webhooks.md">Canton 交易 Webhook</a>人:</p>
+<pre><code class="language-bash">fireblocks transactions get-transaction --tx-id &lt;TRANSACTION_ID&gt;
+</code></pre>
+<pre><code class="language-typescript">const tx = await fireblocks.transactions.getTransaction({ txId: '&lt;TRANSACTION_ID&gt;' });
+</code></pre>
+</li>
+<li>
+<p>再次运行 <code>getAcs</code>。 优惠券已经不存在了，因为要求消耗( 存档)它，并出现了一项新的 <code>Splice.Amulet:Amulet</code> 合同。 它的 <code>initialAmount</code> 等于优惠券的数额。</p>
+</li>
+<li>
+<p>检查金库账户. 出现了一个收到的交易的索赔额，并更新了金库账户的余额。</p>
+</li>
+</ol>
+<h2 id="run-the-complete-example">运行完整示例</h2>
+<p><code>claim-coupon.ts</code>脚本与 Fireblocks TypeScript SDK 运行每一步。 它读取您用 <code>getAcs</code> 购买的优惠券，跳过任何过期或尚不能报销的优惠券，并询问索赔合同的注册处，如果失败了，返回到下一个主机。 它随后构建有效载荷并显示一个干运行。 它只在您确认后提交，然后跟随交易检查优惠券是否被消耗。 如果您在确认前超过5分钟，它会再次获取注册数据。</p>
+<p>设置这些环境变量，然后运行脚本:</p>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>必填</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FIREBLOCKS_API_KEY</code></td>
+<td>是</td>
+<td>你的API钥匙</td>
+</tr>
+<tr>
+<td><code>FIREBLOCKS_SECRET_KEY_PATH</code></td>
+<td>是</td>
+<td>您的 API 私钥文件路径。</td>
+</tr>
+<tr>
+<td><code>VAULT_ACCOUNT_ID</code></td>
+<td>是</td>
+<td>持有优惠券的金库账户</td>
+</tr>
+<tr>
+<td><code>NETWORK</code></td>
+<td>No</td>
+<td><code>testnet</code>(违约)或<code>mainnet</code>。</td>
+</tr>
+<tr>
+<td><code>VAULT_PARTY</code></td>
+<td>No</td>
+<td>你的党证还没定下来剧本就会从金库的充值地址区读出来</td>
+</tr>
+<tr>
+<td><code>REGISTRY_URLS</code></td>
+<td>No</td>
+<td>以逗号分隔的登记册基准 URL 取代第2步的默认值。</td>
+</tr>
+<tr>
+<td><code>FIREBLOCKS_BASE_PATH</code></td>
+<td>No</td>
+<td>API 基准路径。 默认为 <code>https://api.fireblocks.io/v1</code>。</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-bash">npm i @fireblocks/ts-sdk@^37.1.0 tsx
+export FIREBLOCKS_API_KEY='&lt;YOUR_API_KEY&gt;'
+export FIREBLOCKS_SECRET_KEY_PATH=./fireblocks_secret.key
+export VAULT_ACCOUNT_ID='&lt;YOUR_VAULT_ACCOUNT_ID&gt;'
+export NETWORK=testnet   # or mainnet
+npx tsx claim-coupon.ts
+</code></pre>
+<p>输出看起来是这样，值缩短了。 在您回答 <code>y</code> 之前没有发送任何文件:</p>
+<pre><code class="language-text">$ npx tsx claim-coupon.ts
+10:02:11  vault &lt;YOUR_VAULT_ACCOUNT_ID&gt; (CANTON_TEST), party 1220ab12cd34ef56…
+10:02:12  getAcs: 3 coupon(s)
+10:02:12  skipping coupon 00cccc33dd44…: expired at 2026-12-01T05:00:00Z
+  1) 200.0000000000 CC, expires 2026-12-04T05:00:00Z, 00aaaa11bb22…
+  2) 300.0000000000 CC, expires 2026-12-04T05:00:00Z, 00bbbb22cc33…
+Which coupon (1-2)? 1
+10:02:15  registry: trying https://scan.sv-1.test.global.canton.network.sync.global/registry
+10:02:16  registry: answered (https://scan.sv-1.test.global.canton.network.sync.global/registry)
+
+--- DRY RUN: nothing has been sent ---
+  coupon      00aaaa11bb221234…  200.0000000000 CC, expires 2026-12-04T05:00:00Z
+  party       1220ab12cd34ef56789a0b1c…
+  vault       &lt;YOUR_VAULT_ACCOUNT_ID&gt; (CANTON_TEST)
+  endpoint    POST /operations/canton/calls   (6081 bytes, written to claim-body.json)
+  rules       00f8635bed713778…
+  open round  00debf6ed60ec4a2…
+
+Submit this claim? (y/N) y
+10:02:20  accepted: transaction &lt;TRANSACTION_ID&gt; is SUBMITTED
+10:02:25  transaction COMPLETED
+10:02:25  the coupon is consumed (archived). Check the new Amulet in your vault.
+</code></pre>
+<blockquote>
+<p>(记录) 索赔 -- -- coupon.t</p>
+<pre><code class="language-typescript">/**
+ * claim-coupon.ts: claim a Canton Development Fund coupon, start to finish.
+ *
+ *   getAcs -&gt; pick a coupon -&gt; public registry -&gt; build the payload -&gt; dry run -&gt; ask -&gt; submit -&gt; check
+ *
+ * Needs Node 18+.  Install:  npm i @fireblocks/ts-sdk@^37.1.0 tsx      Run:  npx tsx claim-coupon.ts
+ * Settings (environment): FIREBLOCKS_API_KEY, FIREBLOCKS_SECRET_KEY_PATH, VAULT_ACCOUNT_ID,
+ *   NETWORK=testnet|mainnet (default testnet).  Optional: VAULT_PARTY, REGISTRY_URLS (comma separated),
+ *   FIREBLOCKS_BASE_PATH (default https://api.fireblocks.io/v1).
+ */
+import { readFileSync, writeFileSync } from 'node:fs';
+import { createInterface } from 'node:readline';
+import { Fireblocks, BasePath } from '@fireblocks/ts-sdk';
+
+const COUPON_TEMPLATE = '#splice-amulet:Splice.Amulet:DevelopmentFundCoupon';
+const RULES_TEMPLATE = '#splice-amulet:Splice.AmuletRules:AmuletRules';
+const REQUEST_TIMEOUT_MS = 15_000;
+const MAX_CONTEXT_AGE_MS = 5 * 60_000;
+const MAX_BODY_BYTES = 128 * 1024;
+const FINAL_STATUSES = ['COMPLETED', 'FAILED', 'REJECTED', 'CANCELLED', 'BLOCKED'];
+
+const NETWORKS: Record&lt;string, { blockchainId: 'CANTON' | 'CANTON_TEST'; registries: string[] }&gt; = {
+  testnet: {
+    blockchainId: 'CANTON_TEST',
+    registries: [
+      'https://scan.sv-1.test.global.canton.network.sync.global/registry',
+      'https://scan.sv-2.test.global.canton.network.digitalasset.com/registry',
+    ],
+  },
+  mainnet: {
+    blockchainId: 'CANTON',
+    registries: [
+      'https://scan.sv-1.global.canton.network.sync.global/registry',
+      'https://scan.sv-2.global.canton.network.digitalasset.com/registry',
+    ],
+  },
+};
+
+interface Config {
+  apiKey: string;
+  secretKeyPath: string;
+  basePath: string;
+  vaultAccountId: string;
+  blockchainId: 'CANTON' | 'CANTON_TEST';
+  registries: string[];
+  party?: string;
+}
+interface Coupon {
+  contractId: string;
+  beneficiary: string;
+  dso: string;
+  amount: string;
+  expiresAt: string;
+  mintAfter?: string | null;
+}
+interface Disclosed {
+  templateId: string;
+  contractId: string;
+  createdEventBlob: string;
+  synchronizerId: string;
+}
+interface ClaimContext {
+  rules: Disclosed;
+  round: Disclosed;
+  fetchedAt: number;
+}
+
+const lines = createInterface({ input: process.stdin })[Symbol.asyncIterator]();
+
+function log(message: string): void {
+  console.log(`${new Date().toISOString().slice(11, 19)}  ${message}`);
+}
+
+function errorMessage(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
+}
+
+async function ask(question: string): Promise&lt;string&gt; {
+  process.stdout.write(question);
+  const next = await lines.next();
+  return next.done ? '' : String(next.value).trim();
+}
+
+function loadConfig(): Config {
+  const need = (name: string): string =&gt; {
+    const value = process.env[name];
+    if (!value) throw new Error(`Set the environment variable ${name}`);
+    return value;
+  };
+  const network = (process.env.NETWORK ?? 'testnet').toLowerCase();
+  const net = NETWORKS[network];
+  if (!net) throw new Error(`NETWORK must be one of: ${Object.keys(NETWORKS).join(', ')}`);
+  const custom = (process.env.REGISTRY_URLS ?? '').split(',').map((u) =&gt; u.trim()).filter(Boolean);
+  return {
+    apiKey: need('FIREBLOCKS_API_KEY'),
+    secretKeyPath: need('FIREBLOCKS_SECRET_KEY_PATH'),
+    basePath: process.env.FIREBLOCKS_BASE_PATH ?? BasePath.US,
+    vaultAccountId: need('VAULT_ACCOUNT_ID'),
+    blockchainId: net.blockchainId,
+    registries: custom.length ? custom : net.registries,
+    party: process.env.VAULT_PARTY,
+  };
+}
+
+/** Step 0: the Fireblocks SDK client. It signs every request with your API key and private key. */
+function createClient(cfg: Config): Fireblocks {
+  return new Fireblocks({
+    apiKey: cfg.apiKey,
+    secretKey: readFileSync(cfg.secretKeyPath, 'utf8'),
+    basePath: cfg.basePath as BasePath,
+  });
+}
+
+/** The party of the vault's Canton wallet is the address of its Canton deposit address. */
+async function findVaultParty(fireblocks: Fireblocks, cfg: Config): Promise&lt;string&gt; {
+  if (cfg.party) return cfg.party;
+  const res = await fireblocks.vaults.getVaultAccountAssetAddressesPaginated({
+    vaultAccountId: cfg.vaultAccountId,
+    assetId: cfg.blockchainId,
+  });
+  const address = res.data.addresses?.[0]?.address;
+  if (!address) throw new Error(`Vault ${cfg.vaultAccountId} has no ${cfg.blockchainId} address`);
+  return address;
+}
+
+/** Step 1: getAcs, with the SDK method (needs @fireblocks/ts-sdk 37.1.0 or newer). */
+async function readActiveContracts(fireblocks: Fireblocks, cfg: Config, party: string): Promise&lt;unknown&gt; {
+  const res = await fireblocks.cantonBeta.getCantonActiveContracts({
+    activeContractsRequest: {
+      vaultAccountId: cfg.vaultAccountId,
+      blockchainId: cfg.blockchainId,
+      payload: {
+        eventFormat: {
+          filtersByParty: {
+            [party]: { cumulative: [{ identifierFilter: { TemplateFilter: { value: { templateId: COUPON_TEMPLATE } } } }] },
+          },
+        },
+      },
+    },
+  });
+  return res.data;
+}
+
+/** getAcs and the webhook carry the same coupon fields. This reads the getAcs shape. */
+function parseCoupons(acs: unknown): Coupon[] {
+  const entries = ((acs as any)?.activeContracts ?? []) as any[];
+  return entries.flatMap((entry) =&gt; {
+    const event = entry?.contractEntry?.JsActiveContract?.createdEvent;
+    const args = event?.createArgument;
+    if (!event?.contractId || !args?.beneficiary || !args?.dso) return [];
+    return [{
+      contractId: event.contractId,
+      beneficiary: args.beneficiary,
+      dso: args.dso,
+      amount: args.amount,
+      expiresAt: args.expiresAt,
+      mintAfter: args.mintAfter ?? null,
+    }];
+  });
+}
+
+/** Why this coupon cannot be claimed right now, or undefined when it can. */
+function claimBlocker(coupon: Coupon, now = Date.now()): string | undefined {
+  if (Date.parse(coupon.expiresAt) &lt;= now) return `expired at ${coupon.expiresAt}`;
+  if (coupon.mintAfter &amp;&amp; Date.parse(coupon.mintAfter) &gt; now) return `not claimable before ${coupon.mintAfter}`;
+  return undefined;
+}
+
+async function chooseCoupon(coupons: Coupon[]): Promise&lt;Coupon&gt; {
+  const usable = coupons.filter((c) =&gt; {
+    const why = claimBlocker(c);
+    if (why) log(`skipping coupon ${c.contractId.slice(0, 12)}…: ${why}`);
+    return !why;
+  });
+  if (!usable.length) throw new Error('No coupon can be claimed right now');
+  if (usable.length === 1) return usable[0];
+  usable.forEach((c, i) =&gt; console.log(`  ${i + 1}) ${c.amount} CC, expires ${c.expiresAt}, ${c.contractId.slice(0, 12)}…`));
+  const answer = await ask(`Which coupon (1-${usable.length})? `);
+  const picked = usable[Number(answer) - 1];
+  if (!picked) throw new Error('No coupon chosen');
+  return picked;
+}
+
+async function postJson(url: string, body: unknown): Promise&lt;unknown&gt; {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+/** Run `call` on each URL in order. Log every try, return the first answer, throw if none works. */
+async function withFallback&lt;T&gt;(what: string, urls: string[], call: (url: string) =&gt; Promise&lt;T&gt;): Promise&lt;T&gt; {
+  for (const [i, url] of urls.entries()) {
+    try {
+      log(`${what}: trying ${url}`);
+      const result = await call(url);
+      log(`${what}: answered (${url})`);
+      return result;
+    } catch (err) {
+      const more = i &lt; urls.length - 1 ? ', trying the next one' : '';
+      log(`${what}: ${url} failed: ${errorMessage(err)}${more}`);
+    }
+  }
+  throw new Error(`${what}: none of the ${urls.length} URLs worked`);
+}
+
+/** The registry only checks the SHAPE of this body. The party, amount and DSO in it do not change the answer. */
+function transferFactoryBody(party: string, dso: string): unknown {
+  const iso = (d: Date): string =&gt; d.toISOString().replace(/\.\d+Z$/, 'Z');
+  const now = new Date();
+  return {
+    excludeDebugFields: true,
+    choiceArguments: {
+      expectedAdmin: dso,
+      transfer: {
+        sender: party,
+        receiver: party,
+        amount: '1.0',
+        instrumentId: { admin: dso, id: 'Amulet' },
+        requestedAt: iso(now),
+        executeBefore: iso(new Date(now.getTime() + 86_400_000)),
+        inputHoldingCids: [],
+        meta: { values: {} },
+      },
+      extraArgs: { context: { values: {} }, meta: { values: {} } },
+    },
+  };
+}
+
+/** Pick AmuletRules and the open round out of the registry answer. Match by contract id, not by position. */
+function readClaimContext(answer: any): ClaimContext {
+  const values = answer?.choiceContext?.choiceContextData?.values;
+  const disclosed: any[] = answer?.choiceContext?.disclosedContracts ?? [];
+  const find = (key: string): Disclosed =&gt; {
+    const id = values?.[key]?.value;
+    const found = disclosed.find((d) =&gt; d.contractId === id);
+    if (!id || !found) throw new Error(`registry answer has no ${key}`);
+    const { templateId, contractId, createdEventBlob, synchronizerId } = found;
+    return { templateId, contractId, createdEventBlob, synchronizerId };
+  };
+  return { rules: find('amulet-rules'), round: find('open-round'), fetchedAt: Date.now() };
+}
+
+/** Step 3: ask the public registry (with fallback) for the two contracts the claim needs. */
+function fetchClaimContext(registries: string[], party: string, dso: string): Promise&lt;ClaimContext&gt; {
+  return withFallback('registry', registries, async (base) =&gt; {
+    const answer = await postJson(`${base}/transfer-instruction/v1/transfer-factory`, transferFactoryBody(party, dso));
+    return readClaimContext(answer);
+  });
+}
+
+/** Step 4: the claim. One ExerciseCommand on AmuletRules, your coupon is its only input. */
+function buildClaimBody(cfg: Config, coupon: Coupon, ctx: ClaimContext): any {
+  const { rules, round } = ctx;
+  return {
+    type: 'GENERIC_CANTON_CALL',
+    vaultAccountId: cfg.vaultAccountId,
+    blockchainId: cfg.blockchainId,
+    payload: {
+      commands: {
+        commandId: `claim-${coupon.contractId.slice(2, 10)}-${Date.now()}`,
+        commands: [{
+          ExerciseCommand: {
+            templateId: RULES_TEMPLATE,
+            contractId: rules.contractId,
+            choice: 'AmuletRules_Transfer',
+            choiceArgument: {
+              transfer: {
+                sender: coupon.beneficiary,
+                provider: coupon.beneficiary,
+                inputs: [{ tag: 'InputDevelopmentFundCoupon', value: coupon.contractId }],
+                outputs: [],
+                beneficiaries: null,
+              },
+              context: { openMiningRound: round.contractId, issuingMiningRounds: [], validatorRights: [], featuredAppRight: null },
+              expectedDso: coupon.dso,
+            },
+          },
+        }],
+        disclosedContracts: [rules, round],
+      },
+    },
+  };
+}
+
+/** Dry run: check the rules the call must follow, show the user what would be sent, send nothing. */
+function dryRun(body: any, coupon: Coupon): void {
+  const size = Buffer.byteLength(JSON.stringify(body));
+  if (body.payload.commands.commands.length !== 1) throw new Error('the call must hold exactly one command');
+  if (size &gt; MAX_BODY_BYTES) throw new Error(`the body is ${size} bytes, the limit is ${MAX_BODY_BYTES}`);
+  writeFileSync('claim-body.json', JSON.stringify(body, null, 2));
+  console.log('\n--- DRY RUN: nothing has been sent ---');
+  console.log(`  coupon      ${coupon.contractId.slice(0, 16)}…  ${coupon.amount} CC, expires ${coupon.expiresAt}`);
+  console.log(`  party       ${coupon.beneficiary.slice(0, 24)}…`);
+  console.log(`  vault       ${body.vaultAccountId} (${body.blockchainId})`);
+  console.log(`  endpoint    POST /operations/canton/calls   (${size} bytes, written to claim-body.json)`);
+  console.log(`  rules       ${body.payload.commands.commands[0].ExerciseCommand.contractId.slice(0, 16)}…`);
+  console.log(`  open round  ${body.payload.commands.commands[0].ExerciseCommand.choiceArgument.context.openMiningRound.slice(0, 16)}…\n`);
+}
+
+/** Step 5: send the claim with the SDK. The commandId is the idempotency key, so a retry cannot claim twice. */
+async function submitClaim(fireblocks: Fireblocks, body: any): Promise&lt;string&gt; {
+  const res = await fireblocks.canton.createCantonCall({
+    cantonCall: body,
+    idempotencyKey: body.payload.commands.commandId,
+  });
+  log(`accepted: transaction ${res.data.transactionId} is ${res.data.status}`);
+  return res.data.transactionId;
+}
+
+/** Step 6a: follow the Fireblocks transaction until it is final. */
+async function waitForTransaction(fireblocks: Fireblocks, txId: string): Promise&lt;string&gt; {
+  let last = '';
+  for (let i = 0; i &lt; 60; i++) {
+    const { data } = await fireblocks.transactions.getTransaction({ txId });
+    const status = String(data.status);
+    if (status !== last) log(`transaction ${status}`);
+    last = status;
+    if (FINAL_STATUSES.includes(status)) return status;
+    await new Promise((resolve) =&gt; setTimeout(resolve, 5_000));
+  }
+  return last;
+}
+
+/** Step 6b: run getAcs again. The claimed coupon must be gone. */
+async function confirmConsumed(fireblocks: Fireblocks, cfg: Config, party: string, coupon: Coupon): Promise&lt;void&gt; {
+  const left = parseCoupons(await readActiveContracts(fireblocks, cfg, party));
+  const gone = !left.some((c) =&gt; c.contractId === coupon.contractId);
+  log(gone ? 'the coupon is consumed (archived). Check the new Amulet in your vault.' : 'the coupon is still active: check the transaction');
+}
+
+async function main(): Promise&lt;void&gt; {
+  const cfg = loadConfig();
+  const fireblocks = createClient(cfg);
+
+  const party = await findVaultParty(fireblocks, cfg);
+  log(`vault ${cfg.vaultAccountId} (${cfg.blockchainId}), party ${party.slice(0, 20)}…`);
+
+  const coupons = parseCoupons(await readActiveContracts(fireblocks, cfg, party));
+  log(`getAcs: ${coupons.length} coupon(s)`);
+  const coupon = await chooseCoupon(coupons);
+
+  let ctx = await fetchClaimContext(cfg.registries, coupon.beneficiary, coupon.dso);
+  let body = buildClaimBody(cfg, coupon, ctx);
+  dryRun(body, coupon);
+
+  if (!/^y(es)?$/i.test(await ask('Submit this claim? (y/N) '))) return log('stopped, nothing was sent');
+
+  if (Date.now() - ctx.fetchedAt &gt; MAX_CONTEXT_AGE_MS) {
+    log('the registry data is older than 5 minutes, fetching it again');
+    ctx = await fetchClaimContext(cfg.registries, coupon.beneficiary, coupon.dso);
+    body = buildClaimBody(cfg, coupon, ctx);
+  }
+  const txId = await submitClaim(fireblocks, body);
+  const status = await waitForTransaction(fireblocks, txId);
+  if (status === 'COMPLETED') await confirmConsumed(fireblocks, cfg, party, coupon);
+  else log(`ended with status ${status}`);
+}
+
+main()
+  .catch((err) =&gt; {
+    console.error(`\nFailed: ${errorMessage(err)}`);
+    process.exitCode = 1;
+  })
+  .finally(() =&gt; process.exit());
+</code></pre>
+</blockquote>
+<h2 id="troubleshooting">故障排查</h2>
+<table>
+<thead>
+<tr>
+<th>错误</th>
+<th>原因</th>
+<th>修复方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>登记册中的<code>400</code>:不包含有效的<code>TransferFactory_Transfer</code></td>
+<td>第3步请求体有一个占位符，而不是一个真实的日期、党或DSO。</td>
+<td>使用真正的 ISO 8601 时间戳，如<code>2026-12-03T10:00:00Z</code>, 以及您的优惠券中的 <code>dso</code> 值。</td>
+</tr>
+<tr>
+<td><code>403</code> 或从登记册暂停</td>
+<td>那个主机不公开为登记处服务</td>
+<td>使用第2步表格中的主机。</td>
+</tr>
+<tr>
+<td><code>400</code>: <code>payload.commands.commands</code> 必须包含一个命令</td>
+<td>身体被错误地嵌套，或者有不止一个命令。</td>
+<td>发送正像第4步显示的那样的尸体，并配上一个<code>ExerciseCommand</code></td>
+</tr>
+<tr>
+<td><code>400</code> 命名 <code>synchronizerId</code>、<code>userId</code>、<code>submissionId</code> 或 <code>deduplicationPeriod</code></td>
+<td>Fireblocks 设置的字段在 <code>payload.commands</code> 中。</td>
+<td>删除字段。</td>
+</tr>
+<tr>
+<td><code>400</code> 命名 <code>actAs</code></td>
+<td><code>actAs</code>拥有的政党与你的金库账户的Canton党无关</td>
+<td>删除 <code>actAs</code>。</td>
+</tr>
+<tr>
+<td>无尸体的 <code>403</code></td>
+<td>工作空间尚未启用 Canton 或通用 Canton 调用功能。</td>
+<td>联系您的客户成功管理器。</td>
+</tr>
+<tr>
+<td><code>404</code>: 无 Canton 钱包</td>
+<td><code>vaultAccountId</code>和<code>blockchainId</code>不匹配 Canton 钱包</td>
+<td>使用持有优惠券的金库账户和资产网络从第2步。</td>
+</tr>
+<tr>
+<td><code>409</code></td>
+<td>金库账户没有Canton个派对区块链。</td>
+<td>使用持有优惠券的金库账户。</td>
+</tr>
+<tr>
+<td>交易以 <code>CONTRACT_NOT_FOUND</code> 或 <code>openRound.opensAt</code> 错误失败</td>
+<td><code>AmuletRules</code>合同或有效载荷中的开放式采矿回合已经失效或尚未开放。</td>
+<td>重复第3步重建有效载荷立即发送</td>
+</tr>
+<tr>
+<td>交易失败，出现 <code>expiresAt</code> 或 <code>mintAfter</code> 错误</td>
+<td>索赔为时过晚或为时太早。</td>
+<td>将当前时间与优惠券<code>expiresAt</code>和<code>mintAfter</code>相比。不能要求过期的优惠券。</td>
+</tr>
+</tbody>
+</table>

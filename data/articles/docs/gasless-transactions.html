@@ -1,0 +1,108 @@
+
+<blockquote>
+<p>金库账户无需持有原生手续费资产即可转出代币，费用由中继账户承担。本文比较 Fireblocks 在 EVM 和 Solana 上提供的手续费代付方式。</p>
+</blockquote>
+<h2 id="overview">概览</h2>
+<p>新的到免 Gas 交易?请见帮助中心<a href="https://support.fireblocks.io/hc/en-us/articles/14771633894940">关于Fireblocks 免 Gas服务</a>的产品介绍，然后使用这些指南来进行API次行为。</p>
+<p>免 Gas 交易让金库账户发送代币没有锁链的原生资产。 金库账户信号转账和单独的 <em>中继</em> 金库账户支付网络费。 您从不为金库账户发送 Gas 提供资金，这会消除<a href="https://developers.fireblocks.com/docs/work-with-gas-station.md">Gas Station</a> 否则自动的顶级步骤。</p>
+<p>您的工作区配置后，免 Gas 将自动应用到符合条件的交易。 您提交标准 <a href="https://developers.fireblocks.com/reference/createtransaction.md">创建交易</a> 请求; 没有免 Gas - 特定端点存在。 配置仅在控制台中发生。 公众 API 没有端点设置继电器。</p>
+<pre><code class="language-mermaid">sequenceDiagram
+  participant You as Your API client
+  participant FB as Fireblocks
+  participant V as Source vault account
+  participant R as Relay vault account
+  participant C as Chain
+  You-&gt;&gt;FB: POST /v1/transactions
+  FB-&gt;&gt;V: Sign the transfer (no gas needed)
+  FB-&gt;&gt;R: Attach the relay
+  R-&gt;&gt;C: Submit and pay the fee
+  C--&gt;&gt;You: Transfer lands, webhook fires
+</code></pre>
+<h2 id="choose-a-mechanism">选择一个机制</h2>
+<p>Fireblocks在每个链式家庭使用不同的机制。</p>
+<table>
+<thead>
+<tr>
+<th>免 Gas 类型</th>
+<th>机制</th>
+<th>链条</th>
+<th>资产</th>
+<th>指南</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>EVM 免 Gas 交易</strong>(通用免 Gas)</td>
+<td>EIP-7702</td>
+<td><a href="https://support.fireblocks.io/hc/en-us/articles/21285504712988">支持 EVM 链</a></td>
+<td>任何ERC-20、ERC-721或ERC-1155 代币</td>
+<td><a href="https://developers.fireblocks.com/docs/evm-gasless.md">EVM 通用 Gas 费代付</a></td>
+</tr>
+<tr>
+<td><strong>Solana Gas 费代付</strong></td>
+<td>Solana名付费人</td>
+<td>Solana</td>
+<td>SPL 代币</td>
+<td><a href="https://developers.fireblocks.com/docs/solana-gasless.md">Solana Gas 费代付</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="evm-and-solana-at-a-glance">EVM和Solana一览</h2>
+<p>两个连锁家庭使用不同的机制，因此它们的设置不同。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>EVM 通用 Gas 费代付</th>
+<th>Solana Gas 费代付</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>谁付钱</td>
+<td>在你的工作区，另一个工作区或Fireblocks</td>
+<td>手续费支付方金库账户在你的工作区中</td>
+</tr>
+<tr>
+<td><a href="https://developers.fireblocks.com/docs/wallet-pools.md">钱包池个</a>作为中继器</td>
+<td>已支持</td>
+<td>不支持</td>
+</tr>
+<tr>
+<td>默认模式</td>
+<td>默认关闭，默认关闭或无</td>
+<td>定下手续费支付方号时</td>
+</tr>
+<tr>
+<td>增加策略条规则</td>
+<td>金库账户升级，加上合同要求您自己的继电器</td>
+<td>无具体涉及免 Gas项</td>
+</tr>
+<tr>
+<td>第一交易每金库账户</td>
+<td>通过EIP-7702更新账户</td>
+<td>无额外步骤</td>
+</tr>
+<tr>
+<td>源限制</td>
+<td>无</td>
+<td>必须与手续费支付方共享一个密钥集</td>
+</tr>
+<tr>
+<td>反应领域</td>
+<td><code>gaslessInfo</code>和<code>feeInfo</code></td>
+<td><code>feePayerInfo</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-gasless-does-not-cover">免 Gas未涵盖的内容</h2>
+<ul>
+<li><strong>土生土长的资产</strong> 没有机制转发链的基点资产。 要移动ETH、 SOL或另一个基点资产，源头金库账户自行支付费用。 使用 <a href="https://developers.fireblocks.com/docs/work-with-gas-station.md">Gas Station</a> 来保持这些金库账户的资金来源。</li>
+<li><strong>API 配置。</strong>中继器、付费人和模式在控制台中设定，而不是通过公共API。</li>
+</ul>
+<h2 id="related">相关文档</h2>
+<ul>
+<li><a href="https://developers.fireblocks.com/docs/evm-gasless.md">EVM 通用 Gas 费代付</a>:设置并发送免 Gas 交易上EVM个链。</li>
+<li><a href="https://developers.fireblocks.com/docs/solana-gasless.md">Solana Gas 费代付</a>:设置手续费支付方，发送SPL 代币，无SOL。</li>
+<li><a href="https://developers.fireblocks.com/docs/work-with-gas-station.md">与Gas Station合作</a>:为交易免 Gas美元提供资金的资产个本地余额不包括。</li>
+</ul>

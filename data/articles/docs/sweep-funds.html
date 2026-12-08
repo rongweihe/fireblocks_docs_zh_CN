@@ -1,0 +1,54 @@
+
+<h2 id="overview">概览</h2>
+<p>一旦你的客户，即最终用户充值进入了金库账户，大多数客户都想进行归集业务。 这一行动将来自金库账户的所有存款合并成一个用于各种商业目的的资金管理金库账户。</p>
+<p>归集基金涉及将资产从地址A转到地址B。 必须指出，这是一个链上业务，包括<strong>交易费用支付</strong>。</p>
+<h2 id="trigger-the-sweeping-operation">触发归集操作</h2>
+<p>归集业务的触发因素因客户而异，取决于具体战略、商业需要和监管要求。</p>
+<p>例如，有些客户可以选择在完成充值程序后立即清空资金，而其他客户则只有在达到充值项(或余额总额或数字为充值项)之后才能启动归集机制，由于归集项业务是链上项业务，需要交易项费用，有些客户只有在目前的网络收费低于预先确定的可接受的门槛值时才选择执行归集项业务。 Fireblocks使客户能够利用<code>GET /estimate_network_fee</code> <a href="https://developers.fireblocks.com/reference/estimatenetworkfee.md">端点</a>美元监测目前的网络收费/Gas价格。</p>
+<p>没有正确或错误的办法;顾客应决定什么最适合其商业需要。</p>
+<h3 id="sweep-timing-strategies">清除计时策略</h3>
+<p>您可以在每个充值之后立即从充值账户中清除充值，或者在一段时间内进行批量。随着充值积累或者网络费用的变化，您可以使用基于时间、余额或者收费条件的逻辑触发器。</p>
+<p>要减少费用，可以在网络拥堵程度较低或 Gas 价格低于指定阈值时归集。要尽快归集，可在充值到达或 Gas Station 补充资金完成后执行。</p>
+<h3 id="gas-station">Gas Station</h3>
+<p>Gas Station 功能允许您在您的工作区中指定一个工作区作为 Gas Station Tank, 并保持由相关的基准资产提供资金。 当充值账户接收代币时，Gas Station (转账) 基点资产可以从储箱到充值账户支付费用并启用归集。 您可以配置此行为，包括当转账发生时和转移多少。</p>
+<h2 id="automate-sweeping">自动生成归集</h2>
+<p>您可以以两种方式使归集自动化: 通过 API 创建扫描交易，或者在控制台中定义为您创建自动化规则(见下文<a href="#sweep-with-automation-rules">采用自动化规则进行清理</a>)。</p>
+<p>要通过 API 创建归集交易，请使用 <code>POST /transactions</code> <a href="https://developers.fireblocks.com/reference/createtransaction.md">端点</a>。 确定您想要搜索的金库账户，然后发送扫描交易的要求。 重复此请求，您要搜索的每个金库账户。</p>
+<p>归集交易自动化不仅涉及以完全自动化的方式创建交易，而且涉及整个签名过程的自动化。 我们建议使用<a href="https://developers.fireblocks.com/cosigners/overview/api-cosigner-installation-flow.md">API 联合签名器</a>来自动清扫资金，按照你们组织的逻辑和收费价格。</p>
+<p>当归集基金时，你还要用代币存入的区块链的基数资产。为了保证你永远有足够的资金用于归集交易，我们引入了<a href="https://developers.fireblocks.com/docs/work-with-gas-station.md">Fireblocks Gas Station</a>功能，它自动识别进帐的交易到你预定的金库账户和充值，足以支付归集资金的费用。</p>
+<h3 id="sweep-with-automation-rules">采用自动化规则进行清理</h3>
+<p>自动规则允许您在不写或运行自己的代码的情况下扫描充值。 规则有触发点( 当时间)、 条件和动作( 当时)。 当触发点火和条件得到满足时，Fireblocks 创建了扫描交易。</p>
+<p>为了用一条规则来覆盖充值金库账户，目标在规则的触发点上是<strong>标签</strong>, 而不是每金库账户个。 该规则适用于每金库账户个带有标签的。 金库账户个标签以后被覆盖在下一个交易个标签上，所以您在打开新的充值个账户时不需要修改该规则。</p>
+<h4 id="example-sweep-deposits-into-an-omnibus-vault-account">实例:将充值扫描成一个总括的金库账户</h4>
+<ol>
+<li>创建保护标记( 例如 <code>Clients</code>) 并将其附加到每个充值金库账户上。 每个附加动作都需要法定人数批准。</li>
+<li>创建带有交易触发器的自动化规则。 将触发器的 <strong>目的地</strong> 设为 <code>Clients</code> 标记。 当充值到达任何有标记的金库账户时，规则会运行。</li>
+<li>在<strong>礛</strong>步骤中，将来源设置为 <strong>继承账户</strong>。这将资金从触发规则的金库账户转移出，而不是固定账户。</li>
+<li>设定目标为您的总括金库账户。</li>
+</ol>
+<p>您可以将标记、 钱包 Pools 和个人的金库账户组合在一起，在相同的触发选择中。 关于控制台的分步骤指令，请见<a href="https://support.fireblocks.io/hc/en-us/articles/30036020166044-Use-tags-in-automation-rules">在自动化规则中使用标记</a>。</p>
+<h4 id="supported-tags-and-limitations">支持的标签和限制</h4>
+<ul>
+<li><strong>仅保护标签和钱包 Pools。</strong> 不受保护的金库标记无法用于自动化规则。 标签定义了金库账户的操作方式，因此改变该组需要只有受保护标记提供的法定人数批准。</li>
+<li><strong>每个充值一个扫瞄</strong> A 规则在充值到达时运行，金库账户的归集。 规则不批量充值，按时运行，或检查网络费用。 对于这些策略，创建通过 API 的交易。</li>
+<li><strong>标记选择触发，而不是动作。</strong> 行动仍然决定一个金库账户，这就是<strong>继承账户</strong>的目的。</li>
+</ul>
+<p>横扫的金库账户仍然在基点资产中支付网络费。 要保持充值账户为归集提供资金，请使用 <a href="https://developers.fireblocks.com/docs/work-with-gas-station.md">Gas Station</a> ，或在 EVM 链上使用 Universal Gasless（见 <a href="#sweeping-tokens">归集代币</a> )。</p>
+<p>关于自动化规则，见<a href="https://support.fireblocks.io/hc/en-us/articles/14873112741660-About-Automation">关于自动化</a>、<a href="https://support.fireblocks.io/hc/en-us/articles/27718237234972-Protected-Tags">保护标记</a>和<a href="https://support.fireblocks.io/hc/en-us/articles/27776980063260-Wallet-Pools">钱包池</a>。</p>
+<h2 id="reconciliation-processes">和解进程</h2>
+<p>由于以备忘为基础的钱包功能为总括钱包，因此可以在需要时将资金与提现钱包或冷和资金管理工作区对账。</p>
+<p>以UTXO为基础的钱包还作为总括钱包运作，使多个已交存的UTXO能够与目标目的地对调。</p>
+<ul>
+<li>Bitcoin - 以钱包为基础，单交易限于 250 UTXO。</li>
+<li>对于Cardano 交易，总尺寸上限为16KB。</li>
+</ul>
+<p>为了确定在启动扫荡前的最高可支出金额，请给<a href="https://developers.fireblocks.com/reference/getmaxspendableamount.md">查询单笔交易最大可支出金额</a> 端点。</p>
+<p>以UTXO为基础的链条支持多个目的地，允许将资金转移到一个单一的交易内的不同目标(例如冷藏和钱包。 对于基于账户的链条，归集是按充值钱包计算的。</p>
+<h2 id="fees">收费</h2>
+<p>由于归集对时间的敏感性通常较低，因此交易费用可以低于立即确认所需的一般网络费用。</p>
+<h2 id="sweeping-tokens">归集代币</h2>
+<p>当归集代币时，钱包应该有足够的本地资产余额来支付交易的费用。 但是，有些链路支持模型可以让另一个账户支付费用:</p>
+<ul>
+<li>EVM 链：在 Universal Gasless 模式下，由指定的中继账户为金库支付 Gas 费。此方式支持归集 ERC-20、ERC-721 及 ERC-1155 代币，不代付原生 ETH 转账。中继选项见<a href="https://support.fireblocks.io/hc/en-us/articles/19948199000092-Universal-Gasless">通用免 Gas</a> 设置指南请参见 <a href="https://developers.fireblocks.com/reference/sweep-to-omnibus-1.md#fueling">燃料</a>。</li>
+<li>Solana:付费人模式</li>
+</ul>

@@ -1,0 +1,155 @@
+
+<blockquote>
+<p>为 SPL 转账和程序调用指定支付手续费的金库账户。本文说明配置、密钥组、useGasless 和 feePayerInfo。</p>
+</blockquote>
+<h2 id="overview">概览</h2>
+<p>首次使用 Solana 免 Gas 交易时，可先参阅帮助中心的<a href="https://support.fireblocks.io/hc/en-us/articles/20170988182300">配置 Solana 免 Gas 交易</a>个控制台个行走，然后使用这个指南来进行API个行为。</p>
+<p>Solana Gasless 允许金库账户在不持有 SOL 的情况下转出 SPL 代币。它使用 Solana 原生手续费支付方机制：在工作空间选择一个金库账户作为<em>手续费支付方个</em>本，每免 Gas 交易本支付SOL本。每交易本由2 金库账户本(代币本)和手续费支付方本(手续费支付方本)签字。这两本签名本是捆绑的，因此只需要一次签署行动。 Solana 免 Gas本不包括SOL 转账本。</p>
+<p>Solana Gasless 在抢先体验阶段也支持程序调用。参见<a href="#program-calls-early-access">程序调用( 远程访问)</a>。</p>
+<p>相形之下，免 Gas比<a href="https://developers.fireblocks.com/docs/gasless-transactions.md">Gas 费代付概览</a>。</p>
+<h2 id="requirements">要求</h2>
+<ul>
+<li><strong>A 手续费支付方金库账户 (单位:千美元)</strong> 在您的工作区中，持有足够的 SOL 支付费用。 支付费用的人必须在同一工作区。 外部工作区、 Fireblocks 接头和钱包池不能作为索拉纳的收费人。</li>
+<li><strong>同样的密钥集。</strong> 来源金库账户必须与手续费支付方金库账户共享一套钥匙。</li>
+</ul>
+<h2 id="step-1-set-the-fee-payer-in-the-console">步骤 1 设置控制台中的手续费支付方</h2>
+<p>转到 <strong>设置</strong> &gt; <strong>启动免 Gas 交易</strong>, 打开 <strong>Solana</strong>, 选择手续费支付方金库账户，然后选择 <strong>保存</strong>。</p>
+<p>Solana 没有默认模式设置。指定手续费支付方后，其他金库账户符合条件的 SPL 转账和程序调用会自动使用该支付方。</p>
+<h2 id="step-2-send-a-transaction">第2步发送交易</h2>
+<p>提交标准 SPL 代币转账和 <a href="https://developers.fireblocks.com/reference/createtransaction.md">创建交易</a>。 您不需要额外字段。</p>
+<p><code>POST /v1/transactions</code></p>
+<pre><code class="language-jsonc">{
+  "assetId": "SOL_USDC_PTHX",
+  "amount": "250",
+  "source": {
+    "type": "VAULT_ACCOUNT",
+    "id": "42"
+  },
+  "destination": {
+    "type": "ONE_TIME_ADDRESS",
+    "oneTimeAddress": {
+      "address": "7xKX..."
+    }
+  },
+  "useGasless": true // Optional - Set false to pay the fee from the source vault account instead
+}
+</code></pre>
+<p><strong>实地说明:</strong></p>
+<ul>
+<li><code>useGasless</code>:不使用手续费支付方。设置<code>false</code>,使金库账户源自行支付费用。</li>
+<li><code>source</code>：源金库账户只需持有要发送的代币。如果源账户本身就是手续费支付方，此次交易按标准交易发送。</li>
+<li><code>assetId</code>:一个SPL 代币. SOL 转账B没有覆盖。</li>
+</ul>
+<h2 id="step-3-confirm-the-fee-payer-paid">步骤3. 确认已付手续费支付方美元</h2>
+<p><a href="https://developers.fireblocks.com/api-reference/transactions/get-a-specific-transaction-by-fireblocks-transaction-id.md">买个交易</a>或读<a href="https://developers.fireblocks.com/reference/monitoring-transaction-status.md">交易 Webhook</a>。 手续费支付方报告在<code>feePayerInfo</code>。</p>
+<pre><code class="language-json">{
+  "id": "9d3a...",
+  "status": "COMPLETED",
+  "assetId": "SOL_USDC_PTHX",
+  "feePayerInfo": {
+    "feePayerAccountId": "3"
+  }
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>feePayerInfo.feePayerAccountId</code></td>
+<td>付了这笔钱的金库账户</td>
+</tr>
+</tbody>
+</table>
+<h2 id="program-calls-early-access">程序调用( 远程访问)</h2>
+<aside class="callout">
+<strong>说明</strong>
+<p>手续费支付方程序访问支持在早期存取中。 要为工作区提供此支持，请联系您的客户成功管理器( CSM )。</p>
+</aside>
+<p>程序呼叫 (<code>PROGRAM_CALL</code>) 自动使用付费程序，无论是通过 API 或 dApp 提交，还是通过 WalletConnect 发送。 在程序呼叫中，源代码是金库账户，而不是代币名所有人。 您不需要额外的字段。 要构建 <code>programCallData</code>, 见 <a href="https://developers.fireblocks.com/transactions/solana-program-calls.md">调用 Solana 程序</a>。</p>
+<p><code>POST /v1/transactions</code></p>
+<pre><code class="language-jsonc">{
+  "operation": "PROGRAM_CALL",
+  "assetId": "SOL",
+  "source": {
+    "type": "VAULT_ACCOUNT",
+    "id": "42"
+  },
+  "extraParameters": {
+    "programCallData": "&lt;serialized transaction&gt;"
+  },
+  "useGasless": true // Optional - Set false to pay the fee from the source vault account instead
+}
+</code></pre>
+<h3 id="who-pays-the-fee">谁付的学费</h3>
+<p>Solana 向交易账户清单(<code>accountKeys[0]</code>)中的第一个账户收取费用。 Fireblocks 读作您提交的交易账户，并决定是否适用收费人:</p>
+<table>
+<thead>
+<tr>
+<th>提交的交易的第一个账户</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>来源金库账户</td>
+<td>Fireblocks将手续费支付方个账户作为第一个账户，手续费支付方个账户支付和标牌。</td>
+</tr>
+<tr>
+<td>手续费支付方金库账户号</td>
+<td>交易号信的发送没有改变，手续费支付方号信的支付和标志。</td>
+</tr>
+<tr>
+<td>任何其他地址</td>
+<td>交易号信没有改变，地址是付费的。手续费支付方号信没有使用。</td>
+</tr>
+</tbody>
+</table>
+<p>最后一个案子涉及赞助自己费用的dApp:dApp继续支付，而你的手续费支付方不收费。</p>
+<h3 id="security-checks">安全检查</h3>
+<p>Fireblocks个程序在手续费支付方个签名前都验证了每个程序，并拒绝交易个使手续费支付方金库账户个处于危险之中的程序。一个拒绝的交易个程序以亚地位和失败原因失败来描述问题。见<a href="#troubleshooting">故障排查</a>。</p>
+<h3 id="program-calls-from-dapps">dApps 的程序呼叫</h3>
+<p>有些 dApps 以与添加的手续费支付方不符的方式构建交易，而那交易被拒绝。 如果拒绝 dApp 交易，联系 <a href="https://support.fireblocks.io/">Fireblocks 支持</a>。</p>
+<h2 id="troubleshooting">故障排查</h2>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+<th>修复方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>错误 <code>1448</code> " 手续费支付方不允许资产 "</td>
+<td>资产不支持手续费支付方</td>
+<td>对于转账，检查资产是SPL 代币。</td>
+</tr>
+<tr>
+<td>错误<code>1449</code>"手续费支付方付不起"</td>
+<td>手续费支付方没有SOL 钱包或不足SOL</td>
+<td>为手续费支付方金库账户和SOL提供资金。</td>
+</tr>
+<tr>
+<td>签署前程序调用失败</td>
+<td>交易人没有通过手续费支付方次安全检查</td>
+<td>阅读交易细节中的失败原因，然后重建交易。发送时没有手续费支付方，设定<code>useGasless</code>至<code>false</code>。</td>
+</tr>
+<tr>
+<td>程序调用失败，因为 Fireblocks 无法读取区块链数据</td>
+<td>暂时的连接问题，不是交易的问题</td>
+<td>重新上交交易号</td>
+</tr>
+</tbody>
+</table>
+<p>完整名单见<a href="https://developers.fireblocks.com/reference/api-error-codes.md">API 错误代码</a>。</p>
+<h2 id="related">相关文档</h2>
+<ul>
+<li><a href="https://developers.fireblocks.com/docs/gasless-transactions.md">Gas 费代付概览</a>: 比较整个链条的免 Gas个机制。</li>
+<li><a href="https://developers.fireblocks.com/docs/evm-gasless.md">EVM 通用 Gas 费代付</a>: EVM链上的免 Gas 交易。</li>
+<li><a href="https://developers.fireblocks.com/reference/monitoring-transaction-status.md">监控交易状态</a>:跟踪交易通过Webhooks。</li>
+</ul>

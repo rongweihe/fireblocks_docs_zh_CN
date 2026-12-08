@@ -1,0 +1,242 @@
+
+<p>本指南解释了如何通过FireblocksSDSDK使用<code>v1/tokenization/collections</code> 端点来发行新的ERC721F/ERC1155F 代币。 它会引导你经历一个过程，这个过程将导致部署收集合同，在代币化引擎中提供这些合同。 它还将展示如何进行装饰、燃烧和其他与各自标准有关的操作。</p>
+<h2 id="what-are-erc721f-and-erc1155f-contracts">ERC721F和ERC1155F合同是什么?</h2>
+<p>ERC721F和ERC1155F是Fireblocks开发的非易变和半易变的代币参考实施，它们以广泛使用的ERC-721和ERC-1155 代币标准为基础，ERC/721F和ERC1155F 代币可以代表对数字或物理资产的所有权。这些应用用于各种应用，如数字艺术、收藏品和赌博。这些实施设计是灵活的，允许代币混合、燃烧和安全地融入Fireblocks生态系统。它们的设计是为了遵守这些标准，使需要可扩展和可定制代币管理解决方案的组织成为理想。</p>
+<h2 id="why-use-collections-api">为什么使用收藏 API?</h2>
+<p>收藏 API 使你能够轻松地部署薄荷、燃烧和管理不可调试和半易变代币。它是一个环绕代币化 API 的包装件，使你能够处理与 ERC721F /ERC1155F 代币有关的操作。这意味着收藏 API 将利用代币化 API 来部署和连接NFT 合同，并增加辅助人员来管理 NFT 元数据。 基本上，它是一个方便层，上面有代币化 API 号合同，概述了部署和连接 NFT 个合同的复杂性。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>API号收款只有ERC721F号和ERC1155F 代币号可用。</p>
+</aside>
+<h2 id="prerequisites">前置条件</h2>
+<p>在使用Fireblocks SDK号指令发布新的ERC721F/ ERC1155F 代币之前，请确保以下内容:</p>
+<ol>
+<li>assetId：目标链手续费代币在 Fireblocks 中的资产 ID，例如 Sepolia 的 ETH_TEST5。查询资产 ID 可参见<a href="https://support.fireblocks.io/hc/en-us/articles/8993656344092-Supported-blockchain-networks">assetId</a>清单)</li>
+<li>vaultAccountId：部署代币的金库账户 ID。确保该金库持有足够的原生资产支付交易费。可从控制台所选金库的 URL 查看 vaultAccountId，例如<code>https://console.fireblocks.io/v2/accounts/vault/&lt;vaultAccountId&gt;</code>人，从Fireblocks 控制台人中取回Fireblocks 810人。关于金库账户人的更多详情，请参见Create 金库账户 <a href="https://developers.fireblocks.com/reference/create-vault-account.md">指南</a>。</li>
+<li>确保您能够访问 Fireblocks 智能合约软件包，其中包括参考协议合同。 如果无法确定您的工作区是否有 SKU, 请联系您的 CSM。</li>
+</ol>
+<h2 id="example-1-issuing-a-new-nft-collection">实例1:发行新的NFT收藏</h2>
+<p>以下是如何使用FireblocksSDK 发行新的ERC721F或ERC1155F 代币的例子:</p>
+<h3 id="1-initialize-the-fireblocks-sdk">1. 初始化Fireblocks SDK</h3>
+<p>首先，导入Fireblocks SDK 并初始化它通过提供您的 Fireblocks API 键和私钥:</p>
+<pre><code class="language-javascript">import {
+    Fireblocks,
+    BasePath,
+} from '@fireblocks/ts-sdk';
+
+const privateKey = '...'; // Your Fireblocks API private key
+const apiKey = '...'; // Your Fireblocks API key
+
+const fireblocksSdk = new Fireblocks({
+    apiKey,
+    basePath: BasePath.US, // Use BasePath.EU for the EU region
+    secretKey: privateKey,
+});
+</code></pre>
+<h3 id="2-create-a-new-collection">2. 创建新收藏</h3>
+<p>要部署新的ERC721F/ERC1155F收集合同，你必须了解以下情况:</p>
+<ul>
+<li><code>baseAssetId</code>:区块链个收藏区中的assetId个将部署(例如，在塞波利亚有ETH_TEST5个)。</li>
+<li><code>vaultAccountId</code>:金库人中的vaultAccountId人将部署代币人。</li>
+<li><code>type</code>: 收藏类型，要么 <code>NON_FUNGIBLE_TOKEN</code> or <code>SEMI_FUNGIBLE_TOKEN</code>.
+<ul>
+<li>当类型为 <code>NON_FUNGIBLE_TOKEN</code> 时，收藏将是 ERC721F 份合同。</li>
+<li>当类型为 <code>SEMI_FUNGIBLE_TOKEN</code> 时，收藏将是一个 ERC1155F 合同。</li>
+</ul>
+</li>
+<li><code>name</code>: 收藏的名称。 此名称将存储在智能合约上。</li>
+<li><code>symbol</code>: 收藏的符号。</li>
+<li><code>adminAddress</code>: 在合同中接受管理员角色的地址。 确保它是您控制的地址。</li>
+<li><code>displayName</code>: 收藏的显示名称。 此名称将在 Fireblocks 控制台中显示。</li>
+</ul>
+<p>为了这个例子，我们将在Ethereum个区域网络上建立一个ERC721F个集。</p>
+<pre><code class="language-javascript">let collectionRequest: CollectionDeployRequestDto = {
+    baseAssetId: 'ETH_TEST5',
+    vaultAccountId: '0',
+    type: 'NON_FUNGIBLE_TOKEN',
+    name: 'My Collection',
+    symbol: 'MC',
+    adminAddress: '0x5503766D27d1ED4525f5053222E18b29C38eDdB2',
+    displayName: 'My Collection',
+};
+
+const collection = await fireblocksSdk.tokenization.createCollection({
+			collectionDeployRequest: collectionRequest,
+		});
+</code></pre>
+<p>这将返回具有以下属性的收藏对象:</p>
+<ul>
+<li><code>id</code>: 收藏的代币链接代号。 由于收藏和代币化引擎相连，就像使用代币化 API 部署的可互换代币一样，收藏将有一个代币链接代号。</li>
+<li><code>status</code>: 代币链接状态。 可能的值是 <code>PENDING</code>、 <code>COMPLETED</code> 和 <code>FAILED</code>, 但是，在发送创建收藏请求后，状态将是 <code>PENDING</code>。</li>
+<li><code>type</code>: 收藏类型，无论是 <code>NON_FUNGIBLE_TOKEN</code> 还是 <code>SEMI_FUNGIBLE_TOKEN</code>。</li>
+<li><code>displayName</code>:Fireblocks 控制台中显示的收藏名称。</li>
+<li><code>tokenMetadata</code>: 收藏的元数据。 目前，它将是空的。 但是一旦部署交易完成，并连接了收藏，元数据将使用合约地址和其他细节更新。 关于更多信息，请参考下面的 <a href="https://developers.fireblocks.com/reference/issue-new-erc721ferc1155f-tokens.md#collection-metadata">收集元数据</a> 部分。</li>
+</ul>
+<aside class="callout">
+<strong>说明</strong>
+<p>创建 ERC1155F 收藏的程序相同，只是该类型应该更改为 <code>SEMI_FUNGIBLE_TOKEN</code>。</p>
+</aside>
+<h4 id="collection-metadata">收藏元数据:</h4>
+<p>代币元数据可以是:</p>
+<ul>
+<li><code>ContractMetadataDto</code>:如果合同是一项公用事业合同(即任何任意合同)。</li>
+<li><code>AssetMetadataDto</code>:如果合同是可互换的代币(即ERC20)。</li>
+<li><code>CollectionMetadataDto</code>:如果合同是不可替换的代币(即ERC721或ERC1155)。</li>
+</ul>
+<p>一旦合同被部署并连接了收藏。 <code>tokenMetadata</code> 将假定<code>collectionMetadataDto</code> 类型的价值。 此元数据对象持有合约地址和其他细节。 此对象将被存储在 Fireblocks 数据库中，它看起来像:</p>
+<pre><code class="language-json">{
+    name: "My Collection",
+    symbol: "MC",
+    standard: "ERC721F",
+    blockchainDescriptor: "ETH",
+    contractAddress: "0x5503766D27d1ED4525f5053222E18b29C38eDdB2",
+}
+</code></pre>
+<p>既然我们有一个代币链接与待处理状态，我们可以对代币链接的状况进行民意调查，以检查是否已经安装了收藏，链接是否完整。 要做到这一点，我们可以使用<code>getLinkedCollections</code> 方法。</p>
+<h4 id="21-fetching-a-collection">2.1 获取收藏</h4>
+<p>要获取收藏，您需要知道收藏的代号，即链接代币的代币链接代号。 在此示例中，我们将使用我们在前一步创建的收藏代号。 如果您不知道该代号，您可以使用 getLinkedCollections 种方法，这将返回所有链接收藏的列表。 然后您可以找到并使用您想要获取的收藏代号和。</p>
+<pre><code class="language-javascript">const collectionId = collection.id; // collection object from the previous step
+const fetchedCollection = await fireblocksSdk.tokenization.getCollectionById({ TokenIdParamDto: collectionId });
+This will return a collection object with the same properties as mentioned in the previous step.
+</code></pre>
+<p>如果您想要继续沉淀 NFT, 请在下面的下一个例子中进行。</p>
+<h2 id="example-2-minting-an-nft">实例2:缩小 NFT</h2>
+<p>要沉淀NFT, 调用者必须在收集合同中扮演<code>MINTER_ROLE</code>的角色。 如果收藏是通过收藏 API 部署的，则指定在创建该收藏时提供的管理员承担 <code>MINTER_ROLE</code> 角色。 您还需要执行上文发行的新 NFT 收藏示例中提到的两个步骤。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>如果您想对薄荷代币使用不同的地址，您可以将 <code>MINTER_ROLE</code> 角色指定为想要的地址。 此过程类似于 ERC20F 的 <a href="https://developers.fireblocks.com/reference/setting-up-roles-in-erc20f-tokens.md#3-grant-role-to-address">指定任务</a> 指南中所描述的程序。</p>
+</aside>
+<h3 id="3-minting-an-nft">3. 移动 NFT</h3>
+<p>薄荷NFT需要知道以下内容:</p>
+<ul>
+<li><code>vaultAccountId</code>：执行铸造的金库账户 ID。确保金库有足够的原生资产支付手续费，并在合约中具备 MINTER_ROLE 角色。</li>
+<li><code>to</code>:接收破旧的代币的地址。</li>
+<li><code>tokenId</code>: 代币到薄荷的代号。 此代号必须是收藏中独有的。 对于此字段，建议使用数字格式和顺序。</li>
+<li><code>amount</code>:(可选)代币至薄荷。对于ERC721F,则不计数额。对于ERC1155F,数额应为1或以上。</li>
+<li><code>metadataURI</code>:(可选)代币元数据中的URI元数据。这URI元数据将存储在智能合约元数据上，可用于获取代币元数据。URL元数据通常为IPFS URL元。</li>
+<li><code>metadata</code>:(可选)代币元数据。该元数据对象将上传至IPFS,URI将存储在智能合约。元数据的详细资料见下文<a href="https://developers.fireblocks.com/reference/issue-new-erc721ferc1155f-tokens.md#nft-metadata">NFT 元数据</a>节。</li>
+</ul>
+<h4 id="nft-metadata">NFT 元数据:</h4>
+<p>元数据对象应具有以下属性:</p>
+<ul>
+<li><code>name</code>:代币的名称。</li>
+<li><code>description</code>:代币的描述。</li>
+<li><code>image</code>:(可选) 代币图像。 这应该是代币 (例如 <a href="https://some%5C_domain.com/image%5C_filepath">https://some\_domain.com/image\_filepath</a>) 图像的 URL。</li>
+<li><code>animation</code>:(可选) 代币的动画。 这应该是代币动画的 URL (例如 <a href="https://some%5C_domain.com/animation%5C_filepath">https://some\_domain.com/animation\_filepath</a> )。</li>
+<li><code>external_url</code>:(可选) 代币的外部 URL。 这应该是代币外部页面的 URL。 (例如 <a href="https://some%5C_domain.com/token%5C_page">https://some\_domain.com/token\_page</a> )</li>
+<li><code>attributes</code>:(可选) 代币的属性。代币可根据使用大小写拥有许多属性或特性。这应该是一组对象，每个对象应具有以下属性:</li>
+<li><code>trait_type</code>:属性的特性类型。 (例如，稀有性)。</li>
+<li><code>value</code>: 属性的值。 (例如，普通、 传奇)</li>
+<li><code>display_type</code>:(可选) 属性的显示类型。 这将描述您想要显示的特性( 如编号、 日期)。</li>
+</ul>
+<p>以下是元数据对象的例子:</p>
+<pre><code class="language-json">{
+    name: "My Token",
+    description: "This is my token",
+    image: "https\://some_domain.com/image_filepath",
+    animation: "https\://some_domain.com/animation_filepath",
+    external_url: "https\://some_domain.com/token_page",
+    attributes: [
+        {
+            trait_type: "rarity",
+            value: "common",
+            display_type: "string"
+        },
+        {
+            trait_type: "level",
+            value: 1,
+            display_type: "number"
+        }
+    ]
+}
+</code></pre>
+<p><strong>如果我不想上传图像和动画到主机服务器呢?</strong></p>
+<p>如果您不想将图像和动画上传到主机服务器，您可以在元数据对象中将图像和動画文件编码为 base64 并将其传递到。 Fireblocks 将上传含有 base64内容的元数据对象到 IPFS。 对于以 PNG 格式显示的图像，可以按以下方式进行:</p>
+<pre><code class="language-javascript">const image = fs.readFileSync('path/to/fileimage.png').toString('base64');
+
+const metadata = {
+    name: "My Token",
+    description: "This is my token",
+    image: `data:image/png;base64,${image}`,
+    attributes: [
+        {
+            trait_type: "rarity",
+            value: "common",
+            display_type: "string"
+        },
+        {
+            trait_type: "level",
+            value: 1,
+            display_type: "number"
+        }
+    ]
+}
+</code></pre>
+<p>一旦您有了元数据对象，就可以在薄荷要求中将其传送到元数据字段。</p>
+<p>本例假设元数据已上传至 IPFS，并已取得其 URI。铸造 ERC721F 代币时无需填写 amount 字段。若铸造 ERC1155F 代币，可用该字段指定铸造数量。</p>
+<aside class="callout">
+<strong>警告</strong>
+<p>确保使用 <code>metadataURI</code> 或 <code>metadata</code> - 不是两者兼用。 如果您同时使用 metadataURI 和元数据，请求将会失败。</p>
+</aside>
+<pre><code class="language-javascript">let mintRequest: CollectionMintRequestDto = {
+    vaultAccountId: 'vaultAccountId',
+    to: '0x5503766D27d1ED4525f5053222E18b29C38eDdB2',
+    tokenId: 1,
+    metadataURI: 'ipfs://QmP4P6f7mDHzikhdwLBVSCxCPEgmjwcWSVBHbtSyfBYzBC',
+};
+const collectionId: CollectionIdParamDto = { id: collection.id }; // collection object from the previous step
+
+const txId = await fireblocksSdk.tokenization.mintCollectionToken({
+			colletionId,
+			collectionMintRequest: mintRequest,
+		});
+</code></pre>
+<p>这会归还Mint 交易的Fireblocks 交易 ID</p>
+<h4 id="31-fetching-the-minted-token">3.1. 获取铸造的代币</h4>
+<p>要获取代币，您需要知道代币中的 tokenId。 在此示例中，我们将会使用 tokenId。 要获取代币，您可以使用 fetchCollectionTokenDetails 方法返回 nft 代币对象。</p>
+<pre><code class="language-javascript">const tokenId = mintRequest.tokenId; // tokenId from the mint request
+const fetchedToken = await fireblocksSdk.tokenization.fetchCollectionTokenDetails(collectionId, tokenId);
+</code></pre>
+<p>这将返回带有以下属性的代币对象:</p>
+<ul>
+<li><code>tokenId</code>:代币的识别号。</li>
+<li><code>metadataURI</code>:代币的元数据 URI。</li>
+<li><code>totalSupply</code>:代币的总供应量。</li>
+</ul>
+<p>如果您想继续学习如何烧掉NFT, 您可以选择下一个例子。</p>
+<h2 id="example-3-burning-an-nft">实例3:燃烧NFT</h2>
+<p>要烧掉 NFT, 调用者必须在收集合同上扮演<code>BURNER_ROLE</code>个角色。 <code>BURNER_ROLE</code>个角色不是默认指定给任何人的。 您还需要确保您收藏了 1 和 2 例中描述的 NFT 和 NFT 个要烧掉的角色。 要将 <code>BURNER_ROLE</code> 个角色指定给地址，您可以使用 <code>grantRole</code> 方法。 更多信息，请参见 <a href="https://developers.fireblocks.com/reference/setting-up-roles-in-erc20f-tokens.md#3-grant-role-to-address">指定任务</a> 指南 ERC20F。 此过程与 ERC721F / ERC1155F 相同。</p>
+<h3 id="4-burning-an-nft">4. 焚烧NFT</h3>
+<p>要烧掉NFT,你必须知道:</p>
+<ul>
+<li><code>collectionId</code>: 收藏的代号。</li>
+<li><code>vaultAccountId</code>：执行销毁的金库账户 ID。确保金库有足够的原生资产支付手续费，并在合约中具备 BURNER_ROLE 角色。</li>
+<li><code>tokenId</code>:代币的代号要燃烧。</li>
+<li><code>amount</code>:(可选)代币号燃烧，对于ERC721F号燃烧，则忽略该数额。对于ERC1155F号燃烧，数额应为1或1以上。</li>
+</ul>
+<p>在此示例中，我们将燃烧 ERC721F 代币，这样我们就不会使用此数值字段。 如果您正在焚烧 ERC1155F 代币，您可以将该数值字段设定为想要的数量。</p>
+<pre><code class="language-javascript">let burnRequest: CollectionBurnRequestDto = {
+    vaultAccountId: 'vaultAccountId',
+    tokenId: 1,
+};
+let collectionId = { id: collection.id }: CollectionIdParamDto; // collection object from the previous step
+
+const txId = await fireblocksSdk.tokenization.burnCollectionToken({
+            colletionId,
+            collectionBurnRequestDto: burnRequest,
+        });
+</code></pre>
+<p>这将归还伯恩交易的Fireblocks 交易 ID。</p>
+<h2 id="summary">目录</h2>
+<p>收藏 API 是高级 API 提供了一个管理 NFT 的简单界面。 没有收藏 APIP, 您需要:</p>
+<ol>
+<li>从 <code>getContractTemplates</code> 获取模板。</li>
+<li>从列表中查找模板(例如ERC721F)。</li>
+<li>使用 <code>getContractTemplate</code> 获取模板。</li>
+<li>部署合约。</li>
+<li>薄荷NFT。</li>
+</ol>
+<p>随着收藏，API将所有这一切抽象地纳入本指南中解释的目的驱动方法。</p>
+<h2 id="further-reading">进一步阅读</h2>
+<p>欲了解关于API参数和答复的更详细资料，包括使用普通HTTP请求或其他程序语言的例子，请查看<a href="https://developers.fireblocks.com/reference/createnewcollection.md">Fireblocks API 参考</a>。</p>
+<p>关于ERC721F和ERC1155F合同业务的更具体指导，请参考[经营可升级EC721F合同支助中心物品](经营可升级ERC731F合同支助中心的物品)指南。</p>

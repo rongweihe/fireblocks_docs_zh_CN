@@ -1,0 +1,286 @@
+
+<blockquote>
+<p>Canton 交易通过标准TRANSACTION_STATUS_UPDATED Webhook通知您。availableResponses分会会通知您，以便您能够回答您的问题。</p>
+</blockquote>
+<p>Canton整合是Webhook个消费者的首选。 入境报价是您从未创建的交易个客户的最新状况，因此直到Webhook起火灾之前，没什么可调查的。</p>
+<p>Fireblocks 将这些发送到您注册的端点。 您将执行接收器。 信封是标准 Fireblocks Webhook 信封，不是 Canton 个特定信封，<code>data</code> 个对象是标准交易通知。 线上唯一的Canton 个特定密钥是 <code>data</code> 上的 <code>cantonDetails</code> 密钥。</p>
+<h2 id="which-event-fires">哪个事件火灾</h2>
+<p>只有<code>TRANSACTION_STATUS_UPDATED</code>人携带<code>cantonDetails</code>人。Canton人集成后可以在前门丢弃所有其他类型的事件。</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code></td>
+<td><code>string</code></td>
+<td>总是<code>TRANSACTION_STATUS_UPDATED</code>。</td>
+</tr>
+<tr>
+<td><code>tenantId</code></td>
+<td><code>uuid</code></td>
+<td>通知属于Fireblocks 工作区号，根据你自己的工作区 ID号，而不是信任URL号。</td>
+</tr>
+<tr>
+<td><code>timestamp</code></td>
+<td><code>int64</code></td>
+<td>当 Fireblocks 以时钟毫秒释放通知时。 不是序列号。</td>
+</tr>
+<tr>
+<td><code>data</code></td>
+<td><code>object</code></td>
+<td>通知后为交易。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="route-an-incoming-notification">收到通知的路线</h2>
+<pre><code class="language-text">1. type == TRANSACTION_STATUS_UPDATED
+2. read data.cantonDetails
+3. no cantonDetails            → not a Canton transaction, ignore
+4. cantonDetails.call          → an outgoing call of yours progressed
+5. cantonDetails.settlement    → a venue settled an allocation you had locked
+6. cantonDetails.offerResponse → offer conversation:
+     availableResponses non-empty → the offer accepts a response
+                                    POST /v1/operations/canton/offers/{data.id}/responses
+     availableResponses empty     → do not post; follow originalTransactionId if set
+</code></pre>
+<p>一个非空白的 <code>availableResponses</code> 表示要约接受什么，而不是它仍然开放。 <a href="https://developers.fireblocks.com/api-reference/canton/answer-an-offer.md">回复报价</a> 表示当状态或有效期排除回应时，<code>409</code> 表示返回。</p>
+<p>回答第6步，打<a href="https://developers.fireblocks.com/api-reference/canton/answer-an-offer.md">回复报价</a>,<code>data.id</code>为<code>offerId</code>。第4步涵盖你以第<a href="https://developers.fireblocks.com/api-reference/canton/make-a-canton-call.md">发起 Canton 调用</a>步提交的电话。这两步都覆盖到第<a href="https://developers.fireblocks.com/docs/write-canton-transactions.md">写入 Canton 交易</a>段结束。</p>
+<aside class="callout">
+<strong>警告</strong>
+<p>第6步是可交待规则。<code>availableResponses</code>的分支，从不交纳<code>subStatus</code>。下面的例子1和4分享<code>status: CONFIRMING</code>和<code>subStatus: PENDING_RECEIVER_APPROVAL</code>。只有其中一个有回复。</p>
+</aside>
+<h2 id="the-five-states-to-tell-apart">五个州要分清</h2>
+<details open="">
+<summary>1. Actionable offer</summary>
+<p>一个入境的DTCC 最终投资人上船。<code>availableResponses</code> 包含两个 DTCC 值，所以这个交易 ID 是答案之一。</p>
+<pre><code class="language-json">{
+  "type": "TRANSACTION_STATUS_UPDATED",
+  "tenantId": "d41b6f28-9c07-4b13-8e5a-72f0c4a91e36",
+  "timestamp": 1788091200000,
+  "data": {
+    "id": "3f9c1e77-a4b2-4d10-9e88-6c0f1a7b3d52",
+    "operation": "CANTON_CALL",
+    "status": "CONFIRMING",
+    "subStatus": "PENDING_RECEIVER_APPROVAL",
+    "assetId": "CANTON",
+    "amount": "0",
+    "source": { "type": "EXTERNAL" },
+    "destination": { "type": "VAULT_ACCOUNT", "id": "12" },
+    "cantonDetails": {
+      "offerResponse": {
+        "version": 1,
+        "domain": "ONBOARDING",
+        "vendor": "DTCC",
+        "availableResponses": [
+          "DTCC_END_INVESTOR_ONBOARDING_ACCEPT",
+          "DTCC_END_INVESTOR_ONBOARDING_REJECT"
+        ]
+      }
+    }
+  }
+}
+</code></pre>
+</details>
+<details open="">
+<summary>2. Response in flight</summary>
+<p>在发出答复后，与例1一样的交易。 <code>approvalTransactionId</code> 命名输出响应交易。 <code>availableResponses</code> 不变，因为它表示要约类型接受什么，而不是要约是否仍然打开。 在此再次张贴返回 <code>409</code>.</p>
+<p>这是真正的状态，不是种族。 提议不能在飞行中再次回应。</p>
+<pre><code class="language-json">{
+  "type": "TRANSACTION_STATUS_UPDATED",
+  "tenantId": "d41b6f28-9c07-4b13-8e5a-72f0c4a91e36",
+  "timestamp": 1788091260000,
+  "data": {
+    "id": "3f9c1e77-a4b2-4d10-9e88-6c0f1a7b3d52",
+    "operation": "CANTON_CALL",
+    "status": "CONFIRMING",
+    "subStatus": "APPROVING",
+    "assetId": "CANTON",
+    "amount": "0",
+    "source": { "type": "EXTERNAL" },
+    "destination": { "type": "VAULT_ACCOUNT", "id": "12" },
+    "cantonDetails": {
+      "offerResponse": {
+        "version": 1,
+        "domain": "ONBOARDING",
+        "vendor": "DTCC",
+        "availableResponses": [
+          "DTCC_END_INVESTOR_ONBOARDING_ACCEPT",
+          "DTCC_END_INVESTOR_ONBOARDING_REJECT"
+        ],
+        "approvalTransactionId": "5a1d8b0f-2c31-4c7e-9d0a-118e7b6c4a21"
+      }
+    }
+  }
+}
+</code></pre>
+</details>
+<details open="">
+<summary>3. Allocation locked</summary>
+<p>接受分配后产生的外出报价-回应交易，现在锁定在链条上。 当它在这里的时候，您可以在 <code>originalTransactionId</code> 个名字的报价上发送 <code>ALLOCATION_WITHDRAW</code> 至 <a href="https://developers.fireblocks.com/api-reference/canton/answer-an-offer.md">回复报价</a>, 从而撤回分配。 当分配不是 <code>ALLOCATED</code> 时，撤回 <code>409</code>。</p>
+<p>交易待在这里，直到地点解决，搬到<code>COMPLETED</code>,或撤退成功，转到<code>CANCELLED</code>。</p>
+<pre><code class="language-json">{
+  "type": "TRANSACTION_STATUS_UPDATED",
+  "tenantId": "d41b6f28-9c07-4b13-8e5a-72f0c4a91e36",
+  "timestamp": 1788094800000,
+  "data": {
+    "id": "9f2b7c14-8d55-4a02-b6e1-5c3f90a7d488",
+    "operation": "CANTON_CALL",
+    "status": "CONFIRMING",
+    "subStatus": "ALLOCATED",
+    "assetId": "CANTON",
+    "amount": "1000",
+    "source": { "type": "VAULT_ACCOUNT", "id": "12" },
+    "destination": { "type": "EXTERNAL" },
+    "cantonDetails": {
+      "offerResponse": {
+        "version": 1,
+        "domain": "ALLOCATION",
+        "responseType": "ALLOCATION_ACCEPT",
+        "originalTransactionId": "c9e05a37-4b81-4f22-9d68-1a73e8b0c542",
+        "verdict": "ACCEPTED"
+      }
+    }
+  }
+}
+</code></pre>
+</details>
+<details open="">
+<summary>4. Linked leg</summary>
+<p>金库对一时间地址转账案例，以及存在责任规则的原因。 一个转账用 <code>PENDING_RECEIVER_APPROVAL</code> 提供两个交易标记。 这是另一个。</p>
+<p>它与您想要过滤的每个字段的例1相符，包括 <code>status</code>、 <code>subStatus</code> 和 <code>operation</code>。 它只在<code>availableResponses</code> 是空的和设置 <code>originalTransactionId</code> 中有所不同。 跟随该指针可以找到答案的方向。</p>
+<p>这个交易不是重复的，也不应该被忽略。 它占了报价分类账足迹的一半。 它根本不是答案所在的地方。</p>
+<pre><code class="language-json">{
+  "type": "TRANSACTION_STATUS_UPDATED",
+  "tenantId": "d41b6f28-9c07-4b13-8e5a-72f0c4a91e36",
+  "timestamp": 1788098400000,
+  "data": {
+    "id": "b8f30d51-6a27-4c94-8e15-9d03f7a2c168",
+    "operation": "CANTON_CALL",
+    "status": "CONFIRMING",
+    "subStatus": "PENDING_RECEIVER_APPROVAL",
+    "assetId": "CANTON",
+    "amount": "250",
+    "source": { "type": "VAULT_ACCOUNT", "id": "12" },
+    "destination": { "type": "ONE_TIME_ADDRESS" },
+    "cantonDetails": {
+      "offerResponse": {
+        "version": 1,
+        "domain": "TRANSFER",
+        "availableResponses": [],
+        "originalTransactionId": "7c4a2f81-3d95-4e60-b1a7-8f24c6d0e913"
+      }
+    }
+  }
+}
+</code></pre>
+</details>
+<details open="">
+<summary>5. Settlement receipt</summary>
+<p>地点解决了从例3中分配的款项，这是信用方面:实际的Canton 交易美元，在创建时已经是<code>COMPLETED</code>美元，包含资产美元和金额。</p>
+<p>没有什么可以回答的，你没有主动提出，所以它既没有<code>offerResponse</code>,也没有<code>call</code>。它的<code>settlement.originalTransactionId</code>列出了它支付的分配款。如果没有这个指示，这是一笔无法解释的信贷。</p>
+<pre><code class="language-json">{
+  "type": "TRANSACTION_STATUS_UPDATED",
+  "tenantId": "d41b6f28-9c07-4b13-8e5a-72f0c4a91e36",
+  "timestamp": 1788102000000,
+  "data": {
+    "id": "e2704b96-1f83-4d57-a0c9-6b58e3d1f204",
+    "operation": "CANTON_CALL",
+    "status": "COMPLETED",
+    "assetId": "Amulet",
+    "amount": "500",
+    "source": { "type": "EXTERNAL" },
+    "destination": { "type": "VAULT_ACCOUNT", "id": "12" },
+    "cantonDetails": {
+      "settlement": {
+        "version": 1,
+        "domain": "ALLOCATION",
+        "type": "ALLOCATION_SETTLEMENT",
+        "originalTransactionId": "9f2b7c14-8d55-4a02-b6e1-5c3f90a7d488"
+      }
+    }
+  }
+}
+</code></pre>
+</details>
+<h2 id="sub-status-reference">次级状态参考</h2>
+<table>
+<thead>
+<tr>
+<th>子状态</th>
+<th>新设</th>
+<th>这是什么意思?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PENDING_RECEIVER_APPROVAL</code></td>
+<td>No</td>
+<td>出价不高，没有可靠的应答信号</td>
+</tr>
+<tr>
+<td><code>APPROVING</code></td>
+<td>是</td>
+<td>回应在飞行中，第二篇文章返回<code>409</code></td>
+</tr>
+<tr>
+<td><code>ALLOCATED</code></td>
+<td>是</td>
+<td>分配被锁在链条上，可撤回。 交易留在<code>CONFIRMING</code>。</td>
+</tr>
+<tr>
+<td><code>CONFIRMED</code></td>
+<td>No</td>
+<td>对方接受了</td>
+</tr>
+<tr>
+<td><code>REJECTED_BY_RECEIVER</code></td>
+<td>No</td>
+<td>对手拒绝了</td>
+</tr>
+<tr>
+<td><code>RECEIVER_APPROVAL_TIMEOUT</code></td>
+<td>No</td>
+<td>报价过期了，没有答复。</td>
+</tr>
+</tbody>
+</table>
+<p>请注意，Canton份的<code>CONFIRMING</code>份不是临时的。 接受的拨款额为<code>CONFIRMING</code>份，<code>ALLOCATED</code>份，直到地点解决为止。</p>
+<h2 id="delivery-semantics">交付语义</h2>
+<p>发货一次最少，一次未订货。同一交易的两份通知可以从时间戳中运出，而<code>timestamp</code>不是一个序列号。</p>
+<p>将每份通知视为国家快照，而不是过渡。 <code>previousStatus</code> 字段，按设计。 <code>availableResponses</code> 而不是跟踪您自己的转换过程，并且将幂等处理于 <code>data.id</code> 加起来 <code>data.status</code> 加起来 <code>data.subStatus</code>.</p>
+<p>随意解析。 信封和 <code>data</code> 都包含超过此合同的字段，而严格分析器会中断下一个不相关的平台添加。</p>
+<h2 id="what-your-endpoint-should-return">你的端点应该归还什么?</h2>
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th>效果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>200</code></td>
+<td>收到，Fireblocks不会再发牌</td>
+</tr>
+<tr>
+<td><code>4XX</code></td>
+<td>拒绝，Fireblocks反弹重置</td>
+</tr>
+<tr>
+<td><code>5XX</code></td>
+<td>接收器出错。 Fireblocks 重置后端。</td>
+</tr>
+</tbody>
+</table>
+<aside class="callout">
+<strong>提示</strong>
+<p>首先确认并快速处理。 保持连接打开而操作者则会面临超时的风险，超时与故障无法区分，并触发重发。</p>
+</aside>
+<p>返回 <code>5XX</code>, 因为要重新发送。 不要返回 <code>4XX</code>, 有效载荷，例如 <code>cantonDetails</code>, 因为这是一个重试环。 返回 <code>200</code>, 将其丢弃。</p>
+<h2 id="reconciling-without-webhooks">不使用 Webhooks 的校对</h2>
+<p>Webhook 是读取的半边。 <a href="https://developers.fireblocks.com/api-reference/transactions/get-a-specific-transaction-by-fireblocks-transaction-id"><code>GET /v1/transactions/{txId}</code></a> 是拉动的半边，两者都带有相同的顶级 <code>cantonDetails</code> 对象。 在启动时、 停机后或交付失败时使用拉动路径。 见 <a href="https://developers.fireblocks.com/docs/read-canton-transactions.md">读取 Canton 交易</a>。</p>

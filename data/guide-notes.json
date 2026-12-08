@@ -1,0 +1,1454 @@
+{
+  "/cosigners/overview/cosigner-architecture-overview": {
+    "lead": "联合签名器代表已配对的 API 用户参与 MPC 签名，也能处理需要审批的请求。",
+    "points": [
+      "交易策略决定由谁签名，回调处理程序可以在签名前引入独立的业务校验。"
+    ]
+  },
+  "/cosigners/overview/api-cosigner-installation-flow": {
+    "lead": "安装分为准备运行平台、在控制台登记联合签名器并取得配对凭据、在目标主机完成连接。",
+    "points": [
+      "配对完成后，在交易策略中指定签名用户，让规则把符合条件的请求交给它。"
+    ]
+  },
+  "/cosigners/overview/co-signer-security-checklist-defense-monitoring": {
+    "lead": "联合签名器和回调服务都位于签名权限边界。部署前先划定管理员、主机访问和网络出口的权限范围。",
+    "points": [
+      "回调服务使用加固的独立主机，并为审批结果和可疑活动保留可审查的记录。"
+    ]
+  },
+  "/cosigners/overview/use-communal-cosigner": {
+    "lead": "共享测试联合签名器让测试网工作区可以先验证签名与回调集成。",
+    "points": [
+      "测试回调接收端需核对请求签名和允许的来源。共享环境仅用于功能测试。"
+    ]
+  },
+  "/cosigners/overview/guard-cosigner-versions": {
+    "lead": "Guard 联合签名器在客户环境中运行 Fireblocks Hosted MPC 的密钥分片。",
+    "points": [
+      "通过版本号、版本哈希及配套安装脚本核对更新，升级前确认所用版本的支持期限。"
+    ]
+  },
+  "/cosigners/operations/api-cosigner-operate": {
+    "lead": "联合签名器连接工作区后，可以配对其他 API 用户、设置回调地址并跟踪待处理的变更。",
+    "points": [
+      "控制台与 API 的操作入口跨平台可用，宿主机命令的适用范围取决于部署平台。"
+    ]
+  },
+  "/cosigners/operations/api-cosigner-newer-version": {
+    "lead": "控制台在联合签名器有新版时列出当前版本、目标版本及升级脚本。",
+    "points": [
+      "升级在自己的基础设施上执行，完成后回到工作区核对报告的版本。"
+    ]
+  },
+  "/cosigners/operations/multiple-cosigners-high-availability": {
+    "lead": "多个联合签名器可以并行工作，由策略将签名需求路由到适用的签名用户组。",
+    "points": [
+      "配置时核对交易来源，交易所和法币账户的处理方式需要单独考虑。"
+    ]
+  },
+  "/cosigners/operations/upgrade-api-cosigner-without-downtime": {
+    "lead": "就地升级会临时停止签名进程。需持续签名时，先确认另一台已配对并可承接业务的签名器。",
+    "points": [
+      "高可用配置按实例逐台升级，并在下一台停机前检查已升级实例的签名能力。"
+    ]
+  },
+  "/cosigners/operations/api-cosigner-maintenance": {
+    "lead": "维护工作包括查看日志、检查连接状态和管理正在运行的版本。",
+    "points": [
+      "先识别部署类型再选操作入口，Google Cloud Confidential Space 使用云控制台或 gcloud 管理。"
+    ]
+  },
+  "/cosigners/operations/api-cosigner-troubleshooting": {
+    "lead": "排查签名故障时先区分首次配对、MPC 初始化、策略匹配和实际签名阶段。",
+    "points": [
+      "向支持团队提供工作区名称、API 密钥前四位、配对阶段及对应时间段的日志。"
+    ]
+  },
+  "/cosigners/callback-handler/create-api-co-signer-callback-handler": {
+    "lead": "回调处理程序可以在业务应用之外独立判断 API 用户的审批和签名请求。",
+    "points": [
+      "核心检查应绑定实际请求的交易信息。为回调超时与重复投递定义可重试、可追踪的处理方式。"
+    ]
+  },
+  "/cosigners/callback-handler/cosigner-callbackhandler-secure-communication-authentication": {
+    "lead": "联合签名器与回调服务之间的认证方式决定请求和响应的编码与校验流程。",
+    "points": [
+      "公钥签名、证书固定和 TLS 各有配置条件。双方须按同一种认证方式解析消息。"
+    ]
+  },
+  "/cosigners/callback-handler/response-object": {
+    "lead": "回调响应携带原样返回的 requestId 和审批动作 action。需要审计拒绝原因时，由回调服务记录 rejectionReason。",
+    "points": [
+      "超时后可能再次收到相同 requestId。签名请求始终得不到有效响应时，以 AUTHORIZATION_FAILED 失败。"
+    ]
+  },
+  "/cosigners/callback-handler/approve-transactions": {
+    "lead": "交易签名与审批发送到 POST /v2/tx_sign_request。处理程序根据签名用户、交易内容和来源/目的信息决定动作。",
+    "points": [
+      "IGNORE 仅适用于审批。仍在核实请求时，按协议使用 RETRY。"
+    ]
+  },
+  "/cosigners/callback-handler/approve-configuration-changes": {
+    "lead": "配置变更通过 POST /v2/config_change_sign_request 请求审批。先识别变更对象，再校验与该类型匹配的属性。",
+    "points": [
+      "响应中的 requestId 必须对应原请求。设备、用户和外部账户的配置变更需要分别处理。"
+    ]
+  },
+  "/cosigners/callback-handler/basic-code-example": {
+    "lead": "示例展示如何接收签名 JWT、验证消息并返回编码后的回调响应。",
+    "points": [
+      "文中的测试密钥用于复现实例。部署自己的回调服务时须单独配置密钥。"
+    ]
+  },
+  "/cosigners/callback-handler/plugin-based-callback-handler": {
+    "lead": "插件式回调处理程序提供可扩展的服务骨架，业务团队可以把审批判断实现为插件。",
+    "points": [
+      "先了解已有插件的输入和返回约定，再添加自己的规则。"
+    ]
+  },
+  "/cosigners/callback-handler/validate-eth-raw-transactions": {
+    "lead": "启用相关工作区配置后，回调服务可以在签名前取得以太坊原始交易数据。",
+    "points": [
+      "校验回调 JWT、解码交易，并将链上实际参数与预期意图逐项比对后再返回审批结果。"
+    ]
+  },
+  "/cosigners/aws/aws-nitro-api-co-signer": {
+    "lead": "AWS 版签名器在 Nitro Enclave 中运行，EC2 提供宿主环境，S3 存放加密数据库，KMS 保护密钥材料。",
+    "points": [
+      "阅读证明机制与数据库加密流程，有助于划分实例、存储和 KMS 的信任边界。"
+    ]
+  },
+  "/cosigners/aws/install-api-cosigner-aws": {
+    "lead": "先准备支持 Nitro 的实例、网络出口、IAM 权限、S3 存储及 KMS 配置，再执行工作区配对。",
+    "points": [
+      "按控制台生成的部署资料完成安装，并确认新签名器已连接到正确的工作区。"
+    ]
+  },
+  "/cosigners/aws/api-cosigner-maintenance-aws-nitro": {
+    "lead": "AWS Nitro 宿主机的维护操作包括日志导出、查看运行状态、列出配对用户以及升级。",
+    "points": [
+      "涉及服务控制的命令需宿主机相应权限。停机维护前先核对签名流量的承接能力。"
+    ]
+  },
+  "/cosigners/aws/api-cosigner-versions-aws": {
+    "lead": "AWS Nitro 发布记录将每个构建的版本号、哈希和变更项目对应起来。",
+    "points": [
+      "评估升级时同时检查安全修复、性能变化与现有工作区实际使用的功能。"
+    ]
+  },
+  "/cosigners/azure/sgx-architecture-azure": {
+    "lead": "Azure 部署使用 Intel SGX 的隔离区与远程证明。主机须使用支持 SGX 的规格并加载相应驱动。",
+    "points": [
+      "架构页还列出加密数据库和安装组件，方便确认密钥分片的保护边界。"
+    ]
+  },
+  "/cosigners/azure/install-api-cosigner-azure": {
+    "lead": "Azure 安装先创建支持 SGX 的虚拟机，验证 SGX 和软件环境，再按 API 用户完成工作区配对。",
+    "points": [
+      "核对 Fireblocks 与第三方依赖的出站域名，确认已连接实例能正常启动。"
+    ]
+  },
+  "/cosigners/azure/install-api-cosigner-azure-marketplace": {
+    "lead": "Azure Marketplace 方案以版本化组件自动配置 SGX 虚拟机和联合签名器。",
+    "points": [
+      "在工作区登记并取得配对参数后，将其与资源组和实例参数一同填入 Marketplace 部署流程。"
+    ]
+  },
+  "/cosigners/azure/sgx-maintenance-azure": {
+    "lead": "Azure SGX 维护覆盖日志、SGX 可用性、已配对用户及当前镜像版本。",
+    "points": [
+      "在虚拟机上执行启停与版本检查时，记录操作时段，便于与工作区状态对照。"
+    ]
+  },
+  "/cosigners/azure/sgx-versions-azure": {
+    "lead": "Azure SGX 版本记录列出镜像版本、对应哈希及修复项目。",
+    "points": [
+      "先确定虚拟机实际运行的构建，再查看该版本之后的兼容性与安全更新。"
+    ]
+  },
+  "/cosigners/google-cloud/gcp-confidential-space-api-co-signer": {
+    "lead": "Google Cloud 版在 Confidential Space 中运行，每个联合签名器一次连接一个工作区。",
+    "points": [
+      "配对用户与回调配置由控制台或 API 管理，底层资源和持久化由 Google Cloud 提供。"
+    ]
+  },
+  "/cosigners/google-cloud/install-api-cosigner-gcp": {
+    "lead": "部署前准备 Google Cloud 项目、工作站工具及云资源权限，并放行所需域名。",
+    "points": [
+      "按工作区生成的配对资料安装签名器，核对所选项目、运行资源和最终连接状态。"
+    ]
+  },
+  "/cosigners/google-cloud/api-cosigner-maintenance-gcp-confspace": {
+    "lead": "在 Google Cloud 中可从实例日志查看签名器活动，也可核对运行版本、代理设置与配对状态。",
+    "points": [
+      "操作前确认选中的项目和实例。Confidential Space 的维护入口与普通宿主机部署不同。"
+    ]
+  },
+  "/cosigners/google-cloud/api-cosigner-versions-gcp": {
+    "lead": "Google Cloud Confidential Space 的版本记录列出发布版本、哈希及相关调整。",
+    "points": [
+      "从云端实例核对正在运行的版本，再选择与此部署类型匹配的更新说明。"
+    ]
+  },
+  "/cosigners/ibm/sgx-architecture-ibm": {
+    "lead": "IBM Cloud 的签名器依赖 Intel SGX 隔离区、平台证明和宿主机驱动，签名数据库采用加密存储。",
+    "points": [
+      "选用主机规格时核实 SGX 支持，并检查部署所需的组件。"
+    ]
+  },
+  "/cosigners/ibm/install-api-cosigner-ibm": {
+    "lead": "在 IBM Cloud 上先准备 SGX 主机、验证功能并配置网络访问，再将签名器与工作区中的 API 用户配对。",
+    "points": [
+      "完成安装后检查工作区连接状态，再配置用于交易签名的策略。"
+    ]
+  },
+  "/cosigners/ibm/sgx-maintenance-ibm": {
+    "lead": "IBM Cloud SGX 维护以宿主机状态为起点，可以核对 SGX、读取日志及查看当前镜像。",
+    "points": [
+      "操作时区分实例在线、进程运行和 API 用户完成配对三个状态。"
+    ]
+  },
+  "/cosigners/ibm/sgx-versions-ibm": {
+    "lead": "IBM Cloud 的 SGX 镜像更新按版本列出修复与构建哈希。",
+    "points": [
+      "用运行中的镜像版本定位适用记录，核对拟安装的目标构建。"
+    ]
+  },
+  "/cosigners/alibaba/sgx-architecture-alibaba": {
+    "lead": "阿里云环境中的联合签名器通过 Intel SGX 隔离区和证明机制保护签名过程。",
+    "points": [
+      "除了云实例规格，还需核对 SGX 驱动与签名器加密数据库的部署条件。"
+    ]
+  },
+  "/cosigners/alibaba/install-api-cosigner-alibaba": {
+    "lead": "在阿里云创建支持 SGX 的实例，配置允许访问的域名，并验证 SGX 后再加入 Fireblocks 工作区。",
+    "points": [
+      "按目标工作区生成的配对资料完成安装，确认控制台展示的实例与 API 用户相符。"
+    ]
+  },
+  "/cosigners/alibaba/sgx-maintenance-alibaba": {
+    "lead": "阿里云 SGX 维护可在宿主机查看日志、验证 SGX 状态并查询配对用户。",
+    "points": [
+      "准备升级时记录当前镜像版本，结束后核对版本和签名器运行状态。"
+    ]
+  },
+  "/cosigners/alibaba/sgx-versions-alibaba": {
+    "lead": "阿里云 SGX 的发布条目给出对应镜像哈希和版本变动。",
+    "points": [
+      "用实际运行版本定位起点，再核查后续更新中与工作区有关的修复或功能。"
+    ]
+  },
+  "/cosigners/on-premises/sgx-architecture-onprem": {
+    "lead": "自有机房可以在支持 Intel SGX 的裸机上部署联合签名器。硬件、驱动及远程证明共同构成运行前提。",
+    "points": [
+      "通过安装组件和加密数据库说明，明确机房宿主与 SGX 隔离区各自承担的职责。"
+    ]
+  },
+  "/cosigners/on-premises/install-api-cosigner-onprem": {
+    "lead": "本地部署需先核查服务器的 SGX 支持、驱动、注册状态与出站网络。",
+    "points": [
+      "准备完成后使用工作区提供的配对令牌和安装流程，确认联合签名器已连接。"
+    ]
+  },
+  "/cosigners/on-premises/sgx-maintenance-onprem": {
+    "lead": "本地 SGX 运维涵盖宿主日志、SGX 驱动、当前镜像以及已配对 API 用户。",
+    "points": [
+      "停止或重启前记录工作区和宿主机两侧的状态，恢复后核对签名能力。"
+    ]
+  },
+  "/cosigners/on-premises/sgx-versions-onprem": {
+    "lead": "本地 SGX 镜像的版本记录按构建列出哈希与变更内容。",
+    "points": [
+      "结合本地安装的镜像版本核对升级差异，并使用相应的维护说明完成更新。"
+    ]
+  },
+  "/docs/introduction": {
+    "lead": "从这里进入开发指南、SDK 和 REST API 参考。首页按使用场景整理钱包、交易、智能合约及合规功能。",
+    "points": [
+      "首次接入可从沙盒与 API 身份验证开始，再选择适合应用的开发工具。"
+    ]
+  },
+  "/docs/quickstart": {
+    "lead": "快速入门从文档 MCP 开始，在测试环境创建并批准 API 用户，用 SDK 或 CLI 创建金库账户。",
+    "points": [
+      "运行示例前先确认工作区、服务地址和签名私钥属于同一测试环境。"
+    ]
+  },
+  "/docs/building-with-ai": {
+    "lead": "文档 MCP 提供可检索的开发资料，CLI 用于调用平台操作。两者对应不同的接入环节。",
+    "points": [
+      "静态文档索引 llms.txt 可供工具发现内容。需要操作工作区时，另行配置适用的认证和权限。"
+    ]
+  },
+  "/docs/use-cases": {
+    "lead": "按业务目标选择接入路径，包括机构资金管理、托管、交易、跨境支付、游戏和 NFT 应用。",
+    "points": [
+      "先识别由谁持有密钥分片以及谁审批交易，再选择对应的钱包和资产操作指南。"
+    ]
+  },
+  "/docs/wallet-as-a-service": {
+    "lead": "钱包即服务把钱包创建、交易和签名能力接入应用，涉及 ECDSA、EdDSA 以及不同链支持的操作。",
+    "points": [
+      "需要 NFT 时可沿集合部署、铸造和转移流程阅读。链下授权则查看消息签名。"
+    ]
+  },
+  "/docs/self-custody-infrastructure": {
+    "lead": "自托管方案围绕机构自己的签名控制权组织钱包，可按业务选择独立账户或汇总账户结构。",
+    "points": [
+      "UTXO 选择、归集以及交易对手的合规信息，是构建充值和提现流程时需要分别处理的环节。"
+    ]
+  },
+  "/docs/tokenization": {
+    "lead": "代币化应用通过合约实现资产的发行和管理，可将部署、铸造及销毁接入既有审批流程。",
+    "points": [
+      "开始前明确合约标准、操作角色和目标网络，再选择模板或自定义合约。"
+    ]
+  },
+  "/docs/treasury-management": {
+    "lead": "资金管理涵盖热钱包与冷钱包、交易场所、法币服务商及链上协议之间的资金调度。",
+    "points": [
+      "执行划转前准备目的地址与 Gas，提交后通过状态通知跟踪资产流向。"
+    ]
+  },
+  "/docs/what-is-fireblocks": {
+    "lead": "Fireblocks 将钱包、MPC 签名、策略控制和交易网络组合为直接托管基础设施。",
+    "points": [
+      "了解各层职责后，可把资产组织方式、人员审批和密钥分片分别纳入系统设计。"
+    ]
+  },
+  "/docs/capabilities": {
+    "lead": "工作区可配置热、温、冷 MPC 钱包。它们的差异涉及密钥分片的保存位置以及审批方式。",
+    "points": [
+      "角色和管理员审批人数控制工作区权限。金库账户、资产钱包及钱包池用于组织资产。"
+    ]
+  },
+  "/docs/object-model": {
+    "lead": "工作区是业务对象的边界。金库账户包含资产钱包，已连接账户和白名单地址代表其他来源或目的地。",
+    "points": [
+      "采用独立或汇总架构前，先画出客户、金库账户、资产钱包与充值标识之间的对应关系。"
+    ]
+  },
+  "/docs/vault-wallets-vs-embedded-wallets": {
+    "lead": "金库钱包用于机构直接托管。嵌入式钱包服务面向终端用户的非托管场景。两种方案都使用 MPC。",
+    "points": [
+      "选择模型时核对密钥分片、交易授权主体和钱包派生方式。"
+    ]
+  },
+  "/docs/create-direct-custody-wallets": {
+    "lead": "在同一工作区内，金库账户下分资产钱包和充值地址。地址分配流程随链的数据模型而变。",
+    "points": [
+      "UTXO、支持标签或备注的链，以及普通账户模型，采用不同的客户充值标识方案。"
+    ]
+  },
+  "/docs/workspace-environments": {
+    "lead": "Developer Sandbox、Testnet 和 Mainnet 的用途、角色及可用能力不同。主网工作区用于实际资产。",
+    "points": [
+      "先从控制台确定工作区 ID 和类型，再选择 API 环境及可运行的示例。"
+    ]
+  },
+  "/docs/data-privacy-and-protection": {
+    "lead": "业务系统用匿名标识关联终端客户，例如随机 UUID。真实身份与标识的映射由业务方自行保存。",
+    "points": [
+      "在写入账户名称和参考字段前检查内容，避免将客户身份信息带入工作区。"
+    ]
+  },
+  "/docs/developer-center": {
+    "lead": "开发者中心可查看当前工作区的 API 活动。概览图支持按时间窗口观察请求分布。",
+    "points": [
+      "排查请求量变化时，先确认选中的工作区与观察时段，再下钻相关 API 活动。"
+    ]
+  },
+  "/reference/monitoring-transaction-status": {
+    "lead": "交易以状态与子状态描述处理进度，可通过 Webhook 监听成功、失败和其他生命周期变化。",
+    "points": [
+      "对支持的 EVM 交易，可用 transaction.alert.stuck 发现长时间停滞的交易，再判断是否需要加速。"
+    ]
+  },
+  "/docs/boost-transactions": {
+    "lead": "待处理的 EVM 交易可能因费用不足而长时间未被打包。加速前需识别原交易及它占用的 nonce。",
+    "points": [
+      "支持 Account Traffic Control 的环境可订阅 transaction.alert.stuck，按事件给出的交易 ID 检查。"
+    ]
+  },
+  "/docs/define-confirmation-policy": {
+    "lead": "确认策略按业务风险规定充值需要等待的区块确认数，直接影响入账时间。",
+    "points": [
+      "核对工作区的默认策略、自定义规则和单笔覆盖机制，再决定何时可以向客户入账。"
+    ]
+  },
+  "/docs/manage-deposits-at-scale": {
+    "lead": "规模化充值的第一步是选择客户专属地址或带标签的共享地址，并把到账事件映射回所属客户。",
+    "points": [
+      "根据账户模型分别处理 UTXO 合并、账户余额与中间金库归集。"
+    ]
+  },
+  "/docs/sweep-funds": {
+    "lead": "归集把中间金库收到的资产转入资金管理金库。触发条件、归集时机和链上 Gas 准备共同决定可执行性。",
+    "points": [
+      "可通过自动化规则触发归集，并核对规则支持的标签及目标账户范围。"
+    ]
+  },
+  "/docs/validate-balances": {
+    "lead": "充值入账前要把已完成交易、同一金库和资产的余额事件与相应高度的链上余额进行核对。",
+    "points": [
+      "余额事件是完整快照。注意同高度不同区块哈希、缺少高度和余额事件未到达的情形。"
+    ]
+  },
+  "/docs/associating-end-clients-with-transactions": {
+    "lead": "客户参考信息可以附着在金库账户、钱包或充值地址上，具体层级取决于哪些资产属于同一客户。",
+    "points": [
+      "创建对象或更新参考字段时，使用内部可追溯的匿名客户标识。"
+    ]
+  },
+  "/reference/sweep-to-omnibus-1": {
+    "lead": "一种汇总方案把中间充值账户、充值汇总账户和提现账户分开。中间账户接收资产后再发起归集。",
+    "points": [
+      "批量分配金库账户时同时考虑 Gas 补给，并在测试环境核对归集与提现的钱包边界。"
+    ]
+  },
+  "/docs/whitelist-addresses": {
+    "lead": "地址白名单可区分外部钱包、内部钱包和合约，为提现目的地增加预登记与审批步骤。",
+    "points": [
+      "登记时核对网络、实际地址及对象类型，执行交易时选择对应的目的地。"
+    ]
+  },
+  "/docs/verify-fee-effeciency": {
+    "lead": "单笔交易估费会考虑具体交易参数。网络费率接口提供网络层面的参考。两种结果的适用范围不同。",
+    "points": [
+      "EVM 的 Gas 消耗与 UTXO 的输入输出结构都会影响费用，估算时应使用拟提交的条件。"
+    ]
+  },
+  "/docs/ton-transfer-fees": {
+    "lead": "TON 的一次资产转移可能触发多笔链上交易，并由不同账户分摊费用。Jetton 转账尤其如此。",
+    "points": [
+      "结合 feeInfo 与 blockchainInfo 阅读每个钱包承担的费用，再解释 networkFee。"
+    ]
+  },
+  "/docs/manage-withdrawals-at-scale": {
+    "lead": "批量提现涉及签名服务的可用性、提现钱包选择及不同链的并发约束。",
+    "points": [
+      "使用提现钱包池前先设计分配策略、Gas 供给和签名器故障时的接管流程。"
+    ]
+  },
+  "/reference/select-utxos-for-a-transaction": {
+    "lead": "需要控制输入来源时，可按地址、标签或金额筛选未花费输出，再显式选择用于交易的 UTXO。",
+    "points": [
+      "同一金库中可区分要清空的地址及补足费用的其他输入，最终仍须满足交易金额和费用要求。"
+    ]
+  },
+  "/reference/consolidate-utxos": {
+    "lead": "将多个小额 UTXO 合并为单一输出，可以减少日后支付所需的输入数量。",
+    "points": [
+      "合并本身会产生链上费用，应结合输入数量与当前费率选择执行时机。"
+    ]
+  },
+  "/reference/utxo-post-quantum-readiness": {
+    "lead": "UTXO 链上的地址一旦用于签名支出，公钥可能公开。地址复用会增加继续将资金留在已暴露地址的情况。",
+    "points": [
+      "为新充值和找零轮换地址，并通过 UTXO 选择定位和迁移仍在相关地址上的余额。"
+    ]
+  },
+  "/reference/estimate-transaction-fee": {
+    "lead": "创建交易时可以选择费用设置，也可提前估算交易的网络费。ETH 的费用随网络需求和执行资源变化。",
+    "points": [
+      "先确认资产与目标网络采用的费率模型，再决定使用费用档位或自定义参数。"
+    ]
+  },
+  "/docs/manage-users": {
+    "lead": "工作区用户可通过控制台或 API 管理。普通用户与 API 用户都应按职责分配角色。",
+    "points": [
+      "自动化服务的角色需与实际操作匹配，区分发起、审批和签名权限。"
+    ]
+  },
+  "/docs/manage-api-keys": {
+    "lead": "Fireblocks 通过 API 密钥标识用户，通过使用私钥签名的请求验证身份。可从控制台或 API 创建 API 用户。",
+    "points": [
+      "RSA 4096 私钥与应用代码分开保存，并结合基于角色的权限、IP 白名单和密钥轮换管理访问。"
+    ]
+  },
+  "/docs/generate-a-csr-for-an-api-user": {
+    "lead": "CSR 包含公钥及申请信息，用于为 API 用户配置请求认证。可用 OpenSSL 生成 RSA 私钥和 CSR。",
+    "points": [
+      "将 CSR 提供给注册流程。私钥留在发起请求的一方，由其完成签名。"
+    ]
+  },
+  "/docs/whitelist-ips-for-api-keys": {
+    "lead": "每个 API 密钥可以限制允许发起请求的来源 IP。该设置用于约束请求的网络来源。",
+    "points": [
+      "配置前确认应用的固定出口地址及主备出口，按工作区权限完成变更。"
+    ]
+  },
+  "/docs/audit-logs-api": {
+    "lead": "审计日志 API 提供工作区事件的结构化记录，可供安全监控、SIEM 和合规系统检索。",
+    "points": [
+      "按所需时间范围设置过滤、排序和分页，并核对 API 用户读取审计日志的权限。"
+    ]
+  },
+  "/docs/stream-audit-logs-to-microsoft-sentinel": {
+    "lead": "Azure Function 可以轮询审计日志 API，把事件写入 Microsoft Sentinel，并结合审计事件 Webhook 获取通知。",
+    "points": [
+      "部署前确认 Azure 资源和 Fireblocks 身份的配置，校验两条采集路径的记录可关联。"
+    ]
+  },
+  "/docs/define-approval-quorums": {
+    "lead": "管理员审批门槛规定工作区连接或配置变更需要多少管理员同意。Owner、Admin 和 Non-Signing Admin 属于可参与的角色。",
+    "points": [
+      "任一管理员拒绝都可能终止请求。制定操作流程时须分别考虑同意门槛和拒绝行为。"
+    ]
+  },
+  "/docs/set-transaction-authorization-policy": {
+    "lead": "策略约束谁能从何处向何处发起何种操作，以及需要的审批条件。可通过控制台或 API 管理。",
+    "points": [
+      "使用 API 修改时可先编辑草稿，再发布到工作区。发布前核查规则次序和覆盖范围。"
+    ]
+  },
+  "/reference/configure-transaction-authorization-policy": {
+    "lead": "每条策略规则是一个独立的匹配与处置单元。规则对象涉及交易类型、发起者、来源、目的地和时间阈值。",
+    "points": [
+      "对草稿和现有规则使用同一套匹配语义，并核查例外条件是否改变审批要求。"
+    ]
+  },
+  "/docs/segregate-duties": {
+    "lead": "把管理配置、发起交易和签名分配给合适的角色，以减少单一身份拥有的权限组合。",
+    "points": [
+      "为自动化服务选择 API 角色时，分别核对其能否发起交易以及能否完成签名。"
+    ]
+  },
+  "/docs/perform-drs-process": {
+    "lead": "灾难恢复围绕 MPC 钱包的备份与恢复展开，用于应对签名设备损失或服务不可用。",
+    "points": [
+      "在正常运营期间完成备份准备，并记录恢复时所需材料、保管责任与执行流程。"
+    ]
+  },
+  "/transactions/create-transactions": {
+    "lead": "所有类型的交易都从创建交易接口进入，由 operation 区分操作。默认值为 TRANSFER。",
+    "points": [
+      "为同一业务请求设置稳定的标识，提交后按交易 ID 跟踪状态，并用工作区策略约束可发起的操作。"
+    ]
+  },
+  "/transactions/transfers": {
+    "lead": "转账可以在金库之间划拨，也可发往白名单地址、一次性地址、交易所账户或 Fireblocks Network 连接。",
+    "points": [
+      "按实际目的地选择对象类型。涉及多收款人和费用时核对每一笔的金额与资产。"
+    ]
+  },
+  "/transactions/contract-calls": {
+    "lead": "调用 EVM 合约时按 ABI 编码 calldata，使用 CONTRACT_CALL 提交给 Fireblocks 签名和广播。",
+    "points": [
+      "调用前核对方法、合约地址与调用账户。链上执行完成后检查交易结果。"
+    ]
+  },
+  "/transactions/solana-program-calls": {
+    "lead": "Solana 程序调用由指令、账户和交易参数组成，此功能要求热钱包。",
+    "points": [
+      "若使用持久 nonce 或只签名模式，按各自的交易构造与提交方式处理。"
+    ]
+  },
+  "/transactions/soroban-contract-calls": {
+    "lead": "Stellar Soroban 调用通过 SOROBAN_CALL 提交未签名的交易信封。使用前确认工作区已启用该能力。",
+    "points": [
+      "先核对信封结构、合约白名单与交易策略，再发起实际的方法调用。"
+    ]
+  },
+  "/transactions/typed-messages": {
+    "lead": "TYPED_MESSAGE 请求用金库密钥为链下消息签名。网络决定可使用的消息标准。",
+    "points": [
+      "EVM 可处理 EIP-191 或 EIP-712。另外查阅 TRON 和比特币各自的消息构造方式。"
+    ]
+  },
+  "/transactions/raw-signing": {
+    "lead": "使用 RAW 操作可为自行构造的消息签名，既涉及平台原生支持的资产，也可用于其他资产。",
+    "points": [
+      "rawMessageData 的构造及密钥派生参数须与目标链匹配。签名前应独立核实原始消息。"
+    ]
+  },
+  "/transactions/batched-transactions": {
+    "lead": "批量交易使用 destinations 数组将同一来源的同一种资产支付给多个收款人。",
+    "points": [
+      "EVM、Solana 与 UTXO 的批量机制和边界不同，应按链核对输入、上限与费用。"
+    ]
+  },
+  "/transactions/evm-batched-transactions": {
+    "lead": "EVM 批量交易可把同一 ERC-20 代币原子地发给多个收款方，由 EVM Gasless 中继支付 Gas。",
+    "points": [
+      "金库账户仍是发送方。执行成功时所有转移一同生效，回滚时整批转移都不会生效。"
+    ]
+  },
+  "/transactions/solana-batched-transactions": {
+    "lead": "Solana 批量交易把多个 SOL 或 SPL 代币转账合并成一笔原子交易，来源账户或指定的 Gasless 付款人承担费用。",
+    "points": [
+      "SOL 与 SPL 的单笔收款方上限不同，提交前按实际资产检查批量大小。"
+    ]
+  },
+  "/transactions/utxo-batched-transactions": {
+    "lead": "UTXO 批量交易为每个收款人创建一个独立输出，同一交易确认时这些输出一起生效。",
+    "points": [
+      "批量大小受输入、输出与链上交易大小约束。连续提交批次时还需考虑找零的可用性。"
+    ]
+  },
+  "/reference/webhooks-overview": {
+    "lead": "Webhooks v2 将充值、提现和交易状态等事件推送给业务端。接入时先确定需要哪类事件及其接收地址。",
+    "points": [
+      "把通知的处理结果与查询接口、业务流水及对账流程关联起来。"
+    ]
+  },
+  "/reference/webhooks-gettingstarted-configuringwebhooks": {
+    "lead": "可用管理员角色在控制台配置 Webhooks v2，也可使用具备相应权限的 API 用户创建和管理订阅。",
+    "points": [
+      "为端点指定事件、地址与状态，变更后验证目标端能收到并确认通知。"
+    ]
+  },
+  "/reference/webhooks-ip-allowlisting": {
+    "lead": "接收端如限制来源 IP，需要允许所在 Fireblocks 环境对应的出站地址。",
+    "points": [
+      "US、EU、EU2 和 Developer Sandbox 的地址清单分别维护。上线前按实际环境核对。"
+    ]
+  },
+  "/reference/validating-webhooks": {
+    "lead": "Fireblocks-Webhook-Signature 用于基于 JWKS 的验签，支持密钥轮换。旧式签名使用 Fireblocks-Signature。",
+    "points": [
+      "按工作区环境取得公钥集合，并以收到的原始消息执行验签，再处理事件。"
+    ]
+  },
+  "/reference/webhooks-gettingstarted-responsesretries": {
+    "lead": "接收端成功处理接收流程后返回 HTTP 200。连接和服务器错误可能触发按间隔重试。",
+    "points": [
+      "4xx 和 5xx 的重试规则有差异，处理同一通知的多次投递时应保持幂等。"
+    ]
+  },
+  "/reference/webhooks-advanced-controls": {
+    "lead": "除了校验消息签名，还可以选择双向 TLS、OAuth 2.0 或自定义请求头，以满足网关对入站请求的要求。",
+    "points": [
+      "先确认需要认证连接、验证访问令牌还是传递固定元数据，再决定组合方式。"
+    ]
+  },
+  "/reference/webhooks-mtls": {
+    "lead": "启用 mTLS 后，Fireblocks 在建立连接时出示由接收方信任的 CA 签发的客户端证书。",
+    "points": [
+      "获取并签署 CSR，登记证书配置，然后让目标 Webhook 引用该配置。"
+    ]
+  },
+  "/reference/webhooks-oauth": {
+    "lead": "OAuth 模式下 Fireblocks 先向所配置的授权服务器申请令牌，再在投递请求中携带 Bearer 凭据。",
+    "points": [
+      "创建 OAuth 配置并关联订阅，接收端按自己的令牌校验规则验证调用方。"
+    ]
+  },
+  "/reference/webhooks-custom-headers": {
+    "lead": "静态自定义请求头可复用于 Webhook 投递、OAuth 取令牌请求或两者。",
+    "points": [
+      "先建立请求头集合，再在相应订阅或认证配置中引用。修改共享集合时核对影响范围。"
+    ]
+  },
+  "/reference/webhooks-resend-troubleshooting": {
+    "lead": "漏收通知可按单条、资源 ID 或失败投递记录重发，适用于故障后的状态追赶。",
+    "points": [
+      "恢复时先修复接收端的报错，再选择重发范围，并按事件标识消除重复业务效果。"
+    ]
+  },
+  "/reference/webhooks-structures-webhookobjectstructure": {
+    "lead": "Webhook 对象描述一条订阅，包括其 ID、工作区内唯一的接收 URL、描述和监听事件等配置。",
+    "points": [
+      "读取订阅状态时区分订阅对象 ID 与单条通知的 ID。"
+    ]
+  },
+  "/reference/webhooks-structures-notificationstructure": {
+    "lead": "通知信封包含事件标识、类型及业务数据。部分事件还含有触发该通知的 resourceId。",
+    "points": [
+      "按事件类型解析数据对象，并分别保存单条事件与关联资源的标识。"
+    ]
+  },
+  "/reference/webhooks-structures-eventtypes-transaction": {
+    "lead": "交易事件包含创建、状态更新及停滞告警等类型。通知的数据结构视事件类型而定。",
+    "points": [
+      "使用交易 ID 关联生命周期更新，使用 transaction.alert.stuck 发现需要检查的待处理交易。"
+    ]
+  },
+  "/reference/webhooks-structures-eventtypes-wallet": {
+    "lead": "钱包事件覆盖金库创建、资产或余额变化，以及批量操作的开始与结束。",
+    "points": [
+      "余额更新携带余额对象。批量任务按对应的任务标识关联开始和结束通知。"
+    ]
+  },
+  "/reference/webhooks-structures-eventtypes-cefi": {
+    "lead": "CeFi 连接事件报告交易所、法币服务商或其他服务商的账户连接情况。",
+    "points": [
+      "区分 exchange_account.connected、fiat_account.connected 和 connected_account.connected，并按所属服务商解析数据。"
+    ]
+  },
+  "/reference/webhooks-structures-eventtypes-whitelist": {
+    "lead": "白名单事件针对内部、外部和合约钱包分别报告资产的添加和移除。",
+    "points": [
+      "按事件前缀确定钱包类别，再从 WalletAssetWebhook 读取受影响的资产及钱包信息。"
+    ]
+  },
+  "/reference/webhooks-structures-eventtypes-tokenization": {
+    "lead": "索引合约产生的 onchain_data.updated 可携带解码后的链上日志、链 ID、区块号与区块哈希。",
+    "points": [
+      "选择支持的网络，按链与区块定位事件，避免把不同合约的同名事件混合处理。"
+    ]
+  },
+  "/reference/webhooks-structures-eventtypes-smarttransfer": {
+    "lead": "智能划转使用票据和分项跟踪交易，Webhook 会在票据创建、交易对手变化或提交等环节通知。",
+    "points": [
+      "按事件类型解析相应的对象，并用票据标识关联各阶段。"
+    ]
+  },
+  "/reference/webhooks-structures-eventtypes-networkconnection": {
+    "lead": "Fireblocks Network 连接事件可表示建立、移除、等待对方批准或被对方拒绝。",
+    "points": [
+      "通过连接 ID 与本地及对手通道信息，将审批结果匹配到原连接请求。"
+    ]
+  },
+  "/reference/webhooks-structures-eventtypes-offexchange": {
+    "lead": "Off Exchange 通知包括 settlement.created 与 collateral.status.updated，反映结算与抵押品状态变化。",
+    "points": [
+      "使用 settlementId 和 collateralAccountId 区分结算实例与抵押账户，再跟踪关联的交易 ID。"
+    ]
+  },
+  "/reference/webhooks-structures-eventtypes-ledger": {
+    "lead": "账本事件直接转发链上账本记录，并附带相关金库账户及资产信息。",
+    "points": [
+      "例如 Canton 的发展基金优惠券事件，应按其账本载荷解码，即使它没有对应的 Fireblocks 交易。"
+    ]
+  },
+  "/reference/order-events": {
+    "lead": "订阅 order.updated 可以跟踪订单变化。订单对象还可能包含执行步骤、支付说明和回执。",
+    "points": [
+      "区分订单状态与单个执行步骤状态，按订单标识合并后续更新。"
+    ]
+  },
+  "/reference/webhooks-best-practices": {
+    "lead": "Webhook 端点应尽快确认接收，将耗时的业务处理放到异步流程中。",
+    "points": [
+      "显式处理重复和乱序事件，记录恢复进度，并在服务中断后补齐漏收的数据。"
+    ]
+  },
+  "/docs/identity-and-compliance-overview": {
+    "lead": "身份与合规功能涵盖交易对手识别、交易与地址风险筛查，以及需要随交易提供的旅行规则资料。",
+    "points": [
+      "先确认业务需要哪种检查，再按文档区分控制台启用、API 配置与第三方服务的职责。"
+    ]
+  },
+  "/docs/why-screen-through-fireblocks": {
+    "lead": "Fireblocks 将筛查纳入交易处理过程，合规策略的结果可直接影响匹配交易的后续状态。",
+    "points": [
+      "接入时应区分筛查中的交易、服务商返回的风险结论和工作区最终采取的动作。"
+    ]
+  },
+  "/docs/what-you-can-connect": {
+    "lead": "地址登记簿、AML/KYT、自有筛查和旅行规则各有适用的工作区类型及服务商要求。",
+    "points": [
+      "例如 AML/KYT 服务商通过控制台连接，而自有筛查可由 API 启用并提交判断结果。"
+    ]
+  },
+  "/docs/compliance-policies": {
+    "lead": "不同检查类型各自使用合规策略。规则在控制台配置，部分运行设置和工作区限额可用 API 读写。",
+    "points": [
+      "服务商不可用或延迟时的行为需要显式配置，并与业务所允许的风险匹配。"
+    ]
+  },
+  "/docs/transaction-screening-operations": {
+    "lead": "筛查开始后，可查询单笔交易的完整合规结果。具备相应权限时可以重筛、冻结或解冻。",
+    "points": [
+      "单笔处置与修改未来交易适用的合规策略是两项不同操作，分别记录其对象与原因。"
+    ]
+  },
+  "/docs/compliance-events-webhooks": {
+    "lead": "可订阅合规相关交易状态和旅行规则通知，从事件中识别筛查进度并获取完整结果。",
+    "points": [
+      "按服务商与订阅类型区分事件，再使用交易标识补查详细结果。"
+    ]
+  },
+  "/docs/customer-reference-id": {
+    "lead": "customerRefId 是业务自定义的客户参考标识，可与金库账户、钱包及交易关联，并传递给 AML/KYT 服务商。",
+    "points": [
+      "多个层级都填写时，应查明实际生效的值。使用可内部关联的匿名编号。"
+    ]
+  },
+  "/docs/address-registry-screening": {
+    "lead": "地址登记簿筛查根据来源或目标地址背后的交易对手身份执行规则。",
+    "points": [
+      "先创建对手方分组，在控制台配置策略，再通过接口启用对应检查。"
+    ]
+  },
+  "/docs/aml-kyt-overview": {
+    "lead": "AML/KYT 使用服务商的链上风险数据识别制裁、被盗资产等风险敞口。",
+    "points": [
+      "不同服务商支持的资产、分值和响应方式不同，应按所选服务商构建处置流程。"
+    ]
+  },
+  "/docs/chainalysis": {
+    "lead": "Chainalysis 可接入获启用的测试网或主网工作区，交易信息交由服务商筛查并返回风险结果。",
+    "points": [
+      "先确认订购和控制台连接状态，再检查资产支持情况与超时处置方式。"
+    ]
+  },
+  "/docs/elliptic": {
+    "lead": "Elliptic 的 AML/KYT 集成面向获启用服务的主网工作区，向策略提供交易风险分数。",
+    "points": [
+      "配置前确认待筛查资产受支持，并检查返回分值和异常超时将如何影响策略。"
+    ]
+  },
+  "/docs/trm-labs": {
+    "lead": "TRM Labs 的集成涉及异步筛查。结果未就绪时，策略可采用等待动作。",
+    "points": [
+      "核对工作区功能开通情况、支持的资产及超时后的默认判断，再测试异步返回路径。"
+    ]
+  },
+  "/docs/travel-rule-overview": {
+    "lead": "旅行规则要求适用的虚拟资产服务商在转账时交换发起人和受益人信息。",
+    "points": [
+      "选择提供商时核对支持网络、连接方式，以及哪些信息由 SDK 加密并附加到交易。"
+    ]
+  },
+  "/docs/notabene": {
+    "lead": "使用 Notabene 时先接入服务商并配置旅行规则策略，再验证、加密并附加转出交易的信息。",
+    "points": [
+      "同时规划入账通知与多法律实体的识别，避免将不同实体的资料串联。"
+    ]
+  },
+  "/docs/sumsub": {
+    "lead": "Sumsub 通过 API 建立旅行规则连接，业务端创建并加密消息，再将消息关联至交易。",
+    "points": [
+      "入账时需处理消息缺失或资料不完整的情况，按相应流程补充并重新关联。"
+    ]
+  },
+  "/docs/gtr": {
+    "lead": "Global Travel Rule（GTR）集成包括服务商连接、策略设置、身份资料加密和消息关联。",
+    "points": [
+      "分别验证转入与转出流程，确保待补充的消息能在业务端关联至正确交易。"
+    ]
+  },
+  "/docs/interact-with-trust": {
+    "lead": "TRUST 要求先证明对目标钱包地址的控制权。取得 TRUST 的 UUID 后，用对应金库完成地址证明签名并提交。",
+    "points": [
+      "证明派生的 UTXO 地址时要使用正确的地址与派生信息。"
+    ]
+  },
+  "/reference/bring-your-own-screening-check-developer-guide": {
+    "lead": "自有筛查可让匹配的入账或出账交易暂停，等待外部系统返回 ACCEPT 或 REJECT。",
+    "points": [
+      "启用前设置超时处理，收到筛查触发事件后按该交易提交结果。"
+    ]
+  },
+  "/docs/exchanges-travel-rule": {
+    "lead": "某些交易所入金或出金要求提供旅行规则资料。按目标场所、交易方向和对手关系构造 piiData。",
+    "points": [
+      "敏感字段按要求加密后随交易提交，按交易所专页核对实际所需字段。"
+    ]
+  },
+  "/docs/binance-travel-rule": {
+    "lead": "Binance 的 piiData 取决于司法辖区、充值或提现方向、第一方或第三方关系，以及对方钱包类型。",
+    "points": [
+      "日本姓名等特殊字段和当地规则需要分别核对，再选取最接近实际业务的示例。"
+    ]
+  },
+  "/docs/bitstamp-travel-rule": {
+    "lead": "Bitstamp 为充值和提现定义所需旅行规则字段，并根据资金归属区分第一方与第三方。",
+    "points": [
+      "对方是 VASP 时还需按 Bitstamp 的约定提供服务商标识。"
+    ]
+  },
+  "/docs/bitfinex-travel-rule": {
+    "lead": "Bitfinex 的提现流程通过 piiData 提供所需资料。充值时则由发送方 VASP 直接向 Bitfinex 发送发起人信息。",
+    "points": [
+      "准备提现前先识别交易对手 VASP，并核对其标识方式。"
+    ]
+  },
+  "/docs/okx-travel-rule": {
+    "lead": "OKX 提现所需旅行规则字段随收款钱包类型变化，在交易所托管的钱包和私人钱包适用不同要求。",
+    "points": [
+      "收款方是 VASP 时，核对能被 OKX 识别的对手方资料。"
+    ]
+  },
+  "/docs/trustco-travel-rule": {
+    "lead": "TrustCo 的出金流程需提交 piiData，第一方和第三方提现适用相同的必填字段。",
+    "points": [
+      "先按其托管服务的要求核对交易信息，再构造该笔提现的资料。"
+    ]
+  },
+  "/docs/on-off-ramps-travel-rule": {
+    "lead": "通过已连接服务商创建法币出入金订单时，用 participantsIdentification 提交发起人及受益人信息。",
+    "points": [
+      "同时核对目的地是否须预先加入白名单，以及该服务商特有的资料要求。"
+    ]
+  },
+  "/reference/address-registry": {
+    "lead": "地址登记簿用于查找某一链上地址所关联的法律实体，也提供管理工作区参与状态的能力。",
+    "points": [
+      "查询时应选择正确的网络与地址，并遵守该数据的适用范围。"
+    ]
+  },
+  "/reference/legal-entity-setup": {
+    "lead": "LEI 是用于识别法律实体的 20 位标识。登记后可将相应金库账户映射到该法律实体。",
+    "points": [
+      "一个工作区服务多个实体时，逐一核实金库与实体的归属。"
+    ]
+  },
+  "/docs/export-proof-of-ownership": {
+    "lead": "工作区可为其控制的地址生成所有权证明 PDF，用于向审计方、银行或交易对手提供证明。",
+    "points": [
+      "先确认地址可用于出具证明，再创建文件并检查归属实体。"
+    ]
+  },
+  "/reference/create-vault-account": {
+    "lead": "金库账户可持有多个资产钱包，适合在业务部门或客户之间建立资产组织边界。",
+    "points": [
+      "创建时可设置控制台可见性和自动 Gas 补给。隐藏只影响展示，资产归属仍须按账户映射判断。"
+    ]
+  },
+  "/reference/create-vault-wallet": {
+    "lead": "金库钱包属于一个金库账户并对应资产。充值地址或标识的生成方式随账户型、UTXO 型及支持 memo/tag 的链而变。",
+    "points": [
+      "为客户分配充值标识前，先确认目标资产是否支持在同一钱包下生成多个可区分的标识。"
+    ]
+  },
+  "/reference/create-omnibus-structure": {
+    "lead": "汇总架构通常区分中间充值账户、充值汇总账户及提现账户，客户权益由业务账簿对应。",
+    "points": [
+      "UTXO、普通账户型以及支持 memo/tag 的链需要不同的收款地址策略。"
+    ]
+  },
+  "/reference/ton-high-load-wallets": {
+    "lead": "TON 高负载钱包采用专门的合约实现和交易处理流程。创建时选择的钱包实现不可更改。",
+    "points": [
+      "创建后按交易生命周期核对签名、链上执行和最终通知，注意与 TON_V4 的差异。"
+    ]
+  },
+  "/docs/add-a-hedera-asset-wallet": {
+    "lead": "在 Hedera 上接收 HTS 代币前，需满足该账户与代币的链上关联要求。",
+    "points": [
+      "分别创建 HBAR 与 HTS 钱包，并按 HBAR 钱包的创建时间及关联设置核对可用流程。"
+    ]
+  },
+  "/docs/usdc-gateway": {
+    "lead": "USDC Gateway 将金库账户接入 Circle Gateway 的跨链流动性服务。",
+    "points": [
+      "流程包括激活 Gateway 钱包、存入 USDC、查询可用余额以及提现，完成后可按条件归档。"
+    ]
+  },
+  "/docs/tags": {
+    "lead": "标签可以附加到多个金库账户并用于筛选。受保护的标签还涉及审批人数与审批流程。",
+    "points": [
+      "批量分类前先确认标签是否受保护，以及谁能创建、附加或删除它。"
+    ]
+  },
+  "/docs/wallet-pools": {
+    "lead": "钱包池把多个金库账户作为一个逻辑资金来源，按成员状态选择实际参与交易的账户。",
+    "points": [
+      "创建并批准成员关系后，还需在策略中允许该池，日后按实际成员账户对账。"
+    ]
+  },
+  "/docs/issue-new-tokens": {
+    "lead": "代币化把现实资产或数字原生资产的权利表示为链上代币。发行、管理和后续操作可通过控制台或 API 完成。",
+    "points": [
+      "先选链、标准与合约模板，再决定哪些角色能执行生命周期中的各项操作。"
+    ]
+  },
+  "/docs/interact-with-smart-contracts": {
+    "lead": "调用合约可采用 Web3 Provider、本地 JSON-RPC 或 REST API。选择取决于应用已经使用的链上工具。",
+    "points": [
+      "检查 networkRecords 获取调用关联的链上记录，并对照交易回执判断实际效果。"
+    ]
+  },
+  "/docs/index-any-contract": {
+    "lead": "已链接的 EVM 合约可以启用链上索引，供 API 查询解码后的转移、余额、供应变化及角色信息。",
+    "points": [
+      "先启用对应合约的索引，再根据方法选择查询转移、事件或持有人等不同数据。"
+    ]
+  },
+  "/docs/fetching-transaction-receipt": {
+    "lead": "SDK 的 getTransactionReceipt 可读取已获链上确认的交易回执。",
+    "points": [
+      "用交易所属区块链和交易标识查询，按回执模型核对执行结果。"
+    ]
+  },
+  "/reference/upload-contract-template": {
+    "lead": "合约模板存储在工作区内。将编译产物的字节码与 ABI 一并提交到 Tokenization 模板接口。",
+    "points": [
+      "上传后核对模板内容与编译结果是否一致，再用于后续实例部署。"
+    ]
+  },
+  "/reference/issue-new-erc-20f-tokens": {
+    "lead": "发行 ERC-20F 代币需要选定合约模板、确认实现合约地址并提交代币创建请求。",
+    "points": [
+      "部署并链接资产后，可通过相应角色管理后续铸造和销毁。"
+    ]
+  },
+  "/reference/setting-up-roles-in-erc20f-tokens": {
+    "lead": "ERC-20F 通过角色限制铸造、暂停等合约操作。配置时先读取正确的角色哈希，再向目标地址授予该角色。",
+    "points": [
+      "核对授权方本身有管理权限，并按业务需要决定受权地址与角色范围。"
+    ]
+  },
+  "/reference/operational-guide-for-erc20f-token": {
+    "lead": "ERC-20F 的日常管理包括铸造、销毁以及授予或撤销角色。",
+    "points": [
+      "执行前验证金库对应地址的合约权限，再核对接收地址、代币精度与操作数量。"
+    ]
+  },
+  "/reference/issue-new-erc721ferc1155f-tokens": {
+    "lead": "通过 Collections API 可部署 ERC-721F 或 ERC-1155F 集合合约，并在代币化引擎中管理集合。",
+    "points": [
+      "选择标准后提交集合元数据，记录返回标识，以便查询并继续发行具体 NFT。"
+    ]
+  },
+  "/reference/sdk-multichain-deployment": {
+    "lead": "多链部署能在多个 EVM 网络的相同地址部署同一合约，SDK 用一个多链请求描述范围及参数。",
+    "points": [
+      "检查各链部署参数和 deployFunctionParams，提交后逐链查看部署结果。"
+    ]
+  },
+  "/reference/multi-vault-solana-signing": {
+    "lead": "Solana 多金库签名把不同金库的签名依次累积到同一笔交易的序列化数据上。",
+    "points": [
+      "构造消息时列出全部签名方，首轮使用只签名模式。各阶段保持消息、区块哈希或 durable nonce 一致。"
+    ]
+  },
+  "/docs/connect-to-the-fireblocks-network": {
+    "lead": "Fireblocks Network 为机构间发现交易对手和转移资产提供网络连接，支持地址认证、路由与轮换。",
+    "points": [
+      "确定本地与对手的连接通道后，通过网络连接发起划转。"
+    ]
+  },
+  "/docs/execute-smart-transfers": {
+    "lead": "智能划转以票据记录交易安排和状态。中介还可通过 API 为两个第三方创建票据并跟踪生命周期。",
+    "points": [
+      "发起前核对各参与方的连接关系，再按票据与分项记录每一侧的执行情况。"
+    ]
+  },
+  "/docs/connect-to-exchanges-and-fiat-providers": {
+    "lead": "支持的交易所或法币账户可通过服务商凭据接入工作区，并作为转账来源或目的地。",
+    "points": [
+      "接入前确认平台支持该场所及账户类型，并按该服务商要求准备权限。"
+    ]
+  },
+  "/docs/add-an-exchange-account": {
+    "lead": "通过 SDK 添加交易所账户后，可从控制台或 API 发起与该账户之间的资产划转。",
+    "points": [
+      "先核对交易所要求的凭据和账户信息，完成连接后检查账户状态。"
+    ]
+  },
+  "/reference/staking-overview": {
+    "lead": "质押 API 提供创建、查看及退出质押头寸的流程，支持情况取决于资产、网络和提供商。",
+    "points": [
+      "阅读对应链的质押流程图与前提条件，再选择可用的验证者服务。"
+    ]
+  },
+  "/docs/stake-assets": {
+    "lead": "质押时由所选服务商运行验证者，资金可能按网络规则锁定一段时间并产生奖励。",
+    "points": [
+      "选择提供商前核实资产支持、解锁条件和可提取状态。"
+    ]
+  },
+  "/reference/create-stake": {
+    "lead": "首先接受质押服务商条款，再创建头寸，并保存返回的头寸 ID 以便跟踪。",
+    "points": [
+      "创建响应后还需监控并签署对应请求，区分已提交和已完成质押。"
+    ]
+  },
+  "/reference/withdraw-staked-assets": {
+    "lead": "退出质押和提取资产是不同步骤，各链的解锁流程不同。",
+    "points": [
+      "例如 SOL 与 MATIC 需先创建并签署解除质押交易，再等待满足提取条件。"
+    ]
+  },
+  "/docs/trading-api-overview": {
+    "lead": "Trading API 通过订单接入兑换、出入金等业务。直接访问型服务商与需预连接账户的服务商采用不同模式。",
+    "points": [
+      "先查服务商及可用交易对，再获取报价并跟踪订单执行。"
+    ]
+  },
+  "/docs/swap-via-direct-access-providers-defi": {
+    "lead": "DeFi 直连模式可经 Uniswap 等服务商完成同链资产兑换，示例使用 Ethereum 上的 ETH 和 USDC。",
+    "points": [
+      "依次辨别服务商、交易对与报价，再创建订单并检查执行结果。"
+    ]
+  },
+  "/docs/on-ramp-off-ramp-and-bridgeswap-via-account-based-providers-cefi": {
+    "lead": "账户型 CeFi 服务商要求先建立已连接账户，可提供法币出入金及跨链兑换。",
+    "points": [
+      "查询可用交易对和参考汇率，再按实际报价与订单要求提交。"
+    ]
+  },
+  "/docs/circle-payments-network-cpn-api-guide": {
+    "lead": "Circle Payments Network（CPN）通过合约结算将 USDC 转为法币。集成要覆盖身份资料、报价、订单与结算签名。",
+    "points": [
+      "按供应商要求准备额外资料，并跟踪 RFI 补件请求和订单进度。"
+    ]
+  },
+  "/docs/gas-management": {
+    "lead": "可以让中继承担网络费，也可以让 Gas Station 提前给发送账户补充原生资产。",
+    "points": [
+      "选择时核对目标链、交易类型，以及费用最终从哪个账户支出。"
+    ]
+  },
+  "/docs/gasless-transactions": {
+    "lead": "Gas 代付让持有代币的金库在缺少原生 Gas 余额时仍可发送支持的交易。",
+    "points": [
+      "EVM 中继与 Solana fee payer 的机制不同，分别检查覆盖的网络与交易类型。"
+    ]
+  },
+  "/docs/evm-gasless": {
+    "lead": "EVM Gasless 通过中继支付支持的代币转账或合约调用的 Gas。",
+    "points": [
+      "配置控制台与策略后，按请求要求使用 useGasless，并通过 gaslessInfo 核对中继执行情况。"
+    ]
+  },
+  "/docs/solana-gasless": {
+    "lead": "Solana 支持指定另一个金库作为 fee payer，为 SPL 转账等适用操作支付手续费。",
+    "points": [
+      "提交前检查涉及的签名密钥与 useGasless，提交后用 feePayerInfo 确认承担费用的账户。"
+    ]
+  },
+  "/docs/work-with-gas-station": {
+    "lead": "Gas Station 可为参与的金库账户补充网络原生资产，使它们具备支付后续交易费用的余额。",
+    "points": [
+      "区分被补给的金库、Gas Station 资金来源以及每个网络的补给参数。"
+    ]
+  },
+  "/docs/enabling-the-gas-station-1": {
+    "lead": "在工作区启用 Gas Station 后，需要指定承担补给的资金来源，即 Gas Station tank。",
+    "points": [
+      "配置前核对所需网络和基础资产，并确认可用于补给的账户或钱包池。"
+    ]
+  },
+  "/docs/set-auto-fueling-property": {
+    "lead": "账户级的自动补充 Gas 设置决定某个金库是否参与补给。启用前须设置工作区 Gas Station 及资金来源。",
+    "points": [
+      "可通过控制台或 API 管理该属性，使用具体账户验证参与状态。"
+    ]
+  },
+  "/docs/configure-gas-station-values": {
+    "lead": "Gas Station 按网络设置最低余额触发条件、补充上限及可接受的最高 Gas 价格。",
+    "points": [
+      "为不同网络分别配置 gasThreshold 等参数，并确认它们所用的基础资产和费率单位。"
+    ]
+  },
+  "/reference/fund-the-gas-station": {
+    "lead": "作为 tank 的金库账户或钱包池必须持有对应网络的原生资产，才能继续向其他金库补给。",
+    "points": [
+      "给 tank 充值时核对网络和资产，并在补给恢复后确认目标金库余额。"
+    ]
+  },
+  "/reference/monitor-the-gas-station": {
+    "lead": "自动补给持续消耗 tank 中各网络的基础资产。监控时应分别查看每项资产的余额和补给活动。",
+    "points": [
+      "余额不足时补充相应资产，并检查是否已有金库因 Gas 不足等待处理。"
+    ]
+  },
+  "/docs/create-payouts": {
+    "lead": "Payout Service API 用于创建和执行付款指令集。该服务已于 2026 年 1 月 11 日弃用，官方计划于 2027 年 1 月 11 日关闭。",
+    "points": [
+      "维护既有流程时分别查询指令集及其执行情况，并按官方服务变更安排迁移。"
+    ]
+  },
+  "/reference/executing-payouts": {
+    "lead": "执行付款前先取得已有的付款指令集，并核对它的准备状态，再提交执行并查询结果。",
+    "points": [
+      "此流程使用已弃用的 Payout Service API，官方计划于 2027 年 1 月 11 日关闭。"
+    ]
+  },
+  "/docs/payment-flows-copy": {
+    "lead": "Payment Flows 将付款操作组织成可配置、可实例化的工作流。该 API 已于 2026 年 1 月 11 日弃用。",
+    "points": [
+      "现有集成应注意官方计划关闭日期为 2027 年 1 月 11 日，并分清配置与单次执行的标识。"
+    ]
+  },
+  "/reference/create-workflow-configuration": {
+    "lead": "工作流配置定义可供实例使用的付款流程。创建成功后需保存配置 ID 并查询状态。",
+    "points": [
+      "使用已弃用的 Payment Flows API 时，按接口状态决定能否创建执行实例。"
+    ]
+  },
+  "/reference/create-workflow-execution": {
+    "lead": "配置就绪后可创建工作流执行实例，用该实例 ID 查询本次操作与所需参数。",
+    "points": [
+      "创建执行实例和启动执行是两个独立步骤。此接口属于已弃用的 Payment Flows 服务。"
+    ]
+  },
+  "/reference/launch-workflow-execution": {
+    "lead": "当执行实例进入 READY_FOR_LAUNCH，可调用相应接口启动该次付款工作流。",
+    "points": [
+      "启动后跟踪该实例的结果。维护此功能时注意 Payment Flows API 的关闭计划。"
+    ]
+  },
+  "/docs/x402-getting-started": {
+    "lead": "x402 让调用方在收到 HTTP 402 后按报价签署一次性付款授权，服务端验证并完成结算。",
+    "points": [
+      "出售接口服务时集成支付协调器，购买受保护资源时使用支付智能体。"
+    ]
+  },
+  "/docs/x402-concepts": {
+    "lead": "x402 交互涉及资源服务端、付款客户端和协调器。报价、验证授权与链上结算属于不同阶段。",
+    "points": [
+      "理解支付方案、转移机制、EIP-712 签名及网络标识，有助于判断某个报价能否执行。"
+    ]
+  },
+  "/docs/x402-prerequisites": {
+    "lead": "运行测试网 x402 示例前，需准备 Node.js、相应工作区、权限受限的 API 用户以及金库账户。",
+    "points": [
+      "按付款人与 Gas 承担人的职责分别准备测试网 USDC 和原生 Gas 资产。"
+    ]
+  },
+  "/docs/x402-quickstart": {
+    "lead": "测试网快速入门将协调器、示例商户与测试客户端串联起来，验证从 402 响应到链上结算的完整过程。",
+    "points": [
+      "激活金库、添加 USDC、配置商品与商户密钥，并确认策略允许对应结算。"
+    ]
+  },
+  "/docs/x402-networks-assets": {
+    "lead": "Fireblocks x402 在受支持的 EVM 网络上使用 ERC-20 资产结算。网络与代币必须按协议所用的标识匹配。",
+    "points": [
+      "核对智能体签名支持、测试网默认限制、报价精度和所选网络的结算成本。"
+    ]
+  },
+  "/docs/x402-facilitator-overview": {
+    "lead": "支付协调器接收商户转来的 EIP-712 付款授权，先验证条件，再通过 Fireblocks 进行链上结算。",
+    "points": [
+      "将商户端的资源访问逻辑与协调器的验证、结算结果对应起来。"
+    ]
+  },
+  "/docs/x402-facilitator-integration": {
+    "lead": "商户端按协议发现支持能力、创建付款要求、验证签名并在合适时机请求结算。",
+    "points": [
+      "verify 和 settle 承担不同职责，返回内容前应按业务约定确认所需的支付阶段。"
+    ]
+  },
+  "/docs/x402-facilitator-operations": {
+    "lead": "x402 协调器提供管理 API 和支付处理 API。两者分别使用管理 JWT 与相应的 API 密钥。",
+    "points": [
+      "部署时划分管理员和商户凭据，核对配置目标、支付指令完整性与操作审计。"
+    ]
+  },
+  "/docs/x402-facilitator-product-catalog": {
+    "lead": "商品目录把收费的 HTTP 接口描述为智能体可发现的产品，包含价格、接受的资产和资源描述。",
+    "points": [
+      "声明并检查产品后，可选择发布到发现目录。多个商户目录的归属与计价需保持清晰。"
+    ]
+  },
+  "/docs/x402-agent": {
+    "lead": "x402 Agent 是可通过 CLI 或 MCP 调用的 TypeScript 客户端，用 Fireblocks 金库为受 HTTP 402 保护的资源付款。",
+    "points": [
+      "先检查支付要求与授权范围，再签名并按协议重试资源请求。"
+    ]
+  },
+  "/docs/x402-agent-spending-controls": {
+    "lead": "智能体实际支出的来源是其所使用的金库。可通过独立金库、预算和工作区策略限制不同智能体的支出。",
+    "points": [
+      "按智能体标识关联签名与结算记录，同时核对账户余额和具约束力的策略。"
+    ]
+  },
+  "/docs/x402-protocol-reference": {
+    "lead": "x402 v2 协议参考说明 402 响应体、支付请求头、签名载荷，以及协调器验证与结算接口的字段。",
+    "points": [
+      "排查双方不兼容时逐项核对协议版本、网络、金额、支付机制和返回错误码。"
+    ]
+  },
+  "/docs/x402-ecosystem": {
+    "lead": "Fireblocks 的协调器与智能体实现开放的 x402 协议，可与遵循相同协议的工具交互。",
+    "points": [
+      "对接外部服务时确认双方支持的机制和版本，并了解 Bazaar 目录与 MCP 工具各自的发现方式。"
+    ]
+  },
+  "/docs/x402-troubleshooting": {
+    "lead": "x402 常见问题按卖方协调器与买方智能体区分，包括费用、网络支持、托管模型和支付机制。",
+    "points": [
+      "先定位故障发生在报价、签名、验证、结算还是资源返回，再按对应错误码检查。"
+    ]
+  },
+  "/docs/dynamic-embedded-wallets": {
+    "lead": "Fireblocks 旗下 Dynamic 提供面向网页、iOS 和 Android 的非托管嵌入式钱包，使用 MPC 保护签名。",
+    "points": [
+      "新集成可从 Dynamic 文档开始。已有 Fireblocks 嵌入式钱包的使用者应查阅对应的既有产品入口。"
+    ]
+  },
+  "/docs/raw-signing": {
+    "lead": "原始数据签名可对应用提供的消息签名，平台难以代用户识别其完整业务含义。该能力默认关闭，需单独开通。",
+    "points": [
+      "可采用类型化消息时优先使用可验证的消息格式，确需 RAW 时在审批端检查待签数据。"
+    ]
+  },
+  "/docs/typed-message-signing-1": {
+    "lead": "类型化消息签名对按约定格式组织的数据进行链下签署，可用于授权或地址控制权证明。",
+    "points": [
+      "各链支持的标准不同，先核对消息类型、钱包、签名入口和可验证字段。"
+    ]
+  },
+  "/reference/sign-typed-messages-for-ethereum-and-evm-networks": {
+    "lead": "在 EVM 上，EIP-191 定义带版本的消息签名格式，EIP-712 定义结构化数据和域的签名方式。",
+    "points": [
+      "签名后按所选标准组装并验证签名，确保验证者与签名方使用相同的域和字段。"
+    ]
+  },
+  "/reference/signing-typed-messages-in-tron": {
+    "lead": "TRON 的 TIP-191 用约定格式区分待签消息和链上交易。",
+    "points": [
+      "构造消息并取得签名后，按 TRON 所需格式整理签名，再使用相同消息验证地址。"
+    ]
+  },
+  "/reference/signing-typed-messages-in-bitcoin": {
+    "lead": "比特币个人消息签名可用于证明签名方控制某地址，无需为该证明发起链上转账。",
+    "points": [
+      "确认签名的消息和地址类型，按比特币消息签名约定组装返回的签名。"
+    ]
+  },
+  "/reference/code-examples-2": {
+    "lead": "示例展示以 RAW 请求对比特币消息签名，并说明如何从返回值取得最终签名。",
+    "points": [
+      "普通比特币个人消息也可走类型化消息签名流程，优先核对是否已有对应的标准操作。"
+    ]
+  },
+  "/reference/caching-signatures": {
+    "lead": "一些 DeFi 应用期望连续提交相同消息时获得相同签名。签名缓存依据内容及来源复用最近签名。",
+    "points": [
+      "来源包括工作区、金库与资产或派生路径。启用前考虑命中时可能跳过重复审批与签名的行为。"
+    ]
+  },
+  "/docs/network-link-integration-guide-for-provider-connectivity": {
+    "lead": "Network Link 面向服务商接入，根据业务能力提供余额查询、资产转移或报价等接口。",
+    "points": [
+      "先实现所需的最小能力，再按链上、内部、对手方或法币转移的具体类型扩展。"
+    ]
+  },
+  "/docs/web3-wallet-link": {
+    "lead": "Wallet Link 让用户把其 Fireblocks 钱包地址连接到 Web3 应用，用于 NFT、奖励等交互。",
+    "points": [
+      "在应用中区分钱包地址连接和后续交易或消息签名的授权。"
+    ]
+  },
+  "/docs/off-exchange": {
+    "lead": "Off Exchange 让机构将交易所交易与抵押品托管及结算流程结合起来。",
+    "points": [
+      "对接时分开发测试与生产测试阶段核对抵押账户、交易所连接和结算状态。"
+    ]
+  },
+  "/docs/integrate-fireblocks-with-third-party-service-providers": {
+    "lead": "第三方会计、组合分析或交易服务可通过专用 API 身份接入工作区。",
+    "points": [
+      "按所需操作限制角色与来源 IP，先同步已有数据，再通过 Webhook 跟踪变更。"
+    ]
+  },
+  "/docs/list-supported-assets-1": {
+    "lead": "资产可分为全局支持和工作区本地支持两类，实际可用资产应通过当前工作区的资产接口查询。",
+    "points": [
+      "使用平台返回的资产 ID 并核对网络，再关联产品内部的资产标识。"
+    ]
+  },
+  "/reference/add-your-tokens": {
+    "lead": "在支持自助注册的链上，可以通过注册资产接口向工作区添加代币。",
+    "points": [
+      "提交前核对所在区块链、合约或代币标识以及相应链要求的参数。"
+    ]
+  },
+  "/reference/deploy-an-nft-collection": {
+    "lead": "NFT 集合可使用 ERC-721 合约并通过 Fireblocks 的 Hardhat 集成部署。",
+    "points": [
+      "准备合约、编译配置及目标金库后，保存部署网络与返回的集合合约地址。"
+    ]
+  },
+  "/reference/mint-an-nft": {
+    "lead": "铸造 NFT 前先准备图像等元数据资源，并按集合合约的方法调用铸造。",
+    "points": [
+      "确认资源链接、集合合约与接收地址，链上完成后可在工作区或相应市场检查结果。"
+    ]
+  },
+  "/reference/retrieve-nfts": {
+    "lead": "Fireblocks 提供查询和刷新金库中 NFT 数据的接口，应用可展示工作区已有的元数据与媒体信息。",
+    "points": [
+      "跟踪查询的金库与网络，对需要更新的条目使用刷新能力。"
+    ]
+  },
+  "/reference/transfer-nfts": {
+    "lead": "通过控制台或交易 API 可在金库之间转移 NFT，也可将其发送至其他受支持目的地。",
+    "points": [
+      "执行前确认 NFT 的合约、代币标识与数量，以及目的账户所在网络。"
+    ]
+  },
+  "/docs/canton": {
+    "lead": "Canton 的接入、分配与转移等活动通过普通 Fireblocks 交易对象呈现，Canton 特有数据位于扩展字段。",
+    "points": [
+      "可沿现有交易读取与 Webhook 流程进行跟踪，写操作则使用对应的调用或要约答复。"
+    ]
+  },
+  "/docs/read-canton-transactions": {
+    "lead": "查询 Canton 活动时使用通用交易接口，再根据 cantonDetails 判别调用、要约响应或结算数据。",
+    "points": [
+      "根据 availableResponses 确定某个要约是否仍可答复，并处理已分配等生命周期状态。"
+    ]
+  },
+  "/docs/canton-transaction-webhooks": {
+    "lead": "Canton 的入站要约也以交易状态更新通知传递，业务端可能从未创建过对应交易。",
+    "points": [
+      "处理通知时检查可用响应、子状态和交易标识，幂等地触发应答或后续对账。"
+    ]
+  },
+  "/docs/write-canton-transactions": {
+    "lead": "Canton 写接口支持发起调用及答复要约，使用前需为工作区启用相关能力。",
+    "points": [
+      "接口响应提供出站交易标识，最终链上结果通过通知跟踪。重试应沿用同一业务意图。"
+    ]
+  },
+  "/docs/using-canton-calls-example": {
+    "lead": "示例用金库认领 Canton Development Fund 优惠券，通过通用 Canton 调用执行 AmuletRules_Transfer。",
+    "points": [
+      "先读取优惠券并确定网络与注册表，再取得关联的合约并组装申领载荷。"
+    ]
+  },
+  "/docs/tempo": {
+    "lead": "Tempo 的 API 测试版支持手续费代币选择、代付、并行 nonce、备注和虚拟地址。",
+    "points": [
+      "确认工作区已开通该网络，并按支持范围使用 API 构造和跟踪交易。"
+    ]
+  },
+  "/docs/tempo-fee-token-selection": {
+    "lead": "Tempo 可用 feeCurrency 选择符合条件的美元稳定币支付网络费。未指定时由网络按相关规则选择。",
+    "points": [
+      "检查候选代币是否符合手续费资产资格，并核对交易记录中的实际费用币种。"
+    ]
+  },
+  "/docs/tempo-fee-sponsorship": {
+    "lead": "Tempo 的原生代付允许工作区内一个金库账户为另一个账户发出的转账承担网络费。",
+    "points": [
+      "先设置付款账户及相关授权，再检查费用资产和余额能否覆盖该笔转账。"
+    ]
+  },
+  "/docs/tempo-parallel-nonces": {
+    "lead": "Tempo 可用 nonce 通道或具有时效限制的交易并行发起多笔转账。",
+    "points": [
+      "按并发与过期需求选择策略，并留意不同方式对交易费用的影响。"
+    ]
+  },
+  "/docs/tempo-memos": {
+    "lead": "Tempo 的 TIP-20 转账可携带 32 字节链上备注，例如用于收款方关联发票编号。",
+    "points": [
+      "按字段规定编码并控制长度，注意链上备注对外可见。"
+    ]
+  },
+  "/docs/tempo-virtual-addresses": {
+    "lead": "TIP-1022 虚拟地址可为客户分配独立充值地址，将 TIP-20 存款转入同一主金库。",
+    "points": [
+      "先登记主钱包，再在系统内维护虚拟地址到客户的归属关系，无需再对这些存款逐一归集。"
+    ]
+  },
+  "/reference/keylink-key-algorithms": {
+    "lead": "Key Link 注册的外部密钥分为验证密钥与签名密钥，两者允许的算法和公钥格式不同。",
+    "points": [
+      "按用途选择算法，核对编码、有效期与认证关系后再提交公钥。"
+    ]
+  },
+  "/reference/keylink-transaction-metadata": {
+    "lead": "Fireblocks Agent 将 KEY_LINK_TX_SIGN_REQUEST 发给客户实现的 /messagesToSign 端点，metadata 携带交易上下文。",
+    "points": [
+      "签名前先核实元数据和签名请求的完整性，并按 RAW 或类型化消息的实际载荷解析。"
+    ]
+  },
+  "/reference/keylink-key-status": {
+    "lead": "Key Link 的控制台状态由多个 API 字段推导，签名密钥与验证密钥适用的状态规则不同。",
+    "points": [
+      "判断验证密钥能否认证签名密钥时，需结合其有效期与撤销等状态。"
+    ]
+  }
+}

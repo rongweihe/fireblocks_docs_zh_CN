@@ -1,0 +1,97 @@
+
+<h3 id="hot-warm-and-cold-mpc-cmp-wallets">热、暖和冷的MPC-CMP 钱包</h3>
+<p>Fireblocks 钱包可以是热的、温暖的或冷的。 区别于这些类型的钱包是第三种MPC 密钥分片所在地，以及交易批准的方式。</p>
+<ul>
+<li>第三个<strong>热的钱包</strong>,MPC,密钥分片由API名用户持有，API 联合签名器人使用，交易份批准可以自动化。</li>
+<li>用一个 <strong>温暖的钱包</strong>第三个 MPC 密钥分片是在你的互联网上连接的移动设备上，Fireblocks 个移动应用程序也得到了批准。</li>
+<li>使用<strong>冷钱包</strong>,第三个MPC 密钥分片被扣留在你的空控(离线)移动设备上。交易的批准需要双向的QR代码扫描。</li>
+</ul>
+<aside class="callout">
+<strong>提示</strong>
+<p><strong>工作区兼容性:</strong> A Fireblocks 工作区B 可以是热热的，也可以是冷的钱包，但不能两者兼有。</p>
+</aside>
+<h3 id="workspaces">工作区</h3>
+<p><strong>Fireblocks 工作区</strong>是Fireblocks平台的一个独特特征，它具有广泛的功能，可以管理各种账户、数字资产、交易等。</p>
+<p>每个工作区都是独特的BIP32-HD 钱包结构，具有独特的安全和交易策略。</p>
+<p><a href="https://developers.fireblocks.com/docs/workspace-environments.md">更多了解不同类型的 Fireblocks 工作区环境。</a></p>
+<h3 id="role-based-access-control">基于角色的出入控制</h3>
+<p>Fireblocks具有广泛的以角色为基础的准入控制能力，可以发挥各种用户作用。</p>
+<ul>
+<li>他们可以进入的部分平台</li>
+<li>他们可以采取的行动类型</li>
+<li>他们持有并可以用来签署交易的MPC 密钥分片</li>
+</ul>
+<p>这些角色可以包括像工作区的“所有者”这样的行政级用户和只读的“查看者 ”。 可以指定一个 API 用户来担任任何用户角色( 除了“所有者 ”)。</p>
+<p><a href="https://developers.fireblocks.com/docs/manage-users.md">更多地了解每个角色的接触和能力。</a></p>
+<h3 id="admin-quorum">行政法定人数</h3>
+<p><strong>行政法定人数</strong>是批准敏感工作区更改所需的工作区管理者的最低数量，例如增加或删除用户、添加白名单内的地址或核准网络连接。 这是通过管理法定人数阈值设定的。</p>
+<p>如果行政官员试图采取恶意行动，例如试图通过个人钱包盗窃资金，那么行政官员法定人数要求的多重批准可以防止并减轻损失。 对于其账户受损的行政官员来说，这同样可行。</p>
+<p><a href="https://support.fireblocks.io/hc/en-us/articles/29110816772380-Admin-quorum">学习如何调整您的工作区管理量阈值。</a></p>
+<h3 id="accounts">账户</h3>
+<p><strong>账户</strong>汇编Fireblocks支持的所有类型的账户，包括:金库账户、交易所账户和fifat账户。</p>
+<ul>
+<li><strong>金库账户</strong>是独一无二的链上钱包，由我们的MPC-CMP结构保证您的私钥，使您能够安全地存储和转账你的数字资产。</li>
+<li>A <strong>交易所账户</strong>允许你利用你的API 凭证来保证转账资产在交易所和其他Fireblocks个账户之间</li>
+<li>一个 <strong>Fiat 账户</strong> 能够让您在您的 Fireblocks 工作区或网络连接中的任何其它账户中，使用转账命令支持该特定的 FAAT 提供商。</li>
+</ul>
+<h3 id="vaults">金库</h3>
+<p>Fireblocks 金库是钱包和地址管理的MPC-CMP安全解决方案。 金库允许您创建和管理包含资产钱包的金库账户多个解决方案。</p>
+<p>视资产类型而定，您可能或可能无法在单一的金库账户内拥有多个充值地址或账户。</p>
+<p><a href="https://developers.fireblocks.com/docs/create-direct-custody-wallets.md">学习如何使用 Fireblocks API 创建金库和钱包。</a></p>
+<h3 id="wallet-pools">钱包池</h3>
+<p><em>钱包池个</em> 组在一个逻辑源下。 从池中发送金库账户和 Fireblocks 为每个交易选择一个成员，更喜欢没有挤压的成员，从而将单个热金库账户作为排量限制。</p>
+<p><a href="https://developers.fireblocks.com/docs/wallet-pools.md">学会如何设置和发送从钱包池。</a></p>
+<h3 id="assets">资产</h3>
+<p>资产钱包用于管理不同类型资产的内部充值地址。 每个资产钱包都含有至少一种充值地址的资产类型。 Fireblocks 支持 1,200多个资产，而我们的资产支持也在不断增加。</p>
+<p><a href="https://developers.fireblocks.com/docs/list-supported-assets-1.md">学习如何使用 Fireblocks API 返回支持的资产列表。</a></p>
+<h3 id="policies">策略个</h3>
+<p>策略是一套规则，规定了Fireblocks 工作区中交易的界限和界限。</p>
+<p>策略，你控制谁可以转移资金，在交易或某个时期内可以转移多少资金，以及授权使用交易。</p>
+<p>策略条规则可适用于交易内几乎所有参数，包括部署、升级和进行中作业等智能合约项特定交易项参数。</p>
+<p><a href="https://developers.fireblocks.com/docs/set-transaction-authorization-policy.md">学习如何为你的策略制定规则。</a></p>
+<h3 id="tags">标签</h3>
+<p>标签是您附于金库账户的标签。 <em>标准标记</em> 分类和过滤您的金库账户。 策略条规则中也可以引用 <em>受保护标签</em> 条，任何更改都需获得法定人数批准。</p>
+<p><a href="https://developers.fireblocks.com/docs/tags.md">学习如何使用 Fireblocks API 标记创建、附加和过滤。</a></p>
+<h3 id="transactions-api">交易 API 自动处理器</h3>
+<p>所有交易都通过<a href="https://developers.fireblocks.com/api-reference/transactions/create-a-new-transaction.md">创建交易</a> API 调用处理。控制台用户和 API 用户都只能在各自角色和工作空间策略允许的范围内发起交易。</p>
+<p>当通过此端点发布交易时，<code>OPERATION</code> 参数指定交易操作类型，包括普通转账、代币铸造或销毁、合约调用、类型化消息签名及原始消息签名。</p>
+<p><a href="https://developers.fireblocks.com/transactions/create-transactions.md">学习如何使用 Fireblocks API 构建交易。</a></p>
+<h3 id="whitelisted-addresses">白名单内的地址</h3>
+<p><strong>白名单内的地址</strong>是充值地址在你FireblocksUB 金库之外存在的充值地址你可以从你的工作区里找到交易通过列出任何支持区块链的地址</p>
+<p>白名单内的地址(也称为“钱包”)可归类为:</p>
+<ul>
+<li><strong>内部钱包</strong> - 你组织内部有充值地址</li>
+<li><strong>外部钱包</strong> - 在你们组织之外存在的充值地址</li>
+<li><strong>合约钱包</strong> - 充值地址智能合约的充值地址。</li>
+</ul>
+<p><a href="https://developers.fireblocks.com/docs/whitelist-addresses.md">学习白名单的新地址交易和充值。</a></p>
+<h3 id="fireblocks-network">Fireblocks Network</h3>
+<p>Fireblocks 网络是一个结算流程，您可以快速与您的网络对应方转账，而不必手动白名单的地址。</p>
+<p>使用 Fireblocks 网络简化结算程序，自动认证您的网络对应方的地址，同时自动旋转支持资产的安全地址。 它还将交易映射给对应方，以便准确报告。</p>
+<p><a href="https://developers.fireblocks.com/docs/connect-to-the-fireblocks-network.md">学习如何使用 Fireblocks API 创建和管理网络连接。</a></p>
+<h3 id="fireblocks-key-link">Fireblocks 密钥链接</h3>
+<p><strong>Fireblocks 密钥链接</strong>使您能够将您的组织的关键管理基础设施(如在地基或云基HSM)直接与Fireblocks平台整合。您可以访问 Fireblocks ' 钱包管理、治理引擎、转账网络和合规能力，同时保持对您在热、热、气冷环境中的关键存储的全面控制。</p>
+<p><a href="https://support.fireblocks.io/hc/en-us/articles/14228517105052-Fireblocks-Key-Link-Overview">更多了解 Fireblocks 密钥链接。</a></p>
+<h3 id="tokenization">代币化</h3>
+<p>部署、管理、薄荷和燃烧自定义的资产链上。 对能够执行敏感行动的人实施治理和规则，如铸造新的代币。</p>
+<p><a href="https://developers.fireblocks.com/docs/issue-new-tokens.md">学习如何使用 Fireblocks API 来部署、管理、薄荷和燃烧资产符号。</a></p>
+<h3 id="web3-defi-access">Web3/ DeFi 访问</h3>
+<p>Fireblocks使您能够安全地连接到 Web3 和 DeFi 生态系统，并进行无缝运作。</p>
+<ul>
+<li>使用我们的 WalletConnect 整合或浏览器扩展连接到 Web3 dApps。</li>
+<li>利用我们的智能合约API,直接与智能合约进行方案互动。</li>
+</ul>
+<p><a href="https://support.fireblocks.io/hc/en-us/articles/5403817784732-Connecting-to-Web3-using-WalletConnect">学习如何使用 WalletConnect 集成连接到 Web3 dApps。</a></p>
+<h3 id="securely-develop-and-operate-smart-contracts">安全开发和运行智能合约</h3>
+<p>安全地开发、部署和操作链上智能合约使用Fireblocks的行业领先安全层。</p>
+<p>提供基于颗粒的作用出入控制，以便管理哪些开发商可以部署智能合约、进行升级或调用敏感的智能合约作业，例如暂停或更新合同数据。</p>
+<p><a href="https://developers.fireblocks.com/docs/interact-with-smart-contracts.md">学习如何使用Fireblocks API部署和操作智能合约。</a></p>
+<h3 id="fireblocks-gas-station">Fireblocks Gas Station</h3>
+<p><em>Fireblocks Gas Station</em>项服务自动补充Gas项服务，对EVM个基于网络的代币交易项费用，如Ethereum、BNB项链和其他费用，以及TRON项服务，从Gas Station个坦克、金库账户或钱包池个拥有资产个基地的工作区个坦克中为金库账户项费用提供燃料，从而消除了监测，并人工向每金库账户个网络转移资金，以支付未来的交易项费用。</p>
+<p><a href="https://developers.fireblocks.com/docs/work-with-gas-station.md">学会如何使用FireblocksAPIP建立你的Gas Station。</a></p>
+<h3 id="gasless-transactions">免 Gas 交易个</h3>
+<p><em>免 Gas 交易个</em>中继器金库账户支付网络费，因此金库账户可以发送代币，而不持有原生资产。 EVM 免 Gas(通用免 Gas)在EVM链上使用EIP-7702,Solana 免 Gas使用手续费支付方，SPL 代币。</p>
+<p><a href="https://developers.fireblocks.com/docs/gasless-transactions.md">学习如何免 Gas 交易工作。</a></p>
+<h3 id="transaction-screening-amlkyt">交易检查(AML/KYT)</h3>
+<p><em>交易筛选</em>使你能够自动实时监测你的密码交易，以确保遵守反洗钱/打击资助恐怖主义行为条例(AML/CFT),防止与受制裁实体的互动，并查明客户行为。</p>
+<p><a href="https://developers.fireblocks.com/docs/define-aml-policies.md">更多了解我们的AML个筛查引擎以及我们Chainalysis个和Elliptic个整合系统的KYT个能力。</a></p>

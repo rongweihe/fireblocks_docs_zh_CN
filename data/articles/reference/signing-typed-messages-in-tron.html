@@ -1,0 +1,217 @@
+
+<p><a href="https://github.com/tronprotocol/tips/blob/master/tip-191.md">TIP-191</a>, 类似于 Ethereum 中的 EIP-191, 定义了 Tron 网络中签名信件的标准。 协议的设计允许用户以可以安全验证的方式签名普通信件。 这包括具体说明信件的格式和签名方式，以确保它们与交易和其他类型的数据区别开来。</p>
+<p>TIP-191标准不涉及像 JSON 或 EIP-712 中的详细数据输入等复杂结构。 相反，它侧重于安全签名简单易懂的文本信息。 以下是它的一般运作方式:</p>
+<ul>
+<li><strong>信件格式:</strong> 要签名的信件通常用特定的前缀来制作，以将其与交易数据区分开来。 此前缀对于防止某些类型的袭击( 签名的数据会被滥用) 至关重要。</li>
+<li><strong>信件的前缀:</strong>与EIP-191类似，在TIP-191下签署电文的常见做法是增加一个前缀来澄清电文是签名电文，而不是交易中的一部分。 Ethereum中经常使用的前缀(在Tron中可能采用类似办法)是<code>"\x19Tron Signed Message:\n"</code>,其中<code>\x19</code>是区分数据的控制字符。</li>
+<li><strong>散列</strong>:一旦将信件与前缀混为一谈，即使用加密散列函数(通常是<code>SHA-256</code>)进行散列。该散列确保将信件转换成固定长度的独特数据集。</li>
+<li><strong>签名:</strong> 所产生的大麻用签名者 Tron 钱包中的私钥签字。Tron也用ECDSA来表示数字签名，类似于Bitcoin和Ethereum。</li>
+</ul>
+<hr/>
+<h2 id="tron-typed-message-signing-in-fireblocks">在 Fireblocks 中输入 Tron 键入的信件签名:</h2>
+<p>下面您可以找到 TIP191 的 TypeScript SDK 示例。 这与 Ethereum 和 Bitcoin 非常相似，而主要区别是 <code>assetId</code> 和 <code>type</code> 信件:</p>
+<pre><code class="language-javascript">import {
+  BasePath,
+  Fireblocks,
+  FireblocksResponse,
+  TransactionOperation,
+  TransactionResponse,
+  TransactionStateEnum,
+  TransferPeerPathType,
+} from "@fireblocks/ts-sdk";
+import { readFileSync } from "fs";
+
+require("dotenv").config();
+
+const FIREBLOCKS_API_KEY = process.env.FIREBLOCKS_API_KEY;
+const FIREBLOCKS_SECRET_KEY_PATH = process.env.FIREBLOCKS_SECRET_KEY_PATH;
+const FIREBLOCKS_SECRET_KEY = readFileSync(FIREBLOCKS_SECRET_KEY_PATH, "utf-8");
+
+const fireblocks = new Fireblocks({
+  apiKey: FIREBLOCKS_API_KEY,
+  secretKey: FIREBLOCKS_SECRET_KEY,
+  basePath: BasePath.US,
+});
+
+let txInfo:any;
+
+const transactionPayload = {
+  operation: TransactionOperation.TypedMessage,
+  assetId: "TRX",
+  source: {
+    type: TransferPeerPathType.VaultAccount,
+    id: "0", // The vault account ID represnting the address used to sign
+  },
+  note: `Test TIP-191 Message`,
+  extraParameters: {
+    rawMessageData: {
+      messages: [
+        {
+          content: Buffer.from("Hello, Tron!").toString("hex"),
+          type: "TIP191",
+        },
+      ],
+    },
+  },
+};
+
+const getTxStatus = async (txId: string): Promise&lt;TransactionResponse&gt; =&gt; {
+  try {
+    let response: FireblocksResponse&lt;TransactionResponse&gt; =
+      await fireblocks.transactions.getTransaction({ txId });
+    let tx: TransactionResponse = response.data;
+    let messageToConsole: string = `Transaction ${tx.id} is currently at status - ${tx.status}`;
+
+    console.log(messageToConsole);
+    while (tx.status !== TransactionStateEnum.Completed) {
+      await new Promise((resolve) =&gt; setTimeout(resolve, 3000));
+
+      response = await fireblocks.transactions.getTransaction({ txId });
+      tx = response.data;
+
+      switch (tx.status) {
+        case TransactionStateEnum.Blocked:
+        case TransactionStateEnum.Cancelled:
+        case TransactionStateEnum.Failed:
+        case TransactionStateEnum.Rejected:
+          throw new Error(
+            `Signing request failed/blocked/cancelled: Transaction: ${tx.id} status is ${tx.status}`,
+          );
+        default:
+          console.log(messageToConsole);
+          break;
+      }
+    }
+    while (tx.status !== TransactionStateEnum.Completed);
+
+    return tx;
+  } catch (error) {
+    throw error;
+  }
+};
+
+const signArbitraryMessage = async (): Promise&lt;
+  TransactionResponse | undefined
+&gt; =&gt; {
+  try {
+    const transactionResponse = await fireblocks.transactions.createTransaction(
+      {
+        transactionRequest: transactionPayload,
+      },
+    );
+    const txId = transactionResponse.data.id;
+    if (!txId) {
+      throw new Error("Transaction ID is undefined.");
+    }
+    txInfo = await getTxStatus(txId);
+
+    console.log(txInfo)
+    return transactionResponse.data;
+
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+signArbitraryMessage();
+</code></pre>
+<pre><code class="language-json">{
+  "id": "cfe8c2b5-4095-413d-b41a-17d06749f317",
+  "assetId": "TRX",
+  "source": {
+    "id": "your_vault_account_id",
+    "type": "VAULT_ACCOUNT",
+    "name": "Your_Vault_Name",
+    "subType": ""
+  },
+  "destination": {
+    "id": null,
+    "type": "UNKNOWN",
+    "name": "N/A",
+    "subType": ""
+  },
+  "requestedAmount": null,
+  "amount": null,
+  "netAmount": -1,
+  "amountUSD": null,
+  "fee": -1,
+  "networkFee": -1,
+  "createdAt": 1712857479116,
+  "lastUpdated": 1712857494054,
+  "status": "COMPLETED",
+  "txHash": "",
+  "subStatus": "",
+  "sourceAddress": "",
+  "destinationAddress": "",
+  "destinationAddressDescription": "",
+  "destinationTag": "",
+  "signedBy": [],
+  "createdBy": "69a744b2-65dd-4bc0-95b4-7e049f448f72",
+  "rejectedBy": "",
+  "addressType": "",
+  "note": "Test TIP-191 Message",
+  "exchangeTxId": "",
+  "feeCurrency": "TRX",
+  "operation": "TYPED_MESSAGE",
+  "amountInfo": {},
+  "feeInfo": {},
+  "signedMessages": [
+    {
+      "derivationPath": [
+        44,
+        195,
+        0,
+        0,
+        0
+      ],
+      "algorithm": "MPC_ECDSA_SECP256K1",
+      "publicKey": "03f01fd4069816ae8ebc0804736418397f94aaaf723a5bd7d20e8bc5f6a5b65c83",
+      "signature": {
+        "r": "5eaa33459387d23fe807444ad354e41ef95d240a0437a0a5b3b27a8d067276b5",
+        "s": "5c4acdce460030de8eb90d22fb80de2512444d3927a08023856c3f356c6a0b81",
+        "v": 1,
+        "fullSig":"5eaa33459387d23fe807444ad354e41ef95d240a0437a0a5b3b27a8d067276b55c4acdce460030de8eb90d22fb80de2512444d3927a08023856c3f356c6a0b81"
+      },
+      "content": "35b82ee9a41533dada0749e62b3ee561b55e3f4a1555dba5703aa322911d2618"
+    }
+  ],
+  "extraParameters": {
+    "rawMessageData": {
+      "messages": [
+        {
+          "type": "TIP191",
+          "index": 0,
+          "content": "48656c6c6f2c2054726f6e21"
+        }
+      ]
+    }
+  }
+</code></pre>
+<hr/>
+<h2 id="structuring-the-signature">构建签名:</h2>
+<p>最终的签名只是签名中含有的<code>r</code>、<code>s</code>和<code>v</code>值，以<code>0x</code>为前缀，而返回的<code>v</code>( Integer)是<code>0</code>/<code>1</code>(1个字节以xx so <code>00</code> / <code>01</code>)或与<a href="https://developers.fireblocks.com/reference/sign-typed-messages-for-ethereum-and-evm-networks.md#structuring-the-signature">EVM 签名结构</a>相同:</p>
+<pre><code class="language-javascript">const signature = txInfo.signedMessages[0].signature;
+const v = 27 + signature.v;
+
+const finalSignature =  "0x" + signature.r + signature.s + v.toString(16);
+</code></pre>
+<hr/>
+<h2 id="validating-the-signature">验证签名:</h2>
+<p>例如，我们使用来自<a href="https://tronweb.network/docu/docs/API%20List/trx/verifyMessageV2">TronWeb</a> JS图书馆的<code>verifyMessageV2()</code>:</p>
+<pre><code class="language-python">import TronWeb from "tronweb"
+
+const mySignerAddress = "&lt;my_signer_address&gt;"
+const message = "Hello, Tron!"
+const signature = "&lt;signature_from_fireblocks&gt;" // '0x' + r + s + v (hex)
+
+const signerAddress = TronWeb.Trx.verifyMessageV2(
+  message,
+  signature
+)
+
+if(signerAddress === mySignerAddress) {
+  console.log(`Signature is valid!`);
+} else {
+  console.log('Signature is invalid!');
+}
+</code></pre>

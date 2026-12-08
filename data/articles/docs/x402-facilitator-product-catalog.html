@@ -1,0 +1,179 @@
+
+<blockquote>
+<p>在 Fireblocks x402 调试器上申报付款标签产品，并公布这些产品，以便AI代理商能够自动发现、定价和支付服务费用。</p>
+</blockquote>
+<p>产品目录是您如何描述您向自动代理商出售的产品。 在 Fireblocks x402 调试器上，每个产品都是以价格、 被接受的资产列表和元数据为价位的支付价位的 HTTP 端点。 您自己的代理商和客户直接通过服务器上的 <code>402</code> 流到达产品。 更广泛的代理商生态系统通过公共发现 API 找到它们，其形状与 <a href="https://docs.cdp.coinbase.com/x402/bazaar">Coinbase x402 集市</a> 目录相同。 本页面包含产品申报、 在整个资产对产品定价以及决定要发布哪些产品。</p>
+<p>使用 x402 将端点货币化，让机器在没有账户、订阅或人环的情况下购买访问权限。 要资助代理和控制其支出，请见<a href="https://developers.fireblocks.com/docs/x402-agent-spending-controls.md">为智能体注资与设置支出控制</a>。</p>
+<h2 id="what-a-product-is">什么样的产品</h2>
+<p>产品将服务器上的 URL 路径绑定为一定价格和一套被接受的资产。 便利器按配置存储产品; 每个产品包含这些字段:</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>product_id</code></td>
+<td>服务器生成的标识符( <code>prod_…</code> )。</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>向操作员显示人类可读标签。</td>
+</tr>
+<tr>
+<td><code>endpoint</code></td>
+<td>从 <code>/</code> (例如，<code>/premium</code>) 开始的 URL 路径。</td>
+</tr>
+<tr>
+<td><code>scheme</code></td>
+<td>x402付款办法:<code>exact</code>(固定价格)或<code>upto</code>(天花板)。</td>
+</tr>
+<tr>
+<td><code>usd_price</code></td>
+<td>USD美元分数价格。 任何定价行转换为 USD 美元时，都需要。</td>
+</tr>
+<tr>
+<td><code>pricing[]</code></td>
+<td>每行资产列。每行为固定本地金额或USD列为折算金额。</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>发现目录中显示自由文本。 如果不存在，返回<code>name</code>。</td>
+</tr>
+<tr>
+<td><code>mime_type</code></td>
+<td>向代理商发布响应内容类型。 默认为 <code>application/json</code>。</td>
+</tr>
+<tr>
+<td><code>category</code></td>
+<td>用作发现过滤器的可选分组(例如<code>data</code>、<code>inference</code>)。</td>
+</tr>
+<tr>
+<td><code>is_discoverable</code></td>
+<td>产品是否出现在公共发现 API。 默认为 <code>false</code>。</td>
+</tr>
+</tbody>
+</table>
+<p>一种产品是单位，一个代理商的原因:一个端点，一个可以比较的价格，一个资产已经持有。</p>
+<h2 id="declare-a-product">申报产品</h2>
+<p>产品由<code>x402</code> CLI个产品管理(HTTP个以上的制作和编辑产品有意只读;管理API个产品仅供检查。 )最简单的产品门1 端点个，固定价格USD个，以USDC个:</p>
+<pre><code class="language-bash">x402 products add \
+  --name "Premium Data" \
+  --endpoint /premium \
+  --usd-price 0.01 \
+  --asset USDC_BASECHAIN_ETH_TEST5_8SH8
+</code></pre>
+<p>直接以资产个基单元的价格而不是从USD个基单元转换，将资产个基单元或使用<code>--price</code>个基单元通过:</p>
+<pre><code class="language-bash"># 0.10 USDC expressed in base units (6 decimals)
+x402 products add --name "Premium" --endpoint /premium \
+  --asset USDC_BASECHAIN_ETH_TEST5_8SH8:100000
+
+# Equivalent legacy shorthand for a single-asset native amount
+x402 products add --name "Premium" --endpoint /premium \
+  --asset USDC_BASECHAIN_ETH_TEST5_8SH8 --price 100000
+</code></pre>
+<p>每个被接受的资产个产品必须已经导入到促进者的资产个目录(<code>x402 assets import</code>个)中，然后才能在产品中引用。 端点个产品在配置中是独一无二的:在已经存在的路径上添加第二个产品返回 <code>409</code>。</p>
+<h3 id="inspect-the-catalog">检查目录</h3>
+<pre><code class="language-bash">x402 products list                 # table of products in the configuration
+x402 products show &lt;productId&gt;      # full record, with each pricing row's asset joined
+x402 products remove &lt;productId&gt;    # delete a product
+</code></pre>
+<h2 id="price-across-multiple-assets">多个资产的价格</h2>
+<p>每个产品都携带一个<code>pricing[]</code>表格，每张每张被接受的资产一行。一行是 <strong>土生土长</strong>(在资产的基准单位中明确的 <code>amount</code>) 或 <strong>USD - 转换</strong>( <code>amount</code> 无效，且产品 <code>usd_price</code> 在请求时转换)。 您可以在同一产品上混合两种。 重复 <code>--asset</code> 以同时接受多个资产:</p>
+<pre><code class="language-bash">x402 products add --name "Premium" --endpoint /premium --usd-price 0.10 \
+  --asset USDC_BASE \
+  --asset USDC_POLYGON:90000 \
+  --asset ETH_BASE
+</code></pre>
+<p>这为同一资源提供了三种支付方式:在基地上兑换0.10美元至USDC美元，在Polygon美元上固定收费0.09 USDC美元，按目前费率折算0.10美元至ETH美元。调解人在<code>402</code>份答复中每行输入<code>accepts[]</code>美元，代理商取出其持有的资产美元。关于USD份转换解决办法以及如何在转账个机制下提供同样的资产美元，见<a href="https://developers.fireblocks.com/docs/x402-facilitator-integration.md#pricing-modes">定价模式</a>。</p>
+<aside class="callout">
+<strong>提示</strong>
+<p>提供至少一个稳定币价格行。 代理商比较各服务处的报价，而一个稳定、低气选项( 例如，Base 上的 USDC ) 是大多数买家可以立即解决的途径。</p>
+</aside>
+<h2 id="publish-to-the-discovery-catalog">发布到发现目录</h2>
+<p>默认情况下，产品是私有的:代理商只能通过打击您的端点并接收<code>402</code> 来达到它。为了在公共发现 API 中列出一个产品，标记该产品可以发现，并给它一个类别:</p>
+<pre><code class="language-bash">x402 products add --name "Premium Data" --endpoint /premium \
+  --usd-price 0.01 --asset USDC_BASE \
+  --description "Real-time market data feed" \
+  --category data \
+  --discoverable
+</code></pre>
+<p>主持人将目录显示为 <code>GET /api/discovery/resources</code>。 端点是 <strong>公开</strong> (No 身份验证), 请求信头 <code>Host</code> 显示为配置范围，因此每个商家的公共主机只能提供自己的可发现产品。</p>
+<pre><code class="language-bash">curl "https://pay.myservice.com/api/discovery/resources?category=data&amp;limit=20"
+</code></pre>
+<p>答复中列出每种可发现的产品，作为代理商可以在以下方面采取行动的资源:</p>
+<pre><code class="language-json">{
+  "x402Version": 2,
+  "items": [
+    {
+      "resource": "https://pay.myservice.com/premium",
+      "type": "http",
+      "x402Version": 2,
+      "accepts": [
+        {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "amount": "10000",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+        }
+      ],
+      "lastUpdated": 1776521334,
+      "metadata": {
+        "category": "data",
+        "description": "Real-time market data feed",
+        "mimeType": "application/json"
+      }
+    }
+  ],
+  "pagination": { "limit": 20, "offset": 0, "total": 1 }
+}
+</code></pre>
+<p>查询参数: <code>category</code> 过滤器按产品类别分列，<code>type</code> 接受 <code>http</code> (目前唯一的支持资源类型) 和 <code>limit</code> (最大 100) 加上 <code>offset</code> 方格。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p><strong>发现时只出现固定价格行。</strong> 目录是一个静态指数，所以每<strong>土生土长</strong>条定价行就有<code>accepts[]</code>条条目。 USD - 折叠行( 其中<code>amount</code>条为无效)被跳过，因为它们的价格取决于实际汇率。 其行数全部为 USD - 折成行的产品仍然在<code>402</code>条活流中起作用，但不会出现在目录中。 要在列表中找到，请至少给该产品一个本地排行。</p>
+</aside>
+<h3 id="how-discovery-fits-the-wider-ecosystem">发现如何适应更广泛的生态系统</h3>
+<p>发现响应形状符合 Coinbase x402 Bazaar 目录格式，因此为 Bazaar 创建的代理和目录可以直接阅读您的促进者目录。 发现和结算保持分开: 发现 API 只广告您出售了什么，而付款仍然通过您的 <code>402</code> 端点和 <code>/api/payments/*</code> API。 发布产品不会暴露您的 Fireblocks 金库、 API 密钥或您的客户流量。</p>
+<h2 id="build-a-catalog-for-your-customers-and-for-the-open-market">为客户和公开市场建立目录</h2>
+<p><code>is_discoverable</code>旗让一名主持人为同一产品组的两个受众服务:</p>
+<ul>
+<li><strong>你自己的经纪人和顾客</strong> 将产品留作私人产品( <code>is_discoverable: false</code> )。 只有已经了解您的端点的来电者才能接触到这些产品，而端点适合内部工具、伴侣整合和自己销售的付费API。 <code>402</code> 流程和<a href="https://developers.fireblocks.com/docs/x402-facilitator-integration.md#the-payment-processing-api">API 支付处理</a> 工作方式相同，无论某项产品是否可以被发现。</li>
+<li><strong>开放剂生态系统。</strong> 标记产品可以被发现，所以任何代理浏览目录的人都可以在事先不知道您服务的情况下找到、定价和支付。</li>
+</ul>
+<p>一种常见的模式是分层分类:一小套可发现产品作为公共设备，其中端点为经认证的合伙人保留了较丰富或价值较高的私人设备。</p>
+<h3 id="host-many-catalogs-on-one-facilitator">主持许多关于一名主持人的目录</h3>
+<p>一个单一的促进程序可以使用每个商家的配置，为每个商家安排一个单独的目录。 每个配置都有自己的<code>public_host</code>、 Fireblocks 金库、 API 键和产品清单，由 <code>Host</code> 页头将发现请求传送到正确的目录上。 这是一个付款服务供应商代表许多卖方运行目录的模式。 见 <a href="https://developers.fireblocks.com/docs/x402-facilitator-operations.md#multiple-merchants-on-one-facilitator">一名调解人为多位商人</a>。</p>
+<h2 id="how-an-agent-buys-from-your-catalog">代理商怎么从你的目录上买的</h2>
+<p>产品一经公布，购买途径就完全由机器驱动:</p>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant A as Buyer agent
+    participant D as Discovery API
+    participant M as Your server
+    participant F as Facilitator
+
+    A-&gt;&gt;D: GET /api/discovery/resources?category=data
+    D--&gt;&gt;A: catalog (resource URLs, prices, assets)
+    A-&gt;&gt;M: GET /premium
+    M--&gt;&gt;A: 402 Payment Required (quote)
+    Note over A: Sign EIP-712 authorization
+    A-&gt;&gt;M: GET /premium + payment-signature
+    M-&gt;&gt;F: verify + settle
+    F--&gt;&gt;M: settled on-chain
+    M--&gt;&gt;A: 200 OK + resource
+</code></pre>
+<ol>
+<li>代理浏览了发现目录，并选择了一个价格和资产相匹配的资源。</li>
+<li>该代理人要求获得资源并收到<code>402</code>报价(或提前与<a href="https://developers.fireblocks.com/docs/x402-facilitator-integration#post-/api/payments/create"><code>POST /api/payments/create</code></a>取得)。</li>
+<li>代理签署EIP-712授权书，并用<code>payment-signature</code>头重试。</li>
+<li>您的中继器械通过调试器验证和结算，然后为资源服务。 无论您在服务前还是服务后都进行调试 <a href="https://developers.fireblocks.com/docs/x402-facilitator-integration.md#when-to-settle">结算模式</a> 选项。</li>
+</ol>
+<p>在返回<code>402</code>和调用验证/储存的中间软件之外，你从来没有写出代理传输付款代码。其余的由目录处理。</p>
+<h2 id="what-to-read-next">延伸阅读</h2>
+<ul>
+<li><a href="https://developers.fireblocks.com/docs/x402-facilitator-integration.md">集成支付协调器</a>——中间软件模式、付款处理API、转账机制和定价模式。</li>
+<li><a href="https://developers.fireblocks.com/docs/x402-agent-spending-controls.md">为智能体注资与设置支出控制</a> - 注资一名Fireblocks 金库名特工，控制其支出。</li>
+<li><a href="https://developers.fireblocks.com/docs/x402-facilitator-operations.md">运维与生产部署</a> - 配置文件、 认证模型、 管理 API、 CLI 参考和多机械主机。</li>
+</ul>

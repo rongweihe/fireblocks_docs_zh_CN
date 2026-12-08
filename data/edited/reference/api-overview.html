@@ -1,0 +1,20 @@
+<h2 id="rest-api">REST API</h2>
+<p>金库、资产和交易等业务能力通过 REST API 提供。官方 SDK 封装这些 HTTP 请求，处理签名和响应解析。要核对请求方法、字段及返回模型，可从 <a href="/reference/api-endpoints-overview">API 端点概览</a>进入。想先验证调用，可使用 <a href="/reference/explore-postman-collection">Postman 集合</a>。</p>
+<h3 id="openapi-specification">OpenAPI 规范</h3>
+<p>Fireblocks 用 OpenAPI 3.0 描述端点并生成接口参考。可下载<a href="https://swagger.fireblocks.com/openapi.yaml">官方 OpenAPI 文件</a>，导入 Swagger UI 或 ReDoc，以查看路径、参数和模型。</p>
+<h3 id="generate-client-libraries-and-sdks">生成客户端和 SDK</h3>
+<ol><li>在 <a href="https://editor.swagger.io/">Swagger Editor</a> 中导入 Fireblocks 的 OpenAPI 规范。</li><li>通过 Generate Client 选择所需语言并下载生成的代码。</li><li>在客户端加入 <code>X-API-Key</code> 和签名后的 Bearer JWT；生成请求结构后仍须实现鉴权。签名载荷和时效见 <a href="/reference/signing-a-request-jwt-structure#jwt-structure">JWT 结构</a>。</li></ol>
+<h3 id="fireblocks-developers-hub">Fireblocks 开发者示例仓库</h3>
+<p><a href="https://github.com/fireblocks/developers-hub">Developers Hub</a> 汇集请求签名、API 调用及其他集成示例，可与接口规范对照。</p>
+<h2 id="language-specific-sdks-guides">按语言选择 SDK 与指南</h2>
+<p>官方提供 TypeScript、Python 和 Java 客户端。选择应用服务使用的语言，先配置沙盒凭证，验证一次只读请求，再接入写操作。</p>
+<ul><li><a href="/reference/typescript-sdk">TypeScript SDK</a> · npm 包 <code>@fireblocks/ts-sdk</code></li><li><a href="/reference/new-python-sdk">Python SDK</a> · PyPI 包 <code>fireblocks</code></li><li><a href="/reference/java-sdk">Java SDK</a> · Maven 坐标 <code>com.fireblocks.sdk:fireblocks-sdk</code></li></ul>
+<h2 id="need-help-deciding-which-language-to-use">如何选择开发语言</h2>
+<p>已经使用某个服务端技术栈时，可先看相应 SDK。若没有适用的官方客户端，可用标准 HTTP 库对接 REST API，按鉴权规范签署每个请求。</p>
+<figure><img src="/assets/media/77a0d7fd01215390.png" loading="lazy" alt="官方 SDK 与开发语言选择流程图"></figure>
+<h2 id="web3smart-contract">Web3 与智能合约</h2>
+<p>开发者可继续通过熟悉的链上库构造应用，再让 Fireblocks 承担钱包与签名工作。EVM 应用使用 ethers.js 或 web3.js 时可对接 <a href="/reference/evm-web3-provider">EVM Web3 Provider</a>，需要 RPC URL 的工具则可连接本地服务。</p>
+<h2 id="additional-tools">其他工具</h2>
+<ul><li><a href="/reference/hardhat-plugin">Hardhat 插件</a>将 Fireblocks 签名接入合约部署工作流。</li><li><a href="/reference/evm-local-json-rpc">本地 JSON-RPC 服务</a>为依赖标准 EVM RPC 的客户端提供连接地址。</li></ul>
+<h2 id="webhooks">Webhook 通知</h2>
+<p>在工作区登记 HTTPS 接收地址和订阅事件，平台将向该地址推送更新。应用可据此处理状态变化，减少对查询 API 的轮询。参见<a href="/reference/webhooks-gettingstarted-configuringwebhooks">配置 Webhook</a>。</p>

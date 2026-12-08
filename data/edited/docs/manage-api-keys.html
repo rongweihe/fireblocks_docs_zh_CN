@@ -1,0 +1,28 @@
+<h2 id="api-authentication">API 鉴权</h2>
+<p>Fireblocks 使用 API 用户标识和对应私钥签署的 JWT 认证请求。API 用户既可在控制台创建，也可由已有管理权限的 API 用户通过接口创建。</p>
+<h3 id="create-an-api-key-in-the-console">在控制台创建 API Key</h3>
+<p>首先为该 API 用户单独生成 RSA 4096 位私钥和证书签名请求（CSR）。以下命令在本地生成密钥文件；<code>-nodes</code> 生成的私钥不使用口令加密，应保存在受控目录中。</p>
+<figure class="code-example"><figcaption>Shell · 本地生成私钥和 CSR</figcaption><pre><code class="language-bash">umask 077
+openssl req -new -newkey rsa:4096 -nodes \
+  -keyout fireblocks_secret.key -out fireblocks.csr \
+  -subj '/O=&lt;your_organization&gt;'</code></pre></figure>
+<ol><li>打开控制台<a href="https://console.fireblocks.io/v2/developer/api-users">开发者中心的 API 用户页面</a>，选择 Add API user。</li><li>输入显示名称（最多 30 个字符），按所需操作选择<a href="/docs/manage-users">用户角色</a>，上传刚生成的 CSR。私钥文件由调用方保管。</li><li>按实际需要选择是否配对联合签名器。测试网可连接<a href="/cosigners/overview/use-communal-cosigner">共享测试联合签名器</a>。仅在安装新的 SGX 联合签名器时选择 First user on this machine。</li><li>提交 Add user。达到所需的审批人数后，从列表的 API User (ID) 列复制 API Key。</li></ol>
+<p>之后按<a href="/reference/signing-a-request-jwt-structure">请求签名规范</a>为每次 API 调用创建 JWT。</p>
+<h3 id="create-an-api-key-via-the-fireblocks-api">通过 API 创建 API Key</h3>
+<p>同样先生成独立密钥与 CSR，再由具有对应管理权限的 API 用户调用<a href="/api-reference/api-user/create-api-key">创建 API 密钥</a>端点。仅提交所需公有材料与用户配置。</p>
+<h2 id="api-key-management-best-practices">API 密钥管理</h2>
+<p>凭证管理应同时控制调用来源、可执行的操作、签名权限和凭证生命周期。</p>
+<h3 id="role-based-access-control">按角色分配权限</h3>
+<p>为每位 API 用户选择满足业务的最小角色。可把只读查询分配给 Viewer，需签名的交易放在单独 Signer 身份下，便于独立审计和停用。</p>
+<h3 id="policy-rules-for-api-users">限制 API 用户的交易范围</h3>
+<p>通过工作区策略限制具有发起或签名能力的 API 用户可执行的交易类型、来源账户和金额范围。具体额度应根据业务授权配置。</p>
+<h3 id="ip-address-allowlisting">配置 IP 允许名单</h3>
+<p>可为每位 API 用户限制允许的调用源 IP。未配置时，来源地址不受该名单限制。</p>
+<aside class="callout"><p>2026 年 11 月 24 日更新：发布记录已将 API 用户的 IP 允许名单扩展为单个 IPv4、单个 IPv6、IPv4 CIDR（例如 <code>10.0.0.0/24</code>）和 IPv4 范围（例如 <code>10.0.0.1-10.0.0.50</code>）。本页原文中仅允许 /32 的说明早于该次变更。参见<a href="/changelog#release-2026-11-24">当日更新记录</a>。</p></aside>
+<h3 id="generating-and-storing-rsa-4096-private-keys">生成和保存 RSA 4096 私钥</h3>
+<p>每个 API 用户应有独立密钥与 CSR。原文建议在隔离环境生成，并把私钥保存在具备访问控制、多因素认证与终端保护的受控环境中。</p>
+<h3 id="storing-api-keys-outside-your-codebase">将凭证保存在代码仓库之外</h3>
+<p>应用从环境变量或源代码目录之外的受限文件加载凭证。Git 仓库、构建产物、浏览器脚本及日志都不应包含真实私钥。</p>
+<h3 id="rotating-secrets">轮换凭证</h3>
+<table><thead><tr><th scope="col">凭证类型</th><th scope="col">轮换方式</th></tr></thead><tbody><tr><td>Fireblocks API 用户</td><td>新建 API 用户及独立密钥材料，核对权限和调用结果后完成迁移。</td></tr><tr><td>API 联合签名器</td><td>重新登记 API 用户，获取新的配对令牌并完成配对，以取得新的刷新令牌。</td></tr><tr><td>Key Link 的 Fireblocks Agent</td><td>使用配对令牌、访问令牌和设备身份；此类用户不持有 MPC 密钥。</td></tr></tbody></table>
+<p>轮换前应先盘点联合签名器当前关联的 API 用户，参见<a href="/api-reference/api-user/get-api-keys">查询 API 密钥</a>。</p>

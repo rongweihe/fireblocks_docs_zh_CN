@@ -1,0 +1,287 @@
+
+<aside class="callout">
+<strong>说明</strong>
+<p><strong>想知道更多关于提供商网络和商业的先决条件吗?</strong> 访问<a href="https://support.fireblocks.io/hc/en-us/articles/27221291025308-About-the-Provider-Network">我们的帮助中心关于提供者网络的文章</a> 学习更多。</p>
+<p>见GitHub号<a href="https://fireblocks.github.io/fireblocks-network-link/v2/docs.html">Fireblocks 提供者连接 API v2 文档</a>号学习如何连接到Fireblocks号</p>
+</aside>
+<h2 id="registering-as-a-service-provider">注册为服务提供者</h2>
+<aside class="callout">
+<strong>说明</strong>
+<p><strong>关于支持测试范围的说明。</strong> 作为一项最佳做法，我们建议你的入职应只涵盖三个阶段:<strong>德维</strong>  ⁇  <strong>摆动</strong>  ⁇  <strong>生产</strong>。支持多种内部环境的其他测试设置没有默认支持，需要明确批准。</p>
+</aside>
+<p>一旦您在Fireblocks服务注册的许可协议签署后，Fireblocks技术小组将要求以下连接账户登记设置:</p>
+<ol>
+<li>
+<p>显示名称( 如“ 我的交易所” 或“ 我的交易所沙盒 ” )</p>
+</li>
+<li>
+<p>图标( 32x32. svg 文件)</p>
+</li>
+<li>
+<p>为您的平台创建 API 密钥的分步骤指南</p>
+<ol>
+<li>首选公开链接到您的知识库。 可分享的文档或 PDF 也可以被接受。</li>
+</ol>
+</li>
+<li>
+<p>您的 API 端点 (例如 " <a href="https://my-service.com/fireblocks">https://my-service.com/fireblocks</a> " ) 的基准 URL</p>
+</li>
+<li>
+<p>您的服务能否提供沙盒环境?</p>
+</li>
+<li>
+<p>关于交换能力，请提供您的 CSR 文件。</p>
+</li>
+<li>
+<p>测试用户凭证</p>
+</li>
+<li>
+<p>您的服务器将对所有请求使用哪种签名方法? 请选择一个支持的选项，具体指定服务器在登机过程中的预编码功能、 签名算法和后编码功能。</p>
+<ol>
+<li>
+<p><strong>编码前选项:</strong></p>
+<ol>
+<li><code>URL encoded</code></li>
+<li><code>Base64</code></li>
+<li><code>HexStr</code></li>
+<li><code>Base58</code></li>
+<li><code>Base32</code></li>
+</ol>
+</li>
+<li>
+<p><strong>签名算法可能的散列函数( A):</strong></p>
+<ol>
+<li><code>HMAC (SHA512, SHA3_256, or SHA256)</code></li>
+<li><code>RSA PKCS1v15 (SHA512, SHA3_256, or SHA256)</code></li>
+<li><code>ECDSA prime256v1/secp256k1 (SHA256 only)</code></li>
+</ol>
+</li>
+<li>
+<p><strong>编码后选项:</strong>(不支持URL编码)</p>
+<ol>
+<li><code>Base64</code></li>
+<li><code>HexStr</code></li>
+<li><code>Base58</code></li>
+<li><code>Base32</code></li>
+</ol>
+</li>
+</ol>
+</li>
+<li>
+<p><a href="https://github.com/fireblocks/fireblocks-network-link/tree/main/v2/api-validator">校验工具结果</a></p>
+</li>
+</ol>
+<h2 id="asset-mapping-in-network-link-v2">网络链接 v2 中的资产映射</h2>
+<p>对于网络链接 v2 整合，资产映射基于供应商对 <code>GET/capabilities/assets</code> 的反应。 所需的字段是:</p>
+<ul>
+<li>ID(在提供者一方)</li>
+<li>姓名(在提供者一方)</li>
+<li>符号(在供应商方面)</li>
+<li>小数位数( 服务商侧的资产小数)</li>
+<li>测试资产(真/假)</li>
+<li>类型( BucketAsset, ERC20Token, BEP20Tokon, StellarToken, Jetton, SPLToken)</li>
+</ul>
+<h2 id="ip-allowlisting">IP 白名单</h2>
+<p>Fireblocks 会从按区域划分的固定 IP 地址向你的服务发起 API 请求。将相应地址加入白名单，允许 Fireblocks 与服务器通信。</p>
+<table>
+<thead>
+<tr>
+<th>页:1</th>
+<th>欧洲</th>
+<th>USA</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>18.99.36.0 18.99.36.1 18.99.36.2 18.99.36.3 18.99.36.4 18.99.36.5 18.99.36.6 18.99.36.7 18.99.36.8 18.99.36.9 52.76.208.129</td>
+<td>18.98.161.0 18.98.161.1 18.98.161.2 18.98.161.3 18.98.161.4 18.98.161.5 18.98.161.6 18.98.161.7 18.98.161.8 18.98.161.9 18.98.161.10 18.98.161.11 18.98.161.12 18.98.161.13 18.98.161.14 18.98.161.15 18.98.161.16 18.98.161.17 18.98.161.18 18.98.161.19 18.133.153.74 3.10.68.107 3.64.123.47 18.158.242.74 3.10.103.242 3.67.233.15</td>
+<td>18.97.132.0 18.97.132.1 18.97.132.2 18.97.132.3 18.97.132.4 18.97.132.5 18.97.132.6 18.97.132.7 18.97.132.8 18.97.132.9 40.117.39.160</td>
+</tr>
+</tbody>
+</table>
+<h2 id="mandatory-endpoints-implementation-per-user-flow">按用户流量强制执行端点</h2>
+<h2 id="minimum-viable-provider">最低可行提供者</h2>
+<ul>
+<li><strong>必填<code>GET /capabilities</code> 回应:</strong> “ 账户”: [“ * ”]</li>
+<li><strong>需要的端点:</strong>
+<ul>
+<li><code>GET /capabilities</code></li>
+<li><code>GET /capabilities/assets</code></li>
+<li><code>GET /accounts</code></li>
+<li><code>GET /accounts/{accountId}</code></li>
+</ul>
+</li>
+</ul>
+<h2 id="balance-support">平衡支助</h2>
+<ul>
+<li><strong>必填<code>GET /capabilities</code> 回应:</strong> "帐户": [ "<em>"], "balances": ["</em>"]</li>
+<li><strong>需要的端点:</strong>
+<ul>
+<li><code>GET /accounts/{accountId}/balances</code></li>
+</ul>
+</li>
+</ul>
+<h2 id="transfer-support">转账支持</h2>
+<ul>
+<li><strong>必填<code>GET /capabilities</code> 回应:</strong>“账户”: [“<em>"], "balances": ["</em> ”, “转账”: [“*”)</li>
+<li><strong>需要的端点:</strong>
+<ul>
+<li><code>GET /accounts/{accountId}/capabilities/transfers/deposits</code></li>
+<li><code>GET /accounts/{accountId}/capabilities/transfers/withdrawals</code></li>
+<li><code>GET /accounts/{accountId}/transfers/deposits</code></li>
+<li><code>GET /accounts/{accountId}/transfers/deposits/{id}</code></li>
+<li><code>GET /accounts/{accountId}/transfers/withdrawals</code></li>
+<li><code>GET /accounts/{accountId}/transfers/withdrawals/{id}</code></li>
+</ul>
+</li>
+</ul>
+<h2 id="blockchain-transfer">区块链转账</h2>
+<ul>
+<li><strong>必填<code>GET /capabilities</code> 回应:</strong>“账户”: [“<em>"], "balances": ["</em> ”, “转账”: [“ <em>“],“transfersBlockchain”:[”</em>” ]</li>
+<li><strong>需要的端点:</strong>
+<ul>
+<li><code>GET /accounts/{accountId}/capabilities/transfers/deposits</code></li>
+<li><code>GET /accounts/{accountId}/capabilities/transfers/withdrawals</code></li>
+<li><code>GET /accounts/{accountId}/transfers/deposits</code></li>
+<li><code>GET /accounts/{accountId}/transfers/deposits/{id}</code></li>
+<li><code>GET /accounts/{accountId}/transfers/withdrawals</code></li>
+<li><code>GET /accounts/{accountId}/transfers/withdrawals/{id}</code></li>
+<li><code>POST /accounts/{accountId}/transfers/deposits/addresses</code></li>
+<li><code>GET /accounts/{accountId]/transfers/deposits/addresses</code></li>
+<li><code>GET /accounts/{accountId}/transfers/deposits/addresses/{id}</code></li>
+<li><code>POST /accounts/{accountId}/transfers/withdrawals/blockchain</code></li>
+</ul>
+</li>
+</ul>
+<h2 id="peer-transfer">对等转账</h2>
+<ul>
+<li><strong>必填<code>GET /capabilities</code> 回应:</strong> "账户": ["<em>"], "balances": ["</em>"],"转账": ["<em>“],“transfersPeerAccounts”:[”</em>"]
+<ul>
+<li>第资产条，在答复中加上 " transfersFiat " [ " *]。</li>
+</ul>
+</li>
+<li><strong>需要的端点:</strong>
+<ul>
+<li><code>GET /accounts/{accountId}/capabilities/transfers/deposits</code></li>
+<li><code>GET /accounts/{accountId}/capabilities/transfers/withdrawals</code></li>
+<li><code>GET /accounts/{accountId}/transfers/deposits</code></li>
+<li><code>GET /accounts/{accountId}/transfers/deposits/{id}</code></li>
+<li><code>GET /accounts/{accountId}/transfers/withdrawals</code></li>
+<li><code>GET /accounts/{accountId}/transfers/withdrawals/{id}</code></li>
+<li><code>POST /accounts/{accountId}/transfers/withdrawals/peeraccount</code></li>
+</ul>
+</li>
+</ul>
+<h2 id="internal-transfer">内部转账</h2>
+<ul>
+<li><strong>必填<code>GET /capabilities</code> 回应:</strong> "账户": ["<em>"], "balances": ["</em>"],"转账": ["<em>“],“transfersInternal”:[”</em>"]
+<ul>
+<li>第资产条，在答复中加上 " transfersFiat " [ " *]。</li>
+</ul>
+</li>
+<li><strong>需要的端点:</strong>
+<ul>
+<li><code>GET /accounts/{accountId}/capabilities/transfers/deposits</code></li>
+<li><code>GET /accounts/{accountId}/capabilities/transfers/withdrawals</code></li>
+<li><code>GET /accounts/{accountId}/transfers/deposits</code></li>
+<li><code>GET /accounts/{accountId}/transfers/deposits/{id}</code></li>
+<li><code>GET /accounts/{accountId}/transfers/withdrawals</code></li>
+<li><code>GET /accounts/{accountId}/transfers/withdrawals/{id}</code></li>
+<li><code>POST /accounts/{accountId}/transfers/withdrawals/subaccount</code></li>
+</ul>
+</li>
+</ul>
+<h2 id="fiat-transfer">菲亚特转账</h2>
+<ul>
+<li><strong>必填<code>GET /capabilities</code> 回应:</strong>“账户”: [“<em>"], "balances": ["</em> ”, “转账”: [“ <em>“],“transfersFiat”:[”</em>” ]</li>
+<li><strong>需要的端点:</strong>
+<ul>
+<li><code>GET /accounts/{accountId}/capabilities/transfers/deposits</code></li>
+<li><code>GET /accounts/{accountId}/capabilities/transfers/withdrawals</code></li>
+<li><code>GET /accounts/{accountId}/transfers/deposits</code></li>
+<li><code>GET /accounts/{accountId}/transfers/deposits/{id}</code></li>
+<li><code>GET /accounts/{accountId}/transfers/withdrawals</code></li>
+<li><code>GET /accounts/{accountId}/transfers/withdrawals/{id}</code></li>
+<li><code>POST /accounts/{accountId}/transfers/withdrawals/fiat</code></li>
+</ul>
+</li>
+</ul>
+<h2 id="liquidityrfq-support">流动性/RFQ支助</h2>
+<ul>
+<li><strong>必填<code>GET /capabilities</code> 回应:</strong> “账户”: [“ <em>"], "balances": ["</em> ”, “ 流动性”: [“ * ]</li>
+<li><strong>需要的端点:</strong>
+<ul>
+<li><code>GET /capabilities/liquidity/quotes</code></li>
+<li><code>POST /accounts/{accountId}/liquidity/quotes</code></li>
+<li><code>GET /accounts/{accountId}/liquidity/quotes</code></li>
+<li><code>GET /accounts/{accountId}/liquidity/quotes/{id}</code></li>
+<li><code>POST /accounts/{accountId}/liquidity/quotes/{id}/execute</code></li>
+</ul>
+</li>
+</ul>
+<h2 id="on-off-ramp-bridging">打开/关闭路标和连接</h2>
+<ul>
+<li><strong>必填<code>GET /capabilities</code> 回应:</strong> "账户": ["<em>"],"设置": ["</em>"],"平衡": ["*"]<ul>
+<li>对于预先供资的流量，必须用<code>GET</code>账户API返还“余额”[“*。见下文。</li>
+</ul>
+</li>
+<li><strong>需要的端点:</strong>
+<ul>
+<li><code>GET /accounts/{accountId}/capabilities/ramps</code></li>
+<li><code>POST /accounts/{accountId}/ramps</code></li>
+<li><code>GET /accounts/{accountId}/ramps</code></li>
+<li><code>GET /accounts/{accountId}/ramps/{id}</code></li>
+<li><code>GET /accounts/{accountId}/balances</code>(仅适用于预先供资的流量)</li>
+<li><code>GET /accounts/{accountId}/rate</code>
+<ul>
+<li>您的服务应该执行 <code>rate</code> 端点，以确保 Fireblocks 个客户看到您服务的资产对的实时费率。 否则，Fireblocks 个用户默认报价或内部评级服务。</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h2 id="collateral">抵押</h2>
+<aside class="callout">
+<strong>说明</strong>
+<p>除了执行以下端点外，支持抵押/外汇流动的提供者还必须与Fireblocks非交换API合并，这是提供者向Fireblocks报告活动(例如确认充值或结算)所必需的。</p>
+<p>技术参考资料:<a href="https://fireblocks.github.io/fireblocks-off-exchange/#tag/Exchange-to-Fireblocks">Fireblocks 交换 - 交换到 Fireblocks</a></p>
+</aside>
+<p>供应商还应使用该<a href="https://fireblocks.github.io/fireblocks-off-exchange/#tag/Exchange-to-Fireblocks">端点</a>。</p>
+<ul>
+<li><strong>必填<code>GET /capabilities</code> 回应:</strong>“账户”: [“<em>"], "balances": ["</em>”),“转账”:[“<em>“],“transfersBlockchain”:[”</em>”],“担保”:['*']</li>
+<li><strong>需要的端点:</strong>
+<ul>
+<li><code>GET /accounts/{accountId}/balances</code></li>
+<li><code>GET /accounts/{accountId}/capabilities/transfers/deposits</code></li>
+<li><code>GET /accounts/{accountId}/capabilities/transfers/withdrawals</code></li>
+<li><code>GET /accounts/{accountId}/transfers/deposits</code></li>
+<li><code>GET /accounts/{accountId}/transfers/deposits/{id}</code></li>
+<li><code>GET /accounts/{accountId}/transfers/withdrawals</code></li>
+<li><code>GET /accounts/{accountId}/transfers/withdrawals/{id}</code></li>
+<li><code>POST /accounts/{accountId}/transfers/deposits/addresses</code></li>
+<li><code>GET /accounts/{accountId}/transfers/deposits/addresses</code></li>
+<li><code>GET /accounts/{accountId}/transfers/deposits/addresses/{id}</code></li>
+<li><code>POST /accounts/{accountId}/transfers/withdrawals/blockchain</code></li>
+</ul>
+</li>
+<li><strong>抵押的端点:</strong>
+<ul>
+<li><code>POST accounts/{accountId}/collateral/link</code></li>
+<li><code>GET accounts/{accountId}/collateral/link</code></li>
+<li><code>POST accounts/{accountId}/collateral/{collateralId}/addresses</code></li>
+<li><code>GET accounts/{accountId}/collateral/{collateralId}/addresses</code></li>
+<li><code>GET accounts/{accountId}/collateral/{collateralId}/addresses/{id}</code></li>
+<li><code>POST accounts/{accountId}/collateral/{collateralId}/intents/deposits</code></li>
+<li><code>POST accounts/{accountId}/collateral/{collateralId}/deposits</code></li>
+<li><code>GET accounts/{accountId}/collateral/{collateralId}/deposits</code></li>
+<li><code>GET accounts/{accountId}/collateral/{collateralId}/deposits/{collateralTxId}</code></li>
+<li><code>POST accounts/{accountId}/collateral/{collateralId}/intents/withdrawals</code></li>
+<li><code>POST accounts/{accountId}/collateral/{collateralId}/withdrawals</code></li>
+<li><code>GET accounts/{accountId}/collateral/{collateralId}/withdrawals</code></li>
+<li><code>GET accounts/{accountId}/collateral/{collateralId}/withdrawals/{collateralTxId}</code></li>
+<li><code>POST accounts/{accountId}/collateral/{collateralId}/settlement</code></li>
+<li><code>GET accounts/{accountId}/collateral/{collateralId}/settlement</code></li>
+<li><code>GET accounts/{accountId}/collateral/{collateralId}/settlements/{settlementVersion}</code></li>
+</ul>
+</li>
+</ul>

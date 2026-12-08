@@ -1,0 +1,258 @@
+
+<blockquote>
+<p>创建 RAW 交易以使用金库账户密钥签名任意信件，用于支持和不支持资产。</p>
+</blockquote>
+<p>本页上的例子假设您有一个在<a href="https://developers.fireblocks.com/transactions/create-transactions.md#choose-an-interface">选择接口</a>中所描述的初始客户端。 原始签名通过<a href="https://developers.fireblocks.com/reference/createtransaction.md">创建交易</a> 端点号进行，设定了 <code>operation</code>-<code>RAW</code> 号，并签名您提供的讯息，而不是为您构建区块链交易号。 关于概念、 使用案例和增强功能的步骤，见 <a href="https://developers.fireblocks.com/docs/raw-signing.md">原始数据签名</a> 号，而完整的例子见 <a href="https://developers.fireblocks.com/reference/code-examples-2.md">原始签名代码示例</a> 号。</p>
+<aside class="callout">
+<strong>警告</strong>
+<p>原始签名是一种不安全的签名方法，因为坏角色可以欺骗某人签署有效的交易消息并用它来窃取资金。 这是一个在生产工作区时默认无法使用的溢价特性，所以您必须联系您的客户成功管理器来启用它，尽管沙盒工作区已允许测试。 政策默认地拒绝所有的原始交易，因此在它被允许后，您必须添加允许用户启动、 批准和签署来自特定金库账户的原始 ZX A 的政策规则。 详情请见 <a href="https://developers.fireblocks.com/docs/raw-signing.md">原始数据签名</a>。</p>
+</aside>
+<h2 id="raw-signing-in-vault-accounts">在金库账户中原始签名</h2>
+<p>在您的金库账户中，您可以为本地支持的资产或者不支持的资产签署原始信息。 签名密钥来自类似 BIP44 的导出路径，您通过给金库账户和资产的方式暗中传递，或者通过给出导出路径和算法来明确传递。 为了避免在您重试时产生重复请求，请按 <a href="https://developers.fireblocks.com/reference/api-idempotency.md#transaction-idempotency">交易幂等性</a> 中所描述的那样对每一项请求设定一个独有的 <code>externalTxId</code>。</p>
+<h3 id="natively-supported-asset">本地支持的资产</h3>
+<p>对于本地支持的资产，您可以提供 <code>assetId</code> 和源金库账户，Fireblocks 从它们中获取签名密钥。 <code>content</code> 是要以十六进制格式签名的信息，而您会略去 <code>type</code> 的信件，因为它只适用于打印信件。 您可以选择在信件中添加 <code>bip44AddressIndex</code> 和 <code>bip44change</code> 来设置地址索引并更改导出路径的水平。</p>
+<details open="">
+<summary>SDK</summary>
+<pre><code class="language-typescript">import { TransactionOperation, TransferPeerPathType } from "@fireblocks/ts-sdk";
+
+const response = await fireblocks.transactions.createTransaction({
+  transactionRequest: {
+    operation: TransactionOperation.Raw,
+    assetId: "BTC_TEST",
+    source: {
+      type: TransferPeerPathType.VaultAccount,
+      id: "&lt;SOURCE_VAULT_ACCOUNT_ID&gt;",
+    },
+    note: "Raw signing test", // Optional - Free-text note shown in your workspace, not sent to the blockchain
+    extraParameters: {
+      rawMessageData: {
+        messages: [
+          {
+            content: "&lt;HEX_ENCODED_MESSAGE&gt;",
+            // bip44AddressIndex: 0, // Optional - BIP44 address_index path level
+            // bip44change: 0, // Optional - BIP44 change path level
+          },
+        ],
+      },
+    },
+    externalTxId: "&lt;YOUR_UNIQUE_ID&gt;", // Optional - Your unique ID; Fireblocks rejects later requests with the same value
+  },
+});
+console.log(response.data);
+</code></pre>
+<pre><code class="language-python">from fireblocks.models.transaction_request import TransactionRequest
+from fireblocks.models.transaction_operation import TransactionOperation
+from fireblocks.models.source_transfer_peer_path import SourceTransferPeerPath
+from fireblocks.models.transfer_peer_path_type import TransferPeerPathType
+from fireblocks.models.extra_parameters import ExtraParameters
+
+transaction_request = TransactionRequest(
+    operation=TransactionOperation.RAW,
+    asset_id="BTC_TEST",
+    source=SourceTransferPeerPath(
+        type=TransferPeerPathType.VAULT_ACCOUNT,
+        id="&lt;SOURCE_VAULT_ACCOUNT_ID&gt;",
+    ),
+    note="Raw signing test",  # Optional - Free-text note shown in your workspace, not sent to the blockchain
+    extra_parameters=ExtraParameters(
+        raw_message_data={
+            "messages": [
+                {
+                    "content": "&lt;HEX_ENCODED_MESSAGE&gt;",
+                    # "bip44AddressIndex": 0,  # Optional - BIP44 address_index path level
+                    # "bip44change": 0,  # Optional - BIP44 change path level
+                }
+            ]
+        }
+    ),
+    external_tx_id="&lt;YOUR_UNIQUE_ID&gt;",  # Optional - Your unique ID; Fireblocks rejects later requests with the same value
+)
+
+future = fireblocks.transactions.create_transaction(
+    transaction_request=transaction_request,
+)
+print(future.result().data)
+</code></pre>
+<pre><code class="language-java">import com.fireblocks.sdk.model.*;
+import java.util.List;
+import java.util.Map;
+
+TransactionRequest transactionRequest = new TransactionRequest()
+    .operation(TransactionOperation.RAW)
+    .assetId("BTC_TEST")
+    .source(new SourceTransferPeerPath()
+        .type(TransferPeerPathType.VAULT_ACCOUNT)
+        .id("&lt;SOURCE_VAULT_ACCOUNT_ID&gt;"))
+    .note("Raw signing test") // Optional - Free-text note shown in your workspace, not sent to the blockchain
+    .extraParameters(new ExtraParameters().rawMessageData(Map.of(
+        "messages", List.of(Map.of("content", "&lt;HEX_ENCODED_MESSAGE&gt;")))))
+    .externalTxId("&lt;YOUR_UNIQUE_ID&gt;"); // Optional - Your unique ID; Fireblocks rejects later requests with the same value
+
+CreateTransactionResponse transaction = fireblocks.transactions()
+    .createTransaction(
+        transactionRequest,
+        null, // Optional - xEndUserWalletId (UUID), only for end-user wallet operations
+        null) // Optional - Not used for transactions; use externalTxId in the request body
+    .get()
+    .getData();
+System.out.println(transaction);
+</code></pre>
+</details>
+<details open="">
+<summary>API</summary>
+<pre><code class="language-http">POST /v1/transactions
+</code></pre>
+<pre><code class="language-json">{
+  "operation": "RAW",
+  "assetId": "BTC_TEST",
+  "source": { "type": "VAULT_ACCOUNT", "id": "&lt;SOURCE_VAULT_ACCOUNT_ID&gt;" },
+  "note": "Raw signing test",
+  "extraParameters": {
+    "rawMessageData": {
+      "messages": [{ "content": "&lt;HEX_ENCODED_MESSAGE&gt;" }]
+    }
+  },
+  "externalTxId": "&lt;YOUR_UNIQUE_ID&gt;"
+}
+</code></pre>
+<p>使用 JWT 签名请求; 见 <a href="https://developers.fireblocks.com/reference/signing-a-request-jwt-structure.md">签署请求</a>。</p>
+</details>
+<details open="">
+<summary>CLI</summary>
+<pre><code class="language-bash"># Preview the request without sending it
+fireblocks transactions create-transaction \
+  --data '{"operation":"RAW","assetId":"BTC_TEST","source":{"type":"VAULT_ACCOUNT","id":"&lt;SOURCE_VAULT_ACCOUNT_ID&gt;"},"extraParameters":{"rawMessageData":{"messages":[{"content":"&lt;HEX_ENCODED_MESSAGE&gt;"}]}},"externalTxId":"&lt;YOUR_UNIQUE_ID&gt;"}' \
+  --dry-run
+
+# Execute
+fireblocks transactions create-transaction \
+  --data '{"operation":"RAW","assetId":"BTC_TEST","source":{"type":"VAULT_ACCOUNT","id":"&lt;SOURCE_VAULT_ACCOUNT_ID&gt;"},"extraParameters":{"rawMessageData":{"messages":[{"content":"&lt;HEX_ENCODED_MESSAGE&gt;"}]}},"externalTxId":"&lt;YOUR_UNIQUE_ID&gt;"}' \
+  --no-confirm
+</code></pre>
+</details>
+<h3 id="unsupported-asset">不支持的资产</h3>
+<p>对于Fireblocks不支持的资产，你通过 <code>derivationPath</code> 每条消息和签名 <code>algorithm</code> on <code>rawMessageData</code> 而不是一个 <code>assetId</code>。 <code>algorithm</code> is <code>MPC_ECDSA_SECP256K1</code> or <code>MPC_EDDSA_ED25519</code>和测试网资产 <code>coin_type</code> 在衍生路径总是 <code>1</code>.</p>
+<details open="">
+<summary>SDK</summary>
+<pre><code class="language-typescript">import { TransactionOperation, TransferPeerPathType } from "@fireblocks/ts-sdk";
+
+const response = await fireblocks.transactions.createTransaction({
+  transactionRequest: {
+    operation: TransactionOperation.Raw,
+    source: {
+      type: TransferPeerPathType.VaultAccount,
+    },
+    note: "Raw signing test", // Optional - Free-text note shown in your workspace, not sent to the blockchain
+    extraParameters: {
+      rawMessageData: {
+        messages: [
+          {
+            content: "&lt;HEX_ENCODED_MESSAGE&gt;",
+            derivationPath: [44, 0, 0, 0, 0], // Conditional - Required when no assetId is given
+          },
+        ],
+        algorithm: "MPC_ECDSA_SECP256K1", // Conditional - Required with derivationPath. Also MPC_EDDSA_ED25519
+      },
+    },
+    externalTxId: "&lt;YOUR_UNIQUE_ID&gt;", // Optional - Your unique ID; Fireblocks rejects later requests with the same value
+  },
+});
+console.log(response.data);
+</code></pre>
+<pre><code class="language-python">from fireblocks.models.transaction_request import TransactionRequest
+from fireblocks.models.transaction_operation import TransactionOperation
+from fireblocks.models.source_transfer_peer_path import SourceTransferPeerPath
+from fireblocks.models.transfer_peer_path_type import TransferPeerPathType
+from fireblocks.models.extra_parameters import ExtraParameters
+
+transaction_request = TransactionRequest(
+    operation=TransactionOperation.RAW,
+    source=SourceTransferPeerPath(
+        type=TransferPeerPathType.VAULT_ACCOUNT,
+    ),
+    note="Raw signing test",  # Optional - Free-text note shown in your workspace, not sent to the blockchain
+    extra_parameters=ExtraParameters(
+        raw_message_data={
+            "messages": [
+                {
+                    "content": "&lt;HEX_ENCODED_MESSAGE&gt;",
+                    "derivationPath": [44, 0, 0, 0, 0],  # Conditional - Required when no assetId is given
+                }
+            ],
+            "algorithm": "MPC_ECDSA_SECP256K1",  # Conditional - Required with derivationPath. Also MPC_EDDSA_ED25519
+        }
+    ),
+    external_tx_id="&lt;YOUR_UNIQUE_ID&gt;",  # Optional - Your unique ID; Fireblocks rejects later requests with the same value
+)
+
+future = fireblocks.transactions.create_transaction(
+    transaction_request=transaction_request,
+)
+print(future.result().data)
+</code></pre>
+<pre><code class="language-java">import com.fireblocks.sdk.model.*;
+import java.util.List;
+import java.util.Map;
+
+TransactionRequest transactionRequest = new TransactionRequest()
+    .operation(TransactionOperation.RAW)
+    .source(new SourceTransferPeerPath()
+        .type(TransferPeerPathType.VAULT_ACCOUNT))
+    .note("Raw signing test") // Optional - Free-text note shown in your workspace, not sent to the blockchain
+    .extraParameters(new ExtraParameters().rawMessageData(Map.of(
+        "messages", List.of(Map.of(
+            "content", "&lt;HEX_ENCODED_MESSAGE&gt;",
+            "derivationPath", List.of(44, 0, 0, 0, 0))), // Conditional - Required when no assetId is given
+        "algorithm", "MPC_ECDSA_SECP256K1"))) // Conditional - Required with derivationPath. Also MPC_EDDSA_ED25519
+    .externalTxId("&lt;YOUR_UNIQUE_ID&gt;"); // Optional - Your unique ID; Fireblocks rejects later requests with the same value
+
+CreateTransactionResponse transaction = fireblocks.transactions()
+    .createTransaction(
+        transactionRequest,
+        null, // Optional - xEndUserWalletId (UUID), only for end-user wallet operations
+        null) // Optional - Not used for transactions; use externalTxId in the request body
+    .get()
+    .getData();
+System.out.println(transaction);
+</code></pre>
+</details>
+<details open="">
+<summary>API</summary>
+<pre><code class="language-http">POST /v1/transactions
+</code></pre>
+<pre><code class="language-json">{
+  "operation": "RAW",
+  "source": { "type": "VAULT_ACCOUNT" },
+  "note": "Raw signing test",
+  "extraParameters": {
+    "rawMessageData": {
+      "messages": [
+        { "content": "&lt;HEX_ENCODED_MESSAGE&gt;", "derivationPath": [44, 0, 0, 0, 0] }
+      ],
+      "algorithm": "MPC_ECDSA_SECP256K1"
+    }
+  },
+  "externalTxId": "&lt;YOUR_UNIQUE_ID&gt;"
+}
+</code></pre>
+<p>使用 JWT 签名请求; 见 <a href="https://developers.fireblocks.com/reference/signing-a-request-jwt-structure.md">签署请求</a>。</p>
+</details>
+<details open="">
+<summary>CLI</summary>
+<pre><code class="language-bash"># Preview the request without sending it
+fireblocks transactions create-transaction \
+  --data '{"operation":"RAW","source":{"type":"VAULT_ACCOUNT"},"extraParameters":{"rawMessageData":{"messages":[{"content":"&lt;HEX_ENCODED_MESSAGE&gt;","derivationPath":[44,0,0,0,0]}],"algorithm":"MPC_ECDSA_SECP256K1"}},"externalTxId":"&lt;YOUR_UNIQUE_ID&gt;"}' \
+  --dry-run
+
+# Execute
+fireblocks transactions create-transaction \
+  --data '{"operation":"RAW","source":{"type":"VAULT_ACCOUNT"},"extraParameters":{"rawMessageData":{"messages":[{"content":"&lt;HEX_ENCODED_MESSAGE&gt;","derivationPath":[44,0,0,0,0]}],"algorithm":"MPC_ECDSA_SECP256K1"}},"externalTxId":"&lt;YOUR_UNIQUE_ID&gt;"}' \
+  --no-confirm
+</code></pre>
+</details>
+<h2 id="about-the-rawmessagedata-object">关于 rawMessageData 对象</h2>
+<aside class="callout">
+<strong>说明</strong>
+<p>对于您可以设置在每条消息上的字段，例如 <code>preHash</code>,这只要求在冷钱包工作区，见 <a href="https://developers.fireblocks.com/reference/raw-signing-objects.md#rawmessagedata">原始签名对象</a>。单一的原始签名请求最多可汇总127条电文。</p>
+</aside>
+<p>所有请求和答复方案见<a href="https://developers.fireblocks.com/reference/createtransaction.md">创建交易</a> API参考。</p>

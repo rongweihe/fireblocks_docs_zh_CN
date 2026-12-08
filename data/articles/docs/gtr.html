@@ -1,0 +1,496 @@
+
+<blockquote>
+<p>通过 Fireblocks API 连接 GTR, 然后创建、 加密和链接旅行规则信息并解决缺失或不完整的信息。</p>
+</blockquote>
+<p>Global 旅行规则 (GTR) 是旅行规则的提供商。 Fireblocks 支持能为开发者沙盒、 测试网和主网工作区提供附加值。 所有的东西，包括连接和创建旅行规则信息(TRMs),都通过 API 发生: 您将 PII 加密在您一边，因为 Fireblocks 不持有解密的密钥，就没有控制台流。 规则由 Fireblocks Support 设定。</p>
+<h2 id="what-you-can-do-through-the-api">API 支持的操作</h2>
+<p>标记 <code>…</code> 的路径从 <code>/screening/trlink/customers/integration/{customerIntegrationId}</code> 开始。</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>任务</th>
+<th>控制台</th>
+<th>API</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>在你的系统中设置 Fireblocks SDK</td>
+<td>No</td>
+<td>无需调用 API，安装 TypeScript SDK 即可。</td>
+</tr>
+<tr>
+<td>2</td>
+<td>创建旅行规则法律实体</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/create-customer"><code>POST /screening/trlink/customers</code></a></td>
+</tr>
+<tr>
+<td>2</td>
+<td>列出旅行规则伙伴及其标识符</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/list-available-trsupport-partners"><code>GET /screening/trlink/partners</code></a></td>
+</tr>
+<tr>
+<td>2</td>
+<td>创建整合</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/create-customer-integration"><code>POST /screening/trlink/customers/integration</code></a></td>
+</tr>
+<tr>
+<td>2</td>
+<td>连接您的 GTR API 密钥和密钥</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/connect-customer-integration"><code>PUT /screening/trlink/customers/integration/{customerIntegrationId}</code></a></td>
+</tr>
+<tr>
+<td>2</td>
+<td>测试连接</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/test-connection"><code>POST …/test_connection</code></a></td>
+</tr>
+<tr>
+<td>3</td>
+<td>读取策略</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/get-trlink-policy.md">查询 TRLink 策略</a></td>
+</tr>
+<tr>
+<td>3</td>
+<td>更改策略</td>
+<td>通过 Fireblocks 支持</td>
+<td>No</td>
+</tr>
+<tr>
+<td>4</td>
+<td>使用 GTR 的开源工具加密 PII</td>
+<td>No</td>
+<td>无 API 呼叫; 见 <a href="https://www.globaltravelrule.com/documentation/connect-fireblocks-with-gtr">GTR Fireblocks 集成指南</a></td>
+</tr>
+<tr>
+<td>5, 6</td>
+<td>评估交易是否需要TRM</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/assess-travel-rule-requirement"><code>POST …/trm/assess</code></a></td>
+</tr>
+<tr>
+<td>5, 6</td>
+<td>创建 TRM</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/create-travel-rule-message"><code>POST …/trm</code></a></td>
+</tr>
+<tr>
+<td>5</td>
+<td>创建带有 TRM 的交易</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/transactions/create-a-new-transaction"><code>POST /transactions</code></a>分之<code>travelRuleMessageId</code></td>
+</tr>
+<tr>
+<td>5, 6</td>
+<td>将 TRM 链接到交易</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/set-transaction-travel-rule-message-id"><code>POST /screening/trlink/transaction/{txId}/travel_rule_message_id</code></a></td>
+</tr>
+<tr>
+<td>5</td>
+<td>将一个TRM与一个目的地连接</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/set-destination-travel-rule-message-id"><code>POST /screening/trlink/transaction/{txId}/destination/travel_rule_message_id</code></a></td>
+</tr>
+<tr>
+<td>解析信件</td>
+<td>获取 TRM 所需的行动</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/get-required-actions-for-a-trm.md">查询旅行规则消息所需的操作</a></td>
+</tr>
+<tr>
+<td>解析信件</td>
+<td>确定需要采取的行动</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/resolve-action-for-a-trm.md">处理旅行规则消息所需的操作</a></td>
+</tr>
+<tr>
+<td>解析信件</td>
+<td>决定一个没有TRM的交易</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/manual-decision-for-missing-trm"><code>POST …/transactions/{txId}/manual_decision</code></a></td>
+</tr>
+<tr>
+<td>解析信件</td>
+<td>获取 TRM 的状况和细节</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/get-trm-by-id"><code>GET …/trm/{trmId}</code></a></td>
+</tr>
+<tr>
+<td>解析信件</td>
+<td>取消 TRM 并通知对应方</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/cancel-travel-rule-message"><code>POST …/trm/{trmId}/cancel</code></a></td>
+</tr>
+<tr>
+<td>任何时间</td>
+<td>将一个TRM改为子公司VASP</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/redirect-travel-rule-message"><code>POST …/trm/{trmId}/redirect</code></a></td>
+</tr>
+<tr>
+<td>任何时间</td>
+<td>在 GTR 目录中列出或获取 VASP</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/list-vasps"><code>GET …/vasps</code></a>, <a href="https://developers.fireblocks.com/api-reference/trlink/get-vasp-by-id"><code>GET …/vasps/{vaspId}</code></a></td>
+</tr>
+<tr>
+<td>任何时间</td>
+<td>检查 GTR 是否支持资产</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/list-supported-assets"><code>GET …/assets</code></a>, <a href="https://developers.fireblocks.com/api-reference/trlink/get-supported-asset-by-id"><code>GET …/assets/{assetId}</code></a></td>
+</tr>
+<tr>
+<td>任何时间</td>
+<td>列出您的旅行规则法律实体</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/get-all-customers"><code>GET /screening/trlink/customers</code></a></td>
+</tr>
+<tr>
+<td>任何时间</td>
+<td>获得旅行规则法律实体</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/get-customer-by-id"><code>GET /screening/trlink/customers/{customerId}</code></a></td>
+</tr>
+<tr>
+<td>任何时间</td>
+<td>更新旅行规则法律实体</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/update-customer"><code>PUT /screening/trlink/customers/{customerId}</code></a></td>
+</tr>
+<tr>
+<td>任何时间</td>
+<td>删除旅行规则法律实体</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/delete-customer"><code>DELETE /screening/trlink/customers/{customerId}</code></a></td>
+</tr>
+<tr>
+<td>任何时间</td>
+<td>列出法律实体的合并</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/get-customer-integrations"><code>GET /screening/trlink/customers/{customerId}/integrations</code></a></td>
+</tr>
+<tr>
+<td>任何时间</td>
+<td>获得整合</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/get-customer-integration-by-id"><code>GET /screening/trlink/customers/{customerId}/integrations/{customerIntegrationId}</code></a></td>
+</tr>
+<tr>
+<td>任何时间</td>
+<td>断开</td>
+<td>通过 Fireblocks 支持</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/disconnect-customer-integration"><code>DELETE /screening/trlink/customers/integration/{customerIntegrationId}</code></a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="step-1-set-up-the-fireblocks-sdk">步骤1:设置Fireblocks SDK</h2>
+<p>在您的系统中安装 Fireblocks SDK; 由代码创建和链接 TRM。 见 <a href="https://developers.fireblocks.com/reference/typescript-sdk.md">TypeScript SDK</a>。</p>
+<p>在你继续之前:</p>
+<ul>
+<li>您有一个 GTR 账户，有有效的订阅、 API 密钥和秘密，您的 VASP 的公钥配置在 GTR Dashboard 中。 见<a href="https://www.globaltravelrule.com/documentation/connect-fireblocks-with-gtr">GTR Fireblocks 集成指南</a>。</li>
+<li>Fireblocks支持使GTR能够使用工作区</li>
+<li>您生成了 ED25519 密钥对，并将其公钥配置为 GTR。 您用私钥解密了您收到的数据。</li>
+</ul>
+<h2 id="step-2-connect-gtr">步骤2:连接 GTR</h2>
+<p>登机时你做一次</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>您在此创建的旅行规则法律实体与您在 <a href="https://developers.fireblocks.com/reference/legal-entity-setup.md">地址登记处</a> 中注册的法律实体是分开的。 创建一个法律实体不会创建或改变另一个法律实体。</p>
+</aside>
+<ol>
+<li><strong>创建旅行规则法律实体</strong>是受旅行规则约束的企业。 大多数客户需要这种企业;如果在不同的管辖区内运作，则每个管辖区设立一家，并给每个管辖区分配金库账户。让一个实体完全不受金库的限制:它涵盖其他未分配的每一个金库账户公司。</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>shortName</code></td>
+<td>需要的。</td>
+</tr>
+<tr>
+<td><code>fullLegalName</code></td>
+<td>正式登记姓名。</td>
+</tr>
+<tr>
+<td><code>countryOfRegistration</code></td>
+<td>ISO 3166-1 Alpha-2代码，例如<code>US</code>。</td>
+</tr>
+<tr>
+<td><code>nationalIdentification</code></td>
+<td>国家标识符，例如EIN。</td>
+</tr>
+<tr>
+<td><code>dateOfIncorporation</code></td>
+<td>ISO日期，例如<code>2020-01-15</code>。</td>
+</tr>
+<tr>
+<td><code>geographicAddress</code></td>
+<td>注册地址。</td>
+</tr>
+<tr>
+<td><code>vaults</code></td>
+<td>金库账户识别这个实体。</td>
+</tr>
+<tr>
+<td><code>discoverable</code></td>
+<td><code>anonymous</code>(默认):对应方无法看到您的详情，但有Fireblocks人确认地址存在。 <code>hidden</code>人:没有披露任何信息。 <code>discoverable</code>人:共享全部细节。</td>
+</tr>
+</tbody>
+</table>
+<ol start="2">
+<li>
+<p><strong>创建整合</strong> 与法人实体的关系 <code>customerId</code> 和GTR的 <code>partnerIdent</code> 从伙伴列表中。 回复返回 a <code>customerIntegrationId</code>，供后续每次调用使用。</p>
+</li>
+<li>
+<p><strong>连接整合</strong>号，有GTR API个密钥和密钥 Fireblocks个储存了凭证个，并在后来的答复中予以审查。</p>
+</li>
+<li>
+<p><strong>测试连接。</strong> <code>success: true</code>证实，一体化可以达到GTR。</p>
+</li>
+</ol>
+<p>为更新您的 GTR 凭证后，提交一张机票到 Fireblocks 支持。</p>
+<h2 id="step-3-set-up-the-policy">步骤3:设置策略</h2>
+<p>GTR使用三个策略阶段:触发器(加速策略),丢失旅行规则条消息和结果(加速策略);见<a href="https://developers.fireblocks.com/docs/compliance-policies.md">合规策略</a>。 丢失旅行规则条消息规则取决于交易条等待的时间有多长，例如，在30分钟后接受小交易条，但拒绝接受大条。</p>
+<p>规则不是自助的:填写策略个模板，通过您的合规批准程序运行，并提交Fireblocks个支持，由他们应用。阅读目前的策略到 API。</p>
+<p>每策略个模板及其指令以 CSV 文件下载:</p>
+<ul>
+<li>筛查策略: <a href="https://developers.fireblocks.com/files/policy-templates/screening-policy-template.csv">模板( CSV)</a>和<a href="https://developers.fireblocks.com/files/policy-templates/screening-policy-instructions.csv">说明( CSV)</a></li>
+<li>失踪旅行规则条信息策略条:<a href="https://developers.fireblocks.com/files/policy-templates/missing-travel-rule-message-policy-template.csv">模板( CSV)</a>和<a href="https://developers.fireblocks.com/files/policy-templates/missing-travel-rule-message-policy-instructions.csv">说明( CSV)</a></li>
+<li>搜索后策略: <a href="https://developers.fireblocks.com/files/policy-templates/post-screening-policy-template.csv">模板( CSV)</a>和<a href="https://developers.fireblocks.com/files/policy-templates/post-screening-policy-instructions.csv">说明( CSV)</a></li>
+</ul>
+<p>Fireblocks 对出账和入账交易实施不可配置的等待时限，分别为 1.5 小时和 7 天。临近时限时，系统会跳过 Wait 规则，使交易不再停留在等待状态。</p>
+<p>交易的筛选状态已完成、等待、通过(未经触发人审查批准)或失败。 在多目的地交易中，对每个目的地进行单独评估，并且最严格的结果是适用于整个交易。</p>
+<h3 id="policy-examples">策略个实例</h3>
+<p>每个阶段都是规则清单。 Fireblocks从上到下评估规则，第一次比赛获胜。 一项规则可以按方向、资产、数量、客户、供应商和来源或目的地类型来界定范围。</p>
+<p>每个阶段的规则形状:</p>
+<pre><code class="language-ts">// Trigger (Screening Policy): which transactions require screening
+interface PreScreeningRule {
+  // Matching criteria
+  customerId?: string;
+  direction?: "inbound" | "outbound";
+  asset?: string;
+  amount?: {
+    range?: {
+      min?: number;
+      max?: number;
+    };
+    currency: "USD" | "NATIVE";
+  };
+  sourceType?: string;
+  destType?: string;
+
+  // Required action
+  action: "SCREEN" | "PASS";
+}
+
+// Missing Travel Rule Message: what to do while no message exists
+interface MissingTRMRule {
+  // Matching criteria: same as the Trigger, plus timing constraints
+  validBefore?: number; // seconds
+  validAfter?: number; // seconds
+
+  // Required action
+  action: "WAIT" | "ACCEPT" | "REJECT";
+}
+
+// Outcome (Post-Screening Policy): how to respond to the screening result
+interface PostScreeningRule {
+  // Matching criteria: same as the Trigger, plus the message status
+  trmStatus?: "ACCEPTED" | "REJECTED" | "PENDING" | "FAILED";
+
+  // Timing constraints
+  validBefore?: number;
+  validAfter?: number;
+
+  // Required action
+  action: "ACCEPT" | "REJECT" | "ALERT" | "WAIT";
+}
+</code></pre>
+<p>当目的地等待时，有两个独立的策略决定会发生什么:</p>
+<table>
+<thead>
+<tr>
+<th>情况</th>
+<th>策略个</th>
+<th>允许的行动</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>信息被筛选，结果仍然是<code>PENDING</code></td>
+<td>结果(升级后策略)</td>
+<td><code>ACCEPT</code>, <code>REJECT</code>, <code>WAIT</code>, <code>ALERT</code></td>
+</tr>
+<tr>
+<td>尚未存在旅行规则信件</td>
+<td>缺少旅行规则消息</td>
+<td><code>WAIT</code>, <code>ACCEPT</code>, <code>REJECT</code></td>
+</tr>
+</tbody>
+</table>
+<p>默认为 <code>WAIT</code>, 然后是 <code>ACCEPT</code>: 按住一个窗口，如果无变化则接受。 在放映步骤开始后几秒钟内用 <code>validAfter</code> 和 <code>validBefore</code> 设置搁置窗口。</p>
+<pre><code class="language-ts">// Wait, then accept (default behavior)
+const waitThenAccept = [
+  { action: "WAIT", validBefore: 3600 }, // hold up to 1 hour
+  { action: "ACCEPT" }, // then accept
+];
+
+// Accept immediately (no hold)
+const acceptImmediately = [{ action: "ACCEPT" }];
+
+// Block on fallthrough instead of accepting
+const waitThenReject = [
+  { action: "WAIT", validBefore: 3600 },
+  { action: "REJECT" },
+];
+</code></pre>
+<p>记录旅行规则个数据，不持有或封锁交易个数据，将策略个数据设定为1个数据。 <code>ACCEPT</code> 规则，无 <code>WAIT</code>:</p>
+<pre><code class="language-ts">const postScreening = [{ action: "ACCEPT" }]; // PENDING: accept
+const missingTrm = [{ action: "ACCEPT" }]; // no message: accept
+</code></pre>
+<h2 id="step-4-encrypt-the-pii">第4步:加密 PII</h2>
+<p>GTR 拒绝简单文本 PII。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>算法</td>
+<td>曲线25519</td>
+</tr>
+<tr>
+<td>密钥格式</td>
+<td>ED25519 密钥对，转换成曲线25519</td>
+</tr>
+<tr>
+<td>你的公钥号</td>
+<td>配置在 GTR Dashboard 中</td>
+</tr>
+<tr>
+<td>GTR 的公钥键盘</td>
+<td>从您的 GTR 整合设置中; Sumsub 公钥端点不适用于 GTR</td>
+</tr>
+</tbody>
+</table>
+<p>使用 GTR 的开源加密工具，而不是自己执行 Curve 25519。 它可以转换密钥，加密导出 IVMS101 数据，解密输入的数据，独立于 Fireblocks SDK。 见 <a href="https://www.globaltravelrule.com/documentation/connect-fireblocks-with-gtr">GTR Fireblocks 集成指南</a>。</p>
+<p>加密结果出现在 TRM 的 <code>ivms101</code> 对象中。 <code>filledFields</code> 列表，以点符号表示，每IVMS101 个您所居住的字段:</p>
+<pre><code class="language-json">{
+  "version": "IVMS101.2020",
+  "data": "&lt;encrypted IVMS101 data&gt;",
+  "filledFields": [
+    "Originator.originatorPerson[].naturalPerson.name.nameIdentifier[].primaryIdentifier",
+    "Beneficiary.beneficiaryPerson[].naturalPerson.name.nameIdentifier[].primaryIdentifier"
+  ]
+}
+</code></pre>
+<h2 id="step-5-send-an-outgoing-transaction">步骤5:发送输出的交易</h2>
+<p>先建立TRM 然后是交易</p>
+<ol>
+<li><strong>评估所需经费</strong>,通过数量，资产，来源，目的地， <code>beneficiaryVaspId</code>. <code>decision</code> is <code>REQUIRED</code>, <code>NOT_REQUIRED</code>,或: <code>NEED_MORE_INFO</code>; 时 <code>REQUIRED</code>, <code>requiredFields</code> 列出要收集的 IVMS101 字段。</li>
+<li><strong>加密 PII</strong>(第4步)。</li>
+<li>带有相同交易细节的<strong>创建 TRM</strong>和<code>ivms101</code>对象。</li>
+<li><strong>创建交易</strong> 和 <code>travelRuleMessageId</code> 设置为 TRM 的 <code>id</code>, 例如 <code>trm_1234567890abcdef</code>。 如果交易已经存在，则将 TRM 连接到它。 在多目的地交易中，将 TRM 链接到每个目的地，匹配到 <code>amount</code> 和 <code>destination</code>; 端点不接受 <code>destinationScreeningId</code>。</li>
+</ol>
+<pre><code class="language-ts">const { data: assessment } = await fireblocks.trLink.assessTRLinkTravelRuleRequirement({
+  customerIntegrationId,
+  tRLinkAssessTravelRuleRequest: {
+    amount: "1500",
+    assetId: "ETH",
+    direction: "OUTBOUND",
+    source: { type: "VAULT_ACCOUNT", id: "0" },
+    destination: { type: "ONE_TIME_ADDRESS", oneTimeAddress: { address: "0xabcd..." } },
+    beneficiaryVaspId: "vasp-456",
+  },
+});
+
+if (assessment.decision === "REQUIRED") {
+  const { data: trm } = await fireblocks.trLink.createTRLinkTrm({
+    customerIntegrationId,
+    tRLinkCreateTrmRequest: {
+      amount: "1500",
+      assetId: "ETH",
+      direction: "OUTBOUND",
+      source: { type: "VAULT_ACCOUNT", id: "0" },
+      destination: { type: "ONE_TIME_ADDRESS", oneTimeAddress: { address: "0xabcd..." } },
+      beneficiaryVaspId: "vasp-456",
+      ivms101: ivms, // encrypted IVMS101 object
+    },
+  });
+
+  await fireblocks.transactions.createTransaction({
+    transactionRequest: {
+      assetId: "ETH",
+      amount: "1500",
+      source: { type: "VAULT_ACCOUNT", id: "0" },
+      destination: { type: "ONE_TIME_ADDRESS", oneTimeAddress: { address: "0xabcd..." } },
+      travelRuleMessageId: trm.id,
+    },
+  });
+}
+</code></pre>
+<h2 id="step-6-receive-an-incoming-transaction">步骤6:接收收到的交易</h2>
+<p>在Fireblocks检测到交易后创建 TRM。</p>
+<ol>
+<li><strong>评估所需经费</strong>,通过<code>txId</code>和<code>originatorVaspId</code>。交易的细节由<code>txId</code>填写。</li>
+<li>您持有的<strong>加密 PII</strong>您的受益人。</li>
+<li><strong>创建 TRM</strong>与<code>txId</code>、<code>originatorVaspId</code>和<code>ivms101</code>对象。</li>
+<li><strong>链接 TRM</strong>呼叫交易号</li>
+</ol>
+<h2 id="resolve-pending-and-missing-messages">解决待发和缺失的信息</h2>
+<p>Fireblocks将遵约Webhook类别的两种情况通知你;有效载荷见<a href="https://developers.fireblocks.com/docs/compliance-events-webhooks.md">合规事件与 Webhook</a>。</p>
+<p><strong>A TRM需要更多数据</strong>(<code>TRLink.RequiredActions</code>,每个目的地一次) TRM是<code>PENDING</code>。 阅读所需的行动并一次性解决; 每个呼叫都返回更新的TRM, 一旦最后的行动得到解决，<code>PENDING</code>就会离开。</p>
+<table>
+<thead>
+<tr>
+<th>动作类型</th>
+<th>怎么办?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>UPLOAD_BENEFICIARY_PII</code></td>
+<td>加密<code>data.beneficiaryRequiredFields</code>中列出的受益字段并提交它们。</td>
+</tr>
+<tr>
+<td><code>MANUAL_REVIEW</code></td>
+<td>需要在GTR进行遵约情况审查。</td>
+</tr>
+</tbody>
+</table>
+<p><strong>交易没有TRM</strong> (<code>TRLink.NoTRMessage</code>)。 它会等待失踪的旅行规则信件阶段，直到 TRM 到达或规则时间结束。 要在不等待的情况下做出决定，例如从您自己的 KYC 数据中做出手动决定，使用 <code>action</code> <code>ACCEPT</code> 或 <code>REJECT</code>, 并提交最多500个字符的可选 <code>reason</code>, 没有 PII。</p>
+<ul>
+<li>该决定适用于目前处于该阶段的每一个目的地;如果没有错误，则返回错误。</li>
+<li>重复同样的行动没有效果;不同的行动取代了早先的行动。</li>
+<li>一旦目的地越过了这一阶段，其决定就不能改变。</li>
+<li>手工决定以<code>source: "MANUAL"</code>记录。</li>
+</ul>
+<p>TRM个状态为<code>PENDING</code>个、<code>ACCEPTED</code>个、<code>REJECTED</code>个和<code>FAILED</code>个。 取消的TRM个状态无法再使用; 如果继续使用交易个状态，将创建一个新的状态。</p>
+<h2 id="testing-and-monitoring">测试和监测</h2>
+<p>在控制台中，<strong>交易历史</strong> 展示了适用于每个交易的政策和规则、 GTR 的回复以及最终判决的解释。</p>
+<h2 id="troubleshooting">故障排查</h2>
+<p>未筛选的交易: 检查金库账户是否指定给法律实体，以及触发规则是否匹配。 意外判决: 请检查规则顺序，在窗口之前有效。 整合错误，例如 401 或 404, 来自于 GTR; 当您连接并返回错误时，Fireblocks 无法验证凭证。 请检查 ap 代币和 secret 是在与此整合相同的 GTR 环境和应用中创建的。</p>
+<h2 id="limitations">限制</h2>
+<ul>
+<li><strong>规则不是自我服务;</strong> Fireblocks 支持应用它们。</li>
+<li><strong>组合提供者:</strong> GTR可以与Sumsub和TRUST一起运行，但不能与Notabene一起运行。</li>
+<li><strong>断开中</strong> 永久删除存储的凭证个和整合，等待TRM 失败。 删除旅行规则个法律实体也删除其整合、 TRM 和配置。 也不能撤销。</li>
+</ul>
+<h2 id="on-the-help-center">帮助中心</h2>
+<p>GTR在控制台的设置和监测，见<a href="https://support.fireblocks.io/hc/en-us/articles/30614375972892-GTR">GTR</a>。</p>

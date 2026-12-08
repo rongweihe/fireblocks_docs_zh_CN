@@ -1,0 +1,82 @@
+
+<p>本页涵盖所有白名单(或白名单)起动Webhook 通知的事件及其相关的数据对象，用于Webhooks v2服务。</p>
+<h2 id="whitelist-event-types">白名单事件类型</h2>
+<p>接收特定事件，包括Webhook的<strong>eventType</strong> <a href="https://developers.fireblocks.com/reference/webhooks-structures-notificationstructure.md">通知对象</a>。</p>
+<table>
+<thead>
+<tr>
+<th>事件类型</th>
+<th>返回的数据对象</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>internal_wallet.asset.added</code></td>
+<td><a href="https://developers.fireblocks.com/reference/webhooks-structures-eventtypes-whitelist.md#walletassetwebhook">WalletAssetWebhook</a></td>
+</tr>
+<tr>
+<td><code>internal_wallet.asset.removed</code></td>
+<td><a href="https://developers.fireblocks.com/reference/webhooks-structures-eventtypes-whitelist.md#walletassetwebhook">WalletAssetWebhook</a></td>
+</tr>
+<tr>
+<td><code>external_wallet.asset.added</code></td>
+<td><a href="https://developers.fireblocks.com/reference/webhooks-structures-eventtypes-whitelist.md#walletassetwebhook">WalletAssetWebhook</a></td>
+</tr>
+<tr>
+<td><code>external_wallet.asset.removed</code></td>
+<td><a href="https://developers.fireblocks.com/reference/webhooks-structures-eventtypes-whitelist.md#walletassetwebhook">WalletAssetWebhook</a></td>
+</tr>
+<tr>
+<td><code>contract_wallet.asset.added</code></td>
+<td><a href="https://developers.fireblocks.com/reference/webhooks-structures-eventtypes-whitelist.md#walletassetwebhook">WalletAssetWebhook</a></td>
+</tr>
+<tr>
+<td><code>contract_wallet.asset.removed</code></td>
+<td><a href="https://developers.fireblocks.com/reference/webhooks-structures-eventtypes-whitelist.md#walletassetwebhook">WalletAssetWebhook</a></td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="data-objects">数据对象</h2>
+<h3 id="walletassetwebhook">WalletAssetWebhook</h3>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>assetId</code></td>
+<td><code>string</code></td>
+<td>钱包的资产</td>
+</tr>
+<tr>
+<td><code>walletId</code></td>
+<td><code>string</code></td>
+<td>钱包个中的ID个</td>
+</tr>
+<tr>
+<td><code>walletName</code></td>
+<td><code>string</code></td>
+<td>钱包的名称</td>
+</tr>
+<tr>
+<td><code>address</code></td>
+<td><code>string</code></td>
+<td>钱包的地址</td>
+</tr>
+<tr>
+<td><code>tag</code></td>
+<td><code>string</code></td>
+<td>Riple 的目标地址标记; Cosmos, EOS, Luna, Lunan 经典，NEM, Stellar, Hedera, 和 DigitalBits; Algorand 的目的地说明; Fiat 提供者的银行转账描述。</td>
+</tr>
+<tr>
+<td><code>activationTime</code></td>
+<td><code>integer</code></td>
+<td>根据您的工作区定义，如果钱包启动被推迟，则钱包将被激活的时间</td>
+</tr>
+</tbody>
+</table>

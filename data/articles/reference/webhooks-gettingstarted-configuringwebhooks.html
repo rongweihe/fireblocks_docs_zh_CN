@@ -1,0 +1,368 @@
+
+<p>使用 Webhooks v2 服务配置 Webhooks 有两种方法:</p>
+<ul>
+<li>通过Fireblocks 控制台</li>
+<li>通过 Fireblocks API &amp; SDKs (在管理级别许可的情况下需要 API 密钥)</li>
+</ul>
+<p>在配置 Webhooks 之前，请注意以下要求:</p>
+<ul>
+<li>只有行政级用户(业主、管理人和非签名管理人)才能配置Webhooks。</li>
+<li>每个Webhook URL必须是一个合法的、全球可用的HTTPS地址(例如<a href="https://example.com">https://example.com</a>),可通过<strong>端口 443</strong>进入。</li>
+<li>Webhook URL 长度不得超过 255 个字符。</li>
+<li>您可以输入最多10个 Webhook URL。</li>
+</ul>
+<aside class="callout">
+<strong>提示</strong>
+<p>如果你在寻找关于审计事件Webhooks的信息来监控你的工作区的审计日志，看看<a href="https://support.fireblocks.io/hc/en-us/articles/21630746432284-Audit-Event-webhooks-notifications">此帮助中心的文章</a>吧。</p>
+</aside>
+<aside class="callout">
+<strong>说明</strong>
+<p>从2025年11月起，<code>BALANCE_UPDATE</code>活动可通过Webhooks V2获得。您可以通过控制台或 API 自行订阅。 Fireblocks 的手动功能不再支持。</p>
+</aside>
+<h2 id="via-the-console">通过控制台</h2>
+<h3 id="creating-a-webhook">创建 Webhook</h3>
+<ol>
+<li>在Fireblocks 控制台中，前往<strong>开发者中心</strong> &gt; <strong>Webhooks</strong>,然后选择<strong>创建 Webhook</strong>。</li>
+<li>在 Create Webhook 对话框中，完成以下字段:<ol>
+<li><strong>端点 URL:</strong> 输入 Webhook 的 URL 地址。</li>
+<li><strong>说明:</strong> 可选，请输入 Webhook 的简短描述。</li>
+<li><strong>状态:</strong> 选择您希望 Webhook 是活动还是非活动。</li>
+<li><strong>聆听:</strong> 选择一个事件类别来收听所有相关的事件，或者从每个类别中选择特定事件来收听。</li>
+</ol>
+</li>
+<li>选择 <strong>创建 Webhook</strong>。</li>
+</ol>
+<h3 id="editing-a-webhook">编辑一个 Webhook</h3>
+<ol>
+<li>在Fireblocks 控制台中，去<strong>开发者中心</strong> ' <strong>Webhooks</strong>。</li>
+<li>查找要编辑的 Webhook, 然后选择 <strong>更多行动</strong> (<strong>...</strong>) &gt; <strong>编辑 Webhook</strong>。</li>
+<li>在编辑 Webhook 对话框中，做必要的修改，然后选择 <strong>保存</strong>。</li>
+</ol>
+<h3 id="deactivating-activating-a-webhook">禁用并激活 Webhook</h3>
+<ol>
+<li>在Fireblocks 控制台中，去<strong>开发者中心</strong> ' <strong>Webhooks</strong>。</li>
+<li>查找您想要禁用或激活的 Webhook, 然后选择 <strong>更多行动</strong> (<strong>...</strong>) &gt; <strong>禁用 Webhook</strong> 或 <strong>激活 Webhook</strong>。</li>
+<li>在取消或激活 Webhook 对话框中，选择 <strong>取消活动</strong> 或 <strong>激活</strong>。</li>
+</ol>
+<h3 id="deleting-a-webhook">删除 Webhook</h3>
+<ol>
+<li>在Fireblocks 控制台中，去<strong>开发者中心</strong> ' <strong>Webhooks</strong>。</li>
+<li>查找要删除的 Webhook, 然后选择 <strong>更多行动</strong> (<strong>...</strong>) &gt; <strong>删除 Webhook</strong>。</li>
+<li>在删除 Webhook 对话框中，选择 <strong>删除</strong>。</li>
+</ol>
+<h2 id="via-the-api-sdks">通过 API &amp; SDKs</h2>
+<h3 id="creating-a-webhook-1">创建 Webhook</h3>
+<p>使用 <strong>createWebhook</strong> 命令，使用 <a href="https://developers.fireblocks.com/reference/createwebhook.md">创建 Webhook</a> 端点。</p>
+<pre><code class="language-bash">curl --request POST \
+     --url 'https://api.fireblocks.io/v1/webhooks' \
+     --header 'accept: application/json' \
+     --header 'content-type: application/json' \
+     --data '{"url":"https://example.com/webhook","events":["transaction.created","transaction.status.updated"],"enabled":true}'
+</code></pre>
+<pre><code class="language-typescript">import { readFileSync } from 'fs';
+import { Fireblocks, BasePath } from '@fireblocks/ts-sdk';
+import type { FireblocksResponse, WebhooksV2ApiCreateWebhookRequest, Webhook } from '@fireblocks/ts-sdk';
+
+// Set the environment variables for authentication
+process.env.FIREBLOCKS_BASE_PATH = BasePath.Sandbox; // or assign directly to "https://sandbox-api.fireblocks.io/v1"
+process.env.FIREBLOCKS_API_KEY = "my-api-key";
+process.env.FIREBLOCKS_SECRET_KEY = readFileSync("./fireblocks_secret.key", "utf8");
+
+const fireblocks = new Fireblocks();
+
+let body: WebhooksV2ApiCreateWebhookRequest = {
+  // CreateWebhookRequest
+  createWebhookRequest: param_value,
+  // string | A unique identifier for the request. If the request is sent multiple times with the same idempotency key, the server will return the same response as the first request. The idempotency key is valid for 24 hours. (optional)
+  idempotencyKey: idempotencyKey_example,
+};
+
+fireblocks.webhooksV2.createWebhook(body).then((res: FireblocksResponse&lt;Webhook&gt;) =&gt; {
+  console.log('API called successfully. Returned data: ' + JSON.stringify(res, null, 2));
+}).catch((error:any) =&gt; console.error(error));
+</code></pre>
+<pre><code class="language-python">from fireblocks.models.create_webhook_request import CreateWebhookRequest
+from fireblocks.models.webhook import Webhook
+from fireblocks.client import Fireblocks
+from fireblocks.client_configuration import ClientConfiguration
+from fireblocks.exceptions import ApiException
+from fireblocks.base_path import BasePath
+from pprint import pprint
+
+# load the secret key content from a file
+with open('your_secret_key_file_path', 'r') as file:
+    secret_key_value = file.read()
+
+# build the configuration
+configuration = ClientConfiguration(
+        api_key="your_api_key",
+        secret_key=secret_key_value,
+        base_path=BasePath.Sandbox, # or set it directly to a string "https://sandbox-api.fireblocks.io/v1"
+)
+
+# Enter a context with an instance of the API client
+with Fireblocks(configuration) as fireblocks:
+    create_webhook_request = fireblocks.CreateWebhookRequest() # CreateWebhookRequest |
+    idempotency_key = 'idempotency_key_example' # str | A unique identifier for the request. If the request is sent multiple times with the same idempotency key, the server will return the same response as the first request. The idempotency key is valid for 24 hours. (optional)
+
+    try:
+        # Create new webhook
+        api_response = fireblocks.webhooks_v2.create_webhook(create_webhook_request, idempotency_key=idempotency_key).result()
+        print("The response of WebhooksV2Api-&gt;create_webhook:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling WebhooksV2Api-&gt;create_webhook: %s\n" % e)
+</code></pre>
+<pre><code class="language-java">// Import classes:
+import com.fireblocks.sdk.ApiClient;
+import com.fireblocks.sdk.ApiException;
+import com.fireblocks.sdk.ApiResponse;
+import com.fireblocks.sdk.BasePath;
+import com.fireblocks.sdk.Fireblocks;
+import com.fireblocks.sdk.ConfigurationOptions;
+import com.fireblocks.sdk.model.*;
+import com.fireblocks.sdk.api.WebhooksV2Api;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+
+public class Example {
+    public static void main(String[] args) {
+        ConfigurationOptions configurationOptions = new ConfigurationOptions()
+            .basePath(BasePath.Sandbox)
+            .apiKey("my-api-key")
+            .secretKey("my-secret-key");
+        Fireblocks fireblocks = new Fireblocks(configurationOptions);
+
+        CreateWebhookRequest createWebhookRequest = new CreateWebhookRequest(); // CreateWebhookRequest |
+        String idempotencyKey = "idempotencyKey_example"; // String | A unique identifier for the request. If the request is sent multiple times with the same idempotency key, the server will return the same response as the first request. The idempotency key is valid for 24 hours.
+        try {
+            CompletableFuture&lt;ApiResponse&lt;Webhook&gt;&gt; response = fireblocks.webhooksV2().createWebhook(createWebhookRequest, idempotencyKey);
+            System.out.println("Status code: " + response.get().getStatusCode());
+            System.out.println("Response headers: " + response.get().getHeaders());
+            System.out.println("Response body: " + response.get().getData());
+        } catch (InterruptedException | ExecutionException e) {
+            ApiException apiException = (ApiException)e.getCause();
+            System.err.println("Exception when calling WebhooksV2Api#createWebhook");
+            System.err.println("Status code: " + apiException.getCode());
+            System.err.println("Response headers: " + apiException.getResponseHeaders());
+            System.err.println("Reason: " + apiException.getResponseBody());
+            e.printStackTrace();
+        } catch (ApiException e) {
+            System.err.println("Exception when calling WebhooksV2Api#createWebhook");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Response headers: " + e.getResponseHeaders());
+            System.err.println("Reason: " + e.getResponseBody());
+            e.printStackTrace();
+        }
+    }
+}
+</code></pre>
+<h3 id="updating-a-webhook">更新 Webhook</h3>
+<p>使用 <strong>updateWebhook</strong> 命令，使用 <a href="https://developers.fireblocks.com/reference/updatewebhook.md">更新 Webhook</a> 端点。</p>
+<pre><code class="language-bash">curl --request PATCH \
+     --url 'https://api.fireblocks.io/v1/webhooks/webhookId' \
+     --header 'accept: application/json' \
+     --header 'content-type: application/json' \
+     --data '{"enabled":false}'
+</code></pre>
+<pre><code class="language-typescript">import { readFileSync } from 'fs';
+import { Fireblocks, BasePath } from '@fireblocks/ts-sdk';
+import type { FireblocksResponse, WebhooksV2ApiUpdateWebhookRequest, Webhook } from '@fireblocks/ts-sdk';
+
+// Set the environment variables for authentication
+process.env.FIREBLOCKS_BASE_PATH = BasePath.Sandbox; // or assign directly to "https://sandbox-api.fireblocks.io/v1"
+process.env.FIREBLOCKS_API_KEY = "my-api-key";
+process.env.FIREBLOCKS_SECRET_KEY = readFileSync("./fireblocks_secret.key", "utf8");
+
+const fireblocks = new Fireblocks();
+
+let body: WebhooksV2ApiUpdateWebhookRequest = {
+  // UpdateWebhookRequest
+  updateWebhookRequest: param_value,
+  // string | The unique identifier of the webhook
+  webhookId: 44fcead0-7053-4831-a53a-df7fb90d440f,
+};
+
+fireblocks.webhooksV2.updateWebhook(body).then((res: FireblocksResponse&lt;Webhook&gt;) =&gt; {
+  console.log('API called successfully. Returned data: ' + JSON.stringify(res, null, 2));
+}).catch((error:any) =&gt; console.error(error));
+</code></pre>
+<pre><code class="language-python">from fireblocks.models.update_webhook_request import UpdateWebhookRequest
+from fireblocks.models.webhook import Webhook
+from fireblocks.client import Fireblocks
+from fireblocks.client_configuration import ClientConfiguration
+from fireblocks.exceptions import ApiException
+from fireblocks.base_path import BasePath
+from pprint import pprint
+
+# load the secret key content from a file
+with open('your_secret_key_file_path', 'r') as file:
+    secret_key_value = file.read()
+
+# build the configuration
+configuration = ClientConfiguration(
+        api_key="your_api_key",
+        secret_key=secret_key_value,
+        base_path=BasePath.Sandbox, # or set it directly to a string "https://sandbox-api.fireblocks.io/v1"
+)
+
+# Enter a context with an instance of the API client
+with Fireblocks(configuration) as fireblocks:
+    webhook_id = '44fcead0-7053-4831-a53a-df7fb90d440f' # str | The unique identifier of the webhook
+    update_webhook_request = fireblocks.UpdateWebhookRequest() # UpdateWebhookRequest |
+
+    try:
+        # Update webhook
+        api_response = fireblocks.webhooks_v2.update_webhook(webhook_id, update_webhook_request).result()
+        print("The response of WebhooksV2Api-&gt;update_webhook:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling WebhooksV2Api-&gt;update_webhook: %s\n" % e)
+</code></pre>
+<pre><code class="language-java">// Import classes:
+import com.fireblocks.sdk.ApiClient;
+import com.fireblocks.sdk.ApiException;
+import com.fireblocks.sdk.ApiResponse;
+import com.fireblocks.sdk.BasePath;
+import com.fireblocks.sdk.Fireblocks;
+import com.fireblocks.sdk.ConfigurationOptions;
+import com.fireblocks.sdk.model.*;
+import com.fireblocks.sdk.api.WebhooksV2Api;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+
+public class Example {
+    public static void main(String[] args) {
+        ConfigurationOptions configurationOptions = new ConfigurationOptions()
+            .basePath(BasePath.Sandbox)
+            .apiKey("my-api-key")
+            .secretKey("my-secret-key");
+        Fireblocks fireblocks = new Fireblocks(configurationOptions);
+
+        UpdateWebhookRequest updateWebhookRequest = new UpdateWebhookRequest(); // UpdateWebhookRequest |
+        UUID webhookId = UUID.fromString("44fcead0-7053-4831-a53a-df7fb90d440f"); // UUID | The unique identifier of the webhook
+        try {
+            CompletableFuture&lt;ApiResponse&lt;Webhook&gt;&gt; response = fireblocks.webhooksV2().updateWebhook(updateWebhookRequest, webhookId);
+            System.out.println("Status code: " + response.get().getStatusCode());
+            System.out.println("Response headers: " + response.get().getHeaders());
+            System.out.println("Response body: " + response.get().getData());
+        } catch (InterruptedException | ExecutionException e) {
+            ApiException apiException = (ApiException)e.getCause();
+            System.err.println("Exception when calling WebhooksV2Api#updateWebhook");
+            System.err.println("Status code: " + apiException.getCode());
+            System.err.println("Response headers: " + apiException.getResponseHeaders());
+            System.err.println("Reason: " + apiException.getResponseBody());
+            e.printStackTrace();
+        } catch (ApiException e) {
+            System.err.println("Exception when calling WebhooksV2Api#updateWebhook");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Response headers: " + e.getResponseHeaders());
+            System.err.println("Reason: " + e.getResponseBody());
+            e.printStackTrace();
+        }
+    }
+}
+</code></pre>
+<h3 id="deleting-a-webhook-1">删除 Webhook</h3>
+<p>使用 <strong>deleteWebhook</strong> 命令，使用 <a href="https://developers.fireblocks.com/reference/deletewebhook.md">删除 Webhook</a> 端点。</p>
+<pre><code class="language-bash">curl --request DELETE \
+     --url 'https://api.fireblocks.io/v1/webhooks/webhookId' \
+     --header 'accept: application/json'
+</code></pre>
+<pre><code class="language-typescript">import { readFileSync } from 'fs';
+import { Fireblocks, BasePath } from '@fireblocks/ts-sdk';
+import type { FireblocksResponse, WebhooksV2ApiDeleteWebhookRequest, Webhook } from '@fireblocks/ts-sdk';
+
+// Set the environment variables for authentication
+process.env.FIREBLOCKS_BASE_PATH = BasePath.Sandbox; // or assign directly to "https://sandbox-api.fireblocks.io/v1"
+process.env.FIREBLOCKS_API_KEY = "my-api-key";
+process.env.FIREBLOCKS_SECRET_KEY = readFileSync("./fireblocks_secret.key", "utf8");
+
+const fireblocks = new Fireblocks();
+
+let body: WebhooksV2ApiDeleteWebhookRequest = {
+  // string | The unique identifier of the webhook
+  webhookId: 44fcead0-7053-4831-a53a-df7fb90d440f,
+};
+
+fireblocks.webhooksV2.deleteWebhook(body).then((res: FireblocksResponse&lt;Webhook&gt;) =&gt; {
+  console.log('API called successfully. Returned data: ' + JSON.stringify(res, null, 2));
+}).catch((error:any) =&gt; console.error(error));
+</code></pre>
+<pre><code class="language-python">from fireblocks.models.webhook import Webhook
+from fireblocks.client import Fireblocks
+from fireblocks.client_configuration import ClientConfiguration
+from fireblocks.exceptions import ApiException
+from fireblocks.base_path import BasePath
+from pprint import pprint
+
+# load the secret key content from a file
+with open('your_secret_key_file_path', 'r') as file:
+    secret_key_value = file.read()
+
+# build the configuration
+configuration = ClientConfiguration(
+        api_key="your_api_key",
+        secret_key=secret_key_value,
+        base_path=BasePath.Sandbox, # or set it directly to a string "https://sandbox-api.fireblocks.io/v1"
+)
+
+# Enter a context with an instance of the API client
+with Fireblocks(configuration) as fireblocks:
+    webhook_id = '44fcead0-7053-4831-a53a-df7fb90d440f' # str | The unique identifier of the webhook
+
+    try:
+        # Delete webhook
+        api_response = fireblocks.webhooks_v2.delete_webhook(webhook_id).result()
+        print("The response of WebhooksV2Api-&gt;delete_webhook:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling WebhooksV2Api-&gt;delete_webhook: %s\n" % e)
+</code></pre>
+<pre><code class="language-java">// Import classes:
+import com.fireblocks.sdk.ApiClient;
+import com.fireblocks.sdk.ApiException;
+import com.fireblocks.sdk.ApiResponse;
+import com.fireblocks.sdk.BasePath;
+import com.fireblocks.sdk.Fireblocks;
+import com.fireblocks.sdk.ConfigurationOptions;
+import com.fireblocks.sdk.model.*;
+import com.fireblocks.sdk.api.WebhooksV2Api;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+
+public class Example {
+    public static void main(String[] args) {
+        ConfigurationOptions configurationOptions = new ConfigurationOptions()
+            .basePath(BasePath.Sandbox)
+            .apiKey("my-api-key")
+            .secretKey("my-secret-key");
+        Fireblocks fireblocks = new Fireblocks(configurationOptions);
+
+        UUID webhookId = UUID.fromString("44fcead0-7053-4831-a53a-df7fb90d440f"); // UUID | The unique identifier of the webhook
+        try {
+            CompletableFuture&lt;ApiResponse&lt;Webhook&gt;&gt; response = fireblocks.webhooksV2().deleteWebhook(webhookId);
+            System.out.println("Status code: " + response.get().getStatusCode());
+            System.out.println("Response headers: " + response.get().getHeaders());
+            System.out.println("Response body: " + response.get().getData());
+        } catch (InterruptedException | ExecutionException e) {
+            ApiException apiException = (ApiException)e.getCause();
+            System.err.println("Exception when calling WebhooksV2Api#deleteWebhook");
+            System.err.println("Status code: " + apiException.getCode());
+            System.err.println("Response headers: " + apiException.getResponseHeaders());
+            System.err.println("Reason: " + apiException.getResponseBody());
+            e.printStackTrace();
+        } catch (ApiException e) {
+            System.err.println("Exception when calling WebhooksV2Api#deleteWebhook");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Response headers: " + e.getResponseHeaders());
+            System.err.println("Reason: " + e.getResponseBody());
+            e.printStackTrace();
+        }
+    }
+}
+</code></pre>
+<aside class="callout">
+<strong>提示</strong>
+<p><strong>移动到Webhooks v2 从Webhooks V1?</strong> 以我们的 <a href="https://developers.fireblocks.com/reference/webhook-v2-migration-guide">Webhooks v2 移民指南</a> 启动，以了解更多 Webhooks v2 服务的好处和关键变化，并找到将您的 Webhooks V1 事件转换为 Webhooksv2 事件的映射指南。</p>
+</aside>

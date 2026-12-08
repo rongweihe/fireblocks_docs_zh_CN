@@ -1,0 +1,79 @@
+
+<h2 id="what-is-a-multichain-deployment">什么是多链部署?</h2>
+<p>Fireblocks的多链部署功能使您能够将同一个智能合约部署到同一地址，通过多个与EVM兼容的区块链网络，全部安装在一个简化的UI流中。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>目前只有EVM链才有这一功能。</p>
+</aside>
+<p>这一点在下列情况下特别有用:</p>
+<ul>
+<li>在不同网络上维持相同的合约地址(例如Ethereum、Arbitrum或Polygon),以便实现无缝的跨链一体化。</li>
+<li>拥有您的 dApp, 代币或协议依赖于一个一致的合约地址来简化前端、 索引器或后端服务。</li>
+<li>通过使用所有链条的单一合约地址，降低开发商、索引员和前端应用程序的复杂性。</li>
+<li>改进用户经验:用户在不同的链条上与您的协议进行互动时，不必使用不同的地址。</li>
+</ul>
+<p>Fireblocks 使用一种确定性部署机制，确保区块链之间的地址相同。为了进行多链部署，使用 Fireblocks SDK 来选择将部署合约的链条。只要每个选定的网络上有足够的Gas个，部署工作将同时进行。</p>
+<h2 id="multichain-deployment-using-the-fireblocks-sdk">使用 Fireblocks SDK 多链部署</h2>
+<h2 id="step-1-install-dependencies-bootstrap-the-sdk">第1步:安装依赖区和靴套SDK</h2>
+<ol>
+<li>
+<p>添加软件包:</p>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/c87b6fc16b2ae77d.png"/></p>
+</li>
+<li>
+<p>创建. env, 并存储公众和您的 Api- user 的私钥:</p>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/9b8c72d0689385d4.png"/></p>
+</li>
+<li>
+<p>初始化客户端:</p>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/f7e5e9c933579078.png"/></p>
+</li>
+</ol>
+<h2 id="step-2-define-the-deployment-scope">步骤2:界定部署范围</h2>
+<h3 id="fields">字段:</h3>
+<ul>
+<li><strong>contractId</strong> - 确保合约模板被上传，您有模板中的 <code>templateId</code>。</li>
+<li><strong>deployerVaultAccountId</strong> - 部署代币人的<code>deployerVaultAccountId</code>人，确保金库人有足够的当地Gas人支付交易笔费用，使用<a href="https://developers.fireblocks.com/reference/getpagedvaultaccounts.md">给金库账户端点</a>人取回正确的金库账户 ID美元。</li>
+<li><strong>targetChains</strong> - 向您部署的每个网络的Fireblocks 资产 ID(例如 ETH_TEST5 )。</li>
+<li><strong>feeLevel</strong> - Gas - 广播每部节目的价格水平交易</li>
+</ul>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/81a6479620c80383.png"/></p>
+<h2 id="step-3-build-the-createmultichaintokenrequest">步骤3:构建CreateMultichainTokenRequest</h2>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/cf5bf2fc5cf479f4.png"/></p>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/b78d361c14b9850a.png"/></p>
+<h3 id="what-each-block-does">每个街区做什么</h3>
+<ul>
+<li><strong>_logic</strong> — 将代理文件指向您的执行合同。</li>
+<li><strong>_data</strong> - 将代理程序初始化() 创建 ERC-20F 部署的名称、 符号和设置角色的调用包装起来。</li>
+</ul>
+<h3 id="what-deployfunctionparams-represents">deployFunctionParams代表什么?</h3>
+<p>deployFunctionParams 代表了构建或初始参数列表，即 Fireblocks 将传递到您选择的具体合约模板中。 您通常会看到两个可以升级的代理( logic 和_ data )。 对于一个不可升级的合同，您可能拥有一个、 三个或零项，取决于模板的 ABI 要求。 始终要调整整个 <strong>deployFunctionParams</strong> 矩阵 — — 字段名称、 类型、 订单和值 — — 以匹配您正在部署的合同的构建或初始化。 关于查找初始化参数的指示，请参见 <a href="https://developers.fireblocks.com/reference/issue-new-erc-20f-tokens.md#highlights">指南</a> 中的“ <strong>重点</strong> ”。</p>
+<h2 id="step-4-submit-monitor-the-deployment">步骤4:提交并监测部署</h2>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/f9aeb84b9d9db329.png"/></p>
+<h3 id="on-success">关于成功:</h3>
+<p>一旦部署完成，您可以在代币化页代币和合同部分的Fireblocks 控制台中查看您的部署合约，或者使用<a href="https://developers.fireblocks.com/reference/getdeployedcontracts.md">获得部署合约端点</a>。您也可以在近期活动标签中跟踪每次部署的情况。在这个例子中，我们部署到了Ethereum Holesky和Ethereum Sepolia。这两个部署都共用了同一个合约地址，证实了一个成功的多链部署。</p>
+<p><strong>部署合约:</strong></p>
+<ul>
+<li>Ethereum Holesky 合同: <code>0x24810534B24e3927152C1B814A9B25EC4AEff29B</code>(Holesky区块探险家已退休)</li>
+<li><a href="https://sepolia.etherscan.io/address/0x24810534B24e3927152C1B814A9B25EC4AEff29B">Ethereum 塞波利亚合同</a></li>
+</ul>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/accb9457e75785e2.png"/></p>
+<h2 id="important-deployment-information">重要的部署信息</h2>
+<p>在进行多链部署之前，要铭记以下各点:</p>
+<ul>
+<li>每个选定的网络需要交易笔费用，需要Gas笔。确保钱包名部署人员在每个链条上有足够的资产个基地(例如ETH,MATIC)来支付部署费用。无法支付交易笔费用将阻碍部署。</li>
+<li>部署是在所有链条上预先验证的。 Fireblocks 在执行交易之前运行模拟。 如果任何链条预计会失败，则不会为任何链条进行部署。 这保证了您所选网络的一致性。</li>
+<li>交易必须在每链上签名。 即使部署是统一的，也必须为每个链上签署单独的交易。 执行时需要多个签名提示。</li>
+<li>输入在所有链条上统一适用。 部署参数，如代币名称、 符号、 供给和角色( 这包括 inter 地址), 在所有选定的网络中共享。 您无法按链条定制它们。 如果每个网络需要不同的参数，您需要分别部署每个代币合同，而合约地址也会不同。</li>
+</ul>
+<h2 id="additional-sdk-capability-getdeployableaddress">额外SDK个能力 - getDeployableAddress</h2>
+<p>您可以在使用 getDeployableAddress 端点进行广播前预告合约地址。 这将使用 issueTokenMultiChain () 中的初始化器和盐来计算模板将部署的确定地址。 在采取上述步骤1-3 之后，请拨代币化 getDeployableAddress ()。</p>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/76b8ed6483172f91.png"/></p>
+<h3 id="fields-1">字段</h3>
+<ul>
+<li><strong>templateId</strong> - 您要使用的合约模板 ID。</li>
+<li><strong>initParams</strong> - 第3步的准确的deployFunctionParams阵列。</li>
+<li><strong>chainDescriptor</strong> - 您正在部署的网络的 Fireblocks 资产 ID (例如 ETH_TEST5 )。</li>
+<li><strong>盐</strong> - 成为确定性计算的一部分从而确定由此产生的合约地址的任何任意整数。</li>
+</ul>
+<p>事先知道地址后，您可以提前获得白名单，或者在实际的<em>issueTokenMultiChain()</em>呼叫之前公布。</p>

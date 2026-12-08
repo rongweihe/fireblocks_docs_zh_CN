@@ -1,0 +1,173 @@
+
+<blockquote>
+<p>向16名接收者发送SOL份，向SPL 代币份发送7份，向原子发送Solana 交易份，费用由来源支付，或向Solana 免 Gas 手续费支付方份。</p>
+</blockquote>
+<p>Solana批发的交易批发SOL或SPL 代币份从一个金库账户份发送到几个接受者，一次链上交易份。要么每批执行转账份，要么交易份失败，没有资金移动。如果出现这种情况，金库账户份支付网络费。对于SPL 代币批，金库账户名付费者可以支付到<a href="https://developers.fireblocks.com/docs/solana-gasless.md">Solana Gas 费代付</a>份。</p>
+<p>新到Solana批第交易批?见帮助中心的产品介绍<a href="https://support.fireblocks.io/hc/en-us/articles/29031304276764">Solana 批量交易</a>。其他链条上的批次见<a href="https://developers.fireblocks.com/transactions/batched-transactions.md">批量交易概览</a>。</p>
+<h2 id="requirements">要求</h2>
+<ul>
+<li><strong>平衡。</strong> 来文方金库账户持有的资产笔款项足以支付全部<code>destinations</code>笔款项，如果金库账户笔款项自己支付，它也需要SOL笔款项。</li>
+<li><strong>政策。</strong> 您的策略允许从金库账户源输出转账</li>
+<li><strong>手续费支付方(可选)。</strong> 再有金库账户人支付SPL 代币批费用，设立<a href="https://developers.fireblocks.com/docs/solana-gasless.md#step-1-set-the-fee-payer-in-the-console">Solana Gas 费代付</a>人，为手续费支付方人提供SOL人。</li>
+</ul>
+<h2 id="send-a-batched-transaction">发送批发的交易</h2>
+<p>提交转账和 <code>destinations</code> 矩阵到 <a href="https://developers.fireblocks.com/api-reference/transactions/create-a-new-transaction.md">创建交易</a>。 该示例会发送 SOL 到 3 金库账户。 要发送 SPL 代币则更改 <code>assetId</code>, 并将批次保留到 7 个或更少的接收者。</p>
+<details open="">
+<summary>SDK</summary>
+<pre><code class="language-typescript">import { TransferPeerPathType } from "@fireblocks/ts-sdk";
+
+await fireblocks.transactions.createTransaction({
+  transactionRequest: {
+    assetId: "SOL_TEST",
+    source: { type: TransferPeerPathType.VaultAccount, id: "&lt;SOURCE_VAULT_ACCOUNT_ID&gt;" },
+    destinations: [
+      { amount: "0.1", destination: { type: TransferPeerPathType.VaultAccount, id: "&lt;VAULT_ACCOUNT_ID_1&gt;" } },
+      { amount: "0.1", destination: { type: TransferPeerPathType.VaultAccount, id: "&lt;VAULT_ACCOUNT_ID_2&gt;" } },
+      { amount: "0.2", destination: { type: TransferPeerPathType.VaultAccount, id: "&lt;VAULT_ACCOUNT_ID_3&gt;" } },
+    ],
+    externalTxId: "&lt;YOUR_UNIQUE_ID&gt;", // Optional - Rejects duplicate batches
+  },
+});
+</code></pre>
+<pre><code class="language-python">from fireblocks.models.transaction_request import TransactionRequest
+from fireblocks.models.transaction_request_destination import TransactionRequestDestination
+from fireblocks.models.source_transfer_peer_path import SourceTransferPeerPath
+from fireblocks.models.destination_transfer_peer_path import DestinationTransferPeerPath
+from fireblocks.models.transfer_peer_path_type import TransferPeerPathType
+
+def to_vault(vault_account_id, amount):
+    return TransactionRequestDestination(
+        amount=amount,
+        destination=DestinationTransferPeerPath(
+            type=TransferPeerPathType.VAULT_ACCOUNT, id=vault_account_id))
+
+transaction_request = TransactionRequest(
+    asset_id="SOL_TEST",
+    source=SourceTransferPeerPath(
+        type=TransferPeerPathType.VAULT_ACCOUNT,
+        id="&lt;SOURCE_VAULT_ACCOUNT_ID&gt;",
+    ),
+    destinations=[
+        to_vault("&lt;VAULT_ACCOUNT_ID_1&gt;", "0.1"),
+        to_vault("&lt;VAULT_ACCOUNT_ID_2&gt;", "0.1"),
+        to_vault("&lt;VAULT_ACCOUNT_ID_3&gt;", "0.2"),
+    ],
+    external_tx_id="&lt;YOUR_UNIQUE_ID&gt;",  # Optional - Rejects duplicate batches
+)
+fireblocks.transactions.create_transaction(transaction_request=transaction_request).result()
+</code></pre>
+<pre><code class="language-java">import com.fireblocks.sdk.model.*;
+
+TransactionRequest transactionRequest = new TransactionRequest()
+    .assetId("SOL_TEST")
+    .source(new SourceTransferPeerPath()
+        .type(TransferPeerPathType.VAULT_ACCOUNT)
+        .id("&lt;SOURCE_VAULT_ACCOUNT_ID&gt;"))
+    .externalTxId("&lt;YOUR_UNIQUE_ID&gt;"); // Optional - Rejects duplicate batches
+
+String[][] payouts = {
+    {"&lt;VAULT_ACCOUNT_ID_1&gt;", "0.1"},
+    {"&lt;VAULT_ACCOUNT_ID_2&gt;", "0.1"},
+    {"&lt;VAULT_ACCOUNT_ID_3&gt;", "0.2"},
+};
+for (String[] payout : payouts) {
+    transactionRequest.addDestinationsItem(new TransactionRequestDestination()
+        .amount(payout[1])
+        .destination(new DestinationTransferPeerPath()
+            .type(TransferPeerPathType.VAULT_ACCOUNT)
+            .id(payout[0])));
+}
+
+fireblocks.transactions().createTransaction(transactionRequest, null, null).get();
+</code></pre>
+</details>
+<details open="">
+<summary>API</summary>
+<pre><code class="language-http">POST /v1/transactions
+</code></pre>
+<pre><code class="language-jsonc">{
+  "assetId": "SOL_TEST",
+  "source": { "type": "VAULT_ACCOUNT", "id": "&lt;SOURCE_VAULT_ACCOUNT_ID&gt;" },
+  "destinations": [
+    { "amount": "0.1", "destination": { "type": "VAULT_ACCOUNT", "id": "&lt;VAULT_ACCOUNT_ID_1&gt;" } },
+    { "amount": "0.1", "destination": { "type": "VAULT_ACCOUNT", "id": "&lt;VAULT_ACCOUNT_ID_2&gt;" } },
+    { "amount": "0.2", "destination": { "type": "VAULT_ACCOUNT", "id": "&lt;VAULT_ACCOUNT_ID_3&gt;" } }
+  ],
+  "externalTxId": "&lt;YOUR_UNIQUE_ID&gt;" // Optional - Rejects duplicate batches
+}
+</code></pre>
+<p>如<a href="https://developers.fireblocks.com/reference/signing-a-request-jwt-structure.md">签署请求</a>所述，以JWT签署请求。</p>
+</details>
+<details open="">
+<summary>CLI</summary>
+<pre><code class="language-bash">fireblocks transactions create-transaction \
+  --data '{"assetId":"SOL_TEST","source":{"type":"VAULT_ACCOUNT","id":"&lt;SOURCE_VAULT_ACCOUNT_ID&gt;"},"destinations":[{"amount":"0.1","destination":{"type":"VAULT_ACCOUNT","id":"&lt;VAULT_ACCOUNT_ID_1&gt;"}},{"amount":"0.1","destination":{"type":"VAULT_ACCOUNT","id":"&lt;VAULT_ACCOUNT_ID_2&gt;"}},{"amount":"0.2","destination":{"type":"VAULT_ACCOUNT","id":"&lt;VAULT_ACCOUNT_ID_3&gt;"}}],"externalTxId":"&lt;YOUR_UNIQUE_ID&gt;"}' \
+  --dry-run
+</code></pre>
+</details>
+<p><strong>实地说明:</strong></p>
+<ul>
+<li><code>assetId</code>:SOL或SPL 代币每个接收者都收到资产</li>
+<li><code>destinations</code>: SOL最多16个条目，SPL 代币最多7个条目。 <code>amount</code> 和 <code>destination</code>.</li>
+<li><code>useGasless</code>:SPL 代币批，工作区批，Solana 免 Gas 手续费支付方批，留待支付手续费支付方份，或设定<code>false</code>批，由金库账户份，见<a href="https://developers.fireblocks.com/docs/solana-gasless.md#step-2-send-a-transaction">Solana Gas 费代付</a>。</li>
+<li><code>externalTxId</code>: 独一无二的 ID。 Fireblocks拒绝任何后来的交易，其价值相同，所以被再审的批次不能支付两次。</li>
+</ul>
+<h2 id="confirm-the-result">确认结果</h2>
+<p><a href="https://developers.fireblocks.com/api-reference/transactions/get-a-specific-transaction-by-fireblocks-transaction-id.md">获取交易</a>或读<a href="https://developers.fireblocks.com/reference/monitoring-transaction-status.md">交易 Webhook</a>. 答复包含<code>destinations</code>、<code>destination.type</code>为<code>MULTI_DESTINATION</code>和<code>destinationAddress</code>为空的每个接收者的一个条目，<a href="https://developers.fireblocks.com/docs/solana-gasless.md#step-3-confirm-the-fee-payer-paid">Solana Gas 费代付</a>中描述的<code>feePayerInfo</code>可标识此次 Solana 免 Gas 交易的手续费支付方。详见</p>
+<h2 id="limitations">限制</h2>
+<table>
+<thead>
+<tr>
+<th>限制</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>每批接收者</td>
+<td>SOL最多16个 SPL 代币最多7个</td>
+</tr>
+<tr>
+<td>每批资产</td>
+<td>一，每资产提交一批货</td>
+</tr>
+<tr>
+<td>控制台</td>
+<td>控制台显示交易历史中的批次，标注为<strong>多目的地</strong>。</td>
+</tr>
+</tbody>
+</table>
+<p>接受者限额为Solana ' 交易尺寸限额。 Fireblocks预期在Solana Alpenglow网络升级后提高限额。</p>
+<h2 id="troubleshooting">故障排查</h2>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+<th>修复方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>创建时拒绝批次</td>
+<td>资产或资产组合的接收者太多</td>
+<td>分批处理16或以下SOL,或7或以下SPL 代币。</td>
+</tr>
+<tr>
+<td>整批都失败了</td>
+<td>批量中有一个转账无法完成</td>
+<td>校正失败的条目，然后用新的 <code>externalTxId</code> 重新提交批次。 未移动资金。</td>
+</tr>
+<tr>
+<td>报案人金库账户支付费用，而不是手续费支付方</td>
+<td>批次发送 SOL, 请求设置 <code>useGasless: false</code>, 或手续费支付方设置</td>
+<td>Solana Gasless 只适用于 SPL 代币。批量发送 SPL 代币时，应设置手续费支付方并省略<code>useGasless</code>批。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-to-read-next">延伸阅读</h2>
+<ul>
+<li><a href="https://developers.fireblocks.com/transactions/batched-transactions.md">批量交易概览</a>:对链条上的批量进行比较。</li>
+<li><a href="https://developers.fireblocks.com/docs/solana-gasless.md">Solana Gas 费代付</a>:设立付费人，阅读<code>feePayerInfo</code>。</li>
+<li><a href="https://developers.fireblocks.com/docs/manage-withdrawals-at-scale.md#transaction-batching">大规模处理提现</a>:何时批发客户提现。</li>
+</ul>

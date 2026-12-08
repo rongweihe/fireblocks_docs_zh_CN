@@ -1,0 +1,19 @@
+
+<blockquote>
+<p>Fireblocks 对 Canton 网络的支持包括读取 Canton 事项、接收 Webhook 通知、发起调用，以及回应要约。</p>
+</blockquote>
+<p>Canton项物品——入职、分配和转账项，包括DTCC项和贸易网流动——为普通物品Fireblocks 交易项。没有单独的Canton项资源树:Canton项特定物品都抵达交易项物品的<code>cantonDetails</code>项物品，同一物品是你们的行为和得到的物品。</p>
+<p>本节涵盖Canton个融合需要的三点:</p>
+<ul>
+<li><strong><a href="https://developers.fireblocks.com/docs/read-canton-transactions.md">读取 Canton 交易</a></strong> - 用您已经使用的交易端点项来列出和读取 Canton 项活动，并指明 <code>cantonDetails</code> 项对象告诉你的内容。</li>
+<li><strong><a href="https://developers.fireblocks.com/docs/canton-transaction-webhooks.md">Canton 交易 Webhook</a></strong> - 推力。 入境报价是您从未创建的交易状态更新，因此 Canton 整合是 Webhook 消费者第一。</li>
+<li><strong><a href="https://developers.fireblocks.com/docs/write-canton-transactions.md">写入 Canton 交易</a></strong>——根据自己的钱包或合同发出州令，或答复回应要求。</li>
+</ul>
+<aside class="callout">
+<strong>说明</strong>
+<p>从Webhook开始。Canton项活动，一个入境提议，一个分配请求，从通知开始，而不是作为你调查的对象。</p>
+</aside>
+<aside class="callout">
+<strong>说明</strong>
+<p>通过 Fireblocks API 发送到 Canton 地址时，将 memo 设为 <code>destination.oneTimeAddress.tag</code>。 这是您用于其它基于备忘录的区块链的字段。</p>
+</aside>

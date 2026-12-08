@@ -1,0 +1,201 @@
+<p>本指南介绍如何连接 Fireblocks 文档 MCP，使用 SDK 或命令行工具首次调用 Fireblocks API。完成后，你将能创建并授权 API 用户、初始化客户端、创建金库账户、提交一笔测试交易并查询交易状态。</p>
+<h2 id="step-0-connect-your-ai-agent-to-fireblocks-docs">步骤 0 · 将 AI 助手连接到 Fireblocks 文档</h2>
+<p>为 Cursor、Claude Code、Codex 或其他助手配置 Fireblocks Documentation MCP，助手就能在开发时检索最新官方文档。</p>
+<details open><summary>Cursor</summary>
+<p>使用 <a href="https://cursor.com/en/install-mcp?name=fireblocks-docs&amp;config=eyJ1cmwiOiJodHRwczovL2RldmVsb3BlcnMuZmlyZWJsb2Nrcy5jb20vbWNwIn0=">Cursor 安装链接</a>。如果链接无法打开，进入 Cursor 的 MCP 安装界面，将服务地址设为 <code>https://developers.fireblocks.com/mcp</code>。</p>
+</details>
+<details><summary>Claude Code</summary>
+<figure class="code-example"><figcaption>Shell</figcaption><pre><code class="language-bash">claude mcp add --transport http fireblocks-docs https://developers.fireblocks.com/mcp</code></pre></figure>
+</details><details><summary>Codex</summary>
+<figure class="code-example"><figcaption>Shell</figcaption><pre><code class="language-bash">codex mcp add fireblocks-docs --url https://developers.fireblocks.com/mcp</code></pre></figure>
+</details><details><summary>其他客户端</summary><p>配置 HTTP 类型的 MCP 服务，地址为 <code>https://developers.fireblocks.com/mcp</code>。</p></details>
+<h2 id="step-1-set-up-api-authentication">步骤 1 · 配置 API 鉴权</h2>
+<p>Fireblocks 使用 JWT 签名认证 API 请求。调用方在自己的环境中保存 RSA 私钥，用它为每个请求签名。创建 API 用户时，向 Fireblocks 提交证书签名请求（CSR），以注册与私钥配对的公钥。</p>
+<h3 id="how-signing-works">签名如何验证</h3>
+<table><thead><tr><th scope="col">组成部分</th><th scope="col">保存位置</th><th scope="col">用途</th></tr></thead><tbody>
+<tr><td>API 签名私钥（API secret key）</td><td>你的环境</td><td>为发出的 API 请求签名。</td></tr>
+<tr><td>公钥</td><td>Fireblocks</td><td>验证请求是否由对应的私钥签发。</td></tr>
+</tbody></table>
+<p>注册过程只提交含公钥的 CSR。Fireblocks 无法凭该公钥代你签名，Fireblocks 侧保存的公钥即使泄露，也不会直接泄露你的签名私钥。</p>
+<h3 id="generate-a-csr-and-secret-key">生成 CSR 和签名私钥</h3>
+<p>Windows 用户可按默认选项安装 Win32OpenSSL，并打开 OpenSSL Command Prompt。然后在终端执行以下命令。</p>
+<figure class="code-example"><figcaption>Shell</figcaption><pre><code class="language-bash">openssl req -new -newkey rsa:4096 -nodes -keyout fireblocks_secret.key -out fireblocks.csr -subj '/O=&lt;your_organization&gt;'</code></pre></figure>
+<p>将 <code>&lt;your_organization&gt;</code> 替换为自己的组织标识，例如 <code>/O=Acme Corp</code>。这个字符串写入 CSR 的 Organization 字段，无需与控制台中的组织名称一致。命令在当前目录生成两个文件：</p>
+<ul><li><code>fireblocks_secret.key</code> 是 4096 位 RSA 私钥，妥善保存于自己的环境中，用于请求签名。</li><li><code>fireblocks.csr</code> 是创建 API 用户时需要提交到控制台的 CSR。</li></ul>
+<h3 id="create-an-api-user-api-key">创建 API 用户并取得 API 密钥</h3>
+<aside class="callout">沙盒已预建 API 用户，并提供<a href="/cosigners/overview/use-communal-cosigner">公共测试联合签名器</a>。使用沙盒时可以跳过下面新建用户的流程。</aside>
+<ol><li>在 Fireblocks 控制台打开 <strong>Developer Center → API Users</strong>。</li><li>选择 <strong>Add API user</strong>。</li><li>填写用户名称，在工作空间内为其选择合适的角色。例如，需要签署交易时可选择 <strong>Signer</strong>。上传上一步生成的 <code>fireblocks.csr</code>。</li><li>选择 <strong>Add user</strong>，提交请求。</li></ol>
+<p>审批通过后，新用户会显示在 API 用户列表中。你将获得该用户的唯一标识 <strong>API Key</strong>（API User ID）。后续配置客户端时，需要同时提供这个标识和你保管的签名私钥。</p>
+<h2 id="choose-your-path-sdk-or-cli">选择开发方式：SDK 或 CLI</h2>
+<p>从步骤 2 开始，可按同一套 API 凭据选择下列方式。步骤 3 至步骤 5 分别提供 SDK 和 CLI 示例，两种工具也可以配合用于同一工作空间。</p>
+<ul><li><strong>SDK</strong> 适用于应用、服务和后端代码。官方建议在生产集成中使用 SDK，以利用类型定义和客户端提供的调用接口。</li><li><strong>Fireblocks CLI</strong> 适用于工作空间操作、命令探索、脚本、CI 及运维或 AI 助手工作流。你可以让助手给出具体命令，再审阅并执行。</li></ul>
+<h2 id="step-2-initialize-the-sdk-or-cli">步骤 2 · 初始化 SDK 或 CLI</h2>
+<details open><summary>SDK</summary>
+<p>按项目语言安装官方 <a href="https://github.com/fireblocks/ts-sdk">TypeScript SDK</a>、<a href="https://github.com/fireblocks/py-sdk">Python SDK</a> 或 <a href="/reference/java-sdk">Java SDK</a>。</p>
+<figure class="code-example"><figcaption>npm</figcaption><pre><code class="language-bash">npm install @fireblocks/ts-sdk</code></pre></figure>
+<figure class="code-example"><figcaption>pip</figcaption><pre><code class="language-bash">pip install fireblocks</code></pre></figure>
+<figure class="code-example"><figcaption>Maven</figcaption><pre><code class="language-xml">&lt;dependency&gt;
+  &lt;groupId&gt;com.fireblocks.sdk&lt;/groupId&gt;
+  &lt;artifactId&gt;fireblocks-sdk&lt;/artifactId&gt;
+  &lt;version&gt;37.0.0&lt;/version&gt;
+&lt;/dependency&gt;</code></pre></figure>
+<figure class="code-example"><figcaption>Gradle</figcaption><pre><code class="language-groovy">implementation 'com.fireblocks.sdk:fireblocks-sdk:37.0.0'</code></pre></figure>
+<p>初始化客户端时，传入控制台提供的 API Key 和步骤 1 生成的 <code>fireblocks_secret.key</code>。SDK 会自动用私钥为每个 API 请求签名。</p>
+<figure class="code-example"><figcaption>TypeScript</figcaption><pre><code class="language-typescript">import { readFileSync } from "fs";
+import { Fireblocks, BasePath, TransferPeerPathType } from "@fireblocks/ts-sdk";
+
+const fireblocks = new Fireblocks({
+  apiKey: "&lt;YOUR_API_KEY&gt;",
+  secretKey: readFileSync("fireblocks_secret.key", "utf8"),
+  basePath: BasePath.Sandbox, // or BasePath.US, BasePath.EU, BasePath.EU2
+});</code></pre></figure>
+<figure class="code-example"><figcaption>Python</figcaption><pre><code class="language-python">from fireblocks.base_path import BasePath
+from fireblocks.client import Fireblocks
+from fireblocks.client_configuration import ClientConfiguration
+
+with open("fireblocks_secret.key", "r") as f:
+    secret_key = f.read()
+
+configuration = ClientConfiguration(
+    api_key="&lt;YOUR_API_KEY&gt;",
+    secret_key=secret_key,
+    base_path=BasePath.Sandbox,  # or BasePath.US, BasePath.EU, BasePath.EU2
+)
+fireblocks = Fireblocks(configuration)</code></pre></figure>
+<figure class="code-example"><figcaption>Java</figcaption><pre><code class="language-java">import com.fireblocks.sdk.BasePath;
+import com.fireblocks.sdk.ConfigurationOptions;
+import com.fireblocks.sdk.Fireblocks;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+
+String apiKey = "&lt;YOUR_API_KEY&gt;";
+String secretKey = Files.readString(Paths.get("fireblocks_secret.key"));
+
+ConfigurationOptions configurationOptions = new ConfigurationOptions()
+    .basePath(BasePath.Sandbox)
+    .apiKey(apiKey)
+    .secretKey(secretKey);
+Fireblocks fireblocks = new Fireblocks(configurationOptions);</code></pre></figure>
+<p>用自己的 API Key 替换 <code>&lt;YOUR_API_KEY&gt;</code>。TypeScript 的 <code>basePath</code> 和 Python 的 <code>base_path</code> 都应与工作空间环境对应。沙盒使用 <code>BasePath.Sandbox</code>；生产工作空间按区域选择 <code>BasePath.US</code>、<code>BasePath.EU</code> 或 <code>BasePath.EU2</code>。也可省略此参数，使用环境变量 <code>FIREBLOCKS_BASE_PATH</code> 指定相应的 API 地址。</p>
+</details><details><summary>CLI</summary>
+<p>Fireblocks CLI 需要 Node.js 18 或更高版本。安装完成后，使用 <code>configure</code> 配置 API Key 和私钥文件路径，再用 <code>whoami</code> 检查凭据。</p>
+<figure class="code-example"><figcaption>Shell</figcaption><pre><code class="language-bash">npm install -g @fireblocks/fireblocks-cli
+fireblocks --version
+
+fireblocks configure        # paste API key + path to fireblocks_secret.key
+fireblocks whoami           # verify credentials resolve and authenticate</code></pre></figure>
+<p>Homebrew、独立二进制文件、yarn 和 pnpm 的安装方式见 <a href="/docs/fireblocks-cli">Fireblocks CLI</a>。为助手配置 CLI 时，可先执行一次 <code>fireblocks help-index</code> 发现命令，并通过 <code>--dry-run</code> 预览写入操作。创建交易使用请求体中的 <code>externalTxId</code> 去重，其他支持幂等键的写操作可使用 <code>--idempotency-key</code>。</p>
+</details>
+<h2 id="step-3-create-a-vault-account">步骤 3 · 创建金库账户</h2>
+<p>金库账户用于存放资产。成功创建后，可在控制台的 <strong>Accounts → Vault</strong> 查看账户。</p>
+<details open><summary>SDK</summary>
+<figure class="code-example"><figcaption>TypeScript</figcaption><pre><code class="language-typescript">const vaultResponse = await fireblocks.vaults.createVaultAccount({
+  createVaultAccountRequest: { name: "My First Vault" },
+});
+const vault = vaultResponse.data;
+if (!vault.id) throw new Error("Vault account id missing from response");
+console.log(vault);</code></pre></figure>
+<figure class="code-example"><figcaption>Python</figcaption><pre><code class="language-python">from fireblocks.models.create_vault_account_request import CreateVaultAccountRequest
+
+vault_response = fireblocks.vaults.create_vault_account(
+    create_vault_account_request=CreateVaultAccountRequest(name="My First Vault")
+).result()
+vault = vault_response.data
+if not vault.id:
+    raise RuntimeError("Vault account id missing from response")
+print(vault)</code></pre></figure>
+<figure class="code-example"><figcaption>Java</figcaption><pre><code class="language-java">CreateVaultAccountRequest request = new CreateVaultAccountRequest().name("My First Vault");
+VaultAccount vault = fireblocks.vaults()
+    .createVaultAccount(request, UUID.randomUUID().toString())
+    .get()
+    .getData();
+System.out.println(vault);</code></pre></figure>
+</details><details><summary>CLI</summary>
+<figure class="code-example"><figcaption>Shell</figcaption><pre><code class="language-bash">fireblocks vaults create-vault-account \
+  --data '{"name":"My First Vault"}' \
+  --no-confirm</code></pre></figure>
+</details>
+<aside class="callout">沙盒通常会预置测试资金。需要补充测试资产时，参见<a href="https://support.fireblocks.io/hc/en-us/articles/4414266562450-Receiving-funds-into-your-Fireblocks-accounts">向 Fireblocks 账户接收资金</a>。</aside>
+<h2 id="step-4-create-a-transaction">步骤 4 · 创建交易</h2>
+<p>确保金库账户已有对应测试资产。下面的沙盒示例从金库账户向外部钱包转出 <code>0.01</code> 个 <code>ETH_TEST</code>。把 <code>&lt;YOUR_WALLET_ID&gt;</code> 替换为目标外部钱包的 ID，<code>&lt;YOUR_UNIQUE_ID&gt;</code> 替换为本次业务意图的唯一标识。</p>
+<details open><summary>SDK</summary>
+<figure class="code-example"><figcaption>TypeScript</figcaption><pre><code class="language-typescript">const transactionResponse = await fireblocks.transactions.createTransaction({
+  transactionRequest: {
+    assetId: "ETH_TEST",
+    source: { type: TransferPeerPathType.VaultAccount, id: vault.id },
+    destination: { type: TransferPeerPathType.ExternalWallet, id: "&lt;YOUR_WALLET_ID&gt;" },
+    amount: "0.01",
+    externalTxId: "&lt;YOUR_UNIQUE_ID&gt;", // Optional - Your unique ID; Fireblocks rejects later requests with the same value
+  },
+});
+const transaction = transactionResponse.data;
+console.log(transaction);</code></pre></figure>
+<figure class="code-example"><figcaption>Python</figcaption><pre><code class="language-python">from fireblocks.models.destination_transfer_peer_path import DestinationTransferPeerPath
+from fireblocks.models.source_transfer_peer_path import SourceTransferPeerPath
+from fireblocks.models.transaction_request import TransactionRequest
+from fireblocks.models.transaction_request_amount import TransactionRequestAmount
+from fireblocks.models.transfer_peer_path_type import TransferPeerPathType
+
+transaction_request = TransactionRequest(
+    asset_id="ETH_TEST",
+    source=SourceTransferPeerPath(type=TransferPeerPathType.VAULT_ACCOUNT, id=vault.id),
+    destination=DestinationTransferPeerPath(type=TransferPeerPathType.EXTERNAL_WALLET, id="&lt;YOUR_WALLET_ID&gt;"),
+    amount=TransactionRequestAmount("0.01"),
+    external_tx_id="&lt;YOUR_UNIQUE_ID&gt;",  # Optional - Your unique ID; Fireblocks rejects later requests with the same value
+)
+transaction_response = fireblocks.transactions.create_transaction(
+    transaction_request=transaction_request  # Use external_tx_id, not an idempotency key, for transactions
+).result()
+transaction = transaction_response.data
+print(transaction)</code></pre></figure>
+<figure class="code-example"><figcaption>Java</figcaption><pre><code class="language-java">TransactionRequest transactionRequest = new TransactionRequest()
+    .assetId("ETH_TEST")
+    .source(new SourceTransferPeerPath()
+        .type(TransferPeerPathType.VAULT_ACCOUNT)
+        .id(vault.getId()))
+    .destination(new DestinationTransferPeerPath()
+        .type(TransferPeerPathType.EXTERNAL_WALLET)
+        .id("&lt;YOUR_WALLET_ID&gt;"))
+    .amount(new TransactionRequestAmount("0.01"))
+    .externalTxId("&lt;YOUR_UNIQUE_ID&gt;"); // Optional - Your unique ID; Fireblocks rejects later requests with the same value
+
+CreateTransactionResponse transaction = fireblocks.transactions()
+    .createTransaction(transactionRequest, null, null) // Use externalTxId, not an idempotency key, for transactions
+    .get()
+    .getData();
+System.out.println(transaction);</code></pre></figure>
+</details><details><summary>CLI</summary>
+<p>先用 <code>--dry-run</code> 预览请求，再执行写入。示例使用金库 ID <code>0</code>，执行前应核对来源金库和目标钱包。同一业务交易重试时应保持 <code>externalTxId</code> 不变，Fireblocks 将拒绝重复的交易创建请求。</p>
+<figure class="code-example"><figcaption>Shell</figcaption><pre><code class="language-bash"># Preview
+fireblocks transactions create-transaction \
+  --data '{"assetId":"ETH_TEST","amount":"0.01","externalTxId":"&lt;YOUR_UNIQUE_ID&gt;","source":{"type":"VAULT_ACCOUNT","id":"0"},"destination":{"type":"EXTERNAL_WALLET","id":"&lt;YOUR_WALLET_ID&gt;"}}' \
+  --dry-run
+
+# Execute
+fireblocks transactions create-transaction \
+  --data '{"assetId":"ETH_TEST","amount":"0.01","externalTxId":"&lt;YOUR_UNIQUE_ID&gt;","source":{"type":"VAULT_ACCOUNT","id":"0"},"destination":{"type":"EXTERNAL_WALLET","id":"&lt;YOUR_WALLET_ID&gt;"}}' \
+  --no-confirm</code></pre></figure>
+</details>
+<h2 id="step-5-verify-transactions">步骤 5 · 查询交易状态</h2>
+<p>创建响应中的 Fireblocks 交易 ID 和调用方提供的 <code>externalTxId</code> 都可用于查询。取得创建响应后，继续检查交易状态，才能判断后续处理进度。</p>
+<details open><summary>SDK</summary>
+<p>使用 Fireblocks 交易 ID：</p>
+<figure class="code-example"><figcaption>TypeScript</figcaption><pre><code class="language-typescript">const tx = (await fireblocks.transactions.getTransaction({ txId })).data;</code></pre></figure>
+<figure class="code-example"><figcaption>Python</figcaption><pre><code class="language-python">tx = fireblocks.transactions.get_transaction(tx_id).result().data</code></pre></figure>
+<figure class="code-example"><figcaption>Java</figcaption><pre><code class="language-java">TransactionResponse tx = fireblocks.transactions().getTransaction(txId).get().getData();</code></pre></figure>
+<p>使用创建交易时提供的外部交易 ID：</p>
+<figure class="code-example"><figcaption>TypeScript</figcaption><pre><code class="language-typescript">const tx = (await fireblocks.transactions.getTransactionByExternalId({ externalTxId })).data;</code></pre></figure>
+<figure class="code-example"><figcaption>Python</figcaption><pre><code class="language-python">tx = fireblocks.transactions.get_transaction_by_external_id(external_tx_id).result().data</code></pre></figure>
+<figure class="code-example"><figcaption>Java</figcaption><pre><code class="language-java">TransactionResponse tx = fireblocks.transactions().getTransactionByExternalId(externalTxId).get().getData();</code></pre></figure>
+</details><details><summary>CLI</summary>
+<figure class="code-example"><figcaption>Shell</figcaption><pre><code class="language-bash"># By Fireblocks transaction ID
+fireblocks transactions get-transaction --tx-id &lt;TX_ID&gt; --json
+
+# By external transaction ID
+fireblocks transactions get-transaction-by-external-id \
+  --external-tx-id &lt;EXTERNAL_TX_ID&gt; --json</code></pre></figure>
+</details>
+<h2 id="next-steps">后续阅读</h2>
+<ul><li>命令行工具：<a href="/docs/fireblocks-cli">安装与快速入门</a>、<a href="/docs/cli-authentication">CLI 凭据、配置与环境变量</a>、<a href="/docs/cli-usage">命令、参数、退出码和示例</a>。</li>
+<li>SDK：<a href="/reference/typescript-sdk">TypeScript</a>、<a href="/reference/new-python-sdk">Python</a>、<a href="/reference/java-sdk">Java</a>。</li>
+<li>平台接入：<a href="/reference/api-overview">REST API 参考</a>、<a href="/docs/manage-api-keys">API 密钥管理、角色与轮换</a>、<a href="/cosigners/overview/cosigner-architecture-overview">使用 API 联合签名器自动签名</a>、<a href="/reference/webhooks-gettingstarted-configuringwebhooks">通过 Webhook 接收实时更新</a>。</li></ul>

@@ -1,0 +1,1022 @@
+<p>以下按发布日期列出 Fireblocks API、SDK 与 CLI 的变更。同一能力在不同版本可能经历重命名、弃用或替换；升级时请结合所用版本与对应端点核对。</p>
+<h2 id="release-2026-12-03">2026-12-03</h2>
+<p><a href="https://github.com/fireblocks/ts-sdk/releases/tag/v37.1.0">TypeScript SDK v37.1.0</a> · <a href="https://github.com/fireblocks/py-sdk/releases/tag/v37.1.0">Python SDK v37.1.0</a> · <a href="https://github.com/fireblocks/java-sdk/releases/tag/v37.1.0">Java SDK v37.1.0</a> · <a href="https://github.com/fireblocks/fireblocks-cli/releases/tag/v17.1.0">CLI v17.1.0</a></p><ul>
+<li><p><strong>新增</strong>　交易订单详情新增可选只读字段 <code>providerOrderId</code>。提供方返回自身订单号时，可用该字段对账。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/trading/create-an-order">创建订单</a></li><li><a href="/api-reference/trading/get-order-details">查询订单详情</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　报表服务新增金库账户报表，可按账户、资产、名称、余额区间和更新时间筛选，并取得各资产的总余额与最后更新时间。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="https://developers.fireblocks.com/api-reference/reports-beta/list-reports">列出报表</a></li><li><a href="https://developers.fireblocks.com/api-reference/reports-beta/get-report-status">查询报表状态</a></li><li><a href="https://developers.fireblocks.com/api-reference/reports-beta/create-a-report">创建报表</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　通用 Canton 调用创建的交易可携带 <code>genericCall</code>，记录命令类型、模板、合约、choice 与实际提交的调用参数。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/transactions/get-a-specific-transaction-by-external-transaction-id">按外部交易 ID 查询交易</a></li><li><a href="/api-reference/transactions/get-a-specific-transaction-by-fireblocks-transaction-id">按 Fireblocks 交易 ID 查询交易</a></li><li><a href="/api-reference/transactions/get-transaction-history">查询交易历史</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　交易详情的操作类型可返回 <code>CANTON_CALL</code>，用于识别客户发起的 Canton 操作，包括撤回分配和响应入网提议。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/transactions/get-a-specific-transaction-by-external-transaction-id">按外部交易 ID 查询交易</a></li><li><a href="/api-reference/transactions/get-a-specific-transaction-by-fireblocks-transaction-id">按 Fireblocks 交易 ID 查询交易</a></li><li><a href="/api-reference/transactions/get-transaction-history">查询交易历史</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　订单失败原因扩展到链上拒绝、交易丢弃、合约执行、签名、手续费余额不足、不支持的基础或计价资产及内部错误。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/trading/create-an-order">创建订单</a></li><li><a href="/api-reference/trading/get-order-details">查询订单详情</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　可用 CPFP 创建手续费较高的子交易，加速尚未确认的 Bitcoin 或 Litecoin 交易，保持父交易哈希和收款人。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/transactions/boost-a-stuck-utxo-transaction">加速停滞的 UTXO 交易</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　新增 Canton 活跃合约查询，可按金库 party、模板、接口或通配条件筛选。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/canton-beta/get-active-canton-contracts">查询有效的 Canton 合约</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　Canton 通用调用支持从金库钱包提交一条 create 或 exercise 账本命令，模板参数按调用者提供的值传递。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/canton/make-a-canton-call">发起 Canton 调用</a></li></ul></details>
+</li>
+<li><p><strong>修正</strong>　地址报表的 compress 默认值在文档中更正为 false，与实际行为一致。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="https://developers.fireblocks.com/api-reference/reports-beta/create-a-report">创建报表</a></li></ul></details>
+</li>
+<li><p><strong>修正</strong>　Webhook 高级控制文档补充各 OAuth 模式下 Authorization 头的传递条件、证书拒绝原因、自定义 claims／请求体限制以及密钥处理规则。 同时修正未知或其他工作区配置 ID 的错误说明。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/webhooks-v2/create-an-mtls-configuration">创建 mTLS 配置</a></li><li><a href="/api-reference/webhooks-v2/update-an-mtls-configuration">更新 mTLS 配置</a></li><li><a href="/api-reference/webhooks-v2/create-oauth-credentials">创建 OAuth 凭证</a></li><li><a href="/api-reference/webhooks-v2/create-a-new-webhook">创建 Webhook</a></li><li><a href="/api-reference/webhooks-v2/update-oauth-credentials">更新 OAuth 凭证</a></li><li><a href="/api-reference/webhooks-v2/update-webhook">更新 Webhook</a></li></ul></details>
+</li>
+</ul>
+<h2 id="release-2026-11-24">2026-11-24</h2>
+<p><a href="https://github.com/fireblocks/ts-sdk/releases/tag/v37.0.0">TypeScript SDK v37.0.0</a> · <a href="https://github.com/fireblocks/py-sdk/releases/tag/v37.0.0">Python SDK v37.0.0</a> · <a href="https://github.com/fireblocks/java-sdk/releases/tag/v37.0.0">Java SDK v37.0.0</a> · <a href="https://github.com/fireblocks/fireblocks-cli/releases/tag/v17.0.0">CLI v17.0.0</a></p><ul>
+<li><p><strong>破坏性变更 · 调整</strong>　Webhook 与 OAuth 的自定义请求头改为可共享的独立资源。先创建请求头集，再按 ID 引用；迁移旧的内嵌配置。</p>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　Python SDK 中 Blockchain Link、Approvals、Reports、Canton、Tempo 等客户端去掉 Beta 后缀，策略配额移至 Policy Editor V2 客户端。需更新导入、请求类型与调用点。</p>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　Java SDK 多个 API 客户端去掉 Beta 后缀；使用旧类名、请求类型或独立策略配额客户端的代码需迁移到稳定命名和 Policy Editor V2。</p>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　TypeScript SDK 多个客户端去掉 Beta 后缀；替换旧客户端及类型导入，策略配额操作改用 Policy Editor V2 客户端。</p>
+</li>
+<li><p><strong>新增</strong>　领取质押收益时除 Solana、Polygon 外也可以指定 Celestia。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/staking/claim-accrued-rewards">领取累计奖励</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　已连接账户新增可选 <code>totalCredit</code> 和 <code>availableCredit</code>，两项分别包含十进制额度和计价资产。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/connected-accounts/get-connected-account">查询已连接账户详情</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　Solana 质押收益新增 <code>latestInflationRewardDate</code> 与 <code>latestMevRewardDate</code>，均为最近奖励的 UTC 日期；<code>lastRewardSyncedAt</code> 继续表示最后同步时间。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/staking/get-position-details">查询质押头寸详情</a></li><li><a href="/api-reference/staking/list-staking-positions">列出质押头寸</a></li><li><a href="/api-reference/staking/list-staking-positions-paginated">分页列出质押头寸</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　Webhook OAuth 支持 Fireblocks 保管私钥的 JWT 认证，可注册公开 <code>jwksUri</code>、轮换或撤销签名密钥。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/webhooks-v2/create-oauth-credentials">创建 OAuth 凭证</a></li><li><a href="/api-reference/webhooks-v2/revoke-a-signing-key-of-oauth-credentials">撤销 OAuth 凭证的签名密钥</a></li><li><a href="/api-reference/webhooks-v2/rotate-the-signing-key-of-oauth-credentials">轮换 OAuth 凭证的签名密钥</a></li><li><a href="/api-reference/webhooks-v2/update-oauth-credentials">更新 OAuth 凭证</a></li><li><a href="/api-reference/webhooks-v2/get-all-oauth-credentials">查询全部 OAuth 凭证</a></li><li><a href="/api-reference/webhooks-v2/get-oauth-credentials-by-id">按 ID 查询 OAuth 凭证</a></li><li><a href="/api-reference/webhooks-v2/delete-oauth-credentials">删除 OAuth 凭证</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　可在不取得编辑锁的情况下读取一个或多个类型的策略草稿及校验结果。无草稿时返回生效策略，<code>draftId</code> 为 null。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/policy-editor-v2/get-the-current-draft-without-starting-an-edit-session">查看当前草稿（无需开启编辑会话）</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　新增创建、列出归集充值地址以及注册 Tempo 归集钱包的提前开放接口。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/vaults/register-a-tempo-omnibus-wallet">注册 Tempo 归集钱包</a></li><li><a href="/api-reference/vaults/list-omnibus-deposit-addresses">列出归集充值地址</a></li><li><a href="/api-reference/vaults/create-omnibus-deposit-addresses">创建归集充值地址</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　API 用户 IP 允许名单扩展为单个 IPv4、单个 IPv6、IPv4 CIDR 和 IPv4 范围。例如可使用 10.0.0.0/24 或 10.0.0.1-10.0.0.50。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/whitelist-ip-addresses/get-whitelisted-ip-addresses-for-an-api-key">查询 API 密钥的 IP 地址允许名单</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　Webhook 的 <code>mTLS</code>、OAuth 和自定义请求头合并为同一高级控制功能开关，相关能力处于提前开放阶段。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/webhooks-v2/create-an-mtls-configuration">创建 mTLS 配置</a></li><li><a href="/api-reference/webhooks-v2/list-the-uploaded-mtls-configurations">列出已上传的 mTLS 配置</a></li><li><a href="/api-reference/webhooks-v2/get-mtls-csr">获取 mTLS 证书签名请求（CSR）</a></li><li><a href="/api-reference/webhooks-v2/get-an-mtls-configuration-by-id">按 ID 查询 mTLS 配置</a></li><li><a href="/api-reference/webhooks-v2/update-an-mtls-configuration">更新 mTLS 配置</a></li><li><a href="/api-reference/webhooks-v2/delete-an-mtls-configuration">删除 mTLS 配置</a></li><li><a href="/api-reference/webhooks-v2/create-oauth-credentials">创建 OAuth 凭证</a></li><li><a href="/api-reference/webhooks-v2/get-all-oauth-credentials">查询全部 OAuth 凭证</a></li><li><a href="/api-reference/webhooks-v2/get-oauth-credentials-by-id">按 ID 查询 OAuth 凭证</a></li><li><a href="/api-reference/webhooks-v2/update-oauth-credentials">更新 OAuth 凭证</a></li><li><a href="/api-reference/webhooks-v2/delete-oauth-credentials">删除 OAuth 凭证</a></li><li><a href="/api-reference/webhooks-v2/create-a-new-webhook">创建 Webhook</a></li><li><a href="/api-reference/webhooks-v2/update-webhook">更新 Webhook</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　Webhook 设置中的 OAuth、<code>mTLS</code> 操作与请求头配置共用高级控制权限，部署前应核对工作区是否已开通。</p>
+</li>
+<li><p><strong>修正</strong>　策略规则的资产列表明确为普通资产 ID 字符串数组，修复 SDK 读取或更新含资产规则时的类型错误。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/policy-editor-v2/get-the-active-draft-by-policy-type">按策略类型查询当前草稿</a></li><li><a href="/api-reference/policy-editor-v2/update-the-draft-with-a-new-set-of-rules-by-policy-types">按策略类型更新草稿规则集</a></li><li><a href="/api-reference/policy-editor-v2/send-publish-request-for-a-certain-draft-id">提交指定草稿的发布请求</a></li><li><a href="/api-reference/policy-editor-v2/get-the-active-policy-and-its-validation-by-policy-type">按策略类型查询生效策略及其验证结果</a></li></ul></details>
+</li>
+</ul>
+<h2 id="release-2026-11-17">2026-11-17</h2>
+<p><a href="https://github.com/fireblocks/ts-sdk/releases/tag/v36.2.0">TypeScript SDK v36.2.0</a> · <a href="https://github.com/fireblocks/py-sdk/releases/tag/v36.2.0">Python SDK v36.2.0</a> · <a href="https://github.com/fireblocks/java-sdk/releases/tag/v36.2.0">Java SDK v36.2.0</a> · <a href="https://github.com/fireblocks/fireblocks-cli/releases/tag/v16.2.0">CLI v16.2.0</a></p><ul>
+<li><p><strong>破坏性变更 · 调整</strong>　OAuth 和 <code>mTLS</code> 的 Webhook 设置端点从 GA 标记调整为 EA，仅面向启用相关能力的工作区。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/webhooks-v2/create-an-mtls-configuration">创建 mTLS 配置</a></li><li><a href="/api-reference/webhooks-v2/list-the-uploaded-mtls-configurations">列出已上传的 mTLS 配置</a></li><li><a href="/api-reference/webhooks-v2/get-mtls-csr">获取 mTLS 证书签名请求（CSR）</a></li><li><a href="/api-reference/webhooks-v2/get-an-mtls-configuration-by-id">按 ID 查询 mTLS 配置</a></li><li><a href="/api-reference/webhooks-v2/update-an-mtls-configuration">更新 mTLS 配置</a></li><li><a href="/api-reference/webhooks-v2/delete-an-mtls-configuration">删除 mTLS 配置</a></li><li><a href="/api-reference/webhooks-v2/create-oauth-credentials">创建 OAuth 凭证</a></li><li><a href="/api-reference/webhooks-v2/get-all-oauth-credentials">查询全部 OAuth 凭证</a></li><li><a href="/api-reference/webhooks-v2/get-oauth-credentials-by-id">按 ID 查询 OAuth 凭证</a></li><li><a href="/api-reference/webhooks-v2/update-oauth-credentials">更新 OAuth 凭证</a></li><li><a href="/api-reference/webhooks-v2/delete-oauth-credentials">删除 OAuth 凭证</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　工作区紧急冻结功能进入公开 API 文档。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/workspace/freeze">冻结</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　交易对新增可选 <code>baseSymbol</code> 和 <code>quoteSymbol</code>。通配资产以 * 显示，无法解析的资产省略对应字段。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/trading/get-trading-pairs">查询交易对</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　查询工作区当前状态的端点转为正式可用（GA）。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="https://developers.fireblocks.com/api-reference/workspace-status-beta/returns-current-workspace-status">查询当前工作区状态</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　非分页金库资产地址列表计划在 2027 年 5 月 16 日移除，迁移到分页地址接口。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/vaults/get-asset-addresses">查询资产地址</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　非分页金库账户列表计划在 2026 年 12 月 31 日移除，需迁移至分页账户列表。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/vaults/get-vault-accounts">查询金库账户</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　用户组管理端点从测试阶段转为 GA。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="https://developers.fireblocks.com/api-reference/user-groups-beta/list-user-groups">列出用户组</a></li><li><a href="https://developers.fireblocks.com/api-reference/user-groups-beta/create-user-group">创建用户组</a></li><li><a href="https://developers.fireblocks.com/api-reference/user-groups-beta/get-user-group">查询用户组</a></li><li><a href="https://developers.fireblocks.com/api-reference/user-groups-beta/update-user-group">更新用户组</a></li><li><a href="https://developers.fireblocks.com/api-reference/user-groups-beta/delete-user-group">删除用户组</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　报表创建、列表和状态查询接口转为 GA。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="https://developers.fireblocks.com/api-reference/reports-beta/list-reports">列出报表</a></li><li><a href="https://developers.fireblocks.com/api-reference/reports-beta/create-a-report">创建报表</a></li><li><a href="https://developers.fireblocks.com/api-reference/reports-beta/get-report-status">查询报表状态</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　查询及切换一次性地址（OTA）交易设置的端点转为 GA。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="https://developers.fireblocks.com/api-reference/ota-beta/returns-current-ota-status">查询当前 OTA 状态</a></li><li><a href="https://developers.fireblocks.com/api-reference/ota-beta/enable-or-disable-transactions-to-ota">启用或禁用向一次性地址发起交易</a></li></ul></details>
+</li>
+<li><p><strong>弃用</strong>　基础旅行规则验证接口弃用，计划在 2027 年 5 月 1 日移除，应迁往完整验证接口。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/travel-rule/validate-travel-rule-transaction">验证旅行规则交易</a></li></ul></details>
+</li>
+<li><p><strong>弃用</strong>　付款指令集相关接口进入弃用阶段，当次公告计划于 2027 年 1 月 11 日移除。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/payments--payout/create-a-payout-instruction-set">创建付款指令集</a></li><li><a href="/api-reference/payments--payout/get-the-status-of-a-payout-instruction-set">查询付款指令集状态</a></li><li><a href="/api-reference/payments--payout/execute-a-payout-instruction-set">执行付款指令集</a></li></ul></details>
+</li>
+<li><p><strong>弃用</strong>　支付工作流的配置与执行接口进入弃用阶段，当次公告计划于 2027 年 1 月 11 日移除。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/payments--flows/create-payment-flow-configuration">创建支付流程配置</a></li><li><a href="/api-reference/payments--flows/retrieve-workflow-configuration">获取工作流配置</a></li><li><a href="/api-reference/payments--flows/delete-workflow-configuration">删除工作流配置</a></li><li><a href="/api-reference/payments--flows/create-workflow-execution">创建工作流执行实例</a></li><li><a href="/api-reference/payments--flows/get-workflow-execution-details">查询工作流执行详情</a></li><li><a href="/api-reference/payments--flows/execute-the-payments-workflow">执行支付工作流</a></li></ul></details>
+</li>
+<li><p><strong>弃用</strong>　非托管钱包地址的公钥信息查询弃用，公告计划该接口随产品在 2026 年 12 月 31 日移除。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="https://developers.fireblocks.com/api-reference/embedded-wallets/get-the-public-key-of-an-asset">get-the-public-key-of-an-asset</a></li></ul></details>
+</li>
+</ul>
+<h2 id="release-2026-11-10">2026-11-10</h2>
+<p><a href="https://github.com/fireblocks/ts-sdk/releases/tag/v36.0.0">TypeScript SDK v36.0.0</a> · <a href="https://github.com/fireblocks/py-sdk/releases/tag/v36.0.0">Python SDK v36.0.0</a> · <a href="https://github.com/fireblocks/java-sdk/releases/tag/v36.1.0">Java SDK v36.1.0</a> · <a href="https://github.com/fireblocks/fireblocks-cli/releases/tag/v16.1.0">CLI v16.1.0</a></p><ul>
+<li><p><strong>新增</strong>　TON 或 Jetton 转账响应可按 sender、recipient 钱包列出各自承担的费用，明细单位为 <code>nanoTON</code>。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/transactions/get-a-specific-transaction-by-external-transaction-id">按外部交易 ID 查询交易</a></li><li><a href="/api-reference/transactions/get-a-specific-transaction-by-fireblocks-transaction-id">按 Fireblocks 交易 ID 查询交易</a></li><li><a href="/api-reference/transactions/get-transaction-history">查询交易历史</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　可按提供方发现基础／计价资产交易对，并按链、划转渠道、方向、交易类别及账户筛选。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/trading/get-trading-pairs">查询交易对</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　涉及场外交易和交易请求的 UTXO 管理模型转为 GA，移除测试标记，已有请求与 SDK 方法保持兼容。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/transactions/create-a-new-transaction">创建交易</a></li><li><a href="/api-reference/transactions/estimate-transaction-fee">估算交易费用</a></li><li><a href="/api-reference/off-exchanges/add-collateral">添加抵押品</a></li><li><a href="/api-reference/off-exchanges/remove-collateral">移除抵押品</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　金库接口中的 UTXO 管理参数移除测试标记并转为 GA，调用方式延续原有行为。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/vaults/get-max-spendable-amount-in-a-transaction">查询单笔交易最大可支出金额</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　UTXO 管理分组转为 GA，SDK 用户应将带 Beta 后缀的命名空间切换为稳定名称。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/utxo-management/get-utxo-selection-config">查询 UTXO 选择配置</a></li><li><a href="/api-reference/utxo-management/upsert-utxo-selection-config">创建或更新 UTXO 选择配置</a></li><li><a href="/api-reference/utxo-management/attach-or-detach-labels-tofrom-utxos">为 UTXO 添加或移除标签</a></li><li><a href="/api-reference/utxo-management/get-vault-and-asset-utxo-selection-config">查询金库与资产级 UTXO 选择配置</a></li><li><a href="/api-reference/utxo-management/upsert-vault-and-asset-utxo-selection-config">创建或更新金库与资产级 UTXO 选择配置</a></li><li><a href="/api-reference/utxo-management/list-unspent-outputs-utxos">列出未花费交易输出（UTXO）</a></li></ul></details>
+</li>
+</ul>
+<h2 id="release-2026-11-04">2026-11-04</h2>
+<p><a href="https://github.com/fireblocks/ts-sdk/releases/tag/v36.0.0">TypeScript SDK v36.0.0</a> · <a href="https://github.com/fireblocks/py-sdk/releases/tag/v36.0.0">Python SDK v36.0.0</a> · <a href="https://github.com/fireblocks/java-sdk/releases/tag/v36.0.0">Java SDK v36.0.0</a> · <a href="https://github.com/fireblocks/fireblocks-cli/releases/tag/v16.0.0">CLI v16.0.0</a></p><ul>
+<li><p><strong>破坏性变更 · 调整</strong>　联合签名器改为按 API 用户配对。应迁往用户列表、配对／解绑和回调更新接口，旧 API Key 操作及 <code>apiKeyId</code> 字段退出。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/cosigners/get-all-api-users">查询全部 API 用户</a></li><li><a href="/api-reference/cosigners/get-api-user">查询 API 用户</a></li><li><a href="/api-reference/cosigners/pair-api-user">配对 API 用户</a></li><li><a href="/api-reference/cosigners/unpair-api-user">解除 API 用户配对</a></li><li><a href="/api-reference/cosigners/update-api-user-callback-handler">更新 API 用户的回调处理程序</a></li><li><a href="/api-reference/cosigners/get-api-user-request-status">查询 API 用户请求状态</a></li><li><a href="/api-reference/cosigners/get-all-cosigners">查询全部联合签名器</a></li><li><a href="/api-reference/cosigners/add-cosigner">添加联合签名器</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　验证密钥响应始终返回 revoked 和 <code>expirationTime</code>，用于判断撤销状态与过期时间。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>keyId</code></p><ul><li><a href="https://developers.fireblocks.com/api-reference/key-link/get-a-validation-key-by-%60keyid%60">按 keyId 查询验证密钥</a></li><li><a href="/api-reference/key-link/disables-a-validation-key">禁用验证密钥</a></li><li><a href="/api-reference/key-link/revokes-a-validation-key">撤销验证密钥</a></li><li><a href="/api-reference/key-link/add-a-new-validation-key">添加验证密钥</a></li><li><a href="/api-reference/key-link/get-list-of-registered-validation-keys">列出已注册的验证密钥</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　MPC 密钥查询端点转为 GA，需按相应 SDK 使用稳定的命名空间。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>userId</code></p><ul><li><a href="/api-reference/keys/get-list-of-mpc-keys">列出 MPC 密钥</a></li><li><a href="https://developers.fireblocks.com/api-reference/keys/get-list-of-mpc-keys-by-%60userid%60">按 userId 列出 MPC 密钥</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　Key Link 签名密钥与验证密钥管理转为 GA，调用方可迁往稳定命名空间。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>keyId</code></p><ul><li><a href="/api-reference/key-link/add-a-new-signing-key">添加签名密钥</a></li><li><a href="/api-reference/key-link/get-list-of-signing-keys">列出签名密钥</a></li><li><a href="/api-reference/key-link/register-signing-keys-in-bulk">批量注册签名密钥</a></li><li><a href="/api-reference/key-link/get-bulk-registration-jobs">查询批量注册任务列表</a></li><li><a href="/api-reference/key-link/get-a-bulk-registration-job">查询单个批量注册任务</a></li><li><a href="https://developers.fireblocks.com/api-reference/key-link/get-a-signing-key-by-%60keyid%60">按 keyId 查询签名密钥</a></li><li><a href="/api-reference/key-link/modify-the-signing-keyid">修改签名密钥 ID</a></li><li><a href="/api-reference/key-link/set-agent-user-id">设置代理用户 ID</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　Tempo TIP-20 的 memo 从请求顶层移到目的地，只支持单一目的地转账，且 UTF-8 编码后必须恰好 32 字节。继续发送旧顶层字段不会把备注写入链上。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="https://developers.fireblocks.com/api-reference/tempo-beta/create-a-tempo-transfer-transaction">创建 Tempo 转账交易</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　验证密钥列表新增 <code>includeRevoked</code>，默认过滤已撤销项，设为 true 可一起返回。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/key-link/add-a-new-validation-key">添加验证密钥</a></li><li><a href="/api-reference/key-link/get-list-of-registered-validation-keys">列出已注册的验证密钥</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　新增验证密钥永久撤销操作，撤销后该密钥不可再用于认证。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/key-link/revokes-a-validation-key">撤销验证密钥</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　类型化消息交易可返回 SIGNED 或 COMPLETED，按状态分支的客户端需识别这两个值。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/travel-rule/create-trust-network-proof-of-address">创建信任网络地址证明</a></li><li><a href="/api-reference/travel-rule/retrieve-trust-network-proof-of-address-signature">获取信任网络地址证明签名</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　生命周期响应头与 OpenAPI 以 ea 代替 beta，SDK 警告常量也从 <code>BETA_STATE</code>／<code>BETA_MESSAGE</code> 迁至 <code>EA_STATE</code>／<code>EA_MESSAGE</code>；旧客户端可能不再提示 EA 操作。</p>
+<details><summary>涉及的字段</summary><p>相关标识　<code>Fireblocks-Lifecycle-State</code></p></details>
+</li>
+<li><p><strong>调整</strong>　缺失 TRM 时提交的人工决定可查询状态和来源，以区分已应用、已保存待下次处理以及人工或策略决定。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>status</code>、<code>source</code>、<code>manual</code>、<code>policy</code></p><ul><li><a href="/api-reference/trlink/manual-decision-for-missing-trm">对缺失旅行规则消息的情况作出人工决定</a></li><li><a href="/api-reference/trlink/get-manual-decision-for-missing-trm">查询旅行规则消息缺失时的人工决定</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　联合签名器管理端点转为 GA。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/cosigners/get-all-cosigners">查询全部联合签名器</a></li><li><a href="/api-reference/cosigners/add-cosigner">添加联合签名器</a></li><li><a href="/api-reference/cosigners/get-cosigner">查询联合签名器</a></li><li><a href="/api-reference/cosigners/rename-cosigner">重命名联合签名器</a></li></ul></details>
+</li>
+<li><p><strong>弃用</strong>　停用验证密钥的旧端点弃用，建议迁往永久撤销接口。该次公告列出的退役日为 2027 年 1 月 1 日；实际迁移应核对端点最新的 Sunset 信息。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>keyId</code></p><ul><li><a href="https://developers.fireblocks.com/api-reference/key-link/get-a-validation-key-by-%60keyid%60">按 keyId 查询验证密钥</a></li><li><a href="/api-reference/key-link/disables-a-validation-key">禁用验证密钥</a></li></ul></details>
+</li>
+</ul>
+<h2 id="release-2026-10-28">2026-10-28</h2>
+<p><a href="https://github.com/fireblocks/ts-sdk/releases/tag/v35.2.0">TypeScript SDK v35.2.0</a> · <a href="https://github.com/fireblocks/py-sdk/releases/tag/v35.2.0">Python SDK v35.2.0</a> · <a href="https://github.com/fireblocks/java-sdk/releases/tag/v35.2.0">Java SDK v35.2.0</a> · <a href="https://github.com/fireblocks/fireblocks-cli/releases/tag/v15.2.0">CLI v15.2.0</a></p><ul>
+<li><p><strong>新增</strong>　指示性汇率和报价提议新增可选 side，区分买价和卖价。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/trading/get-rates">查询汇率</a></li><li><a href="/api-reference/trading/get-all-offers">查询全部报价提议</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　新增 Stellar Soroban 合约调用类型，提交 Base64 编码的未签名 Stellar 交易信封，费用资产为 XLM 或 <code>XLM_TEST</code>。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/transactions/get-a-specific-transaction-by-external-transaction-id">按外部交易 ID 查询交易</a></li><li><a href="/api-reference/transactions/get-a-specific-transaction-by-fireblocks-transaction-id">按 Fireblocks 交易 ID 查询交易</a></li><li><a href="/api-reference/transactions/get-transaction-history">查询交易历史</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　场外交易及交易响应模型扩展 Soroban 合约调用类型，接入时应识别该操作并使用对应 Stellar 费用资产。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/transactions/create-a-new-transaction">创建交易</a></li><li><a href="/api-reference/transactions/estimate-transaction-fee">估算交易费用</a></li><li><a href="/api-reference/off-exchanges/add-collateral">添加抵押品</a></li><li><a href="/api-reference/off-exchanges/remove-collateral">移除抵押品</a></li><li><a href="/api-reference/transactions/get-a-specific-transaction-by-external-transaction-id">按外部交易 ID 查询交易</a></li><li><a href="/api-reference/transactions/get-a-specific-transaction-by-fireblocks-transaction-id">按 Fireblocks 交易 ID 查询交易</a></li><li><a href="/api-reference/transactions/get-transaction-history">查询交易历史</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　法律实体地址注册表新增组织级默认参与设置；工作区未单独选择时继承客户默认值。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/compliance/get-your-customers-address-registry-default">查询客户的默认地址注册表设置</a></li><li><a href="/api-reference/compliance/opt-your-customer-in-to-the-address-registry">为客户启用地址注册表</a></li><li><a href="/api-reference/compliance/opt-your-customer-out-of-the-address-registry">为客户停用地址注册表</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　查询报价提议、报价和汇率可传 side=BOTH 一次获取双向价格，省略方向时默认 SELL。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/trading/get-all-offers">查询全部报价提议</a></li><li><a href="/api-reference/trading/create-a-quote">创建报价</a></li><li><a href="/api-reference/trading/get-rates">查询汇率</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　手续费估算接口暂不支持 Stellar Soroban 调用，其资源费用在交易创建时确定。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/transactions/estimate-transaction-fee">估算交易费用</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　地址注册表的 status 为工作区最终生效值。未单独选择时继承组织默认，两级均未设置则默认为参与。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/compliance/get-address-registry-status-for-this-workspace">查询工作区的地址注册表状态</a></li><li><a href="/api-reference/compliance/opt-this-workspace-in-to-the-address-registry">为工作区启用地址注册表</a></li><li><a href="/api-reference/compliance/opt-this-workspace-out-of-the-address-registry">为工作区停用地址注册表</a></li></ul></details>
+</li>
+<li><p><strong>修正</strong>　最大可支出金额查询的金库账户 ID 必须是数值标识，文档移除了可传 default 的说明。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/vaults/get-max-spendable-amount-in-a-transaction">查询单笔交易最大可支出金额</a></li></ul></details>
+</li>
+</ul>
+<h2 id="release-2026-10-20">2026-10-20</h2>
+<p><a href="https://github.com/fireblocks/ts-sdk/releases/tag/v35.1.0">TypeScript SDK v35.1.0</a> · <a href="https://github.com/fireblocks/py-sdk/releases/tag/v35.1.0">Python SDK v35.1.0</a> · <a href="https://github.com/fireblocks/java-sdk/releases/tag/v35.1.0">Java SDK v35.1.0</a> · <a href="https://github.com/fireblocks/fireblocks-cli/releases/tag/v15.1.0">CLI v15.1.0</a></p><ul>
+<li><p><strong>新增</strong>　新增 Canton 钱包调用及入站提议答复接口，涵盖转账、分配和入网请求。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="https://developers.fireblocks.com/api-reference/canton-beta/make-a-canton-call">发起 Canton 调用</a></li><li><a href="https://developers.fireblocks.com/api-reference/canton-beta/answer-an-offer">回复报价</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　地址所有权证明完成签名后可返回可选 <code>publicKey</code>，指明生成签名的金库密钥。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/travel-rule/retrieve-trust-network-proof-of-address-signature">获取信任网络地址证明签名</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　创建 UTXO 地址证明时可提供 address，选择该金库中非默认的派生地址。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/travel-rule/create-trust-network-proof-of-address">创建信任网络地址证明</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　Webhook <code>mTLS</code> CSR 文档补上角色限制：Owner、Admin、Non-Signing Admin。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/webhooks-v2/get-mtls-csr">获取 mTLS 证书签名请求（CSR）</a></li></ul></details>
+</li>
+</ul>
+<h2 id="release-2026-10-13">2026-10-13</h2>
+<p><a href="https://github.com/fireblocks/ts-sdk/releases/tag/v35.0.0">TypeScript SDK v35.0.0</a> · <a href="https://github.com/fireblocks/py-sdk/releases/tag/v35.0.0">Python SDK v35.0.0</a> · <a href="https://github.com/fireblocks/java-sdk/releases/tag/v35.0.0">Java SDK v35.0.0</a> · <a href="https://github.com/fireblocks/fireblocks-cli/releases/tag/v15.0.0">CLI v15.0.0</a></p><ul>
+<li><p><strong>破坏性变更 · 调整</strong>　交易服务端点移除 Beta 标记并转为 GA。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/trading/get-all-offers">查询全部报价提议</a></li><li><a href="/api-reference/trading/create-an-order">创建订单</a></li><li><a href="/api-reference/trading/get-orders">查询订单</a></li><li><a href="/api-reference/trading/get-order-details">查询订单详情</a></li><li><a href="/api-reference/trading/get-order-requirement-details-for-an-order">查询订单的补充资料要求</a></li><li><a href="/api-reference/trading/submit-a-response-to-an-order-requirement">提交订单要求的回复</a></li><li><a href="/api-reference/trading/upload-a-file-for-an-order-requirement">上传订单要求的文件</a></li><li><a href="/api-reference/trading/get-providers">查询服务提供方</a></li><li><a href="/api-reference/trading/get-trading-provider-by-id">按 ID 查询交易服务提供方</a></li><li><a href="/api-reference/trading/create-a-quote">创建报价</a></li><li><a href="/api-reference/trading/get-rates">查询汇率</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　Canton 调用将 <code>vaultAccountId</code>、<code>blockchainId</code> 提至请求顶层并与调用类型并列。参与方入网调用现在可省略 payload。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="https://developers.fireblocks.com/api-reference/canton-beta/make-a-canton-call">发起 Canton 调用</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　撤回 Canton 分配的动作迁至分配提议的回答，与接受、拒绝并列，调用方应迁离独立调用路径。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="https://developers.fireblocks.com/api-reference/canton-beta/answer-an-offer">回复报价</a></li><li><a href="https://developers.fireblocks.com/api-reference/canton-beta/make-a-canton-call">发起 Canton 调用</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　Canton 提议答复详情始终给出 <code>responseType</code>；撤回分配时还有 <code>allocationTransactionId</code>，关联已被释放的接受交易。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/transactions/get-a-specific-transaction-by-external-transaction-id">按外部交易 ID 查询交易</a></li><li><a href="/api-reference/transactions/get-a-specific-transaction-by-fireblocks-transaction-id">按 Fireblocks 交易 ID 查询交易</a></li><li><a href="/api-reference/transactions/get-transaction-history">查询交易历史</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　Key Link 支持在单次请求中批量注册多个签名密钥，返回任务以供跟踪进度。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/key-link/register-signing-keys-in-bulk">批量注册签名密钥</a></li><li><a href="/api-reference/key-link/get-bulk-registration-jobs">查询批量注册任务列表</a></li><li><a href="/api-reference/key-link/get-a-bulk-registration-job">查询单个批量注册任务</a></li></ul></details>
+</li>
+</ul>
+<h2 id="release-2026-10-06">2026-10-06</h2>
+<p><a href="https://github.com/fireblocks/ts-sdk/releases/tag/v34.0.0">TypeScript SDK v34.0.0</a> · <a href="https://github.com/fireblocks/py-sdk/releases/tag/v34.0.0">Python SDK v34.0.0</a> · <a href="https://github.com/fireblocks/java-sdk/releases/tag/v34.0.0">Java SDK v34.0.0</a> · <a href="https://github.com/fireblocks/fireblocks-cli/releases/tag/v14.0.0">CLI v14.0.0</a></p><ul>
+<li><p><strong>破坏性变更 · 调整</strong>　Tempo 转账从 Transactions (Beta) 移至专用 Tempo (Beta) 分组，需按新分组查找操作。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="https://developers.fireblocks.com/api-reference/tempo-beta/create-a-tempo-transfer-transaction">创建 Tempo 转账交易</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　撤回 Canton 转账提议的入口改为回复提议，应迁移原先对 Canton call 的依赖。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="https://developers.fireblocks.com/api-reference/canton-beta/make-a-canton-call">发起 Canton 调用</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　Canton 调用的载荷用必填 <code>blockchainId</code> 取代 asset 来定位链。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="https://developers.fireblocks.com/api-reference/canton-beta/make-a-canton-call">发起 Canton 调用</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　回复 Canton 提议的请求改用单个响应类型与参数，移除旧的领域包装层。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="https://developers.fireblocks.com/api-reference/canton-beta/answer-an-offer">回复报价</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　登记、删除审批密钥可能进入审批流程，status 区分待登记、已启用和待删除。根据最终审批结果确认生效。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="https://developers.fireblocks.com/api-reference/approvals-beta/register-an-approval-key">注册审批密钥</a></li><li><a href="https://developers.fireblocks.com/api-reference/approvals-beta/delete-an-approval-key">删除审批密钥</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　新增按金库和 Tempo 网络资产注册归集钱包的端点。</p>
+</li>
+<li><p><strong>调整</strong>　注册 Tempo 归集钱包时，金库需要持有足以覆盖 Gas 的 <code>PATH_USD</code>。</p>
+</li>
+<li><p><strong>调整</strong>　删除控制台用户时误传 API 用户 ID 会得到单独的无效请求错误，Security Admin 密钥也可发起删除。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/console-user/request-deletion-of-a-console-user">请求删除控制台用户</a></li></ul></details>
+</li>
+</ul>
+<h2 id="release-2026-09-30">2026-09-30</h2>
+<p><a href="https://github.com/fireblocks/ts-sdk/releases/tag/v33.0.0">TypeScript SDK v33.0.0</a> · <a href="https://github.com/fireblocks/py-sdk/releases/tag/v33.0.0">Python SDK v33.0.0</a> · <a href="https://github.com/fireblocks/java-sdk/releases/tag/v33.0.0">Java SDK v33.0.0</a> · <a href="https://github.com/fireblocks/fireblocks-cli/releases/tag/v13.0.0">CLI v13.0.0</a></p><ul>
+<li><p><strong>破坏性变更 · 调整</strong>　单次 UTXO 标记请求最多接受 50 个标识，原上限为 200；应将大批次拆分。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/utxo-management/attach-or-detach-labels-tofrom-utxos">为 UTXO 添加或移除标签</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　UTXO 标识中的交易哈希只能使用小写十六进制，长度最多 64 个字符，大写哈希无法匹配。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/utxo-management/attach-or-detach-labels-tofrom-utxos">为 UTXO 添加或移除标签</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　Canton 参与方入网取消对 provider party ID 的要求，改为必填用于模型升级授权的 upgrader party ID。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="https://developers.fireblocks.com/api-reference/canton-beta/make-a-canton-call">发起 Canton 调用</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　撤回分配时从原交易确定金库与资产，调用方无需再提交 <code>vaultAccountId</code> 和 asset。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="https://developers.fireblocks.com/api-reference/canton-beta/make-a-canton-call">发起 Canton 调用</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　Canton 提议的领域枚举从复数改为单数，需更新答复载荷中的对应值。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="https://developers.fireblocks.com/api-reference/canton-beta/answer-an-offer">回复报价</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　限价单有效期从纯文本改为包含 type 的结构化对象，序列化时需按新结构发送。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/trading/create-an-order">创建订单</a></li><li><a href="/api-reference/trading/get-order-details">查询订单详情</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　OAuth 凭证通过共享的 <code>webhookMtlsId</code> 引用证书。普通删除会拒绝仍有引用的配置，强制删除会解除 Webhook 与 OAuth 引用并返回受影响 ID。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>GET /webhooks_settings/mtls_csr</code>、<code>forceDelete=true</code>、<code>detachedWebhookOauthIds</code>、<code>detachedWebhookIds</code></p><ul><li><a href="/api-reference/webhooks-v2/create-oauth-credentials">创建 OAuth 凭证</a></li><li><a href="/api-reference/webhooks-v2/update-oauth-credentials">更新 OAuth 凭证</a></li><li><a href="/api-reference/webhooks-v2/get-oauth-credentials-by-id">按 ID 查询 OAuth 凭证</a></li><li><a href="/api-reference/webhooks-v2/get-all-oauth-credentials">查询全部 OAuth 凭证</a></li><li><a href="/api-reference/webhooks-v2/delete-an-mtls-configuration">删除 mTLS 配置</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　<code>mTLS</code> 证书移入独立配置资源，可由多个 Webhook 共用。上传后用 <code>webhookMtlsId</code> 引用；默认拒绝删除仍在使用的配置。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>/webhooks_settings/mtls</code>、<code>webhookOauthId</code>、<code>409 Conflict</code>、<code>forceDelete=true</code></p><ul><li><a href="/api-reference/webhooks-v2/create-an-mtls-configuration">创建 mTLS 配置</a></li><li><a href="/api-reference/webhooks-v2/list-the-uploaded-mtls-configurations">列出已上传的 mTLS 配置</a></li><li><a href="/api-reference/webhooks-v2/get-an-mtls-configuration-by-id">按 ID 查询 mTLS 配置</a></li><li><a href="/api-reference/webhooks-v2/update-an-mtls-configuration">更新 mTLS 配置</a></li><li><a href="/api-reference/webhooks-v2/delete-an-mtls-configuration">删除 mTLS 配置</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　地址注册表返回的 <code>travelRuleProviders</code> 由固定枚举改为字符串，应兼容后续新增的提供方。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/compliance/look-up-legal-entity-by-blockchain-address">按链上地址查询法律实体</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　地址法律实体响应新增必填布尔值 <code>proofOfOwnershipAvailable</code>，说明当前地址能否生成所有权证明。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/compliance/look-up-legal-entity-by-blockchain-address">按链上地址查询法律实体</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　UTXO 批量标记失败时，响应逐项给出受影响的标识及原因。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/utxo-management/attach-or-detach-labels-tofrom-utxos">为 UTXO 添加或移除标签</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　新增控制台用户删除请求接口，须通过工作区审批策略后才实际移除用户。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/console-user/request-deletion-of-a-console-user">请求删除控制台用户</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　Canton 客户主动操作现在具有独立交易操作类型，可识别撤回分配或回复提议。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/transactions/create-a-new-transaction">创建交易</a></li><li><a href="/api-reference/transactions/estimate-transaction-fee">估算交易费用</a></li><li><a href="/api-reference/off-exchanges/add-collateral">添加抵押品</a></li><li><a href="/api-reference/off-exchanges/remove-collateral">移除抵押品</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　Canton 流程交易新增 <code>cantonDetails</code>，提供提议、调用或结算上下文。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/transactions/get-a-specific-transaction-by-external-transaction-id">按外部交易 ID 查询交易</a></li><li><a href="/api-reference/transactions/get-a-specific-transaction-by-fireblocks-transaction-id">按 Fireblocks 交易 ID 查询交易</a></li><li><a href="/api-reference/transactions/get-transaction-history">查询交易历史</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　该版本支持通过 Canton call 撤回分配，已能返回实际结果。后续版本将撤回入口迁至回复提议。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="https://developers.fireblocks.com/api-reference/canton-beta/make-a-canton-call">发起 Canton 调用</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　新增交易执行失败原因，涵盖信用额度、报价过期、交易台拒绝、重新报价和全部成交否则取消。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/trading/create-an-order">创建订单</a></li><li><a href="/api-reference/trading/get-order-details">查询订单详情</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　支持成交后由提供方与客户双边结算的类型，适用于平台外后续结算。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/trading/create-an-order">创建订单</a></li><li><a href="/api-reference/trading/get-order-details">查询订单详情</a></li><li><a href="/api-reference/trading/get-trading-provider-by-id">按 ID 查询交易服务提供方</a></li><li><a href="/api-reference/trading/get-providers">查询服务提供方</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　新增限价单执行类型，可指定成交价格并与现有市价及报价执行方式配合使用。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/trading/create-an-order">创建订单</a></li><li><a href="/api-reference/trading/get-trading-provider-by-id">按 ID 查询交易服务提供方</a></li><li><a href="/api-reference/trading/get-providers">查询服务提供方</a></li><li><a href="/api-reference/trading/get-order-details">查询订单详情</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　汇率请求可附带 <code>baseAmount</code>，按拟转换数量询价。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/trading/get-rates">查询汇率</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　地址注册表可生成并核验区块链地址所有权证明 PDF。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/compliance/create-a-proof-of-ownership-pdf-for-an-address">为地址生成所有权证明 PDF</a></li><li><a href="/api-reference/compliance/verify-a-proof-of-ownership-export">验证导出的所有权证明</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　新增工作区级 UTXO 选择配置读写，支持 ASC、DESC 和 ADAPTIVE 策略。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/utxo-management/get-utxo-selection-config">查询 UTXO 选择配置</a></li><li><a href="/api-reference/utxo-management/upsert-utxo-selection-config">创建或更新 UTXO 选择配置</a></li><li><a href="/api-reference/utxo-management/get-vault-and-asset-utxo-selection-config">查询金库与资产级 UTXO 选择配置</a></li><li><a href="/api-reference/utxo-management/upsert-vault-and-asset-utxo-selection-config">创建或更新金库与资产级 UTXO 选择配置</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　已连接账户相关的列表、添加等功能结束 Beta 并转为 GA。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/connected-accounts/get-connected-accounts">查询已连接账户列表</a></li><li><a href="/api-reference/connected-accounts/add-a-connected-account">添加已连接账户</a></li><li><a href="/api-reference/connected-accounts/get-public-key-to-encrypt-connected-account-credentials">获取用于加密已连接账户凭证的公钥</a></li><li><a href="/api-reference/connected-accounts/get-connected-account">查询已连接账户详情</a></li><li><a href="/api-reference/connected-accounts/disconnect-connected-account">断开账户连接</a></li><li><a href="/api-reference/connected-accounts/get-allowlist-for-connected-account">查询已连接账户的允许名单</a></li><li><a href="/api-reference/connected-accounts/sync-allowlist-for-connected-account">同步已连接账户的允许名单</a></li><li><a href="/api-reference/connected-accounts/get-a-single-allowlist-entry-for-a-connected-account">查询已连接账户的单条允许名单记录</a></li><li><a href="/api-reference/connected-accounts/get-balances-for-an-account">查询账户余额</a></li><li><a href="/api-reference/connected-accounts/update-connected-account-credentials">更新已连接账户凭证</a></li><li><a href="/api-reference/connected-accounts/get-supported-trading-pairs-for-an-account">查询账户支持的交易对</a></li><li><a href="/api-reference/connected-accounts/get-exchange-rates-for-an-account">查询账户汇率</a></li><li><a href="/api-reference/connected-accounts/rename-connected-account">重命名已连接账户</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　报价到期时间来自流动性提供方，API 不会预先减去安全余量。需要提前停止使用时由业务自行设置边界。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/trading/create-a-quote">创建报价</a></li><li><a href="/api-reference/trading/get-all-offers">查询全部报价提议</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　地址注册表改用标准错误模型，补充 403 及 429 的工作区受限和限流响应说明。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/compliance/look-up-legal-entity-by-blockchain-address">按链上地址查询法律实体</a></li><li><a href="/api-reference/compliance/list-vault-level-address-registry-opt-outs-paginated">分页列出退出地址注册表的金库账户</a></li><li><a href="/api-reference/compliance/add-vault-accounts-to-the-address-registry-opt-out-list">将金库账户加入地址注册表退出名单</a></li><li><a href="/api-reference/compliance/get-whether-a-vault-account-is-opted-out-of-the-address-registry">查询金库账户是否已退出地址注册表</a></li><li><a href="/api-reference/compliance/remove-a-single-vault-account-from-the-address-registry-opt-out-list">将指定金库账户移出地址注册表退出名单</a></li></ul></details>
+</li>
+<li><p><strong>修正</strong>　Canton 入网提议的文档修正了可用回复和提议状态的位置，供调用方核对提议能否继续回答。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="https://developers.fireblocks.com/api-reference/canton-beta/answer-an-offer">回复报价</a></li></ul></details>
+</li>
+<li><p><strong>修正</strong>　TravelRuleVASP 的地址、协议状态和部分元数据明确标为 nullable，强类型客户端需接受 null。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>nullable: true</code></p><ul><li><a href="/api-reference/travel-rule/get-vasp-details">查询 VASP 详情</a></li><li><a href="/api-reference/travel-rule/get-all-vasps">查询所有 VASP</a></li></ul></details>
+</li>
+<li><p><strong>修正</strong>　TravelRuleIssuers 中 <code>regulatoryAuthorities</code>、logo 和 description 改为可缺省，响应校验应接受这些字段缺失。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/travel-rule/get-vasp-details">查询 VASP 详情</a></li><li><a href="/api-reference/travel-rule/get-all-vasps">查询所有 VASP</a></li></ul></details>
+</li>
+</ul>
+<h2 id="release-2026-09-23">2026-09-23</h2>
+<p><a href="https://github.com/fireblocks/ts-sdk/releases/tag/v32.0.0">TypeScript SDK v32.0.0</a> · <a href="https://github.com/fireblocks/py-sdk/releases/tag/v32.0.0">Python SDK v32.0.0</a> · <a href="https://github.com/fireblocks/java-sdk/releases/tag/v32.0.0">Java SDK v32.0.0</a> · <a href="https://github.com/fireblocks/fireblocks-cli/releases/tag/v12.0.0">CLI v12.0.0</a></p><ul>
+<li><p><strong>破坏性变更 · 调整</strong>　<code>mTLS</code> CSR 从 GET /webhooks/mtls/csr 迁往 GET /<code>webhooks_settings</code>/<code>mtls_csr</code>，可通过 <code>keyAlgorithm</code> 选择 RSA 或 ECDSA。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/webhooks-v2/get-mtls-csr">获取 mTLS 证书签名请求（CSR）</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　交易管理流程处理的内部划转可返回 status 与 <code>systemMessages</code>，供核对执行结果。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/exchange-accounts/internal-transfer-for-exchange-accounts">发起交易所账户内部划转</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　新增受邀测试的合规编排器 API，用于查询工作流和管理其状态。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="https://developers.fireblocks.com/api-reference/compliance-orchestrator-beta/trigger-a-compliance-orchestrator-screening">触发合规编排器筛查</a></li><li><a href="https://developers.fireblocks.com/api-reference/compliance-orchestrator-beta/get-a-compliance-orchestrator-screenings-result">查询合规编排器筛查结果</a></li><li><a href="https://developers.fireblocks.com/api-reference/compliance-orchestrator-beta/get-a-compliance-orchestrator-workflow">查询合规编排工作流</a></li><li><a href="https://developers.fireblocks.com/api-reference/compliance-orchestrator-beta/update-a-compliance-orchestrator-workflows-status">更新合规编排工作流状态</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　审批请求新增批准端点，可由 API 用户提交对应签名。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="https://developers.fireblocks.com/api-reference/approvals-beta/approve-an-approval-request">批准审批请求</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　新增审批密钥登记、列表及撤销端点，供 API 用户管理用于审批的公钥。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="https://developers.fireblocks.com/api-reference/approvals-beta/register-an-approval-key">注册审批密钥</a></li><li><a href="https://developers.fireblocks.com/api-reference/approvals-beta/list-approval-keys">列出审批密钥</a></li><li><a href="https://developers.fireblocks.com/api-reference/approvals-beta/delete-an-approval-key">删除审批密钥</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　合规编排器可对已激活工作流按需发起筛查，查询结果和审计日志，可在链上交易建立前完成检查。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="https://developers.fireblocks.com/api-reference/compliance-orchestrator-beta/trigger-a-compliance-orchestrator-screening">触发合规编排器筛查</a></li><li><a href="https://developers.fireblocks.com/api-reference/compliance-orchestrator-beta/get-a-compliance-orchestrator-screenings-result">查询合规编排器筛查结果</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　凭证在请求体内传送时，OAuth 令牌请求可设置自定义 authorization 头；凭证已由授权头传送时不可另行覆盖。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/webhooks-v2/create-oauth-credentials">创建 OAuth 凭证</a></li><li><a href="/api-reference/webhooks-v2/update-oauth-credentials">更新 OAuth 凭证</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　十个自定义请求头的上限按头名称计数；OAuth Bearer 令牌缓存至到期，投递时无需逐次重新获取。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/webhooks-v2/create-oauth-credentials">创建 OAuth 凭证</a></li><li><a href="/api-reference/webhooks-v2/get-all-oauth-credentials">查询全部 OAuth 凭证</a></li><li><a href="/api-reference/webhooks-v2/update-oauth-credentials">更新 OAuth 凭证</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　当时的 Webhook 规范要求 OAuth 凭证与自定义 authorization 二选一，后者只接收单个字符串。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/webhooks-v2/create-a-new-webhook">创建 Webhook</a></li><li><a href="/api-reference/webhooks-v2/update-webhook">更新 Webhook</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　更新 OAuth 凭证时，把自定义 claims、请求体参数或请求头整张映射设为 null，可以一次清空。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/webhooks-v2/update-oauth-credentials">更新 OAuth 凭证</a></li></ul></details>
+</li>
+<li><p><strong>修正</strong>　合约参数 value 的结构跟随 ABI 类型，可为文本、地址、整数、布尔、数组或 tuple 的嵌套参数。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/contract-templates/deploy-contract">部署合约</a></li><li><a href="/api-reference/tokenization/get-deterministic-address-for-contract-deployment">查询合约部署的确定性地址</a></li><li><a href="/api-reference/contract-interactions/call-a-read-function-on-a-deployed-contract">调用已部署合约的只读函数</a></li><li><a href="/api-reference/contract-interactions/call-a-write-function-on-a-deployed-contract">调用已部署合约的写入函数</a></li><li><a href="/api-reference/tokenization/issue-a-token-on-one-or-more-blockchains">在一条或多条链上发行代币</a></li><li><a href="/api-reference/tokenization/issue-a-new-token">发行新代币</a></li><li><a href="/api-reference/contract-interactions/decode-a-function-call-data-error-or-event-log">解码函数调用数据、错误或事件日志</a></li><li><a href="/api-reference/deployed-contracts/return-deployed-contract-data">查询已部署合约的数据</a></li><li><a href="/api-reference/deployed-contracts/return-deployed-contract-data-by-id">按 ID 查询已部署合约的数据</a></li></ul></details>
+</li>
+<li><p><strong>修正</strong>　交易回执中的 Gas 用量与价格按 64 位整数建模，解决大值按 32 位处理导致截断的问题。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/contract-interactions/get-transaction-receipt">获取交易回执</a></li></ul></details>
+</li>
+</ul>
+<h2 id="release-2026-09-15">2026-09-15</h2>
+<p><a href="https://github.com/fireblocks/ts-sdk/releases/tag/v31.0.0">TypeScript SDK v31.0.0</a> · <a href="https://github.com/fireblocks/py-sdk/releases/tag/v31.0.0">Python SDK v31.0.0</a> · <a href="https://github.com/fireblocks/java-sdk/releases/tag/v31.0.0">Java SDK v31.0.0</a> · <a href="https://github.com/fireblocks/fireblocks-cli/releases/tag/v11.0.0">CLI v11.0.0</a></p><ul>
+<li><p><strong>破坏性变更 · 移除</strong>　移除 Webhook 的内嵌 OAuth 模型，改用单独管理的凭证资源。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/webhooks-v2/create-a-new-webhook">创建 Webhook</a></li><li><a href="/api-reference/webhooks-v2/update-webhook">更新 Webhook</a></li><li><a href="/api-reference/webhooks-v2/get-all-webhooks">查询全部 Webhook</a></li><li><a href="/api-reference/webhooks-v2/get-webhook-by-id">按 ID 查询 Webhook</a></li><li><a href="/api-reference/webhooks-v2/delete-webhook">删除 Webhook</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　请求内的 oauth 对象由 <code>webhookOauthId</code> 取代，应先创建凭证，再通过其 ID 关联 Webhook。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/webhooks-v2/create-a-new-webhook">创建 Webhook</a></li><li><a href="/api-reference/webhooks-v2/update-webhook">更新 Webhook</a></li><li><a href="/api-reference/webhooks-v2/get-all-webhooks">查询全部 Webhook</a></li><li><a href="/api-reference/webhooks-v2/get-webhook-by-id">按 ID 查询 Webhook</a></li><li><a href="/api-reference/webhooks-v2/delete-webhook">删除 Webhook</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　OAuth 操作 ID 与模型采用 Oauth 大小写以统一生成结果，使用旧方法名、类型名或 <code>o_auth</code> 的调用需更新。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/webhooks-v2/create-oauth-credentials">创建 OAuth 凭证</a></li><li><a href="/api-reference/webhooks-v2/get-all-oauth-credentials">查询全部 OAuth 凭证</a></li><li><a href="/api-reference/webhooks-v2/get-oauth-credentials-by-id">按 ID 查询 OAuth 凭证</a></li><li><a href="/api-reference/webhooks-v2/update-oauth-credentials">更新 OAuth 凭证</a></li><li><a href="/api-reference/webhooks-v2/delete-oauth-credentials">删除 OAuth 凭证</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　FiatAccountType 扩展为平台支持的法币提供方类型，新增 OTHER 作为未知类型的回退。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/fiat-accounts/find-a-specific-fiat-account">查询指定法币账户</a></li><li><a href="/api-reference/fiat-accounts/list-fiat-accounts">列出法币账户</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　新增 <code>exchange_account.credentials_replaced</code> 和 <code>connected_account.credentials_replaced</code> 两类凭证替换事件。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/webhooks-v2/get-all-notifications-by-webhook-id">按 Webhook ID 查询全部通知</a></li><li><a href="/api-reference/webhooks-v2/create-a-new-webhook">创建 Webhook</a></li><li><a href="/api-reference/webhooks-v2/get-all-webhooks">查询全部 Webhook</a></li><li><a href="/api-reference/webhooks-v2/get-notification-by-id">按 ID 查询通知</a></li><li><a href="/api-reference/webhooks-v2/resend-notifications-by-query">按查询条件重新发送通知</a></li><li><a href="/api-reference/webhooks-v2/resend-failed-notifications">重新发送投递失败的通知</a></li><li><a href="/api-reference/webhooks-v2/get-webhook-by-id">按 ID 查询 Webhook</a></li><li><a href="/api-reference/webhooks-v2/update-webhook">更新 Webhook</a></li><li><a href="/api-reference/webhooks-v2/delete-webhook">删除 Webhook</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　新增已连接账户凭证更新接口，供替换现有连接的 API 凭证。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/connected-accounts/update-connected-account-credentials">更新已连接账户凭证</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　审批 API 新增拒绝待处理请求的操作。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="https://developers.fireblocks.com/api-reference/approvals-beta/reject-an-approval-request">拒绝审批请求</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　Webhook 自定义请求头允许使用 Authorization，应结合实际 OAuth 认证模式处理。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/webhooks-v2/create-a-new-webhook">创建 Webhook</a></li><li><a href="/api-reference/webhooks-v2/create-oauth-credentials">创建 OAuth 凭证</a></li><li><a href="/api-reference/webhooks-v2/update-oauth-credentials">更新 OAuth 凭证</a></li></ul></details>
+</li>
+<li><p><strong>修正</strong>　Webhook 自定义头集合按整张映射的 UTF-8 字节数限制在 16 KB 以下，文档移除单值字符数限制。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/webhooks-v2/create-a-new-webhook">创建 Webhook</a></li><li><a href="/api-reference/webhooks-v2/update-webhook">更新 Webhook</a></li><li><a href="/api-reference/webhooks-v2/create-oauth-credentials">创建 OAuth 凭证</a></li></ul></details>
+</li>
+</ul>
+<h2 id="release-2026-09-08">2026-09-08</h2>
+<p><a href="https://github.com/fireblocks/ts-sdk/releases/tag/v30.0.0">TypeScript SDK v30.0.0</a> · <a href="https://github.com/fireblocks/py-sdk/releases/tag/v30.0.0">Python SDK v30.0.0</a> · <a href="https://github.com/fireblocks/java-sdk/releases/tag/v30.0.0">Java SDK v30.0.0</a> · <a href="https://github.com/fireblocks/fireblocks-cli/releases/tag/v10.0.0">CLI v10.0.0</a></p><ul>
+<li><p><strong>破坏性变更 · 调整</strong>　OAuth 凭证支持 <code>authMethod</code>、自定义 JWT claims、令牌请求参数和请求头，局部更新按键合并，null 移除指定键。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>customJwtClaims</code>、<code>customBodyParams</code>、<code>customHeaders</code>、<code>client_secret_jwt</code></p><ul><li><a href="/api-reference/webhooks-v2/update-oauth-credentials">更新 OAuth 凭证</a></li><li><a href="/api-reference/webhooks-v2/create-oauth-credentials">创建 OAuth 凭证</a></li><li><a href="/api-reference/webhooks-v2/get-all-oauth-credentials">查询全部 OAuth 凭证</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　Python SDK 对空闲超过 30 秒的连接默认重新建立连接，阈值可通过 <code>connection_idle_timeout_sec</code> 配置。</p>
+</li>
+<li><p><strong>新增</strong>　Canton 测试接口增加发起调用与答复入站提议的能力。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="https://developers.fireblocks.com/api-reference/canton-beta/make-a-canton-call">发起 Canton 调用</a></li><li><a href="https://developers.fireblocks.com/api-reference/canton-beta/answer-an-offer">回复报价</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　新增审批请求列表与单项详情查询，可查看待处理事项。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="https://developers.fireblocks.com/api-reference/approvals-beta/list-approval-requests">列出审批请求</a></li><li><a href="https://developers.fireblocks.com/api-reference/approvals-beta/get-a-single-approval-request">查询单个审批请求</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　Webhook OAuth 凭证成为独立资源，可创建、查询、修改及删除。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/webhooks-v2/create-oauth-credentials">创建 OAuth 凭证</a></li><li><a href="/api-reference/webhooks-v2/get-all-oauth-credentials">查询全部 OAuth 凭证</a></li><li><a href="/api-reference/webhooks-v2/get-oauth-credentials-by-id">按 ID 查询 OAuth 凭证</a></li><li><a href="/api-reference/webhooks-v2/update-oauth-credentials">更新 OAuth 凭证</a></li><li><a href="/api-reference/webhooks-v2/delete-oauth-credentials">删除 OAuth 凭证</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　UTXO 输出新增可选 <code>hasNativeAssets</code>，标记该 Cardano 输出是否携带原生代币。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/utxo-management/attach-or-detach-labels-tofrom-utxos">为 UTXO 添加或移除标签</a></li><li><a href="/api-reference/utxo-management/list-unspent-outputs-utxos">列出未花费交易输出（UTXO）</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　质押交易对象新增 <code>completionTime</code>，可取得相应操作的完成时间。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/staking/list-related-transactions-for-a-position">列出头寸关联交易</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　WebhookEvent 补充五个事件，覆盖停滞交易及金库账户、资产钱包批量任务的开始和结束。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>transaction.alert.stuck</code>、<code>vault_account.bulk_create_job_started</code>、<code>vault_account.bulk_create_job_ended</code>、<code>vault_account.asset.bulk_add_job_started</code>、<code>vault_account.asset.bulk_add_job_ended</code></p><ul><li><a href="/api-reference/webhooks-v2/get-all-notifications-by-webhook-id">按 Webhook ID 查询全部通知</a></li><li><a href="/api-reference/webhooks-v2/create-a-new-webhook">创建 Webhook</a></li><li><a href="/api-reference/webhooks-v2/get-all-webhooks">查询全部 Webhook</a></li><li><a href="/api-reference/webhooks-v2/get-notification-by-id">按 ID 查询通知</a></li><li><a href="/api-reference/webhooks-v2/resend-notifications-by-query">按查询条件重新发送通知</a></li><li><a href="/api-reference/webhooks-v2/resend-failed-notifications">重新发送投递失败的通知</a></li><li><a href="/api-reference/webhooks-v2/get-webhook-by-id">按 ID 查询 Webhook</a></li><li><a href="/api-reference/webhooks-v2/update-webhook">更新 Webhook</a></li><li><a href="/api-reference/webhooks-v2/delete-webhook">删除 Webhook</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　交易响应新增 <code>requestedFeeCurrency</code>，指明创建请求所指定的费用资产。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/transactions/get-a-specific-transaction-by-external-transaction-id">按外部交易 ID 查询交易</a></li><li><a href="/api-reference/transactions/get-a-specific-transaction-by-fireblocks-transaction-id">按 Fireblocks 交易 ID 查询交易</a></li><li><a href="/api-reference/transactions/get-transaction-history">查询交易历史</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　交易响应新增由服务端填写的 <code>subProviders</code>，按执行顺序列出直连路由涉及的底层服务商。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/trading/create-an-order">创建订单</a></li><li><a href="/api-reference/trading/get-orders">查询订单</a></li><li><a href="/api-reference/trading/get-order-details">查询订单详情</a></li><li><a href="/api-reference/trading/create-a-quote">创建报价</a></li><li><a href="/api-reference/trading/get-rates">查询汇率</a></li><li><a href="/api-reference/trading/get-all-offers">查询全部报价提议</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　支持将整个自定义字段映射设为 null，从而一次清空对应设置。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/webhooks-v2/update-webhook">更新 Webhook</a></li><li><a href="/api-reference/webhooks-v2/update-oauth-credentials">更新 OAuth 凭证</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　文档补充 TON／GRAM 清空钱包的条件：<code>forceSweep</code> 需与 <code>treatAsGrossAmount</code> 配合使用。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/transactions/create-a-new-transaction">创建交易</a></li><li><a href="/api-reference/transactions/estimate-transaction-fee">估算交易费用</a></li><li><a href="/api-reference/off-exchanges/add-collateral">添加抵押品</a></li><li><a href="/api-reference/off-exchanges/remove-collateral">移除抵押品</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　Webhook 自定义请求头可用字符串数组表示同名多行。此版本将 Authorization 留给 OAuth，并按数组元素计十行限制；后续版本更新了规则。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/webhooks-v2/create-a-new-webhook">创建 Webhook</a></li><li><a href="/api-reference/webhooks-v2/update-webhook">更新 Webhook</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　FSPM 安全发现端点文档明确要求 FSPM Pro，基础套餐不提供这些接口。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/security-posture-management/get-fspm-security-findings">查询 FSPM 安全发现</a></li><li><a href="/api-reference/security-posture-management/get-a-fspm-security-finding-by-id">按 ID 查询 FSPM 安全发现</a></li><li><a href="/api-reference/security-posture-management/update-a-fspm-security-finding-by-id">按 ID 更新 FSPM 安全发现</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　<code>SecurityFindingDetailed.status</code> 的示例从 OPEN 改成 ACCEPTED，属于文档示例调整。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/security-posture-management/get-a-fspm-security-finding-by-id">按 ID 查询 FSPM 安全发现</a></li><li><a href="/api-reference/security-posture-management/update-a-fspm-security-finding-by-id">按 ID 更新 FSPM 安全发现</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　钱包激活接口的说明移除特定代币举例，改为说明需要链上激活的适用类型。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/vaults/activate-a-wallet-in-a-vault-account">激活金库账户中的钱包</a></li></ul></details>
+</li>
+<li><p><strong>修正</strong>　FSPM 发现接口原先的空数组示例改为包含实际字段结构的示例响应。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/security-posture-management/get-fspm-security-findings">查询 FSPM 安全发现</a></li><li><a href="/api-reference/security-posture-management/get-a-fspm-security-finding-by-id">按 ID 查询 FSPM 安全发现</a></li><li><a href="/api-reference/security-posture-management/update-a-fspm-security-finding-by-id">按 ID 更新 FSPM 安全发现</a></li></ul></details>
+</li>
+</ul>
+<h2 id="release-2026-09-01">2026-09-01</h2>
+<p><a href="https://github.com/fireblocks/ts-sdk/releases/tag/v29.0.0">TypeScript SDK v29.0.0</a> · <a href="https://github.com/fireblocks/py-sdk/releases/tag/v29.0.0">Python SDK v29.0.0</a> · <a href="https://github.com/fireblocks/java-sdk/releases/tag/v29.0.0">Java SDK v29.0.0</a> · <a href="https://github.com/fireblocks/fireblocks-cli/releases/tag/v9.0.0">CLI v9.0.0</a></p><ul>
+<li><p><strong>破坏性变更 · 修正</strong>　TRLink 规则中的 <code>validBefore</code>、<code>validAfter</code> 为从等待或筛查阶段开始计算的相对秒数，不能按 Unix 时间戳解释。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/transactions/get-a-specific-transaction-by-external-transaction-id">按外部交易 ID 查询交易</a></li><li><a href="/api-reference/transactions/get-a-specific-transaction-by-fireblocks-transaction-id">按 Fireblocks 交易 ID 查询交易</a></li><li><a href="/api-reference/transactions/get-transaction-history">查询交易历史</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 修正</strong>　相关策略说明更正前后有效期的计时起点，应相对本次筛查或等待开始时间计算。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>validBefore</code>、<code>validAfter</code></p><ul><li><a href="/api-reference/trlink/get-trlink-policy">查询 TRLink 策略</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 修正</strong>　相关旅行规则筛查模型同步修正 <code>validBefore</code> 与 <code>validAfter</code> 的含义；单位为相对秒。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/compliance/provides-all-the-compliance-details-for-the-given-screened-transaction">查询指定已筛查交易的合规详情</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 移除</strong>　安全发现响应移除 type 字段，读取旧字段的客户端需要调整。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/security-posture-management/get-a-fspm-security-finding-by-id">按 ID 查询 FSPM 安全发现</a></li><li><a href="/api-reference/security-posture-management/update-a-fspm-security-finding-by-id">按 ID 更新 FSPM 安全发现</a></li><li><a href="/api-reference/security-posture-management/get-fspm-security-findings">查询 FSPM 安全发现</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　新增工作区联系人列表端点，可分页读取通讯录。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/contacts/list-contacts">列出联系人</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　Tempo 交易新增 <code>feeCurrency</code>，可选择支付网络费的资产。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/transactions/create-a-new-transaction">创建交易</a></li><li><a href="/api-reference/transactions/estimate-transaction-fee">估算交易费用</a></li><li><a href="/api-reference/off-exchanges/add-collateral">添加抵押品</a></li><li><a href="/api-reference/off-exchanges/remove-collateral">移除抵押品</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　交易失败原因新增 <code>AMOUNT_ABOVE_MAXIMUM</code>，表示金额超过提供方允许的最大值。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/trading/create-an-order">创建订单</a></li><li><a href="/api-reference/trading/get-order-details">查询订单详情</a></li></ul></details>
+</li>
+</ul>
+<h2 id="release-2026-08-26">2026-08-26</h2>
+<p><a href="https://github.com/fireblocks/ts-sdk/releases/tag/v28.0.0">TypeScript SDK v28.0.0</a> · <a href="https://github.com/fireblocks/py-sdk/releases/tag/v28.0.0">Python SDK v28.0.0</a> · <a href="https://github.com/fireblocks/java-sdk/releases/tag/v28.0.0">Java SDK v28.0.0</a> · <a href="https://github.com/fireblocks/fireblocks-cli/releases/tag/v8.0.0">CLI v8.0.0</a></p><ul>
+<li><p><strong>破坏性变更 · 调整</strong>　FSPM 分类筛选移除已弃用的 <code>ACCESS_CONTROL</code>、<code>ADMIN_MANAGEMENT</code>、SECURITY 和 CONFIGURATION。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/security-posture-management/get-fspm-security-findings">查询 FSPM 安全发现</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　新增 FSPM 安全发现修改接口，可更新一条发现的处置状态。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/security-posture-management/get-a-fspm-security-finding-by-id">按 ID 查询 FSPM 安全发现</a></li><li><a href="/api-reference/security-posture-management/update-a-fspm-security-finding-by-id">按 ID 更新 FSPM 安全发现</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　新增按 ID 读取 FSPM 安全发现详情的接口。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/security-posture-management/get-a-fspm-security-finding-by-id">按 ID 查询 FSPM 安全发现</a></li></ul></details>
+</li>
+</ul>
+<h2 id="release-2026-08-18">2026-08-18</h2>
+<p><a href="https://github.com/fireblocks/ts-sdk/releases/tag/v27.0.0">TypeScript SDK v27.0.0</a> · <a href="https://github.com/fireblocks/py-sdk/releases/tag/v27.0.0">Python SDK v27.0.0</a> · <a href="https://github.com/fireblocks/java-sdk/releases/tag/v27.0.0">Java SDK v27.0.0</a> · <a href="https://github.com/fireblocks/fireblocks-cli/releases/tag/v7.0.0">CLI v7.0.0</a></p><ul>
+<li><p><strong>破坏性变更 · 调整</strong>　Java SDK 异步方法签名移除 throws 声明；应在异步返回结果处处理调用异常。 只包裹同步调用的旧 checked exception catch 可能不再能编译，应删除不可达的捕获分支。</p>
+</li>
+<li><p><strong>破坏性变更 · 修正</strong>　旅行规则 <code>legalPerson</code> 的名称由扁平对象改为 IVMS101 数组，名称类型支持 LEGL、SHRT、TRAD。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/travel-rule/validate-full-travel-rule-transaction">完整验证旅行规则交易</a></li><li><a href="/api-reference/transactions/create-a-new-transaction">创建交易</a></li><li><a href="/api-reference/transactions/estimate-transaction-fee">估算交易费用</a></li><li><a href="/api-reference/off-exchanges/add-collateral">添加抵押品</a></li><li><a href="/api-reference/off-exchanges/remove-collateral">移除抵押品</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 修正</strong>　旅行规则相关模型同步采用 IVMS101 法人名称数组，旧扁平对象需迁移。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>legalPerson</code></p><ul><li><a href="/api-reference/travel-rule/validate-full-travel-rule-transaction">完整验证旅行规则交易</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　ETH 质押详情新增来源退出、验证者合并和提取时间的估算字段，便于跟踪不同处理阶段。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>EthereumBlockchainData</code>、<code>estimatedSourceExitTime</code>、<code>estimatedConsolidationTime</code>、<code>estimatedWithdrawalTime</code></p><ul><li><a href="/api-reference/staking/get-position-details">查询质押头寸详情</a></li><li><a href="/api-reference/staking/list-staking-positions">列出质押头寸</a></li><li><a href="/api-reference/staking/list-staking-positions-paginated">分页列出质押头寸</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　交易响应新增可选 <code>gaslessInfo</code>，用于查看免 Gas 交易的相关信息。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/transactions/get-a-specific-transaction-by-external-transaction-id">按外部交易 ID 查询交易</a></li><li><a href="/api-reference/transactions/get-a-specific-transaction-by-fireblocks-transaction-id">按 Fireblocks 交易 ID 查询交易</a></li><li><a href="/api-reference/transactions/get-transaction-history">查询交易历史</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　支付原因枚举新增企业投资、集团内划转与办公开支三类。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>ReasonForPaymentEnum</code>、<code>CORPORATE_INVESTMENT</code>、<code>INTER_COMPANY_TRANSFER</code>、<code>OFFICE_OPERATING_EXPENSES</code></p><ul><li><a href="/api-reference/trading/create-an-order">创建订单</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　增加工作区 FSPM 安全发现查询接口。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/security-posture-management/get-fspm-security-findings">查询 FSPM 安全发现</a></li></ul></details>
+</li>
+<li><p><strong>修正</strong>　质押列表端点文档补充 Owner 与 Viewer 角色，此次仅补齐已经生效的授权说明。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/staking/list-staking-positions">列出质押头寸</a></li><li><a href="/api-reference/staking/list-staking-positions-paginated">分页列出质押头寸</a></li><li><a href="/api-reference/staking/list-staking-providers">列出质押服务提供方</a></li></ul></details>
+</li>
+</ul>
+<h2 id="release-2026-08-10">2026-08-10</h2>
+<p><a href="https://github.com/fireblocks/ts-sdk/releases/tag/v26.0.0">TypeScript SDK v26.0.0</a> · <a href="https://github.com/fireblocks/py-sdk/releases/tag/v26.0.0">Python SDK v26.0.0</a> · <a href="https://github.com/fireblocks/java-sdk/releases/tag/v26.0.0">Java SDK v26.0.0</a></p><ul>
+<li><p><strong>破坏性变更 · 调整</strong>　ContractAttributes 的 <code>useCases</code>、standards、auditor 改为可选，客户端应接受缺失的字段。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/contract-templates/list-all-contract-templates">列出所有合约模板</a></li><li><a href="/api-reference/contract-templates/upload-contract-template">上传合约模板</a></li><li><a href="/api-reference/contract-templates/return-contract-template-by-id">按 ID 查询合约模板</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　VASP 模型补充 GLEIF 数据、合规阶段与监管状态；可用 fields 选择字段，解析时应忽略未知字段。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>TravelRuleVASP</code></p><ul><li><a href="/api-reference/travel-rule/get-all-vasps">查询所有 VASP</a></li><li><a href="/api-reference/travel-rule/get-vasp-details">查询 VASP 详情</a></li></ul></details>
+</li>
+</ul>
+<h2 id="release-2026-08-02">2026-08-02</h2>
+<p><a href="https://github.com/fireblocks/ts-sdk/releases/tag/v25.0.0">TypeScript SDK v25.0.0</a> · <a href="https://github.com/fireblocks/py-sdk/releases/tag/v25.0.0">Python SDK v25.0.0</a> · <a href="https://github.com/fireblocks/java-sdk/releases/tag/v25.0.0">Java SDK v25.0.0</a></p><ul>
+<li><p><strong>破坏性变更 · 调整</strong>　SolanaRewardsBreakdown 的 issuance 更名为 inflation，读取质押通胀收益的代码应更新字段名。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/staking/get-position-details">查询质押头寸详情</a></li><li><a href="/api-reference/staking/list-staking-positions">列出质押头寸</a></li><li><a href="/api-reference/staking/list-staking-positions-paginated">分页列出质押头寸</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　质押模型中的 <code>rewardsAmount</code> 现在允许 null，应与实际奖励为零区分。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/staking/get-position-details">查询质押头寸详情</a></li><li><a href="/api-reference/staking/list-staking-positions">列出质押头寸</a></li><li><a href="/api-reference/staking/list-staking-positions-paginated">分页列出质押头寸</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 移除</strong>　质押补充信息移除已弃用的 <code>estimatedAnnualReward</code>，客户端应停止读取该估算字段。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>AdditionalInfo</code></p><ul><li><a href="/api-reference/staking/get-chain-level-staking-parameters">查询链级质押参数</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　EthereumBlockchainData 新增 <code>estimatedActivationTime</code>，表示 ETH 质押头寸预计激活时间。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/staking/get-position-details">查询质押头寸详情</a></li><li><a href="/api-reference/staking/list-staking-positions">列出质押头寸</a></li><li><a href="/api-reference/staking/list-staking-positions-paginated">分页列出质押头寸</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　在该版本，Webhook 的创建及更新可内嵌 <code>customHeaders</code>；后续版本改为独立资源引用。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/webhooks-v2/create-a-new-webhook">创建 Webhook</a></li><li><a href="/api-reference/webhooks-v2/update-webhook">更新 Webhook</a></li><li><a href="/api-reference/webhooks-v2/get-all-webhooks">查询全部 Webhook</a></li><li><a href="/api-reference/webhooks-v2/get-webhook-by-id">按 ID 查询 Webhook</a></li><li><a href="/api-reference/webhooks-v2/delete-webhook">删除 Webhook</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　CPN 出金订单新增失败原因 <code>MISSING_DESTINATION_DETAILS</code> 与 <code>MISSING_WORKSPACE_DETAILS</code>，分别提示缺收款信息或工作区资料。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>FailureReason</code></p><ul><li><a href="/api-reference/trading/create-an-order">创建订单</a></li><li><a href="/api-reference/trading/get-order-details">查询订单详情</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　Webhook 投递可接入 OAuth 2.0，由授权服务提供令牌以认证通知请求。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/webhooks-v2/create-a-new-webhook">创建 Webhook</a></li><li><a href="/api-reference/webhooks-v2/update-webhook">更新 Webhook</a></li><li><a href="/api-reference/webhooks-v2/get-all-webhooks">查询全部 Webhook</a></li><li><a href="/api-reference/webhooks-v2/get-webhook-by-id">按 ID 查询 Webhook</a></li><li><a href="/api-reference/webhooks-v2/delete-webhook">删除 Webhook</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　交易出金模型新增 CIPS、NEQUI、英国 FPS、香港 FPS、InstaPay 与 PesoNet 等法币渠道。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/trading/create-an-order">创建订单</a></li><li><a href="/api-reference/trading/get-order-details">查询订单详情</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　外部钱包允许名单模型新增六类 CPN 渠道的银行或本地支付资料结构。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/external-wallets/add-an-asset-to-an-external-wallet">为外部钱包添加资产</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　涉及法币目的地的模型同步支持中国 CIPS、哥伦比亚 NEQUI、英国／香港 FPS 及菲律宾 InstaPay、PesoNet。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/trading/create-an-order">创建订单</a></li><li><a href="/api-reference/trading/get-order-details">查询订单详情</a></li><li><a href="/api-reference/trading/get-all-offers">查询全部报价提议</a></li><li><a href="/api-reference/trading/create-a-quote">创建报价</a></li><li><a href="/api-reference/trading/get-rates">查询汇率</a></li><li><a href="/api-reference/trading/get-trading-provider-by-id">按 ID 查询交易服务提供方</a></li><li><a href="/api-reference/trading/get-providers">查询服务提供方</a></li></ul></details>
+</li>
+</ul>
+<h2 id="release-2026-07-23">2026-07-23</h2>
+<p><a href="https://github.com/fireblocks/ts-sdk/releases/tag/v24.0.0">TypeScript SDK v24.0.0</a> · <a href="https://github.com/fireblocks/py-sdk/releases/tag/v24.0.0">Python SDK v24.0.0</a> · <a href="https://github.com/fireblocks/java-sdk/releases/tag/v24.0.0">Java SDK v24.0.0</a></p><ul>
+<li><p><strong>破坏性变更 · 调整</strong>　Earn 借贷相关端点从 Beta 转为 GA。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/earn/list-earn-lending-actions">列出 Earn 借贷操作</a></li><li><a href="/api-reference/earn/create-and-execute-a-lending-action-deposit-or-withdraw">创建并执行借贷操作（存入或提取）</a></li><li><a href="/api-reference/earn/get-a-single-earn-lending-action">查询单笔 Earn 借贷操作</a></li><li><a href="/api-reference/earn/get-list-of-earn-opportunities">列出 Earn 借贷机会</a></li><li><a href="/api-reference/earn/get-list-of-earn-positions">列出 Earn 持仓</a></li><li><a href="/api-reference/earn/get-list-of-earn-providers">列出 Earn 服务提供方</a></li><li><a href="/api-reference/earn/approve-earn-provider-terms-of-service">接受 Earn 服务提供方的服务条款</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 修正</strong>　TransactionFee 中 <code>gasPrice</code>、<code>baseFee</code> 与 <code>priorityFee</code> 更正为字符串，应按十进制精度处理。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/transactions/estimate-transaction-fee">估算交易费用</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 移除</strong>　连接账户允许名单查询取消 <code>sortBy</code>，原先按 <code>addedAt</code> 或 <code>lastSyncedAt</code> 定制排序的调用应移除参数，采用默认顺序。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/connected-accounts/get-allowlist-for-connected-account">查询已连接账户的允许名单</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　Solana 交易响应新增 <code>programCallDecodedData</code>，提供解码后的程序调用资料。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/transactions/get-a-specific-transaction-by-external-transaction-id">按外部交易 ID 查询交易</a></li><li><a href="/api-reference/transactions/get-a-specific-transaction-by-fireblocks-transaction-id">按 Fireblocks 交易 ID 查询交易</a></li><li><a href="/api-reference/transactions/get-transaction-history">查询交易历史</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　标签可通过 <code>allowedEntityTypes</code> 限制允许关联的实体种类，列表可用 <code>allowedEntityType</code> 筛选。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/tags/get-list-of-tags">列出标签</a></li><li><a href="/api-reference/tags/get-a-tag">查询标签</a></li><li><a href="/api-reference/tags/update-a-tag">更新标签</a></li><li><a href="/api-reference/vaults/get-vault-accounts">查询金库账户</a></li><li><a href="/api-reference/vaults/create-a-new-vault-account">创建金库账户</a></li><li><a href="/api-reference/vaults/get-a-vault-account-by-id">按 ID 查询金库账户</a></li><li><a href="/api-reference/vaults/get-vault-accounts-paginated">分页查询金库账户</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　创建、读取或更新标签的相关模型同步加入 <code>allowedEntityTypes</code>，应用可按支持的实体类型限定使用范围。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/tags/get-list-of-tags">列出标签</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　移动支付提供方枚举新增 ORANGE。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/external-wallets/add-an-asset-to-an-external-wallet">为外部钱包添加资产</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　Blockchain Link 新增租户区块链的登记、配置、验证、激活及查询接口。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="https://developers.fireblocks.com/api-reference/blockchain-link-beta/create-a-new-blockchain">创建区块链</a></li><li><a href="https://developers.fireblocks.com/api-reference/blockchain-link-beta/list-blockchains-with-pagination-and-filtering">分页筛选区块链</a></li><li><a href="https://developers.fireblocks.com/api-reference/blockchain-link-beta/get-tenant-billing-info">查询租户计费信息</a></li><li><a href="https://developers.fireblocks.com/api-reference/blockchain-link-beta/get-the-test-wallet-address">查询测试钱包地址</a></li><li><a href="https://developers.fireblocks.com/api-reference/blockchain-link-beta/get-a-blockchain-by-id">按 ID 查询区块链</a></li><li><a href="https://developers.fireblocks.com/api-reference/blockchain-link-beta/update-a-blockchain">更新区块链</a></li><li><a href="https://developers.fireblocks.com/api-reference/blockchain-link-beta/delete-a-blockchain">删除区块链</a></li><li><a href="https://developers.fireblocks.com/api-reference/blockchain-link-beta/activate-a-blockchain-triggers-activation-workflow">激活区块链并启动激活流程</a></li><li><a href="https://developers.fireblocks.com/api-reference/blockchain-link-beta/trigger-validation-workflow">触发验证流程</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　USDC Gateway 新增按金库账户建立、查询、修改或停止自动充值调度的接口。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/vaults/read-the-usdc-gateway-deposit-automations-for-a-vault-account">查询金库账户的 USDC Gateway 自动充值配置</a></li><li><a href="/api-reference/vaults/set-up-a-usdc-gateway-deposit-automation-for-a-vault-account">为金库账户配置 USDC Gateway 自动充值</a></li><li><a href="/api-reference/vaults/change-a-usdc-gateway-deposit-automation">修改 USDC Gateway 自动充值配置</a></li><li><a href="/api-reference/vaults/stop-a-usdc-gateway-deposit-automations-schedule">停止 USDC Gateway 自动充值计划</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　最大可支出金额查询可按 UTXO 标签的 AND／OR 条件、地址和金额范围过滤候选输入。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/vaults/get-max-spendable-amount-in-a-transaction">查询单笔交易最大可支出金额</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　新增对被筛查拒绝的入站交易重新筛查的接口。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/compliance/rescreen-a-rejected-transaction">对已拒绝的交易重新筛查</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　Earn 响应扩充元数据和激励信息，可在机会与持仓等相关对象中发现附加收益资料。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/earn/get-list-of-earn-opportunities">列出 Earn 借贷机会</a></li><li><a href="/api-reference/earn/get-list-of-earn-positions">列出 Earn 持仓</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　列出未花费输出时可通过 <code>txHash</code> 或 <code>txId</code> 筛选关联交易。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/utxo-management/list-unspent-outputs-utxos">列出未花费交易输出（UTXO）</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　策略编辑器新增计算某条规则 AOT（周期累计金额）配额的接口。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="https://developers.fireblocks.com/api-reference/policy-editor-v2-beta/calculate-the-aot-quota-for-a-policy-rule">计算策略规则的 AOT 配额</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　已连接账户模块新增凭证加密公钥查询，连接提供方前可先取得公钥。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/connected-accounts/add-a-connected-account">添加已连接账户</a></li><li><a href="/api-reference/connected-accounts/get-public-key-to-encrypt-connected-account-credentials">获取用于加密已连接账户凭证的公钥</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　AmlScreeningResult 补齐筛查状态、跳过原因、风险分类和命中规则等原已返回的字段。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/transactions/get-a-specific-transaction-by-external-transaction-id">按外部交易 ID 查询交易</a></li><li><a href="/api-reference/transactions/get-a-specific-transaction-by-fireblocks-transaction-id">按 Fireblocks 交易 ID 查询交易</a></li><li><a href="/api-reference/transactions/get-transaction-history">查询交易历史</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　交易与合规模型中的 AmlScreeningResult 同步对齐实际响应，便于读取命中规则及风险信息。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/compliance/provides-all-the-compliance-details-for-the-given-screened-transaction">查询指定已筛查交易的合规详情</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　批量创建金库账户从 write 限流类别调整为 <code>high_compute</code>，批量任务需重新核对工作区吞吐。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/vaults/bulk-creation-of-new-vault-accounts">批量创建金库账户</a></li></ul></details>
+</li>
+</ul>
+<h2 id="release-2026-07-01">2026-07-01</h2>
+<p><a href="https://github.com/fireblocks/ts-sdk/releases/tag/v23.0.0">TypeScript SDK v23.0.0</a> · <a href="https://github.com/fireblocks/py-sdk/releases/tag/v23.0.0">Python SDK v23.0.0</a> · <a href="https://github.com/fireblocks/java-sdk/releases/tag/v23.0.0">Java SDK v23.0.0</a></p><ul>
+<li><p><strong>破坏性变更 · 调整</strong>　已连接账户创建操作更名为 add，使用旧操作标识的 SDK 调用需调整。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/connected-accounts/add-a-connected-account">添加已连接账户</a></li></ul></details>
+</li>
+</ul>
+<h2 id="release-2026-06-28">2026-06-28</h2>
+<p><a href="https://github.com/fireblocks/ts-sdk/releases/tag/v22.0.0">TypeScript SDK v22.0.0</a> · <a href="https://github.com/fireblocks/py-sdk/releases/tag/v22.0.0">Python SDK v22.0.0</a> · <a href="https://github.com/fireblocks/java-sdk/releases/tag/v22.0.0">Java SDK v22.0.0</a></p><ul>
+<li><p><strong>破坏性变更 · 新增</strong>　报表任务拆分列表和详情响应，共享基础模型。临时下载链接仅通过详情获取。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="https://developers.fireblocks.com/api-reference/reports-beta/list-reports">列出报表</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　ConnectedAccountErrorResponse 的必填属性从 <code>errorMessage</code>／<code>errorCode</code> 改为 message／code，旧字段仅为可选。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/connected-accounts/get-allowlist-for-connected-account">查询已连接账户的允许名单</a></li><li><a href="/api-reference/connected-accounts/get-a-single-allowlist-entry-for-a-connected-account">查询已连接账户的单条允许名单记录</a></li><li><a href="/api-reference/connected-accounts/rename-connected-account">重命名已连接账户</a></li><li><a href="/api-reference/connected-accounts/get-connected-accounts">查询已连接账户列表</a></li><li><a href="/api-reference/connected-accounts/add-a-connected-account">添加已连接账户</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　<code>participantsIdentificationPolicy</code> 由 manifest 根节点移入 order、quote、rate 各自的端点配置，需按场景读取 KYC／AML 要求。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/trading/get-trading-provider-by-id">按 ID 查询交易服务提供方</a></li><li><a href="/api-reference/trading/get-providers">查询服务提供方</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　报表列表不再直接携带时效较短的下载链接，下载完成报表时应单独请求详情。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="https://developers.fireblocks.com/api-reference/reports-beta/list-reports">列出报表</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　PayID 支付资料的 bsb 改为必填，PayID 地址模型的 <code>accountNumber</code> 改为可选。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/external-wallets/add-an-asset-to-an-external-wallet">为外部钱包添加资产</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　地址注册表的 verified 更名为 <code>leiData</code>，明确该字段描述 LEI 资料是否可用。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/compliance/look-up-legal-entity-by-blockchain-address">按链上地址查询法律实体</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　Earn 操作响应增加 <code>vaultAccountId</code> 和 <code>userId</code>，便于按金库与发起用户关联记录。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/earn/get-a-single-earn-lending-action">查询单笔 Earn 借贷操作</a></li><li><a href="/api-reference/earn/list-earn-lending-actions">列出 Earn 借贷操作</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　连接账户允许名单扩展到 Binance；查询单条记录时返回包裹结构，同时提供条目与账户级同步信息。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/connected-accounts/get-allowlist-for-connected-account">查询已连接账户的允许名单</a></li><li><a href="/api-reference/connected-accounts/sync-allowlist-for-connected-account">同步已连接账户的允许名单</a></li><li><a href="/api-reference/connected-accounts/get-a-single-allowlist-entry-for-a-connected-account">查询已连接账户的单条允许名单记录</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　PolicyMetadata 改为按策略类型索引的字典，支持一次响应中容纳多种策略元数据。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/policy-editor-v2/get-the-active-draft-by-policy-type">按策略类型查询当前草稿</a></li><li><a href="/api-reference/policy-editor-v2/update-the-draft-with-a-new-set-of-rules-by-policy-types">按策略类型更新草稿规则集</a></li><li><a href="/api-reference/policy-editor-v2/send-publish-request-for-a-certain-draft-id">提交指定草稿的发布请求</a></li><li><a href="/api-reference/policy-editor-v2/get-the-active-policy-and-its-validation-by-policy-type">按策略类型查询生效策略及其验证结果</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　UTXO 输出序号字段由 vout 改为 index，与 <code>listUnspent</code> 和输入选择模型命名一致。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/transactions/create-a-new-transaction">创建交易</a></li><li><a href="/api-reference/transactions/estimate-transaction-fee">估算交易费用</a></li><li><a href="/api-reference/off-exchanges/add-collateral">添加抵押品</a></li><li><a href="/api-reference/off-exchanges/remove-collateral">移除抵押品</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　相关 UTXO 请求或响应结构同样从 vout 切换到 index，需要更新序列化与解析。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>listUnspent</code></p><ul><li><a href="/api-reference/utxo-management/attach-or-detach-labels-tofrom-utxos">为 UTXO 添加或移除标签</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　Exposure 与金库配置份额的结构对齐，地址字段重命名并调整资产标识、精度和估值等字段。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>assetAddress</code>、<code>address</code>、<code>decimals</code>、<code>assetId</code>、<code>amountUsd</code>、<code>exposureType</code></p><ul><li><a href="/api-reference/earn/get-list-of-earn-opportunities">列出 Earn 借贷机会</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 移除</strong>　服务提供方的参与人身份策略移至各端点级配置，需要分别读取订单、报价及汇率的规则。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>participantsIdentificationPolicy</code></p><ul><li><a href="/api-reference/trading/get-trading-provider-by-id">按 ID 查询交易服务提供方</a></li><li><a href="/api-reference/trading/get-providers">查询服务提供方</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 移除</strong>　标签模块移除取消审批请求的端点，旧客户端应移除该调用。</p>
+</li>
+<li><p><strong>新增</strong>　已连接账户新增建立外部提供方连接的测试接口。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/connected-accounts/get-connected-accounts">查询已连接账户列表</a></li><li><a href="/api-reference/connected-accounts/add-a-connected-account">添加已连接账户</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　Solana 质押头寸的 <code>rewardsBreakdown</code> 提供通胀发行、MEV 收益及最后同步时间。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/staking/get-position-details">查询质押头寸详情</a></li><li><a href="/api-reference/staking/list-staking-positions">列出质押头寸</a></li><li><a href="/api-reference/staking/list-staking-positions-paginated">分页列出质押头寸</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　测试版报表 API 支持提交异步任务、分页列出和按 ID 跟踪报表生成。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="https://developers.fireblocks.com/api-reference/reports-beta/create-a-report">创建报表</a></li><li><a href="https://developers.fireblocks.com/api-reference/reports-beta/list-reports">列出报表</a></li><li><a href="https://developers.fireblocks.com/api-reference/reports-beta/get-report-status">查询报表状态</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　CHAPS 与 SEPA 付款资料新增可选的账户持有人城市、国家和邮编字段。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>accountHolderCity</code>、<code>accountHolderCountry</code>、<code>accountHolderPostalCode</code></p><ul><li><a href="/api-reference/external-wallets/add-an-asset-to-an-external-wallet">为外部钱包添加资产</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　新增法律实体删除端点，将登记状态改为 REVOKED，仅 Admin 或 Non-Signing Admin 可调用。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/compliance/get-a-legal-entity">查询法律实体</a></li><li><a href="/api-reference/compliance/update-legal-entity">更新法律实体</a></li><li><a href="/api-reference/compliance/delete-a-legal-entity">删除法律实体</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　批量创建金库账户的任务状态新增 name，便于同时查看任务或账户名称和状态。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>status</code></p><ul><li><a href="/api-reference/vaults/get-job-status-of-bulk-creation-of-new-vault-accounts">查询批量创建金库账户的任务状态</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　Earn 的 Position 新增累计 yield，客户端可读取持仓收益。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/earn/get-list-of-earn-positions">列出 Earn 持仓</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　交易来源与目的地的响应可包含 tags，返回策略引擎评估的标签，每个端点最多 20 个。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/transactions/get-a-specific-transaction-by-external-transaction-id">按外部交易 ID 查询交易</a></li><li><a href="/api-reference/transactions/get-a-specific-transaction-by-fireblocks-transaction-id">按 Fireblocks 交易 ID 查询交易</a></li><li><a href="/api-reference/transactions/get-transaction-history">查询交易历史</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　单条连接账户允许名单响应增加外层元数据，读取条目时需解析内部数据并保留同步信息。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/connected-accounts/get-a-single-allowlist-entry-for-a-connected-account">查询已连接账户的单条允许名单记录</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　服务提供方 manifest 新增 <code>requiresReasonForPayment</code>，表示订单是否必须提供支付原因。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/trading/get-trading-provider-by-id">按 ID 查询交易服务提供方</a></li><li><a href="/api-reference/trading/get-providers">查询服务提供方</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　PolicyMetadata 由单个扁平对象调整为按策略类型分组的映射。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/policy-editor-v2/get-the-active-draft-by-policy-type">按策略类型查询当前草稿</a></li><li><a href="/api-reference/policy-editor-v2/update-the-draft-with-a-new-set-of-rules-by-policy-types">按策略类型更新草稿规则集</a></li><li><a href="/api-reference/policy-editor-v2/send-publish-request-for-a-certain-draft-id">提交指定草稿的发布请求</a></li><li><a href="/api-reference/policy-editor-v2/get-the-active-policy-and-its-validation-by-policy-type">按策略类型查询生效策略及其验证结果</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　新增为待激活的 API 用户签发设备配对令牌的端点，可对接联合签名器配对流程。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/api-user/issue-api-user-pairing-token">签发 API 用户配对令牌</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　报表模块新增测试端点，可创建任务、列出报表并按 ID 查询生成状态。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="https://developers.fireblocks.com/api-reference/reports-beta/create-a-report">创建报表</a></li><li><a href="https://developers.fireblocks.com/api-reference/reports-beta/list-reports">列出报表</a></li><li><a href="https://developers.fireblocks.com/api-reference/reports-beta/get-report-status">查询报表状态</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　Solana 区块链质押数据加入 <code>rewardsBreakdown</code>，记录发行收益、MEV 收益和同步时间。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/staking/get-position-details">查询质押头寸详情</a></li><li><a href="/api-reference/staking/list-staking-positions">列出质押头寸</a></li><li><a href="/api-reference/staking/list-staking-positions-paginated">分页列出质押头寸</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　Policy Editor V2 移除 Beta 标记，策略编辑端点进入 GA。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/policy-editor-v2/get-the-active-policy-and-its-validation-by-policy-type">按策略类型查询生效策略及其验证结果</a></li><li><a href="/api-reference/policy-editor-v2/get-the-active-draft-by-policy-type">按策略类型查询当前草稿</a></li><li><a href="/api-reference/policy-editor-v2/update-the-draft-with-a-new-set-of-rules-by-policy-types">按策略类型更新草稿规则集</a></li><li><a href="/api-reference/policy-editor-v2/send-publish-request-for-a-certain-draft-id">提交指定草稿的发布请求</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　更新 PayID 字段必填关系，支付信息应提供 bsb，地址中的 <code>accountNumber</code> 可省略。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/trading/create-an-order">创建订单</a></li><li><a href="/api-reference/trading/get-order-details">查询订单详情</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　SourceOfFunds 的使用条件应由提供方 manifest 指示，文档移除只针对特定提供方的说明。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/trading/create-an-order">创建订单</a></li></ul></details>
+</li>
+</ul>
+<h2 id="release-2026-06-11">2026-06-11</h2>
+<p><a href="https://github.com/fireblocks/ts-sdk/releases/tag/v21.0.0">TypeScript SDK v21.0.0</a> · <a href="https://github.com/fireblocks/py-sdk/releases/tag/v21.0.0">Python SDK v21.0.0</a> · <a href="https://github.com/fireblocks/java-sdk/releases/tag/v21.0.0">Java SDK v21.0.0</a></p><ul>
+<li><p><strong>破坏性变更 · 新增</strong>　ConnectedAccount 新增 <code>apiKey</code>、<code>providerAccountName</code> 与 <code>accountType</code>，分别表示凭证标识、提供方名称和账户分类。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/connected-accounts/get-connected-accounts">查询已连接账户列表</a></li><li><a href="/api-reference/connected-accounts/get-connected-account">查询已连接账户详情</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　Quote 的 <code>orderCreationRequirements</code> 更名为 <code>requiredParticipantsIdentificationOnOrder</code>，持久化或解析该字段的调用需迁移。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/trading/create-a-quote">创建报价</a></li><li><a href="/api-reference/trading/get-all-offers">查询全部报价提议</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　交易相关的连接账户模型同步提供 <code>apiKey</code>、<code>providerAccountName</code>、<code>accountType</code>，可用于匹配外部账户资料。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>ConnectedAccount</code></p><ul><li><a href="/api-reference/connected-accounts/get-connected-accounts">查询已连接账户列表</a></li><li><a href="/api-reference/connected-accounts/get-connected-account">查询已连接账户详情</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　对 <code>AWAITING_INFORMATION</code> 订单新增读取补件要求、提交文本资料和上传附件的端点。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/trading/get-order-requirement-details-for-an-order">查询订单的补充资料要求</a></li><li><a href="/api-reference/trading/submit-a-response-to-an-order-requirement">提交订单要求的回复</a></li><li><a href="/api-reference/trading/upload-a-file-for-an-order-requirement">上传订单要求的文件</a></li><li><a href="/api-reference/trading/create-an-order">创建订单</a></li><li><a href="/api-reference/trading/get-orders">查询订单</a></li><li><a href="/api-reference/trading/get-order-details">查询订单详情</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　新增按游标分页查询质押头寸关联交易的端点，同时包含尚未完成的 pending 记录。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/staking/list-related-transactions-for-a-position">列出头寸关联交易</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　代币化模块新增访问注册表、余额、转账、链上交易、角色与总供应量历史的查询端点。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/tokenization/get-current-state-of-addresses-in-an-access-registry">查询访问注册表中地址的当前状态</a></li><li><a href="/api-reference/tokenization/get-summary-of-an-access-registry">查询访问注册表概要</a></li><li><a href="/api-reference/tokenization/get-latest-balances-for-all-holders-of-a-token">查询代币全部持有人的最新余额</a></li><li><a href="/api-reference/tokenization/get-the-latest-balance-for-a-specific-account">查询指定账户的最新余额</a></li><li><a href="/api-reference/tokenization/get-balance-history-for-a-specific-account">查询指定账户的历史余额</a></li><li><a href="/api-reference/tokenization/get-active-rbac-roles-for-a-token">查询代币的有效 RBAC 角色</a></li><li><a href="/api-reference/tokenization/get-onchain-summary-for-a-token">查询代币的链上概要</a></li><li><a href="/api-reference/tokenization/get-historical-total-supply-for-a-token">查询代币的历史总供应量</a></li><li><a href="/api-reference/tokenization/get-onchain-transactions-for-a-token">查询代币的链上交易</a></li><li><a href="/api-reference/tokenization/get-onchain-transfers-for-a-token">查询代币的链上转账</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　新增连接账户地址允许名单查询和管理接口。该版本首先支持 CoinbaseExchange。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/connected-accounts/get-allowlist-for-connected-account">查询已连接账户的允许名单</a></li><li><a href="/api-reference/connected-accounts/sync-allowlist-for-connected-account">同步已连接账户的允许名单</a></li><li><a href="/api-reference/connected-accounts/get-a-single-allowlist-entry-for-a-connected-account">查询已连接账户的单条允许名单记录</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　法人身份资料新增登记日期和国家，个人资料新增国籍与证件数组，旧平铺证件字段进入弃用阶段。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>dateOfRegistration</code>、<code>countryOfRegistration</code>、<code>nationality</code>、<code>identificationDocuments</code>、<code>idNumber</code>、<code>idType</code>、<code>additionalIdNumber</code>、<code>additionalIdType</code></p><ul><li><a href="/api-reference/trading/create-an-order">创建订单</a></li><li><a href="/api-reference/trading/create-a-quote">创建报价</a></li><li><a href="/api-reference/trading/get-order-details">查询订单详情</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　交易来源支持 <code>WALLET_POOL</code>，查询与构造请求时可按钱包池类型识别来源。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/transactions/get-a-specific-transaction-by-external-transaction-id">按外部交易 ID 查询交易</a></li><li><a href="/api-reference/transactions/get-a-specific-transaction-by-fireblocks-transaction-id">按 Fireblocks 交易 ID 查询交易</a></li><li><a href="/api-reference/transactions/get-transaction-history">查询交易历史</a></li><li><a href="/api-reference/transactions/create-a-new-transaction">创建交易</a></li><li><a href="/api-reference/transactions/estimate-transaction-fee">估算交易费用</a></li><li><a href="/api-reference/off-exchanges/add-collateral">添加抵押品</a></li><li><a href="/api-reference/off-exchanges/remove-collateral">移除抵押品</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　涉及交易来源的模型同步支持 <code>WALLET_POOL</code>，包括从钱包池发起和筛选交易。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/transactions/get-transaction-history">查询交易历史</a></li><li><a href="/api-reference/transactions/create-a-new-transaction">创建交易</a></li><li><a href="/api-reference/transactions/get-a-specific-transaction-by-external-transaction-id">按外部交易 ID 查询交易</a></li><li><a href="/api-reference/transactions/get-a-specific-transaction-by-fireblocks-transaction-id">按 Fireblocks 交易 ID 查询交易</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　Webhooks V2 增加取得工作区 <code>mTLS</code> 证书签名请求（CSR）PEM 的接口。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/webhooks-v2/get-mtls-csr">获取 mTLS 证书签名请求（CSR）</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　个人身份资料新增 nationality 与 <code>identificationDocuments</code>，旧 <code>idNumber</code>、<code>idType</code> 等平铺属性逐步弃用。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>additionalIdNumber</code>、<code>additionalIdType</code></p><ul><li><a href="/api-reference/trading/create-an-order">创建订单</a></li><li><a href="/api-reference/trading/create-a-quote">创建报价</a></li><li><a href="/api-reference/trading/get-order-details">查询订单详情</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　当时 Webhook 可在 mtls 对象中传 <code>clientSignedCert</code>（签名证书 PEM）；后续版本改为共享 <code>mTLS</code> 资源。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/webhooks-v2/get-all-webhooks">查询全部 Webhook</a></li><li><a href="/api-reference/webhooks-v2/create-a-new-webhook">创建 Webhook</a></li><li><a href="/api-reference/webhooks-v2/get-webhook-by-id">按 ID 查询 Webhook</a></li><li><a href="/api-reference/webhooks-v2/update-webhook">更新 Webhook</a></li></ul></details>
+</li>
+<li><p><strong>修正</strong>　OpenAPI 把 <code>expiresAfterSeconds</code> 更正到 configurations 内，与真实创建交易请求结构一致。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/transactions/create-a-new-transaction">创建交易</a></li><li><a href="/api-reference/transactions/estimate-transaction-fee">估算交易费用</a></li><li><a href="/api-reference/off-exchanges/add-collateral">添加抵押品</a></li><li><a href="/api-reference/off-exchanges/remove-collateral">移除抵押品</a></li></ul></details>
+</li>
+</ul>
+<h2 id="release-2026-06-02">2026-06-02</h2>
+<p><a href="https://github.com/fireblocks/ts-sdk/releases/tag/v20.0.0">TypeScript SDK v20.0.0</a> · <a href="https://github.com/fireblocks/py-sdk/releases/tag/v20.0.0">Python SDK v20.0.0</a> · <a href="https://github.com/fireblocks/java-sdk/releases/tag/v20.0.0">Java SDK v20.0.0</a></p><ul>
+<li><p><strong>破坏性变更 · 调整</strong>　Earn 服务条款确认改为每个租户一次，调用路径移除 <code>providerId</code>。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/earn/approve-earn-provider-terms-of-service">接受 Earn 服务提供方的服务条款</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　创建交易可设置尚未广播时的有效期，交易响应将报告实际到期时间。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/transactions/create-a-new-transaction">创建交易</a></li><li><a href="/api-reference/transactions/estimate-transaction-fee">估算交易费用</a></li><li><a href="/api-reference/off-exchanges/add-collateral">添加抵押品</a></li><li><a href="/api-reference/off-exchanges/remove-collateral">移除抵押品</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　相关交易模型加入到期控制与结果字段，便于识别超过有效期仍未广播的交易。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/transactions/get-a-specific-transaction-by-external-transaction-id">按外部交易 ID 查询交易</a></li><li><a href="/api-reference/transactions/get-a-specific-transaction-by-fireblocks-transaction-id">按 Fireblocks 交易 ID 查询交易</a></li><li><a href="/api-reference/transactions/get-transaction-history">查询交易历史</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　WebhookEvent 枚举补上 25 个事件，包括账户连接、票据生命周期、结算、订单和自动化执行变化。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/webhooks-v2/get-all-notifications-by-webhook-id">按 Webhook ID 查询全部通知</a></li><li><a href="/api-reference/webhooks-v2/create-a-new-webhook">创建 Webhook</a></li><li><a href="/api-reference/webhooks-v2/get-all-webhooks">查询全部 Webhook</a></li><li><a href="/api-reference/webhooks-v2/get-notification-by-id">按 ID 查询通知</a></li><li><a href="/api-reference/webhooks-v2/resend-notifications-by-query">按查询条件重新发送通知</a></li><li><a href="/api-reference/webhooks-v2/resend-failed-notifications">重新发送投递失败的通知</a></li><li><a href="/api-reference/webhooks-v2/get-webhook-by-id">按 ID 查询 Webhook</a></li><li><a href="/api-reference/webhooks-v2/update-webhook">更新 Webhook</a></li><li><a href="/api-reference/webhooks-v2/delete-webhook">删除 Webhook</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　Webhooks V2 新增 <code>vault_account.nft.balance_updated</code> 事件，标记金库 NFT 余额变化。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/webhooks-v2/get-all-notifications-by-webhook-id">按 Webhook ID 查询全部通知</a></li><li><a href="/api-reference/webhooks-v2/create-a-new-webhook">创建 Webhook</a></li><li><a href="/api-reference/webhooks-v2/get-all-webhooks">查询全部 Webhook</a></li><li><a href="/api-reference/webhooks-v2/get-notification-by-id">按 ID 查询通知</a></li><li><a href="/api-reference/webhooks-v2/resend-notifications-by-query">按查询条件重新发送通知</a></li><li><a href="/api-reference/webhooks-v2/resend-failed-notifications">重新发送投递失败的通知</a></li><li><a href="/api-reference/webhooks-v2/get-webhook-by-id">按 ID 查询 Webhook</a></li><li><a href="/api-reference/webhooks-v2/update-webhook">更新 Webhook</a></li><li><a href="/api-reference/webhooks-v2/delete-webhook">删除 Webhook</a></li></ul></details>
+</li>
+<li><p><strong>修正</strong>　USDC Gateway 权限说明移除 HTML 换行并修正缩进，未改变端点行为。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/vaults/get-usdc-gateway-wallet-info">查询 USDC Gateway 钱包信息</a></li><li><a href="/api-reference/vaults/activate-a-usdc-gateway-wallet">激活 USDC Gateway 钱包</a></li><li><a href="/api-reference/vaults/deactivate-a-usdc-gateway-wallet">停用 USDC Gateway 钱包</a></li></ul></details>
+</li>
+</ul>
+<h2 id="release-2026-05-27">2026-05-27</h2>
+<p><a href="https://github.com/fireblocks/ts-sdk/releases/tag/v19.1.0">TypeScript SDK v19.1.0</a> · <a href="https://github.com/fireblocks/py-sdk/releases/tag/v19.1.0">Python SDK v19.1.0</a> · <a href="https://github.com/fireblocks/java-sdk/releases/tag/v19.1.0">Java SDK v19.1.0</a></p><ul>
+<li><p><strong>新增</strong>　UpdateTagRequest 补上已获服务端支持的可选 color，可用十六进制颜色值更新标签。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>#FF5733</code>、<code>PATCH /v1/tags/{tagId}</code></p><ul><li><a href="/api-reference/tags/update-a-tag">更新标签</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　标签读写模型新增可选 type，支持 <code>WALLET_POOL</code> 等用途；标签列表可按类型筛选。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>Tag</code>、<code>CreateTagRequest</code>、<code>GET /v1/tags</code>、<code>TagType</code>、<code>UpdateTagRequest</code>、<code>POST /v1/tags</code></p><ul><li><a href="/api-reference/tags/create-a-new-tag">创建标签</a></li><li><a href="/api-reference/tags/get-list-of-tags">列出标签</a></li><li><a href="/api-reference/tags/get-a-tag">查询标签</a></li><li><a href="/api-reference/tags/update-a-tag">更新标签</a></li></ul></details>
+</li>
+</ul>
+<h2 id="release-2026-05-20">2026-05-20</h2>
+<p><a href="https://github.com/fireblocks/ts-sdk/releases/tag/v19.0.0">TypeScript SDK v19.0.0</a> · <a href="https://github.com/fireblocks/py-sdk/releases/tag/v19.0.0">Python SDK v19.0.0</a> · <a href="https://github.com/fireblocks/java-sdk/releases/tag/v19.0.0">Java SDK v19.0.0</a></p><ul>
+<li><p><strong>破坏性变更 · 新增</strong>　交易接口新增指示性汇率和报价提议查询。报价执行的枚举重命名为 QuoteExecutionTypeEnum。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>QuoteTypeEnum</code></p><ul><li><a href="/api-reference/trading/get-all-offers">查询全部报价提议</a></li><li><a href="/api-reference/trading/get-rates">查询汇率</a></li><li><a href="/api-reference/trading/create-an-order">创建订单</a></li><li><a href="/api-reference/trading/get-order-details">查询订单详情</a></li><li><a href="/api-reference/trading/create-a-quote">创建报价</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　Quote 模型扁平化，区分 COMMITTED 与 INDICATIVE，报价执行类型与部分失败模型也统一命名，需检查旧嵌套字段。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>QuoteTypeEnum</code>、<code>QuoteExecutionTypeEnum</code>、<code>QuoteFailure</code>、<code>ScopeItemFailure</code>、<code>type</code>、<code>baseAssetRail</code>、<code>quoteAssetRail</code>、<code>isSlippageApplied</code>、<code>QuotesResponse.quoteFailures</code></p><ul><li><a href="/api-reference/trading/get-all-offers">查询全部报价提议</a></li><li><a href="/api-reference/trading/create-an-order">创建订单</a></li><li><a href="/api-reference/trading/get-order-details">查询订单详情</a></li><li><a href="/api-reference/trading/create-a-quote">创建报价</a></li></ul></details>
+</li>
+<li><p><strong>移除</strong>　UTXO 选择参数移除 <code>useChange</code> 和 <code>useCoinbase</code>，不应再使用这两项筛选。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/utxo-management/list-unspent-outputs-utxos">列出未花费交易输出（UTXO）</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 移除</strong>　未花费输出列表及相关模型同步移除 <code>useChange</code> 和 <code>useCoinbase</code>。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/transactions/create-a-new-transaction">创建交易</a></li><li><a href="/api-reference/transactions/estimate-transaction-fee">估算交易费用</a></li><li><a href="/api-reference/off-exchanges/add-collateral">添加抵押品</a></li><li><a href="/api-reference/off-exchanges/remove-collateral">移除抵押品</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　TRLink 的 <code>nationalIdentification</code> 明确规范化规则与 240 字符上限。<code>trPrimaryPurpose</code> 改为 notabene 或 trlink，默认 trlink。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/trlink/create-customer">创建客户</a></li><li><a href="/api-reference/trlink/get-all-customers">查询所有客户</a></li><li><a href="/api-reference/trlink/get-customer-by-id">按 ID 查询客户</a></li><li><a href="/api-reference/trlink/update-customer">更新客户</a></li><li><a href="/api-reference/trlink/create-customer-integration">创建客户集成</a></li><li><a href="/api-reference/trlink/connect-customer-integration">连接客户集成</a></li><li><a href="/api-reference/trlink/get-customer-integration-by-id">按 ID 查询客户集成</a></li><li><a href="/api-reference/trlink/get-customer-integrations">查询客户集成列表</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　审计日志支持按类别、主体、事件、用户和日期筛选及游标分页，旧 <code>timePeriod</code> 和 cursor 标为弃用。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/audit-logs/get-audit-logs">查询审计日志</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　交易子状态补充十种第三方处理失败原因，涵盖提供方余额不足、提现地址待验证及合规资料缺失等。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>subStatus</code></p><ul><li><a href="/reference/sub-statuses">子状态</a></li><li><a href="/api-reference/transactions/get-a-specific-transaction-by-fireblocks-transaction-id">按 Fireblocks 交易 ID 查询交易</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　交易订单可传 <code>sourceOfFunds</code> 说明支付原因，以满足 CPN 等提供方的合规要求。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/trading/create-an-order">创建订单</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　Genie 测试接口支持创建对话会话并发送消息，后续问题可复用同一会话。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="https://developers.fireblocks.com/api-reference/genie-beta/create-a-genie-session">创建 Genie 会话</a></li><li><a href="https://developers.fireblocks.com/api-reference/genie-beta/send-a-message-to-a-genie-session">向 Genie 会话发送消息</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　交易级 UTXO 选择可通过 <code>selectionStrategy</code> 指定 <code>AMOUNT_ASC</code> 或 <code>AMOUNT_DESC</code>，覆盖金库或租户配置。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/transactions/create-a-new-transaction">创建交易</a></li><li><a href="/api-reference/transactions/estimate-transaction-fee">估算交易费用</a></li><li><a href="/api-reference/off-exchanges/add-collateral">添加抵押品</a></li><li><a href="/api-reference/off-exchanges/remove-collateral">移除抵押品</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　USDC Gateway 测试接口支持读取、激活和停用指定金库账户的 Gateway 钱包。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/vaults/get-usdc-gateway-wallet-info">查询 USDC Gateway 钱包信息</a></li><li><a href="/api-reference/vaults/activate-a-usdc-gateway-wallet">激活 USDC Gateway 钱包</a></li><li><a href="/api-reference/vaults/deactivate-a-usdc-gateway-wallet">停用 USDC Gateway 钱包</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　新增按租户启用和停用地址注册表筛查（ARS）的接口。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/compliance/activate-ars-address-registry-screening">启用地址注册表筛查（ARS）</a></li><li><a href="/api-reference/compliance/deactivate-ars-address-registry-screening">停用地址注册表筛查（ARS）</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　可按链上地址反查对应的金库账户及相关链。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/vaults/look-up-a-vault-account-by-blockchain-address">按链上地址查找金库账户</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　UTXO 标签的添加与移除取消了仅接受小写字符与连字符的模式限制。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/utxo-management/attach-or-detach-labels-tofrom-utxos">为 UTXO 添加或移除标签</a></li></ul></details>
+</li>
+</ul>
+<h2 id="release-2026-05-05">2026-05-05</h2>
+<p><a href="https://github.com/fireblocks/ts-sdk/releases/tag/v18.0.0">TypeScript SDK v18.0.0</a> · <a href="https://github.com/fireblocks/py-sdk/releases/tag/v18.0.0">Python SDK v18.0.0</a> · <a href="https://github.com/fireblocks/java-sdk/releases/tag/v18.0.0">Java SDK v18.0.0</a></p><ul>
+<li><p><strong>破坏性变更 · 调整</strong>　PolicyMetadata 变为以策略类型作键的映射，不再是单个扁平对象。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>PolicyMetadataEntry</code>、<code>metadata[&quot;TRANSFER&quot;].editedBy</code></p><ul><li><a href="/api-reference/policy-editor-v2/get-the-active-policy-and-its-validation-by-policy-type">按策略类型查询生效策略及其验证结果</a></li><li><a href="/api-reference/policy-editor-v2/get-the-active-draft-by-policy-type">按策略类型查询当前草稿</a></li><li><a href="/api-reference/policy-editor-v2/update-the-draft-with-a-new-set-of-rules-by-policy-types">按策略类型更新草稿规则集</a></li><li><a href="/api-reference/policy-editor-v2/send-publish-request-for-a-certain-draft-id">提交指定草稿的发布请求</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　批量金库建户状态响应移除 <code>tagIds</code> 与 <code>approvalRequestId</code>，应调整相关字段读取。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>CreateMultipleVaultAccountsJobStatus</code></p><ul><li><a href="/api-reference/vaults/get-job-status-of-bulk-creation-of-new-vault-accounts">查询批量创建金库账户的任务状态</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　MomoPaymentInfo 移除 email 字段和 WAVE 提供方枚举，依赖这两项的调用需更新。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>provider</code></p><ul><li><a href="/api-reference/external-wallets/add-an-asset-to-an-external-wallet">为外部钱包添加资产</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　缺失 TRM 规则的动作移除 WAIT，仅可取 ACCEPT 或 REJECT。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>TRLinkMissingTrmAction</code>、<code>action</code></p><ul><li><a href="/api-reference/trlink/get-trlink-policy">查询 TRLink 策略</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　该版本在 MomoPaymentInfo 新增 WAVE 提供方并要求 email，后续版本撤回这项变更。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/external-wallets/add-an-asset-to-an-external-wallet">为外部钱包添加资产</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 移除</strong>　Earn 提供方暂移除 <code>approveTermsOfService</code> 接口，旧调用应核对当前服务条款确认流程。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>POST /earn/providers/{providerId}/approve_terms_of_service</code></p><ul><li><a href="/api-reference/earn/approve-earn-provider-terms-of-service">接受 Earn 服务提供方的服务条款</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　QuotePropertiesDetails 新增 <code>orderCreationRequirements</code>，提供报价进入下单阶段所需的信息。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/trading/create-a-quote">创建报价</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　批量创建金库任务的状态可包含 <code>tagIds</code> 和 <code>approvalRequestId</code>，支持关联标签与审批。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>CreateMultipleVaultAccountsJobStatus</code></p><ul><li><a href="/api-reference/vaults/get-job-status-of-bulk-creation-of-new-vault-accounts">查询批量创建金库账户的任务状态</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　CreateQuote 新增可选 <code>participantsIdentification</code>，用于按提供方要求附上参与人资料。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>CreateOrderRequest</code>、<code>POST /trading/quotes</code></p><ul><li><a href="/api-reference/trading/create-a-quote">创建报价</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　可对处于 NoTRM 状态的目的地提交人工接受或拒绝决定。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/trlink/manual-decision-for-missing-trm">对缺失旅行规则消息的情况作出人工决定</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　新增查询 TRM 待办动作、补交动作资料及处理 NoTRM 目的地的三个端点。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/trlink/manual-decision-for-missing-trm">对缺失旅行规则消息的情况作出人工决定</a></li><li><a href="/api-reference/trlink/get-required-actions-for-a-trm">查询旅行规则消息所需的操作</a></li><li><a href="/api-reference/trlink/resolve-action-for-a-trm">处理旅行规则消息所需的操作</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　新增交易对手分组的创建、分页列出、读取、修改及删除接口。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>/counterparty_groups</code></p><ul><li><a href="/api-reference/compliance/list-counterparty-groups">列出交易对手分组</a></li><li><a href="/api-reference/compliance/create-a-counterparty-group">创建交易对手分组</a></li><li><a href="/api-reference/compliance/get-a-counterparty-group">查询交易对手分组</a></li><li><a href="/api-reference/compliance/update-a-counterparty-group">更新交易对手分组</a></li><li><a href="/api-reference/compliance/delete-a-counterparty-group">删除交易对手分组</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　新增 Circle Gateway 钱包的查询、激活与停用能力。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>/vault/accounts/{vaultAccountId}/circle_gateway</code></p><ul><li><a href="/api-reference/vaults/get-usdc-gateway-wallet-info">查询 USDC Gateway 钱包信息</a></li><li><a href="/api-reference/vaults/activate-a-usdc-gateway-wallet">激活 USDC Gateway 钱包</a></li><li><a href="/api-reference/vaults/deactivate-a-usdc-gateway-wallet">停用 USDC Gateway 钱包</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　批量建户状态新增标签 ID 列表与审批请求 ID，便于关联标签和审批。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>tagIds</code>、<code>approvalRequestId</code>、<code>CreateMultipleVaultAccountsJobStatus</code></p><ul><li><a href="/api-reference/vaults/get-job-status-of-bulk-creation-of-new-vault-accounts">查询批量创建金库账户的任务状态</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　最大可支出金额查询扩展至 Canton 资产，使用标签筛选活跃持仓，与 BTC／ADA 的 UTXO 流程不同。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>getMaxSpendableAmount</code>、<code>GET /vault/accounts/{vaultAccountId}/{assetId}/max_spendable_amount</code>、<code>maxSpendableAmount</code></p><ul><li><a href="/api-reference/vaults/get-max-spendable-amount-in-a-transaction">查询单笔交易最大可支出金额</a></li></ul></details>
+</li>
+</ul>
+<h2 id="release-2026-04-20">2026-04-20</h2>
+<p><a href="https://github.com/fireblocks/ts-sdk/releases/tag/v17.0.0">TypeScript SDK v17.0.0</a> · <a href="https://github.com/fireblocks/py-sdk/releases/tag/v17.0.0">Python SDK v17.0.0</a> · <a href="https://github.com/fireblocks/java-sdk/releases/tag/v17.0.0">Java SDK v17.0.0</a></p><ul>
+<li><p><strong>破坏性变更 · 调整</strong>　<code>GleifData.otherNames</code> 的元素由字符串改成同时包含必填 name 和 language 的对象。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>{name: string, language: string}</code></p><ul><li><a href="/api-reference/compliance/register-a-new-legal-entity">注册法律实体</a></li><li><a href="/api-reference/compliance/list-legal-entities-paginated">分页列出法律实体</a></li><li><a href="/api-reference/compliance/get-a-legal-entity">查询法律实体</a></li><li><a href="/api-reference/compliance/update-legal-entity">更新法律实体</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　提供方 manifest 可发布分场景的参与人身份资料规则，并使按 ID 查询提供方的结果与列表的相关模型对齐。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>manifest.participantsIdentificationPolicy</code>、<code>Manifest</code>、<code>asset</code>、<code>rail</code>、<code>flowDirection</code>、<code>participantsIdentification</code>、<code>GET /trading/providers/{providerId}</code>、<code>TradingProvider</code>、<code>TradingProviderDetails</code>、<code>yarn api-spec-lint</code>、<code>supportedEndpoints</code>、<code>defaultSchema</code>、<code>schema</code>、<code>getTradingProviderById</code>、<code>TransferRail</code></p><ul><li><a href="/api-reference/trading/get-trading-provider-by-id">按 ID 查询交易服务提供方</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　地址注册表工作区加入失败的响应由 403 更正为 HTTP 400、业务码 2140，文档对齐生产行为。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>403 Forbidden</code>、<code>400 Bad Request</code></p><ul><li><a href="/api-reference/compliance/look-up-legal-entity-by-blockchain-address">按链上地址查询法律实体</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　TRLinkAssetFormat 移除 slip44；金额范围和计价币种模型改名为 ScreeningPolicyAmountRange、ScreeningPolicyCurrency。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>TRLinkAmountRange</code>、<code>TRLinkCurrency</code></p><ul><li><a href="/api-reference/trlink/create-travel-rule-message">创建旅行规则消息（TRM）</a></li><li><a href="/api-reference/trlink/get-trm-by-id">按 ID 查询旅行规则消息</a></li><li><a href="/api-reference/trlink/get-trlink-policy">查询 TRLink 策略</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 移除</strong>　法律实体列表移除 <code>sortBy</code>、order，法律实体及其金库列表响应移除 prev，需调整排序及向前翻页逻辑。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>ListLegalEntitiesResponse</code>、<code>ListVaultsForRegistrationResponse</code></p><ul><li><a href="/api-reference/compliance/list-legal-entities-paginated">分页列出法律实体</a></li><li><a href="/api-reference/compliance/list-vault-accounts-for-a-legal-entity-paginated">分页列出法律实体的金库账户</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 移除</strong>　移除已弃用的单数路径 /v1/<code>address_registry</code>/<code>legal_entity</code>；使用地址作为路径参数的 /v1/<code>address_registry</code>/<code>legal_entities</code>/{address}。</p>
+<details><summary>涉及的字段</summary><p>相关标识　<code>GET /v1/address_registry/legal_entity</code>、<code>AddressRegistryLegalEntityLegacy</code>、<code>GET /v1/address_registry/legal_entities/{address}</code></p></details>
+</li>
+<li><p><strong>新增</strong>　当次版本新增按提供方接受 Earn 服务条款的接口，使用前依 <code>isTermsApprovalRequired</code> 判断是否需要确认。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>approveTermsOfService</code>、<code>/earn/providers/{providerId}/approve_terms_of_service</code>、<code>true</code></p><ul><li><a href="/api-reference/earn/approve-earn-provider-terms-of-service">接受 Earn 服务提供方的服务条款</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　GleifData 新增可选 <code>legalNameLanguage</code>，以两位 ISO 639-1 代码表示法律实体正式名称的语言。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/compliance/register-a-new-legal-entity">注册法律实体</a></li><li><a href="/api-reference/compliance/list-legal-entities-paginated">分页列出法律实体</a></li><li><a href="/api-reference/compliance/get-a-legal-entity">查询法律实体</a></li><li><a href="/api-reference/compliance/update-legal-entity">更新法律实体</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　TransactionRequest 增加可选 <code>utxoSelectionParams</code>，支持在交易请求中给出输入选择条件。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/transactions/create-a-new-transaction">创建交易</a></li><li><a href="/api-reference/transactions/estimate-transaction-fee">估算交易费用</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　新增按金库和资产列出未花费输出并为 UTXO 增删标签的测试接口。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/utxo-management/list-unspent-outputs-utxos">列出未花费交易输出（UTXO）</a></li><li><a href="/api-reference/utxo-management/attach-or-detach-labels-tofrom-utxos">为 UTXO 添加或移除标签</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　TransferPeerPathSubType 增加 <code>VIRTUAL_ACCOUNT</code>，严格枚举解析器应兼容新值。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>subType</code></p><ul><li><a href="/api-reference/transactions/create-a-new-transaction">创建交易</a></li><li><a href="/api-reference/transactions/estimate-transaction-fee">估算交易费用</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　Webhook 可按状态、事件、时间范围和资源 ID 批量重发，并查询异步任务进度。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/webhooks-v2/resend-notifications-by-query">按查询条件重新发送通知</a></li><li><a href="/api-reference/webhooks-v2/get-resend-by-query-job-status">查询按条件重发通知的任务状态</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　FailureReason 扩展八个交易失败原因，涵盖资产、地区、身份资料、收款地址及金额等约束，枚举处理需兼容新值。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>PROVIDER_INTERNAL_ERROR</code>、<code>UNSUPPORTED_BASE_ASSET</code>、<code>UNSUPPORTED_QUOTE_ASSET</code>、<code>AMOUNT_BELOW_MINIMUM</code>、<code>PII_MISSING</code>、<code>EXTERNAL_SOURCE_NOT_SUPPORTED</code>、<code>UNSUPPORTED_REGION</code>、<code>DESTINATION_NOT_WHITELISTED</code>、<code>failure.reason</code></p><ul><li><a href="/api-reference/trading/create-an-order">创建订单</a></li><li><a href="/api-reference/trading/get-order-details">查询订单详情</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　Earn 测试接口支持借贷存入、提取、持仓与机会查询。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>Earn (Beta)</code>、<code>/earn/*</code></p><ul><li><a href="/api-reference/earn/create-and-execute-a-lending-action-deposit-or-withdraw">创建并执行借贷操作（存入或提取）</a></li><li><a href="/api-reference/earn/list-earn-lending-actions">列出 Earn 借贷操作</a></li><li><a href="/api-reference/earn/get-a-single-earn-lending-action">查询单笔 Earn 借贷操作</a></li><li><a href="/api-reference/earn/get-list-of-earn-opportunities">列出 Earn 借贷机会</a></li><li><a href="/api-reference/earn/get-list-of-earn-positions">列出 Earn 持仓</a></li><li><a href="/api-reference/earn/get-list-of-earn-providers">列出 Earn 服务提供方</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　BYORK Light 新增判定读写以及开关和超时配置，支持查询或提交 ACCEPT／REJECT。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>/screening/byork</code>、<code>/screening/byork/verdict</code>、<code>/screening/byork/config</code></p><ul><li><a href="/api-reference/compliance/get-byork-light-verdict">查询 BYORK Light 判定结果</a></li><li><a href="/api-reference/compliance/set-byork-light-verdict">设置 BYORK Light 判定结果</a></li><li><a href="/api-reference/compliance/get-byork-light-configuration">查询 BYORK Light 配置</a></li><li><a href="/api-reference/compliance/activate-byork-light">启用 BYORK Light</a></li><li><a href="/api-reference/compliance/deactivate-byork-light">停用 BYORK Light</a></li><li><a href="/api-reference/compliance/set-byork-light-timeouts">设置 BYORK Light 超时时间</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　TypeScript SDK 将 axios 依赖更新至 ^1.15.0，带入该版本区间的修复。</p>
+</li>
+<li><p><strong>调整</strong>　TransferPeerPathType 增加 <code>CONNECTED_ACCOUNT</code>，可在交易对端识别已连接账户。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>type</code></p><ul><li><a href="/api-reference/transactions/get-transaction-history">查询交易历史</a></li><li><a href="/api-reference/transactions/create-a-new-transaction">创建交易</a></li><li><a href="/api-reference/transactions/get-a-specific-transaction-by-fireblocks-transaction-id">按 Fireblocks 交易 ID 查询交易</a></li><li><a href="/api-reference/transactions/estimate-transaction-fee">估算交易费用</a></li></ul></details>
+</li>
+</ul>
+<h2 id="release-2026-04-06">2026-04-06</h2>
+<p><a href="https://github.com/fireblocks/ts-sdk/releases/tag/v16.0.0">TypeScript SDK v16.0.0</a> · <a href="https://github.com/fireblocks/py-sdk/releases/tag/v16.0.0">Python SDK v16.0.0</a> · <a href="https://github.com/fireblocks/java-sdk/releases/tag/v16.0.0">Java SDK v16.0.0</a></p><ul>
+<li><p><strong>破坏性变更 · 调整</strong>　InteracAddress 新增必填布尔字段 <code>autoDeposit</code>，表示是否直接存入收款人账户而无需安全问题。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/trading/create-an-order">创建订单</a></li><li><a href="/api-reference/trading/get-order-details">查询订单详情</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 移除</strong>　GetTransactionOperation 去掉不支持的 UNSTAKE 和 WITHDRAW，依赖旧类型的分支应调整。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>operation</code></p><ul><li><a href="/api-reference/transactions/get-transaction-history">查询交易历史</a></li><li><a href="/api-reference/transactions/get-a-specific-transaction-by-fireblocks-transaction-id">按 Fireblocks 交易 ID 查询交易</a></li><li><a href="/api-reference/transactions/get-a-specific-transaction-by-external-transaction-id">按外部交易 ID 查询交易</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　ScreeningRiskLevelEnum 改为提供方自定义字符串，兼容 Chainalysis、Elliptic 等供应商不同的风险值并避免按旧枚举硬拒绝。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>VERY_HIGH</code>、<code>SEVERE</code>、<code>HIGH</code>、<code>MEDIUM</code>、<code>LOW</code>、<code>UNKNOWN</code>、<code>severeRisk</code>、<code>highRisk</code>、<code>mediumRisk</code>、<code>lowRisk</code>、<code>noRiskInfo</code>、<code>noRiskDetected</code>、<code>SCREAMING_SNAKE_CASE</code>、<code>risk</code></p><ul><li><a href="/api-reference/transactions/get-transaction-history">查询交易历史</a></li><li><a href="/api-reference/transactions/get-a-specific-transaction-by-fireblocks-transaction-id">按 Fireblocks 交易 ID 查询交易</a></li><li><a href="/api-reference/transactions/get-a-specific-transaction-by-external-transaction-id">按外部交易 ID 查询交易</a></li><li><a href="/api-reference/compliance/provides-all-the-compliance-details-for-the-given-screened-transaction">查询指定已筛查交易的合规详情</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　UserRole 增加 <code>SECURITY_ADMIN</code> 和 <code>SECURITY_AUDITOR</code>，用于 API 用户及控制台用户响应。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>role</code></p><ul><li><a href="/api-reference/api-user/get-api-keys">查询 API 密钥</a></li><li><a href="/api-reference/console-user/get-console-users">查询控制台用户</a></li></ul></details>
+</li>
+<li><p><strong>破坏性变更 · 调整</strong>　Manifest 的 <code>assetTypes</code> 与 capabilities 改为按 order、quote、rate 组织的配置并包含 supported 等字段，旧读取位置及响应类型需调整。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>AccountBasedAccessProvider</code>、<code>GET /providers</code>、<code>executionTypes</code>、<code>settlementTypes</code>、<code>manifest</code>、<code>BaseProvider</code>、<code>AssetTypeEnum</code>、<code>Capability</code>、<code>manifest.assetTypes</code>、<code>manifest.capabilities</code>、<code>manifest.order</code>、<code>manifest.quote</code>、<code>manifest.rate</code></p><ul><li><a href="/api-reference/trading/get-providers">查询服务提供方</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　新增七个法律实体管理端点，可用 GLEIF 验证 LEI、设置工作区默认实体及分配金库账户。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>Legal Entities</code>、<code>/legal_entities</code></p><ul><li><a href="/api-reference/compliance/register-a-new-legal-entity">注册法律实体</a></li><li><a href="/api-reference/compliance/list-legal-entities-paginated">分页列出法律实体</a></li><li><a href="/api-reference/compliance/get-a-legal-entity">查询法律实体</a></li><li><a href="/api-reference/compliance/assign-vault-accounts-to-a-legal-entity">将金库账户分配给法律实体</a></li><li><a href="/api-reference/compliance/list-vault-accounts-for-a-legal-entity-paginated">分页列出法律实体的金库账户</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　新增地址注册表的法律实体查询、工作区参与状态及金库退出名单操作。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>/v1/address_registry</code></p><ul><li><a href="/api-reference/compliance/look-up-legal-entity-by-blockchain-address">按链上地址查询法律实体</a></li><li><a href="/api-reference/compliance/get-address-registry-status-for-this-workspace">查询工作区的地址注册表状态</a></li><li><a href="/api-reference/compliance/opt-this-workspace-in-to-the-address-registry">为工作区启用地址注册表</a></li><li><a href="/api-reference/compliance/opt-this-workspace-out-of-the-address-registry">为工作区停用地址注册表</a></li><li><a href="/api-reference/compliance/list-vault-level-address-registry-opt-outs-paginated">分页列出退出地址注册表的金库账户</a></li><li><a href="/api-reference/compliance/add-vault-accounts-to-the-address-registry-opt-out-list">将金库账户加入地址注册表退出名单</a></li><li><a href="/api-reference/compliance/remove-all-vault-level-address-registry-opt-outs-for-the-workspace">清空工作区中金库账户的地址注册表退出名单</a></li><li><a href="/api-reference/compliance/get-whether-a-vault-account-is-opted-out-of-the-address-registry">查询金库账户是否已退出地址注册表</a></li><li><a href="/api-reference/compliance/remove-a-single-vault-account-from-the-address-registry-opt-out-list">将指定金库账户移出地址注册表退出名单</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　InteracAddress 新增可选 <code>securityQuestion</code> 与 <code>securityAnswer</code>，适用于未开启自动入账的 Interac 转账。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/trading/create-an-order">创建订单</a></li><li><a href="/api-reference/trading/get-order-details">查询订单详情</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　新增按游标分页的质押头寸接口，原列表还可按 <code>vaultAccountId</code> 过滤。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>/staking/positions_paginated</code>、<code>/staking/positions</code></p><ul><li><a href="/api-reference/staking/list-staking-positions">列出质押头寸</a></li><li><a href="/api-reference/staking/list-staking-positions-paginated">分页列出质押头寸</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　交易合规结果可包含 <code>providerResponse</code> 以保留服务商的原始响应，同时扩充旅行规则动作等枚举。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>ComplianceScreeningResult</code>、<code>ComplianceScreeningResultFullPayload</code>、<code>TravelRuleActionEnum</code>、<code>PASS</code>、<code>FREEZE</code>、<code>TravelRuleStatusEnum</code>、<code>REJECTED</code>、<code>CANCELED</code>、<code>BLOCKING_TIME_EXPIRED</code>、<code>TravelRuleVerdictEnum</code>、<code>WAIT</code>、<code>CANCEL</code></p><ul><li><a href="/api-reference/transactions/get-transaction-history">查询交易历史</a></li><li><a href="/api-reference/transactions/get-a-specific-transaction-by-fireblocks-transaction-id">按 Fireblocks 交易 ID 查询交易</a></li><li><a href="/api-reference/transactions/get-a-specific-transaction-by-external-transaction-id">按外部交易 ID 查询交易</a></li><li><a href="/api-reference/compliance/provides-all-the-compliance-details-for-the-given-screened-transaction">查询指定已筛查交易的合规详情</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　TravelRuleOwnershipProof 新增可选 did 和 status，关联证明所用去中心化标识及验证状态。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>originatorProof</code>、<code>beneficiaryProof</code></p><ul><li><a href="/api-reference/transactions/create-a-new-transaction">创建交易</a></li><li><a href="/api-reference/travel-rule/validate-full-travel-rule-transaction">完整验证旅行规则交易</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　NFT 接口新增 <code>ROBINHOOD_CHAIN_TESTNET_TEST</code> 区块链标识，可查询或刷新该测试网资产。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>blockchainDescriptor</code></p><ul><li><a href="/api-reference/nfts/refresh-vault-account-tokens">刷新金库账户的代币</a></li><li><a href="/api-reference/nfts/list-all-owned-tokens-paginated">分页列出持有的全部代币</a></li><li><a href="/api-reference/nfts/list-owned-collections-paginated">分页列出持有的 NFT 系列</a></li><li><a href="/api-reference/nfts/list-tokens-by-ids">按 ID 列出代币</a></li><li><a href="/api-reference/nfts/list-token-data-by-id">按 ID 查询代币数据</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　批量建户请求支持 <code>tagIds</code>，响应可返回 <code>approvalRequestId</code> 供调用方跟踪审批。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/vaults/bulk-creation-of-new-vault-accounts">批量创建金库账户</a></li><li><a href="/api-reference/vaults/bulk-creation-of-new-deposit-addresses">批量创建充值地址</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　已开通的租户可在 TRLink 创建集成时指定 <code>customerIntegrationId</code>，文档补上 X-Request-ID 响应头。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>TRLinkCreateIntegrationRequest</code></p><ul><li><a href="/api-reference/trlink/create-customer">创建客户</a></li><li><a href="/api-reference/trlink/get-all-customers">查询所有客户</a></li><li><a href="/api-reference/trlink/create-customer-integration">创建客户集成</a></li><li><a href="/api-reference/trlink/connect-customer-integration">连接客户集成</a></li><li><a href="/api-reference/trlink/disconnect-customer-integration">断开客户集成</a></li><li><a href="/api-reference/trlink/list-supported-assets">列出支持的资产</a></li><li><a href="/api-reference/trlink/get-supported-asset-by-id">按 ID 查询支持的资产</a></li><li><a href="/api-reference/trlink/get-public-key-for-pii-encryption">获取用于加密个人身份信息（PII）的公钥</a></li><li><a href="/api-reference/trlink/test-connection">测试连接</a></li><li><a href="/api-reference/trlink/create-travel-rule-message">创建旅行规则消息（TRM）</a></li><li><a href="/api-reference/trlink/assess-travel-rule-requirement">评估旅行规则要求</a></li><li><a href="/api-reference/trlink/get-trm-by-id">按 ID 查询旅行规则消息</a></li><li><a href="/api-reference/trlink/cancel-travel-rule-message">取消旅行规则消息</a></li><li><a href="/api-reference/trlink/redirect-travel-rule-message">重定向旅行规则消息</a></li><li><a href="/api-reference/trlink/list-vasps">列出虚拟资产服务提供商（VASP）</a></li><li><a href="/api-reference/trlink/get-vasp-by-id">按 ID 查询 VASP</a></li><li><a href="/api-reference/trlink/get-customer-by-id">按 ID 查询客户</a></li><li><a href="/api-reference/trlink/update-customer">更新客户</a></li><li><a href="/api-reference/trlink/delete-customer">删除客户</a></li><li><a href="/api-reference/trlink/get-customer-integrations">查询客户集成列表</a></li><li><a href="/api-reference/trlink/get-customer-integration-by-id">按 ID 查询客户集成</a></li><li><a href="/api-reference/trlink/list-available-trsupport-partners">列出可用的 TRSupport 合作方</a></li><li><a href="/api-reference/trlink/get-trlink-policy">查询 TRLink 策略</a></li><li><a href="/api-reference/trlink/set-destination-travel-rule-message-id">设置目的地的旅行规则消息 ID</a></li><li><a href="/api-reference/trlink/set-transaction-travel-rule-message-id">设置交易的旅行规则消息 ID</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　新增按 <code>providerId</code> 获取单个提供方的接口，提供方模型可含 <code>privacyPolicyUrl</code>。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>GET /providers/{providerId}</code>、<code>TradingProviderDetails</code>、<code>AccountBasedProviderDetails</code>、<code>DirectProviderDetails</code>、<code>DirectAccessProvider</code>、<code>GET /providers</code></p><ul><li><a href="/api-reference/trading/get-providers">查询服务提供方</a></li><li><a href="/api-reference/trading/get-trading-provider-by-id">按 ID 查询交易服务提供方</a></li></ul></details>
+</li>
+<li><p><strong>弃用</strong>　地址查询参数版 GET /v1/<code>address_registry</code>/<code>legal_entity</code> 弃用，迁至将地址放入路径的新端点。</p>
+<details><summary>涉及的字段</summary><p>相关标识　<code>getLegalEntityByAddress</code>、<code>GET /v1/address_registry/legal_entities/{address}</code>、<code>companyName</code>、<code>countryCode</code>、<code>companyId</code></p></details>
+</li>
+<li><p><strong>弃用</strong>　合规筛查响应将已停止返回的旧 AML 和旅行规则字段标记弃用，并推进到统一结果模型。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>ComplianceScreeningResult</code>、<code>ComplianceScreeningResultFullPayload</code>、<code>prevBypassReason</code>、<code>extendedRisk</code>、<code>refId</code>、<code>destRecordId</code>、<code>addressResolutionSignature</code>、<code>AmlResult</code>、<code>AmlStatusEnum</code>、<code>TravelRuleResult</code>、<code>ScreeningTravelRuleResult</code>、<code>risk</code>、<code>screeningStatus</code></p><ul><li><a href="/api-reference/transactions/get-transaction-history">查询交易历史</a></li><li><a href="/api-reference/transactions/get-a-specific-transaction-by-fireblocks-transaction-id">按 Fireblocks 交易 ID 查询交易</a></li><li><a href="/api-reference/transactions/get-a-specific-transaction-by-external-transaction-id">按外部交易 ID 查询交易</a></li><li><a href="/api-reference/compliance/provides-all-the-compliance-details-for-the-given-screened-transaction">查询指定已筛查交易的合规详情</a></li></ul></details>
+</li>
+</ul>
+<h2 id="release-2026-03-15">2026-03-15</h2>
+<p><a href="https://github.com/fireblocks/ts-sdk/releases/tag/v15.0.0">TypeScript SDK v15.0.0</a> · <a href="https://github.com/fireblocks/py-sdk/releases/tag/v15.0.0">Python SDK v15.0.0</a> · <a href="https://github.com/fireblocks/java-sdk/releases/tag/v15.0.0">Java SDK v15.0.0</a></p><ul>
+<li><p><strong>破坏性变更 · 调整</strong>　新增 CHAPS、Interac、PayID 与内部划转等法币付款目的地；部分支付的跳转资料、Pix 枚举及非洲本地银行结构也有变动。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>FiatDestination</code>、<code>paymentRedirect</code>、<code>successPaymentInstructionRedirectUrl</code>、<code>PixAddress</code>、<code>keyType</code>、<code>ExternalAccountLocalBankAfrica</code>、<code>phone</code>、<code>PHONE</code>、<code>cpf</code>、<code>CPF</code>、<code>type</code>、<code>accountNumber</code>、<code>bankName</code>、<code>bankCode</code>、<code>successRedirectUrl</code></p><ul><li><a href="/api-reference/trading/create-an-order">创建订单</a></li><li><a href="/api-reference/trading/get-orders">查询订单</a></li><li><a href="/api-reference/trading/get-order-details">查询订单详情</a></li><li><a href="/api-reference/trading/create-a-quote">创建报价</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　Ethereum 质押新增验证者整合接口，可合并同一金库下两个头寸的余额，完成后关闭来源头寸。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>consolidate</code>、<code>/staking/chains/{chainDescriptor}/consolidate</code></p><ul><li><a href="/api-reference/staking/consolidate-staking-positions-eth-validator-consolidation">整合质押头寸（合并 ETH 验证者）</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　CreateQuote 可选传 <code>baseAssetRail</code>、<code>quoteAssetRail</code>，按基础与计价资产分别选择划转渠道。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>TransferRail</code></p><ul><li><a href="/api-reference/trading/create-a-quote">创建报价</a></li></ul></details>
+</li>
+<li><p><strong>新增</strong>　新增 GET /workspace，用于获取当前认证用户所属工作区的 ID 和名称。</p>
+<details><summary>涉及的接口</summary><ul><li><a href="/api-reference/workspace/get-workspace">查询工作区</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　ExtraParameters 明确列出七个可空字段，同时保留 <code>additionalProperties</code>=true 以接纳其他既有资料。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>nodeControls</code>、<code>rawMessageData</code>、<code>contractCallData</code>、<code>programCallData</code>、<code>inputsSelection</code>、<code>allowBaseAssetAddress</code>、<code>piiData</code>、<code>null</code>、<code>createTransaction</code>、<code>estimateTransactionFee</code></p><ul><li><a href="/api-reference/transactions/create-a-new-transaction">创建交易</a></li><li><a href="/api-reference/transactions/estimate-transaction-fee">估算交易费用</a></li></ul></details>
+</li>
+<li><p><strong>调整</strong>　外部钱包资产的 AdditionalInfoRequest 新增 CHAPS、Interac 和 PayID 支付资料模型，分别适用于英国、加拿大与澳大利亚渠道。</p>
+<details><summary>涉及的字段与接口</summary><p>相关标识　<code>ChapsPaymentInfo</code>、<code>InteracPaymentInfo</code>、<code>PayidPaymentInfo</code></p><ul><li><a href="/api-reference/external-wallets/add-an-asset-to-an-external-wallet">为外部钱包添加资产</a></li></ul></details>
+</li>
+</ul>

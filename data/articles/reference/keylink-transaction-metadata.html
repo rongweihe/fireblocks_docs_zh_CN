@@ -1,0 +1,1503 @@
+
+<p>当 Fireblocks 密钥链接向您的 Fireblocks A 代理发送 <code>KEY_LINK_TX_SIGN_REQUEST</code> 消息时，请求中包含交易细节，主要是在 <code>metadata</code> 字段中。 Fireblocks 该代理将此信件按收到时的原样转发给您的客户服务器( 您执行的 <code>/messagesToSign</code> 端点 ), 这样您的服务器就可以检查这些细节( 例如，确认数量和目的地是否与您期望的相符), 然后再授权您的 HSM 或密钥管理系统签名。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p><strong>防守地分析这个结构</strong></p>
+<p>此页面上的字段不是一个详尽的列表。 请求可以包含在此没有记录的字段，Fireblocks 可以随时添加字段。 一个未知或无文件的字段决不能中断您的整合。</p>
+<p><code>metadata</code> 没有固定的、 版本的公式。 同一字段名称可以在同一请求的不同嵌套级别上包含不同的值; 本页调出这些情况。</p>
+<p>如果您的整合读取了这些领域:</p>
+<ul>
+<li>忽略您无法识别的字段而不是失败，不要拒绝请求，因为其中包含一个。</li>
+<li>不要假设标有可选或有条件的字段总是存在，或者其类型在交易类型中保持不变。</li>
+<li>别仅仅因为缺少一块田地就使你的签名过程失败除非你是故意要求的</li>
+</ul>
+</aside>
+<h2 id="stability">稳定</h2>
+<p>核心领域是稳定的:交易 ID项、资产项、数额、来源和目的地以及策略项裁决，其他领域是信息领域，Fireblocks项可能随着时间推移而增加新的。</p>
+<p>根据您签署的 <code>txMetaData</code> 对象的签名决定，Fireblocks 代理在转发请求前要核实，而不是根据 <code>metadata</code> 中未签名的平板字段。 平板字段是方便的复制件，不包含在任何签名范围内。</p>
+<h2 id="where-this-appears">出现这种情况的地方</h2>
+<p>A <code>KEY_LINK_TX_SIGN_REQUEST</code> 收到时间为 <code>/messagesToSign</code> 是一个 <code>MessageEnvelope</code>,其中 <code>message.payload</code> 是一个字符串的 JSON 对象。 <code>MessagePayload</code>:</p>
+<pre><code class="language-json">{
+  "tenantId": "3827c4de-972e-5641-8a51-0a9f713aa708",
+  "txId": "50076a36-4580-4354-b8ea-b8c3e3e85479",
+  "keyId": "ae060113-45f3-46bd-9528-aa8a246cf04b",
+  "algorithm": "EDDSA_ED25519",
+  "type": "KEY_LINK_TX_SIGN_REQUEST",
+  "signingDeviceKeyId": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+  "timestamp": 1789404629,
+  "messagesToSign": [{ "message": "0201030766...", "index": 0 }],
+  "metadata": { "...": "see below" }
+}
+</code></pre>
+<p>交易签名有效载荷不包括<code>version</code>字段。</p>
+<p><strong>时间戳</strong> <code>number</code></p>
+<p>签名请求创建的时间，以 Unix 时间戳为秒数。</p>
+<h3 id="metadata"><code>metadata</code></h3>
+<p>将交易摘要与较低级别的签名细节混合在一起的平面对象:</p>
+<p><strong>txMetaData</strong> <code>string</code></p>
+<p>由 JSON 编码的字符串。 分析该字符串以获取<a href="#txmetadata">TxMetaData</a> 对象描述如下。</p>
+<p><strong>txMetaDataSignatures</strong> <code>array</code></p>
+<p>在 <code>txMetaData</code> 字符串上方的签名。 每个条目:</p>
+<p><strong>属性</strong></p>
+<p><strong>id</strong> <code>string</code></p>
+<p>签名者的标识符。 标准签名的 <code>policy_service</code>; 当 <code>type</code> 是 <code>USER_AUTHORIZER</code> 时，也可以是一个用户代号。</p>
+<p><strong>类型</strong> <code>string</code></p>
+<p><code>SERVICE</code>(由Fireblocks签署)或<code>USER_AUTHORIZER</code>(由指定的核准用户签署，例如2 - 第策略级)。</p>
+<p><strong>签名</strong> <code>string</code></p>
+<p><code>txMetaData</code> 字符串的十六进制RSA-SHA256 签名。</p>
+<p><strong>signInfo</strong> <code>array</code></p>
+<p>在进入<code>messagesToSign</code>之前要签名的原始有效载荷。请求可包含多个条目，例如当交易需要从其他签名者路径获得签名时。</p>
+<p><strong>属性</strong></p>
+<p><strong>有效载荷</strong> <code>string</code></p>
+<p>需要签名的信件的十六进制原始字节。</p>
+<p><strong>路径</strong> <code>array</code></p>
+<p>BIP32 式的导出路径段。 资产不需要的空区( <code>[]</code>)。</p>
+<p><strong>rawTx</strong></p>
+<p>原始交易。 当为您的工作区启用额外的回调参数时，将显示。 有些区块链发送它而不考虑该设置; 例如，对于 XRP 来说，它总是发送并持有签名预映。 没有发送到原始签名或打印信件请求。 对于某些区块链可以是空的。</p>
+<p><strong>useKeccak</strong></p>
+<p>(可选择的)签名国旗。条目可以携带<code>useKeccak</code>等签名旗帜，视区块链而定。</p>
+<p><strong>signingCount</strong> <code>number</code></p>
+<p>签名行动的数目Fireblocks预计会收到这一请求，但并不总是发出。</p>
+<p><strong>资产</strong> <code>string</code></p>
+<p>Fireblocks 资产ID,例如<code>SOL_TEST</code>。<code>txMetaData</code>内一个相同价值的平板拷贝，与它同步。</p>
+<p><strong>transactionType</strong> <code>string</code></p>
+<p>(可选)交易的操作类型，例如: <code>TRANSFER</code>。 <code>txMetaData.transactionType</code>并不总是发送。</p>
+<p><strong>dstAddress</strong> <code>string</code></p>
+<p>(可选)主目的地地址。 <code>txMetaData.dstAddress</code>的平面副本。 并不总是发送。</p>
+<p><strong>dstTag</strong> <code>string</code></p>
+<p>支持一个的链条的目标标记或备忘录。 <code>txMetaData.dstTag</code>的平板副本。 不是所有路径都发送: 例如，XRP 和 Stellar 转账只以 <code>txMetaData.dstTag</code> 形式携带标签，请从那里读取。</p>
+<p><strong>数额</strong> <code>number | string</code></p>
+<p>交易数额，转账的号码;<code>"0.0"</code>的字符串是<a href="#raw-signing-and-typed-message-requests">原始签名和打印信件</a>。</p>
+<p><strong>amountStr</strong> <code>string</code></p>
+<p>精确的交易值。 没有原始签名。</p>
+<p><strong>amountInt</strong> <code>string | number</code></p>
+<p>(可选) 资产最小单位( 如 SOL 的灯塔) 中的数值。 转账的字符串; 用于原始签名的<code>0</code> 编号。 并不总是发送。</p>
+<p><strong>amountUSD</strong> <code>number | string</code></p>
+<p>转账的 USD 值。 类型取决于区块链: 最多区块链个字符串( 例如 EVM、 Bitcoin、 XRP 和 Stellar ), 其它的数字( 例如 Solana )。 用于原始签名和打字信件的字符串 <code>"0.0"</code>。 处理两种类型或使用 <code>txMetaData.amountUSD</code>, 即数字。</p>
+<p><strong>收费</strong> <code>number</code></p>
+<p>网络费，资产最小的单位。</p>
+<p><strong>coinbaseFee</strong> <code>string</code></p>
+<p>(可选) 网络收费，以小数字符串表示，在基点资产单位中。 用于原始签名的空字符串。 并不总是发送。</p>
+<p><strong>链码</strong> <code>string</code></p>
+<p>用于获取此操作的签名密钥的 HD 钱包链码。</p>
+<p><strong>srcId</strong> <code>string | number</code></p>
+<p>来源 ID。 可以是数字或字符串，所以要处理这两种类型。</p>
+<p><strong>srcType</strong> <code>string</code></p>
+<p>来源类型，例如<code>VAULT</code>。</p>
+<p><strong>destId</strong> <code>string</code></p>
+<p>目的地ID号</p>
+<p><strong>destType</strong> <code>string</code></p>
+<p>目标类型，例如 <code>ONE_TIME</code>。 也可以包含策略值，例如 <code>ONE_TIME_ADDRESS</code>, 所以它并不总是匹配 <code>txMetaData.dstType</code>。</p>
+<p><strong>tokenBlockchainId</strong></p>
+<p>(可选) 链。 只发送一些区块链; 例如，XRP 发送它作为本地转账上的空字符串，而 EVM 代币转账不。 要识别代币，请使用 <code>txMetaData.asset</code>。</p>
+<p><strong>tokenSymbol</strong></p>
+<p>特定链条，如<code>tokenBlockchainId</code></p>
+<p><strong>序列</strong></p>
+<p>(可选)发至XRP 交易(适用)。</p>
+<p><strong>changeIndex</strong></p>
+<p>(可选)酌情发给UTXO的交易。</p>
+<h3 id="raw-signing-and-typed-message-requests">原始签名和打印信件请求</h3>
+<p>对于原始签名和输入信件的请求，定额和目的字段含有占位符值:</p>
+<ul>
+<li><code>amount</code>和<code>amountUSD</code>是<code>"0.0"</code></li>
+<li><code>amountInt</code>是数字<code>0</code>。</li>
+<li><code>coinbaseFee</code>和<code>dstAddress</code>是空字符串(<code>""</code>)。</li>
+<li><code>destType</code>是 <code>NONE</code>。</li>
+<li><code>amountStr</code>没有出现。</li>
+</ul>
+<p>签名信件的详情载于<code>txMetaData.extraParameters.rawMessageData</code>。见<a href="#operation-and-chain-specific-fields">操作和特定链域</a></p>
+<h3 id="signature-verification">签名校验</h3>
+<p>Fireblocks 代理在Fireblocks 签名证书拨打 <code>/messagesToSign</code> 端点之前对 <code>policy_service</code> 个条目进行<code>txMetaDataSignatures</code> 验证。 如果签名个签名证书无法验证，Fireblocks 个代理将信件丢弃，并且从不将信件转发到您的服务器，所以在您的服务器收到请求时，此检查已经通过。 Fireblocks 代理检查了 <code>policy_service</code> 个条目; 它无法验证 <code>USER_AUTHORIZER</code> 个条目。</p>
+<p>如果你想再次验证你那边的签名号作为额外的检查，算法是RSA号，SHA-256号在<code>txMetaData</code>根原线上，签名号是十六编码的。</p>
+<h2 id="txmetadata"><code>TxMetaData</code></h2>
+<p>您从 <code>txMetaData</code> 解析中获得的对象。 它使用与 <a href="https://developers.fireblocks.com/cosigners/callback-handler/approve-transactions.md">API 联合签名器回调处理程序的交易有效载荷</a> 相同的交易和目的模式，尽管字段值不能保证在二者之间排队( 见下文图示)。</p>
+<h3 id="identifiers">标识符</h3>
+<p><strong>txId</strong> <code>string</code></p>
+<p>交易号ID号</p>
+<p><strong>tenantId</strong> <code>string</code></p>
+<p>工作区(租户) ID</p>
+<p><strong>transactionType</strong> <code>string</code></p>
+<p>交易的操作类型，例如<code>TRANSFER</code>。</p>
+<p><strong>资产</strong> <code>string</code></p>
+<p>Fireblocks 资产 ID号</p>
+<h3 id="initiator">启动者</h3>
+<p><strong>userId</strong> <code>string</code></p>
+<p>ID名用户或API名创建了交易名用户。</p>
+<p><strong>initiatorId</strong> <code>string</code></p>
+<p>通常与<code>userId</code>相同。</p>
+<p><strong>userName</strong> <code>string</code></p>
+<p>(可选) 显示启动用户的名称。</p>
+<p><strong>userType</strong></p>
+<p>(可选)启动用户的类型。</p>
+<p><strong>impersonatedBy</strong></p>
+<p>(可选)与启动者有关的字段，发送到一些交易。</p>
+<h3 id="source">来源</h3>
+<p><strong>srcType</strong> <code>string</code></p>
+<p>来源类型，例如<code>VAULT</code>。</p>
+<p><strong>srcSubType</strong> <code>string</code></p>
+<p>(可选) 特定源子类型。 当不适用时，空字符串。</p>
+<p><strong>srcId</strong> <code>string</code></p>
+<p>源代码 ID。 这里总是一个字符串，不同于 <code>metadata.srcId</code> (以上), 可以是数字或字符串。</p>
+<p><strong>srcName</strong> <code>string</code></p>
+<p>(可选) 显示源的名称，如金库账户的名称。 可以携带人的身份识别信息，请相应处理。</p>
+<p><strong>srcWalletId</strong> <code>string</code></p>
+<p>(可选) 设置终端用户钱包源。 否则是空字符串。</p>
+<p><strong>sourceTags</strong></p>
+<p>与源相关的标记( 可选)。</p>
+<h3 id="destination">目的地</h3>
+<p>本节中的 <code>dst*</code> 字段是有条件的，用于打印信件签名和烧灼，没有目的地。</p>
+<p><strong>HAS_DESTINATIONS</strong> <code>boolean</code></p>
+<p>此交易是否使用多目的 <a href="#destinations"><code>destinations</code></a> 矩阵。 请注意全盖线密钥，在其它的 camelCase 字段中异常。</p>
+<p><strong>dstType</strong> <code>string</code></p>
+<p>主要目的地类型，如 <code>ONE_TIME_ADDRESS</code>。 这个值不一定与 <a href="https://developers.fireblocks.com/cosigners/callback-handler/approve-transactions.md#transactionrequestcallbackdestination">API 联合签名器回调处理程序</a> (<code>ONE_TIME_ADDRESS</code> 对<code>ONE_TIME</code>) 所记录的 <code>dstType</code> enum 匹配。</p>
+<p><strong>dstSubType</strong> <code>string</code></p>
+<p>(可选择的) 指定目标子类型。 如果不适用，则为空字符串。</p>
+<p><strong>dstAddressType</strong> <code>string</code></p>
+<p>(有条件)<code>ONE_TIME</code>或<code>WHITELISTED</code></p>
+<p><strong>dstId</strong> <code>string</code></p>
+<p>(可选) 目的地的 ID。 一次性地址为空。</p>
+<p><strong>dstName</strong> <code>string</code></p>
+<p>(可选) 显示目的地的名称，如交易所账户或金库账户名称。 可以携带人身份识别信息，所以相应处理。</p>
+<p><strong>dstAddress</strong> <code>string</code></p>
+<p>(有条件的)主要目的地的地址。</p>
+<p><strong>displayDstAddress</strong> <code>string</code></p>
+<p><code>dstAddress</code> 的显示形式。</p>
+<p><strong>dstTag</strong> <code>string</code></p>
+<p>支持一个的链条的目标标记或备忘录。 Solana 例不在此。</p>
+<p><strong>displayDstTag</strong> <code>string</code></p>
+<p>(可选) <code>dstTag</code> 的显示形式。</p>
+<p><strong>目的地</strong> <code>array</code></p>
+<p>每个目的地有一个条目。 单目的地交易也可以存在，所以不要依赖<code>HAS_DESTINATIONS</code>来决定是否阅读它。 见<a href="#destinations">下图</a>。</p>
+<h3 id="amounts-and-fees">数额和费用</h3>
+<p><strong>amountNative</strong> <code>number</code></p>
+<p>转账的金额。</p>
+<p><strong>amountNativeStr</strong> <code>string</code></p>
+<p>精确的转账值为字符串。</p>
+<p><strong>amountUSD</strong> <code>number</code></p>
+<p>转账的 USD 值。</p>
+<p><strong>amountUsdRate</strong> <code>string</code></p>
+<p>计算<code>amountUSD</code>时使用的USD个汇率。并不总是存在，所以不要按要求处理。</p>
+<p><strong>feeLevel</strong> <code>string</code></p>
+<p>(可选择的)使用的费用水平，例如<code>MEDIUM</code>。</p>
+<p><strong>feeAsset</strong> <code>string</code></p>
+<p>费用由资产支付。</p>
+<p><strong>feeUsdRate</strong> <code>string</code></p>
+<p>(可选择)资产美元收费使用的USD汇率。并不总是存在，所以不要按要求处理。</p>
+<p><strong>isGrossAmount</strong> <code>boolean</code></p>
+<p>费用是否从要求的数额中扣除。 不总是存在，所以不要按规定处理。</p>
+<p><strong>enableCashOut</strong> <code>boolean</code></p>
+<p>此转账是否启用现金流出。</p>
+<p>视区块链和交易收费设置而定，可以出现额外的收费钥匙和nonce相关钥匙。</p>
+<h3 id="blockchain-details">区块链细节</h3>
+<p><strong>区块链</strong> <code>string</code></p>
+<p>区块链或网络资产ID,例如<code>SOL_TEST</code>。</p>
+<p><strong>networkProtocol</strong> <code>string</code></p>
+<p>网络协议，例如<code>SOL</code>。</p>
+<p><strong>testNet</strong> <code>boolean</code></p>
+<p>是否是测试网交易</p>
+<p><strong>blockHash</strong> <code>string</code></p>
+<p>(可选)特定链条。 Solana, 用于建造交易。</p>
+<p><strong>nonceAccountAddress</strong> <code>string</code></p>
+<p>(可选)特定链条。 Solana 的nonce 个账户地址。</p>
+<h3 id="policy-verdict">策略项判决</h3>
+<p><strong>行动</strong> <code>string</code></p>
+<p>对主要目的地作出策略项判决，例如<code>ALLOW</code>项判决。</p>
+<p><strong>actionInfo</strong> <code>object</code></p>
+<p>判决的策略条细则的细节与<a href="https://developers.fireblocks.com/cosigners/callback-handler/approve-transactions#transactionrequestcallbackdestination"><code>actionInfo</code> API 联合签名器回调处理程序有效载荷</a>条相同:<code>ruleType</code>条、<code>byGlobalPolicy</code>条、<code>byRule</code>条、<code>capturedRuleV2</code>条、<code>capturedRuleNumV2</code>条、<code>rulesSnapshotId</code>条等。</p>
+<p><strong>authorizationGroups</strong> <code>object</code></p>
+<p>(可选) 当双层授权适用时。 形状与 <a href="https://developers.fireblocks.com/cosigners/callback-handler/approve-transactions#transactionrequestcallbackdestination"><code>authorizationGroups</code> API 联合签名器回调处理程序有效载荷</a> 相同; 确切的形状为策略版本。 如果不适用，则观察为 <code>{"groups": []}</code>。</p>
+<p><strong>policyVerdict</strong> <code>string</code></p>
+<p>总共交易项判决策略项，例如<code>ALLOW</code>项.单一目的地判决转账项，与<code>action</code>项判决相同。</p>
+<p><strong>signerId</strong> <code>string</code></p>
+<p>Fireblocks API 或控制台用户 ID 指定签署，符合策略条规则。</p>
+<p><strong>signerIds</strong> <code>array</code></p>
+<p>指定的签名者 ID 完整列表。 对于 <code>SINGLE</code> 指定，一个匹配 <code>signerId</code> 的单元素数组。</p>
+<h3 id="operation-and-chain-specific-fields">操作和特定链域</h3>
+<p>这些字段仅用于特定操作或区块链。 它们的内部结构在这里没有记录; 将其视为可选的，并且以防御性的方式分析它们。</p>
+<p><strong>extraParameters</strong> <code>object</code></p>
+<p>附加参数。 对于原始签名和打印信件，包含 <code>rawMessageData</code> 条，描述要签名的信件: <code>messages[]</code> 条( 每条有 <code>content</code> 条)、 <code>derivationPath</code> 条、 <code>algorithm</code> 条和 <code>preHash</code> 条。 还可以包含 <code>sendToCoreStartTime</code> 条( unix 时间戳以毫秒计) 等内部仪器。</p>
+<p><strong>contractCallData</strong></p>
+<p>仅适用于部分合约调用交易的合约调用数据。此字段不一定存在，已解码的信息也可能通过<code>txAdditionalDetails.rawDecodedContractCall</code>中提供已解码的调用，包含合约名称、函数调用及对应参数。</p>
+<p><strong>认证</strong></p>
+<p>EIP-7702授权，包括EVM 交易在内。</p>
+<p><strong>programCallDecoded</strong></p>
+<p>解码程序呼叫细节 Solana个程序呼叫</p>
+<p><strong>sorobanCallData</strong></p>
+<p>索罗班智能合约呼叫数据 Stellar</p>
+<p><strong>nftTransfer</strong></p>
+<p>提交NFT 转账。</p>
+<p><strong>travelRuleMessage</strong></p>
+<p>当交易发出旅行规则消息时就到场</p>
+<h3 id="other-fields">其他领域</h3>
+<p><strong>multiDestFormat</strong> <code>boolean</code></p>
+<p>(可选)与<code>HAS_DESTINATIONS</code>有关;是否使用多目的地格式。</p>
+<p><strong>enrichmentJson</strong> <code>object</code></p>
+<p>(可选的)浓缩数据。与 <a href="https://developers.fireblocks.com/cosigners/callback-handler/approve-transactions#transactionrequestcallbackdestination"><code>enrichmentJson</code> API 联合签名器回调处理程序有效载荷</a> 共享其电线键，但字段实际上因上下文而异。 这是一个松散的包，不是固定的图案。 这里看到的只有 <code>templateMessageName</code> (一个字符串), 它不是该页面所记录的图案的一部分。</p>
+<p><strong>txAdditionalDetails</strong> <code>object</code></p>
+<p>(可选) 启动转账的附加上下文。 相同的电线键是 <a href="https://developers.fireblocks.com/cosigners/callback-handler/approve-transactions#transactionrequestcallbackdestination"><code>txAdditionalDetails</code> API 联合签名器回调处理程序有效载荷</a>, 但又是一个松散的包。 这里所观察到的字段( <code>availableBalance</code>、 <code>isAutoCalculatedGasLimit</code>、 <code>useBroadcastingService</code>、 <code>useBroadcastOrchestrator</code>、 <code>psv2MultiInstanceFlow</code> ) 与该页面记录的字段不匹配。</p>
+<p><strong>transactionConfigurations</strong> <code>object</code></p>
+<p>(可选) 保留。 通常为空对象( <code>{}</code> )。</p>
+<p><strong>requestContext</strong> <code>object</code></p>
+<p>(可选) 保留用于 Fireblocks 使用。 忽略它。</p>
+<p><strong>policyInspectionData</strong> <code>object</code></p>
+<p>(可选) 保留用于 Fireblocks 使用。 忽略它。</p>
+<h2 id="destinations"><code>destinations</code></h2>
+<p>每个目的地有一个条目。 即使 <code>HAS_DESTINATIONS</code> 是 <code>false</code>, 也可以存在，例如只有一个目的地。 每个条目:</p>
+<p><strong>dstType</strong> <code>string</code></p>
+<p>与单一目的地转账的顶级 <code>dstType</code> 相同。</p>
+<p><strong>dstSubType</strong> <code>string</code></p>
+<p>(可选) 无效时的空字符串。</p>
+<p><strong>dstAddressType</strong> <code>string</code></p>
+<p><code>ONE_TIME</code>还是<code>WHITELISTED</code>?</p>
+<p><strong>dstAddress</strong> <code>string</code></p>
+<p>这个目的地的地址</p>
+<p><strong>dstId</strong> <code>string</code></p>
+<p>(可选) 此目的地的 ID。 一次性地址为空。</p>
+<p><strong>displayDstAddress</strong> <code>string</code></p>
+<p><code>dstAddress</code> 的显示形式。</p>
+<p><strong>dstTag</strong> <code>string</code></p>
+<p>(可选)这个目的地的标签或备忘录，用于支持一个的链条。</p>
+<p><strong>displayDstTag</strong> <code>string</code></p>
+<p>(可选) <code>dstTag</code> 的显示形式。</p>
+<p><strong>dstName</strong> <code>string</code></p>
+<p>显示此目的地的名称。 可以携带人身份信息，请相应处理。</p>
+<p><strong>dstWalletId</strong></p>
+<p>(可选)目的地钱包 ID(适用时)。</p>
+<p><strong>reverseAddressLookup</strong></p>
+<p>(可选择的) 该目的地的查询数据，如果有的话。</p>
+<p><strong>networkTransferInfo</strong></p>
+<p>(可选)转账网络细节(如果适用)。</p>
+<p><strong>标签</strong></p>
+<p>与此目的地相关的标记。</p>
+<p><strong>amountNative</strong> <code>number</code></p>
+<p>寄到这个目的地的金额</p>
+<p><strong>amountNativeStr</strong> <code>string</code></p>
+<p>数量和弦一样</p>
+<p><strong>amountUSD</strong> <code>number</code></p>
+<p>发送到此目的地的金额的 USD 个值。</p>
+<p><strong>行动</strong> <code>string</code></p>
+<p>对这个特定目的地做出策略项判决。</p>
+<p><strong>actionInfo</strong> <code>object</code></p>
+<p>与上面的顶级 <code>actionInfo</code> 相同形状，覆盖到此目的地。</p>
+<p><strong>txAdditionalDetails</strong> <code>object</code></p>
+<p>(可选) 与上面顶层字段相同的线性密钥，范围已覆盖到此目标。 通常在此为空对象( <code>{}</code> )。</p>
+<p><strong>enrichmentJson</strong> <code>object</code></p>
+<p>与上面顶层字段相同的线性密钥，覆盖到此目的地。</p>
+<h2 id="examples">示例</h2>
+<h3 id="solana-transfer">索拉纳·扎克萨</h3>
+<p>例如Solana 转账(签名和签字的有效载荷缩短)的<code>metadata</code>字段:</p>
+<pre><code class="language-json">{
+  "signInfo": [{ "payload": "0201030766...", "path": [] }],
+  "txMetaData": "{\"transactionType\":\"TRANSFER\",\"asset\":\"SOL_TEST\",\"userName\":\"Jane Doe\",\"srcType\":\"VAULT\",\"srcSubType\":\"\",\"srcId\":\"17\",\"srcName\":\"Test Vault Account\",\"srcWalletId\":\"\",\"txId\":\"50076a36-4580-4354-b8ea-b8c3e3e85479\",\"tenantId\":\"3827c4de-972e-5641-8a51-0a9f713aa708\",\"userId\":\"5d1adaa5-d62f-4628-9066-9f211a94c25b\",\"initiatorId\":\"5d1adaa5-d62f-4628-9066-9f211a94c25b\",\"HAS_DESTINATIONS\":false,\"enrichmentJson\":{\"templateMessageName\":\"TRANSFER_REQUEST\"},\"txAdditionalDetails\":{\"availableBalance\":\"3.899975879\",\"isAutoCalculatedGasLimit\":false,\"useBroadcastingService\":true,\"useBroadcastOrchestrator\":false,\"psv2MultiInstanceFlow\":true},\"dstType\":\"ONE_TIME_ADDRESS\",\"dstSubType\":\"\",\"dstId\":\"\",\"dstAddressType\":\"ONE_TIME\",\"dstAddress\":\"11111111111111111111111111111111111111111\",\"displayDstAddress\":\"11111111111111111111111111111111111111111\",\"amountUsdRate\":\"78.9920978006333\",\"amountNative\":1.0,\"feeLevel\":\"MEDIUM\",\"feeAsset\":\"SOL_TEST\",\"feeUsdRate\":\"78.9920978006333\",\"isGrossAmount\":false,\"enableCashOut\":false,\"blockHash\":\"22222222222222222222222222222222222222222\",\"nonceAccountAddress\":\"33333333333333333333333333333333333333333\",\"networkProtocol\":\"SOL\",\"blockchain\":\"SOL_TEST\",\"testNet\":true,\"transactionConfigurations\":{},\"amountNativeStr\":\"1\",\"amountUSD\":78.9920978,\"multiDestFormat\":false,\"action\":\"ALLOW\",\"actionInfo\":{\"byGlobalPolicy\":false,\"ruleType\":\"TENANT\",\"byRule\":true,\"capturedRuleNumV2\":\"1\",\"rulesSnapshotId\":159191},\"authorizationGroups\":{\"groups\":[]},\"signerId\":\"f6f44913-c8da-4e60-aa81-76ffd02633cc\",\"signerIds\":[\"f6f44913-c8da-4e60-aa81-76ffd02633cc\"],\"policyVerdict\":\"ALLOW\"}",
+  "asset": "SOL_TEST",
+  "dstAddress": "11111111111111111111111111111111111111111",
+  "amountStr": "1.000000000",
+  "amount": 1.0,
+  "amountInt": "1000000000",
+  "fee": 19000,
+  "coinbaseFee": "0.000019000",
+  "srcId": 17,
+  "srcType": "VAULT",
+  "destId": "",
+  "destType": "ONE_TIME",
+  "chaincode": "0000000000000000000000000000000000000000000000000000000000000000",
+  "txMetaDataSignatures": [
+    { "id": "policy_service", "type": "SERVICE", "signature": "7845f537..." }
+  ],
+  "signingCount": 1,
+  "amountUSD": 78.9920978
+}
+</code></pre>
+<h3 id="other-transaction-types">其他交易类型</h3>
+<p>以下是测试网请求。 长值( 工资、 原始交易、 签名和链码) 缩短，ID 和地址是占位符，一些内部字段被省略。 <code>txMetaData</code> 显示为可读性; 请求中显示为 JSON 字符串。</p>
+<details open="">
+<summary>EVM transfer</summary>
+<p>位于塞波利亚的本土ETH 转账一次性地址。</p>
+<p><code>metadata</code>:</p>
+<pre><code class="language-json">{
+  "txMetaData": "(JSON string, shown parsed below)",
+  "asset": "ETH_TEST5",
+  "fee": 21000000378000,
+  "coinbaseFee": "0.000021000000378000",
+  "amountStr": "0.001000000000000000",
+  "amount": 0.001,
+  "destId": "",
+  "srcId": 0,
+  "srcType": "VAULT",
+  "destType": "ONE_TIME",
+  "chaincode": "000000000000...",
+  "txMetaDataSignatures": [
+    {
+      "id": "policy_service",
+      "type": "SERVICE",
+      "signature": "..."
+    }
+  ],
+  "transactionType": "TRANSFER",
+  "dstAddress": "&lt;destination address&gt;",
+  "signInfo": [
+    {
+      "payload": "7c7d541a7428...",
+      "path": [],
+      "rawTx": "02f183aa36a7..."
+    }
+  ],
+  "amountUSD": "2.32632039"
+}
+</code></pre>
+<p><code>txMetaData</code>,解释:</p>
+<pre><code class="language-json">{
+  "transactionType": "TRANSFER",
+  "asset": "ETH_TEST5",
+  "userName": "Test API User",
+  "srcType": "VAULT",
+  "srcSubType": "",
+  "srcId": "0",
+  "srcName": "Default",
+  "srcWalletId": "",
+  "txId": "00000000-0000-4000-8000-0000000000f1",
+  "tenantId": "00000000-0000-4000-8000-0000000000a1",
+  "userId": "00000000-0000-4000-8000-0000000000b1",
+  "initiatorId": "00000000-0000-4000-8000-0000000000b1",
+  "HAS_DESTINATIONS": false,
+  "enrichmentJson": {
+    "templateMessageName": "TRANSFER_REQUEST"
+  },
+  "txAdditionalDetails": {
+    "txNote": "Example note",
+    "availableBalance": "0.05",
+    "isAutoCalculatedGasLimit": true,
+    "useBroadcastingService": true,
+    "useBroadcastOrchestrator": false
+  },
+  "destinations": [
+    {
+      "dstType": "ONE_TIME_ADDRESS",
+      "dstSubType": "",
+      "dstAddressType": "ONE_TIME",
+      "dstAddress": "&lt;destination address&gt;",
+      "dstId": "",
+      "displayDstAddress": "&lt;destination address&gt;",
+      "txAdditionalDetails": {},
+      "enrichmentJson": {
+        "templateMessageName": "TRANSFER_REQUEST"
+      },
+      "amountNative": 0.001,
+      "amountNativeStr": "0.001",
+      "amountUSD": 2.32632039,
+      "actionInfo": {
+        "byGlobalPolicy": false,
+        "ruleType": "TENANT",
+        "byRule": true,
+        "capturedRuleNumV2": "0",
+        "rulesSnapshotId": 2
+      },
+      "action": "ALLOW"
+    }
+  ],
+  "dstType": "ONE_TIME_ADDRESS",
+  "dstSubType": "",
+  "dstId": "",
+  "dstAddressType": "ONE_TIME",
+  "dstAddress": "&lt;destination address&gt;",
+  "displayDstAddress": "&lt;destination address&gt;",
+  "amountUsdRate": "2326.320388634184",
+  "amountNative": 0.001,
+  "feeAsset": "ETH_TEST5",
+  "feeUsdRate": "2326.320388634184",
+  "limit": "21000",
+  "isGrossAmount": false,
+  "enableCashOut": false,
+  "networkProtocol": "ETH",
+  "blockchain": "ETH_TEST5",
+  "testNet": true,
+  "amountNativeStr": "0.001",
+  "amountUSD": 2.32632039,
+  "multiDestFormat": false,
+  "action": "ALLOW",
+  "actionInfo": {
+    "byGlobalPolicy": false,
+    "ruleType": "TENANT",
+    "byRule": true,
+    "capturedRuleNumV2": "0",
+    "rulesSnapshotId": 2
+  },
+  "authorizationGroups": {
+    "groups": []
+  },
+  "signerId": "00000000-0000-4000-8000-0000000000c1",
+  "signerIds": [
+    "00000000-0000-4000-8000-0000000000c1"
+  ],
+  "usedFallbackDesignatedSigner": false,
+  "policyVerdict": "ALLOW"
+}
+</code></pre>
+</details>
+<details open="">
+<summary>ERC-20 transfer</summary>
+<p>第ERC-20 代币转账号令(关于塞波利亚的第USDC号令)。</p>
+<p><code>metadata</code>:</p>
+<pre><code class="language-json">{
+  "txMetaData": "(JSON string, shown parsed below)",
+  "asset": "USDC_ETH_TEST5_UM8A",
+  "fee": 65652631110542,
+  "coinbaseFee": "0.000065652631110542",
+  "amountStr": "1.000000",
+  "amount": 1,
+  "destId": "",
+  "srcId": 0,
+  "srcType": "VAULT",
+  "destType": "ONE_TIME",
+  "chaincode": "000000000000...",
+  "txMetaDataSignatures": [
+    {
+      "id": "policy_service",
+      "type": "SERVICE",
+      "signature": "..."
+    }
+  ],
+  "transactionType": "TRANSFER",
+  "dstAddress": "&lt;destination address&gt;",
+  "signInfo": [
+    {
+      "payload": "8ef539876d17...",
+      "path": [],
+      "rawTx": "02f86f83aa36..."
+    }
+  ],
+  "amountUSD": "0.99948300"
+}
+</code></pre>
+<p><code>txMetaData</code>,解释:</p>
+<pre><code class="language-json">{
+  "transactionType": "TRANSFER",
+  "asset": "USDC_ETH_TEST5_UM8A",
+  "userName": "Test API User",
+  "srcType": "VAULT",
+  "srcSubType": "",
+  "srcId": "0",
+  "srcName": "Default",
+  "srcWalletId": "",
+  "txId": "00000000-0000-4000-8000-0000000000f1",
+  "tenantId": "00000000-0000-4000-8000-0000000000a1",
+  "userId": "00000000-0000-4000-8000-0000000000b1",
+  "initiatorId": "00000000-0000-4000-8000-0000000000b1",
+  "HAS_DESTINATIONS": false,
+  "enrichmentJson": {
+    "templateMessageName": "TRANSFER_REQUEST"
+  },
+  "txAdditionalDetails": {
+    "txNote": "Example note",
+    "availableBaseBalance": "0.048978999999685",
+    "availableBalance": "20",
+    "isAutoCalculatedGasLimit": true,
+    "useBroadcastingService": true,
+    "useBroadcastOrchestrator": false
+  },
+  "destinations": [
+    {
+      "dstType": "ONE_TIME_ADDRESS",
+      "dstSubType": "",
+      "dstAddressType": "ONE_TIME",
+      "dstAddress": "&lt;destination address&gt;",
+      "dstId": "",
+      "displayDstAddress": "&lt;destination address&gt;",
+      "txAdditionalDetails": {},
+      "enrichmentJson": {
+        "templateMessageName": "TRANSFER_REQUEST"
+      },
+      "amountNative": 1.0,
+      "amountNativeStr": "1",
+      "amountUSD": 0.999483,
+      "actionInfo": {
+        "byGlobalPolicy": false,
+        "ruleType": "TENANT",
+        "byRule": true,
+        "capturedRuleNumV2": "0",
+        "rulesSnapshotId": 2
+      },
+      "action": "ALLOW"
+    }
+  ],
+  "dstType": "ONE_TIME_ADDRESS",
+  "dstSubType": "",
+  "dstId": "",
+  "dstAddressType": "ONE_TIME",
+  "dstAddress": "&lt;destination address&gt;",
+  "displayDstAddress": "&lt;destination address&gt;",
+  "amountUsdRate": "0.999483",
+  "amountNative": 1.0,
+  "feeAsset": "ETH_TEST5",
+  "feeUsdRate": "2326.320388634184",
+  "limit": "65326",
+  "isGrossAmount": false,
+  "enableCashOut": false,
+  "networkProtocol": "ETH",
+  "blockchain": "ETH_TEST5",
+  "testNet": true,
+  "amountNativeStr": "1",
+  "amountUSD": 0.999483,
+  "multiDestFormat": false,
+  "action": "ALLOW",
+  "actionInfo": {
+    "byGlobalPolicy": false,
+    "ruleType": "TENANT",
+    "byRule": true,
+    "capturedRuleNumV2": "0",
+    "rulesSnapshotId": 2
+  },
+  "authorizationGroups": {
+    "groups": []
+  },
+  "signerId": "00000000-0000-4000-8000-0000000000c1",
+  "signerIds": [
+    "00000000-0000-4000-8000-0000000000c1"
+  ],
+  "usedFallbackDesignatedSigner": false,
+  "policyVerdict": "ALLOW"
+}
+</code></pre>
+</details>
+<details open="">
+<summary>合约调用</summary>
+<p>EVM 合约调用。已解码的调用可在<code>txAdditionalDetails.rawDecodedContractCall</code></p>
+<p><code>metadata</code>:</p>
+<pre><code class="language-json">{
+  "txMetaData": "(JSON string, shown parsed below)",
+  "asset": "ETH_TEST5",
+  "fee": 41656000749808,
+  "coinbaseFee": "0.000041656000749808",
+  "amountStr": "0.000000000000000000",
+  "amount": 0,
+  "destId": "",
+  "srcId": 0,
+  "srcType": "VAULT",
+  "destType": "ONE_TIME",
+  "chaincode": "000000000000...",
+  "txMetaDataSignatures": [
+    {
+      "id": "policy_service",
+      "type": "SERVICE",
+      "signature": "..."
+    }
+  ],
+  "transactionType": "CONTRACT_CALL",
+  "dstAddress": "&lt;destination address&gt;",
+  "signInfo": [
+    {
+      "payload": "d9e6a3c6809a...",
+      "path": [],
+      "rawTx": "02ee83aa36a7..."
+    }
+  ],
+  "amountUSD": "0.00000000"
+}
+</code></pre>
+<p><code>txMetaData</code>,解释:</p>
+<pre><code class="language-json">{
+  "transactionType": "CONTRACT_CALL",
+  "asset": "ETH_TEST5",
+  "userName": "Test API User",
+  "srcType": "VAULT",
+  "srcSubType": "",
+  "srcId": "0",
+  "srcName": "Default",
+  "srcWalletId": "",
+  "txId": "00000000-0000-4000-8000-0000000000f1",
+  "tenantId": "00000000-0000-4000-8000-0000000000a1",
+  "userId": "00000000-0000-4000-8000-0000000000b1",
+  "initiatorId": "00000000-0000-4000-8000-0000000000b1",
+  "HAS_DESTINATIONS": false,
+  "enrichmentJson": {
+    "templateMessageName": "GENERIC_CONTRACT_CALL",
+    "dynamicTemplateExtraParameters": {
+      "triggeredByApi": "API"
+    }
+  },
+  "txAdditionalDetails": {
+    "txNote": "Example note",
+    "availableBalance": "0.048925088783933998",
+    "isAutoCalculatedGasLimit": true,
+    "decodedContractCall": {
+      "contractName": "unknown",
+      "functionCalls": [
+        {
+          "name": "name",
+          "params": []
+        }
+      ]
+    },
+    "rawDecodedContractCall": {
+      "contractName": "unknown",
+      "functionCalls": [
+        {
+          "name": "name",
+          "params": [],
+          "payloadSuffix": ""
+        }
+      ]
+    },
+    "useBroadcastingService": true,
+    "useBroadcastOrchestrator": false
+  },
+  "destinations": [
+    {
+      "dstType": "ONE_TIME_ADDRESS",
+      "dstSubType": "",
+      "dstAddressType": "ONE_TIME",
+      "dstAddress": "&lt;destination address&gt;",
+      "dstId": "",
+      "displayDstAddress": "&lt;destination address&gt;",
+      "txAdditionalDetails": {},
+      "enrichmentJson": {
+        "templateMessageName": "GENERIC_CONTRACT_CALL",
+        "dynamicTemplateExtraParameters": {
+          "triggeredByApi": "API"
+        }
+      },
+      "amountNative": 0.0,
+      "amountNativeStr": "0",
+      "amountUSD": 0.0,
+      "actionInfo": {
+        "byGlobalPolicy": false,
+        "ruleType": "TENANT",
+        "byRule": true,
+        "capturedRuleNumV2": "0",
+        "rulesSnapshotId": 3
+      },
+      "action": "ALLOW"
+    }
+  ],
+  "dstType": "ONE_TIME_ADDRESS",
+  "dstSubType": "",
+  "dstId": "",
+  "dstAddressType": "ONE_TIME",
+  "dstAddress": "&lt;destination address&gt;",
+  "displayDstAddress": "&lt;destination address&gt;",
+  "extraParameters": {
+    "contractCallData": "0x06fdde03"
+  },
+  "amountUsdRate": "2331.270369567741",
+  "amountNative": 0.0,
+  "feeAsset": "ETH_TEST5",
+  "feeUsdRate": "2331.270369567741",
+  "limit": "41656",
+  "isGrossAmount": false,
+  "enableCashOut": false,
+  "networkProtocol": "ETH",
+  "blockchain": "ETH_TEST5",
+  "testNet": true,
+  "amountNativeStr": "0",
+  "amountUSD": 0.0,
+  "multiDestFormat": false,
+  "action": "ALLOW",
+  "actionInfo": {
+    "byGlobalPolicy": false,
+    "ruleType": "TENANT",
+    "byRule": true,
+    "capturedRuleNumV2": "0",
+    "rulesSnapshotId": 3
+  },
+  "authorizationGroups": {
+    "groups": []
+  },
+  "signerId": "00000000-0000-4000-8000-0000000000c1",
+  "signerIds": [
+    "00000000-0000-4000-8000-0000000000c1"
+  ],
+  "usedFallbackDesignatedSigner": false,
+  "policyVerdict": "ALLOW"
+}
+</code></pre>
+</details>
+<details open="">
+<summary>Bitcoin</summary>
+<p>A Bitcoin 测试网转账，并附有一个输入。</p>
+<p><code>metadata</code>:</p>
+<pre><code class="language-json">{
+  "txMetaData": "(JSON string, shown parsed below)",
+  "asset": "BTC_TEST",
+  "amountStr": "0.00020000",
+  "amount": 0.0002,
+  "fee": 9165,
+  "coinbaseFee": "0.00009165",
+  "destId": "",
+  "srcId": 0,
+  "srcType": "VAULT",
+  "destType": "ONE_TIME",
+  "transactionType": "TRANSFER",
+  "dstAddress": "&lt;destination address&gt;",
+  "chaincode": "000000000000...",
+  "txMetaDataSignatures": [
+    {
+      "id": "policy_service",
+      "type": "SERVICE",
+      "signature": "..."
+    }
+  ],
+  "changeOutputCount": 1,
+  "signInfo": [
+    {
+      "payload": "3a2af7a686ad...",
+      "path": [],
+      "rawTx": "0100000078ab..."
+    }
+  ],
+  "amountUSD": "16.14733007"
+}
+</code></pre>
+<p><code>txMetaData</code>,解释:</p>
+<pre><code class="language-json">{
+  "transactionType": "TRANSFER",
+  "asset": "BTC_TEST",
+  "userName": "Test API User",
+  "srcType": "VAULT",
+  "srcSubType": "",
+  "srcId": "0",
+  "srcName": "Default",
+  "srcWalletId": "",
+  "txId": "00000000-0000-4000-8000-0000000000f1",
+  "tenantId": "00000000-0000-4000-8000-0000000000a1",
+  "userId": "00000000-0000-4000-8000-0000000000b1",
+  "initiatorId": "00000000-0000-4000-8000-0000000000b1",
+  "HAS_DESTINATIONS": false,
+  "enrichmentJson": {
+    "templateMessageName": "TRANSFER_REQUEST"
+  },
+  "txAdditionalDetails": {
+    "txNote": "Example note",
+    "availableBalance": "0.00103233",
+    "isAutoCalculatedGasLimit": false,
+    "useBroadcastingService": false,
+    "useBroadcastOrchestrator": false
+  },
+  "destinations": [
+    {
+      "dstType": "ONE_TIME_ADDRESS",
+      "dstSubType": "",
+      "dstAddressType": "ONE_TIME",
+      "dstAddress": "&lt;destination address&gt;",
+      "dstId": "",
+      "displayDstAddress": "&lt;destination address&gt;",
+      "txAdditionalDetails": {},
+      "enrichmentJson": {
+        "templateMessageName": "TRANSFER_REQUEST"
+      },
+      "amountNative": 0.0002,
+      "amountNativeStr": "0.0002",
+      "amountUSD": 16.14733007,
+      "actionInfo": {
+        "byGlobalPolicy": false,
+        "ruleType": "TENANT",
+        "byRule": true,
+        "capturedRuleNumV2": "0",
+        "rulesSnapshotId": 2
+      },
+      "action": "ALLOW"
+    }
+  ],
+  "dstType": "ONE_TIME_ADDRESS",
+  "dstSubType": "",
+  "dstId": "",
+  "dstAddressType": "ONE_TIME",
+  "dstAddress": "&lt;destination address&gt;",
+  "displayDstAddress": "&lt;destination address&gt;",
+  "amountUsdRate": "80736.65037429468",
+  "amountNative": 0.0002,
+  "feeAsset": "BTC_TEST",
+  "feeUsdRate": "80736.65037429468",
+  "isGrossAmount": false,
+  "enableCashOut": false,
+  "networkProtocol": "BTC",
+  "blockchain": "BTC_TEST",
+  "testNet": true,
+  "amountNativeStr": "0.0002",
+  "amountUSD": 16.14733007,
+  "multiDestFormat": false,
+  "action": "ALLOW",
+  "actionInfo": {
+    "byGlobalPolicy": false,
+    "ruleType": "TENANT",
+    "byRule": true,
+    "capturedRuleNumV2": "0",
+    "rulesSnapshotId": 2
+  },
+  "authorizationGroups": {
+    "groups": []
+  },
+  "signerId": "00000000-0000-4000-8000-0000000000c1",
+  "signerIds": [
+    "00000000-0000-4000-8000-0000000000c1"
+  ],
+  "usedFallbackDesignatedSigner": false,
+  "policyVerdict": "ALLOW"
+}
+</code></pre>
+</details>
+<details open="">
+<summary>XRP</summary>
+<p>带有目标标记的 XRP 转账。 该标记只在 <code>txMetaData.dstTag</code> 中。</p>
+<p><code>metadata</code>:</p>
+<pre><code class="language-json">{
+  "txMetaData": "(JSON string, shown parsed below)",
+  "asset": "XRP_TEST",
+  "amountStr": "0.100000",
+  "amount": 0.1,
+  "amountInt": "100000",
+  "destId": "",
+  "srcId": 0,
+  "srcType": "VAULT",
+  "destType": "ONE_TIME",
+  "dstAddress": "&lt;destination address&gt;",
+  "fee": 15,
+  "coinbaseFee": "0.000015",
+  "sequence": 21731331,
+  "chaincode": "000000000000...",
+  "txMetaDataSignatures": [
+    {
+      "id": "policy_service",
+      "type": "SERVICE",
+      "signature": "..."
+    }
+  ],
+  "transactionType": "TRANSFER",
+  "tokenBlockchainId": "",
+  "tokenSymbol": "",
+  "signInfo": [
+    {
+      "path": [],
+      "payload": "a8037c27c221...",
+      "rawTx": "535458001200..."
+    }
+  ],
+  "amountUSD": "0.12947878"
+}
+</code></pre>
+<p><code>txMetaData</code>,解释:</p>
+<pre><code class="language-json">{
+  "transactionType": "TRANSFER",
+  "asset": "XRP_TEST",
+  "userName": "Test API User",
+  "srcType": "VAULT",
+  "srcSubType": "",
+  "srcId": "0",
+  "srcName": "Default",
+  "srcWalletId": "",
+  "txId": "00000000-0000-4000-8000-0000000000f1",
+  "tenantId": "00000000-0000-4000-8000-0000000000a1",
+  "userId": "00000000-0000-4000-8000-0000000000b1",
+  "initiatorId": "00000000-0000-4000-8000-0000000000b1",
+  "HAS_DESTINATIONS": false,
+  "enrichmentJson": {
+    "templateMessageName": "TRANSFER_REQUEST"
+  },
+  "txAdditionalDetails": {
+    "txNote": "Test transfer",
+    "availableBalance": "2.999895",
+    "isAutoCalculatedGasLimit": false,
+    "useBroadcastingService": false,
+    "useBroadcastOrchestrator": false
+  },
+  "destinations": [
+    {
+      "dstType": "ONE_TIME_ADDRESS",
+      "dstSubType": "",
+      "dstTag": "424242",
+      "dstAddressType": "ONE_TIME",
+      "dstAddress": "&lt;destination address&gt;",
+      "dstId": "",
+      "displayDstAddress": "&lt;destination address&gt;",
+      "displayDstTag": "424242",
+      "txAdditionalDetails": {},
+      "enrichmentJson": {
+        "templateMessageName": "TRANSFER_REQUEST"
+      },
+      "amountNative": 0.1,
+      "amountNativeStr": "0.1",
+      "amountUSD": 0.12947878,
+      "actionInfo": {
+        "byGlobalPolicy": false,
+        "ruleType": "TENANT",
+        "byRule": true,
+        "capturedRuleNumV2": "0",
+        "rulesSnapshotId": 1
+      },
+      "action": "ALLOW"
+    }
+  ],
+  "dstType": "ONE_TIME_ADDRESS",
+  "dstSubType": "",
+  "dstId": "",
+  "dstAddressType": "ONE_TIME",
+  "dstAddress": "&lt;destination address&gt;",
+  "dstTag": "424242",
+  "displayDstAddress": "&lt;destination address&gt;",
+  "displayDstTag": "424242",
+  "amountUsdRate": "1.2947878252165762",
+  "amountNative": 0.1,
+  "feeAsset": "XRP_TEST",
+  "feeUsdRate": "1.2947878252165762",
+  "isGrossAmount": false,
+  "enableCashOut": false,
+  "networkProtocol": "XRP",
+  "blockchain": "XRP_TEST",
+  "testNet": true,
+  "amountNativeStr": "0.1",
+  "amountUSD": 0.12947878,
+  "multiDestFormat": false,
+  "action": "ALLOW",
+  "actionInfo": {
+    "byGlobalPolicy": false,
+    "ruleType": "TENANT",
+    "byRule": true,
+    "capturedRuleNumV2": "0",
+    "rulesSnapshotId": 1
+  },
+  "authorizationGroups": {
+    "groups": []
+  },
+  "signerId": "00000000-0000-4000-8000-0000000000c1",
+  "signerIds": [
+    "00000000-0000-4000-8000-0000000000c1"
+  ],
+  "usedFallbackDesignatedSigner": false,
+  "policyVerdict": "ALLOW"
+}
+</code></pre>
+</details>
+<details open="">
+<summary>Stellar</summary>
+<p>Stellar 转账备忘备忘在<code>txMetaData.dstTag</code></p>
+<p><code>metadata</code>:</p>
+<pre><code class="language-json">{
+  "txMetaData": "(JSON string, shown parsed below)",
+  "asset": "XLM_TEST",
+  "amountStr": "1.5000000",
+  "amount": 1.5,
+  "amountInt": "15000000",
+  "fee": 28913,
+  "coinbaseFee": "0.0028913",
+  "srcId": 1,
+  "srcType": "VAULT",
+  "dstAddress": "&lt;destination address&gt;",
+  "chaincode": "000000000000...",
+  "txMetaDataSignatures": [
+    {
+      "id": "policy_service",
+      "type": "SERVICE",
+      "signature": "..."
+    }
+  ],
+  "signInfo": [
+    {
+      "payload": "855593271f32...",
+      "path": [],
+      "rawTx": "cee0302d5984..."
+    }
+  ],
+  "amountUSD": "0.25389086"
+}
+</code></pre>
+<p><code>txMetaData</code>,解释:</p>
+<pre><code class="language-json">{
+  "transactionType": "TRANSFER",
+  "asset": "XLM_TEST",
+  "userName": "Test API User",
+  "srcType": "VAULT",
+  "srcSubType": "",
+  "srcId": "1",
+  "srcName": "Example vault",
+  "srcWalletId": "",
+  "txId": "00000000-0000-4000-8000-0000000000f1",
+  "tenantId": "00000000-0000-4000-8000-0000000000a1",
+  "userId": "00000000-0000-4000-8000-0000000000b1",
+  "initiatorId": "00000000-0000-4000-8000-0000000000b1",
+  "HAS_DESTINATIONS": false,
+  "enrichmentJson": {
+    "templateMessageName": "TRANSFER_REQUEST"
+  },
+  "txAdditionalDetails": {
+    "txNote": "Example note",
+    "availableBalance": "9998.49",
+    "isAutoCalculatedGasLimit": false,
+    "useBroadcastingService": true,
+    "useBroadcastOrchestrator": false
+  },
+  "destinations": [
+    {
+      "dstType": "ONE_TIME_ADDRESS",
+      "dstSubType": "",
+      "dstTag": "424242",
+      "dstAddressType": "ONE_TIME",
+      "dstAddress": "&lt;destination address&gt;",
+      "dstId": "",
+      "displayDstAddress": "&lt;destination address&gt;",
+      "displayDstTag": "424242",
+      "txAdditionalDetails": {},
+      "enrichmentJson": {
+        "templateMessageName": "TRANSFER_REQUEST"
+      },
+      "amountNative": 1.5,
+      "amountNativeStr": "1.5",
+      "amountUSD": 0.25389086,
+      "actionInfo": {
+        "byGlobalPolicy": false,
+        "ruleType": "TENANT",
+        "byRule": true,
+        "capturedRuleNumV2": "1",
+        "rulesSnapshotId": 2
+      },
+      "action": "ALLOW"
+    }
+  ],
+  "dstType": "ONE_TIME_ADDRESS",
+  "dstSubType": "",
+  "dstId": "",
+  "dstAddressType": "ONE_TIME",
+  "dstAddress": "&lt;destination address&gt;",
+  "dstTag": "424242",
+  "displayDstAddress": "&lt;destination address&gt;",
+  "displayDstTag": "424242",
+  "amountUsdRate": "0.1692605729164537",
+  "amountNative": 1.5,
+  "feeAsset": "XLM_TEST",
+  "feeUsdRate": "0.1692605729164537",
+  "isGrossAmount": false,
+  "enableCashOut": false,
+  "networkProtocol": "XLM",
+  "blockchain": "XLM_TEST",
+  "testNet": true,
+  "amountNativeStr": "1.5",
+  "amountUSD": 0.25389086,
+  "multiDestFormat": false,
+  "action": "ALLOW",
+  "actionInfo": {
+    "byGlobalPolicy": false,
+    "ruleType": "TENANT",
+    "byRule": true,
+    "capturedRuleNumV2": "1",
+    "rulesSnapshotId": 2
+  },
+  "authorizationGroups": {
+    "groups": []
+  },
+  "signerId": "00000000-0000-4000-8000-0000000000c2",
+  "signerIds": [
+    "00000000-0000-4000-8000-0000000000c2"
+  ],
+  "usedFallbackDesignatedSigner": false,
+  "policyVerdict": "ALLOW"
+}
+</code></pre>
+</details>
+<details open="">
+<summary>原始数据签名</summary>
+<p>原始签名请求。 要签名的邮件在 <code>txMetaData.extraParameters.rawMessageData</code> 中。</p>
+<p><code>metadata</code>:</p>
+<pre><code class="language-json">{
+  "txMetaData": "(JSON string, shown parsed below)",
+  "signInfo": [
+    {
+      "path": [],
+      "payload": "6b33e8f52c6e..."
+    }
+  ],
+  "asset": "ETH_TEST5",
+  "dstAddress": "",
+  "amount": "0.0",
+  "amountInt": 0,
+  "amountUSD": "0.0",
+  "fee": 0,
+  "coinbaseFee": "",
+  "srcId": 0,
+  "srcType": "VAULT",
+  "destId": "",
+  "destType": "NONE",
+  "chaincode": "000000000000...",
+  "txMetaDataSignatures": [
+    {
+      "id": "policy_service",
+      "type": "SERVICE",
+      "signature": "..."
+    }
+  ],
+  "signingCount": 1
+}
+</code></pre>
+<p><code>txMetaData</code>,解释:</p>
+<pre><code class="language-json">{
+  "transactionType": "RAW",
+  "asset": "ETH_TEST5",
+  "userName": "Test API User",
+  "srcType": "VAULT",
+  "srcSubType": "",
+  "srcId": "0",
+  "srcName": "Default",
+  "srcWalletId": "",
+  "txId": "00000000-0000-4000-8000-0000000000f1",
+  "tenantId": "00000000-0000-4000-8000-0000000000a1",
+  "userId": "00000000-0000-4000-8000-0000000000b1",
+  "initiatorId": "00000000-0000-4000-8000-0000000000b1",
+  "HAS_DESTINATIONS": false,
+  "enrichmentJson": {
+    "templateMessageName": "RAW_TRANSACTION_REQUEST"
+  },
+  "txAdditionalDetails": {
+    "txNote": "Example note",
+    "useBroadcastingService": true,
+    "useBroadcastOrchestrator": false
+  },
+  "destinations": [
+    {
+      "dstType": "NO_DESTINATION",
+      "dstSubType": "",
+      "dstName": "",
+      "dstAddressType": "WHITELISTED",
+      "txAdditionalDetails": {},
+      "enrichmentJson": {
+        "templateMessageName": "RAW_TRANSACTION_REQUEST"
+      },
+      "amountNative": "0.0",
+      "amountUSD": 0.0,
+      "actionInfo": {
+        "byGlobalPolicy": false,
+        "ruleType": "TENANT",
+        "byRule": true,
+        "capturedRuleNumV2": "0",
+        "rulesSnapshotId": 2
+      },
+      "action": "ALLOW"
+    }
+  ],
+  "dstType": "NO_DESTINATION",
+  "dstSubType": "",
+  "dstAddressType": "WHITELISTED",
+  "dstName": "",
+  "extraParameters": {
+    "rawMessageData": {
+      "messages": [
+        {
+          "content": "6b33e8f52c6e..."
+        }
+      ]
+    }
+  },
+  "amountNative": "0.0",
+  "amountUSD": 0.0,
+  "multiDestFormat": false,
+  "action": "ALLOW",
+  "actionInfo": {
+    "byGlobalPolicy": false,
+    "ruleType": "TENANT",
+    "byRule": true,
+    "capturedRuleNumV2": "0",
+    "rulesSnapshotId": 2
+  },
+  "authorizationGroups": {
+    "groups": []
+  },
+  "signerId": "00000000-0000-4000-8000-0000000000c1",
+  "signerIds": [
+    "00000000-0000-4000-8000-0000000000c1"
+  ],
+  "usedFallbackDesignatedSigner": false,
+  "policyVerdict": "ALLOW"
+}
+</code></pre>
+</details>
+<details open="">
+<summary>Typed message (EIP-712)</summary>
+<p>EIP-712 键入消息。</p>
+<p><code>metadata</code>:</p>
+<pre><code class="language-json">{
+  "txMetaData": "(JSON string, shown parsed below)",
+  "signInfo": [
+    {
+      "path": [],
+      "payload": "55d024e4694e..."
+    }
+  ],
+  "asset": "ETH_TEST5",
+  "dstAddress": "",
+  "amount": "0.0",
+  "amountInt": 0,
+  "amountUSD": "0.0",
+  "fee": 0,
+  "coinbaseFee": "",
+  "srcId": 0,
+  "srcType": "VAULT",
+  "destId": "",
+  "destType": "NONE",
+  "chaincode": "000000000000...",
+  "txMetaDataSignatures": [
+    {
+      "id": "policy_service",
+      "type": "SERVICE",
+      "signature": "..."
+    }
+  ],
+  "signingCount": 1
+}
+</code></pre>
+<p><code>txMetaData</code>,解释:</p>
+<pre><code class="language-json">{
+  "transactionType": "TYPED_MESSAGE",
+  "asset": "ETH_TEST5",
+  "userName": "Test API User",
+  "srcType": "VAULT",
+  "srcSubType": "",
+  "srcId": "0",
+  "srcName": "Default",
+  "srcWalletId": "",
+  "txId": "00000000-0000-4000-8000-0000000000f1",
+  "tenantId": "00000000-0000-4000-8000-0000000000a1",
+  "userId": "00000000-0000-4000-8000-0000000000b1",
+  "initiatorId": "00000000-0000-4000-8000-0000000000b1",
+  "HAS_DESTINATIONS": false,
+  "enrichmentJson": {
+    "templateMessageName": "GENERIC_TYPED_MESSAGE",
+    "dynamicTemplateExtraParameters": {
+      "triggeredByApi": "API"
+    }
+  },
+  "txAdditionalDetails": {
+    "txNote": "Example note",
+    "isAutoCalculatedGasLimit": false,
+    "useBroadcastingService": true,
+    "useBroadcastOrchestrator": false
+  },
+  "destinations": [
+    {
+      "dstSubType": "",
+      "dstName": "",
+      "dstAddressType": "WHITELISTED",
+      "enrichmentJson": {
+        "templateMessageName": "GENERIC_TYPED_MESSAGE",
+        "dynamicTemplateExtraParameters": {
+          "triggeredByApi": "API"
+        }
+      },
+      "amountNative": "0.0",
+      "amountUSD": 0.0,
+      "actionInfo": {
+        "byGlobalPolicy": false,
+        "ruleType": "TENANT",
+        "byRule": true,
+        "capturedRuleNumV2": "0",
+        "rulesSnapshotId": 2
+      },
+      "action": "ALLOW"
+    }
+  ],
+  "dstSubType": "",
+  "dstAddressType": "WHITELISTED",
+  "dstName": "",
+  "extraParameters": {
+    "rawMessageData": {
+      "messages": [
+        {
+          "type": "EIP712",
+          "index": 0,
+          "content": {
+            "types": {
+              "Mail": [
+                {
+                  "name": "contents",
+                  "type": "string"
+                }
+              ],
+              "EIP712Domain": [
+                {
+                  "name": "name",
+                  "type": "string"
+                },
+                {
+                  "name": "version",
+                  "type": "string"
+                },
+                {
+                  "name": "chainId",
+                  "type": "uint256"
+                }
+              ]
+            },
+            "domain": {
+              "name": "KeyLink sample",
+              "chainId": 11155111,
+              "version": "1"
+            },
+            "message": {
+              "contents": "Fireblocks Example note"
+            },
+            "primaryType": "Mail"
+          }
+        }
+      ]
+    }
+  },
+  "amountUsdRate": "2326.320388634184",
+  "feeAsset": "ETH_TEST5",
+  "feeUsdRate": "2326.320388634184",
+  "isGrossAmount": false,
+  "enableCashOut": false,
+  "networkProtocol": "ETH",
+  "blockchain": "ETH_TEST5",
+  "testNet": true,
+  "amountNative": "0.0",
+  "amountUSD": 0.0,
+  "multiDestFormat": false,
+  "action": "ALLOW",
+  "actionInfo": {
+    "byGlobalPolicy": false,
+    "ruleType": "TENANT",
+    "byRule": true,
+    "capturedRuleNumV2": "0",
+    "rulesSnapshotId": 2
+  },
+  "authorizationGroups": {
+    "groups": []
+  },
+  "signerId": "00000000-0000-4000-8000-0000000000c1",
+  "signerIds": [
+    "00000000-0000-4000-8000-0000000000c1"
+  ],
+  "usedFallbackDesignatedSigner": false,
+  "policyVerdict": "ALLOW"
+}
+</code></pre>
+</details>
+<details open="">
+<summary>Typed message (personal sign)</summary>
+<p>Ethereum个人签名信息(<code>ETH_MESSAGE</code>)。</p>
+<p><code>metadata</code>:</p>
+<pre><code class="language-json">{
+  "txMetaData": "(JSON string, shown parsed below)",
+  "signInfo": [
+    {
+      "path": [],
+      "payload": "dbba20f13ca6..."
+    }
+  ],
+  "asset": "ETH_TEST5",
+  "dstAddress": "",
+  "amount": "0.0",
+  "amountInt": 0,
+  "amountUSD": "0.0",
+  "fee": 0,
+  "coinbaseFee": "",
+  "srcId": 0,
+  "srcType": "VAULT",
+  "destId": "",
+  "destType": "NONE",
+  "chaincode": "000000000000...",
+  "txMetaDataSignatures": [
+    {
+      "id": "policy_service",
+      "type": "SERVICE",
+      "signature": "..."
+    }
+  ],
+  "signingCount": 1
+}
+</code></pre>
+<p><code>txMetaData</code>,解释:</p>
+<pre><code class="language-json">{
+  "transactionType": "TYPED_MESSAGE",
+  "asset": "ETH_TEST5",
+  "userName": "Test API User",
+  "srcType": "VAULT",
+  "srcSubType": "",
+  "srcId": "0",
+  "srcName": "Default",
+  "srcWalletId": "",
+  "txId": "00000000-0000-4000-8000-0000000000f1",
+  "tenantId": "00000000-0000-4000-8000-0000000000a1",
+  "userId": "00000000-0000-4000-8000-0000000000b1",
+  "initiatorId": "00000000-0000-4000-8000-0000000000b1",
+  "HAS_DESTINATIONS": false,
+  "enrichmentJson": {
+    "templateMessageName": "GENERIC_TYPED_MESSAGE",
+    "dynamicTemplateExtraParameters": {
+      "triggeredByApi": "API"
+    }
+  },
+  "txAdditionalDetails": {
+    "txNote": "Example note",
+    "isAutoCalculatedGasLimit": false,
+    "useBroadcastingService": true,
+    "useBroadcastOrchestrator": false
+  },
+  "destinations": [
+    {
+      "dstSubType": "",
+      "dstName": "",
+      "dstAddressType": "WHITELISTED",
+      "enrichmentJson": {
+        "templateMessageName": "GENERIC_TYPED_MESSAGE",
+        "dynamicTemplateExtraParameters": {
+          "triggeredByApi": "API"
+        }
+      },
+      "amountNative": "0.0",
+      "amountUSD": 0.0,
+      "actionInfo": {
+        "byGlobalPolicy": false,
+        "ruleType": "TENANT",
+        "byRule": true,
+        "capturedRuleNumV2": "0",
+        "rulesSnapshotId": 2
+      },
+      "action": "ALLOW"
+    }
+  ],
+  "dstSubType": "",
+  "dstAddressType": "WHITELISTED",
+  "dstName": "",
+  "extraParameters": {
+    "rawMessageData": {
+      "messages": [
+        {
+          "type": "ETH_MESSAGE",
+          "index": 0,
+          "content": "46697265626c..."
+        }
+      ]
+    }
+  },
+  "amountUsdRate": "2326.320388634184",
+  "feeAsset": "ETH_TEST5",
+  "feeUsdRate": "2326.320388634184",
+  "isGrossAmount": false,
+  "enableCashOut": false,
+  "networkProtocol": "ETH",
+  "blockchain": "ETH_TEST5",
+  "testNet": true,
+  "amountNative": "0.0",
+  "amountUSD": 0.0,
+  "multiDestFormat": false,
+  "action": "ALLOW",
+  "actionInfo": {
+    "byGlobalPolicy": false,
+    "ruleType": "TENANT",
+    "byRule": true,
+    "capturedRuleNumV2": "0",
+    "rulesSnapshotId": 2
+  },
+  "authorizationGroups": {
+    "groups": []
+  },
+  "signerId": "00000000-0000-4000-8000-0000000000c1",
+  "signerIds": [
+    "00000000-0000-4000-8000-0000000000c1"
+  ],
+  "usedFallbackDesignatedSigner": false,
+  "policyVerdict": "ALLOW"
+}
+</code></pre>
+</details>
+<h2 id="changes-to-this-page">对本页的修改</h2>
+<ul>
+<li><strong>2026年10月29日:</strong> 纠正了<code>metadata.amountUSD</code>(数字或字符串，视区块链而定)的类型，并在发送<code>signInfo[].rawTx</code>、公寓<code>dstTag</code>、<code>tokenBlockchainId</code>和<code>tokenSymbol</code>时作了记录，输入电文请求和<code>txAdditionalDetails</code>中解码合同呼叫的文档占有权值。标记<code>feeLevel</code>为可选。澄清<code>HAS_DESTINATIONS</code>为<code>false</code>时<code>destinations</code>可能出现的情形。新增 EVM、ERC-20、Bitcoin、XRP、Stellar 转账、合约调用，以及原始签名和类型化消息签名的示例。</li>
+<li><strong>2026年10月14日:</strong> 校正了 <code>metadata.srcId</code>、 <code>amount</code> 和 <code>amountInt</code> 的类型。 有文件记录的原始签名值、 额外的 <code>signInfo</code> 属性、 代币和链特定平板字段、 有条件的 <code>txMetaData</code> 和 Quple <code>destinations</code> 字段以及顶级 <code>timestamp</code> 字段。 标记了一些路径作为可选删除的平面字段。 删除了关于 <code>version</code> 是用签名有效载荷发送的语句。 添加 <a href="#stability">稳定</a> 部分。</li>
+</ul>

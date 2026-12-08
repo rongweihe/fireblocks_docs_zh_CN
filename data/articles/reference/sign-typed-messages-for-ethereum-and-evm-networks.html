@@ -1,0 +1,573 @@
+
+<p>Ethereum为打字信息签名提供了强大的能力，特别是通过<a href="https://eips.ethereum.org/EIPS/eip-191">EIP-191</a>和<a href="https://eips.ethereum.org/EIPS/eip-712">EIP-712</a>进行。</p>
+<p>这Ethereum项改进建议加强了Ethereum 区块链项签字数据的安全和可用性。</p>
+<hr/>
+<h2 id="eip-191-versioned-signatures">EIP-191: 版本的签名</h2>
+<p>EIP-191 指定了签名信件的标准，其中包括一个版本方案。 签名中的版本字节说明了该信件的结构，使多个类型的签名能够在单一框架内使用。</p>
+<h3 id="how-eip-191-works">EIP-191 如何运作</h3>
+<ul>
+<li><strong>前缀添加:</strong> 标准前缀 <code>\x19Ethereum Signed Message:\n</code> 添加到信件中。 此前缀包括声明电文的长度，这有助于确保信件在签名和校验时与原意完全一致。</li>
+<li><strong>消息发送国:</strong> 电文的长度和电文本身在前缀之后被混为一谈。</li>
+<li><strong>散列:</strong> 整个字符串(前缀+长度+信件)通常使用像 <code>keccak-256</code> 这样的加密散列函数进行散列。</li>
+<li><strong>签名:</strong> 所产生的散列随后使用与签名者地址Ethereum有关的私钥号签字。</li>
+</ul>
+<hr/>
+<h2 id="eip-712-signing-structured-data">EIP-712: 签名结构化数据</h2>
+<p>EIP-712通过引入人类和机器可以读取的结构化数据签名标准来进一步进行打印信息签名。 这个 EIP旨在让区块链互动尽可能易懂，让用户清楚了解他们正在签名的内容，从而减少恶意活动的风险。</p>
+<h3 id="how-eip-712-works">EIP-712如何运作</h3>
+<ul>
+<li><strong>数据打字和结构:</strong> 数据按类型编排，每个类型以名称和一系列字段定义。EIP-712允许您在预定义类型之外再定义自定义类型。</li>
+<li><strong>域分隔:</strong> EIP-712 引入了域分离的概念，允许不同的应用程序定义自己独特的“ 域”, 以防止签名碰撞。 一个域包括定义合同的名称、 版本和所安装的链条。</li>
+<li><strong>信件创建:</strong> 要签名的电文是根据指定的方案输入的数据组成的。 这可以包括多个字段和数据类型。</li>
+<li><strong>签名数据:</strong> 用户使用他们的私钥在结构化数据上签名。 这个签名可以比签名者的公钥校验。</li>
+<li><strong>验证:</strong> 智能合约号可以直接核查签名号，方法是重建输入的数据和使用签名者号公共讲话。</li>
+</ul>
+<hr/>
+<h2 id="ethereum-typed-message-signing-in-fireblocks">在 Fireblocks 中 Ethereum 键入信件签名:</h2>
+<p>Fireblocks支持 EIP-191 和 EIP-712 键入信件签名。 此外，Fireblocks 用户可以为Fireblocks 支持的任何与 EVM 兼容的区块链签名输入信件。 所有 EVM网络都使用同一地址衍生法促进这一能力，结果在同一金库账户中出现相同的地址。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>对于除Ethereum以外的EVM个兼容网络，用户在拨打API时仍必须指定ETH个为assetId个网络。</p>
+</aside>
+<p>下面可以找到关于如何使用 Fireblocks 进行 EIP712 和 EIP191 键入信件签名的 TypeScript SDK 示例:</p>
+<pre><code class="language-javascript">import {
+  BasePath,
+  Fireblocks,
+  FireblocksResponse,
+  TransactionOperation,
+  TransactionResponse,
+  TransactionStateEnum,
+  TransferPeerPathType,
+} from "@fireblocks/ts-sdk";
+import { readFileSync } from "fs";
+
+require("dotenv").config();
+
+const FIREBLOCKS_API_KEY = process.env.FIREBLOCKS_API_KEY;
+const FIREBLOCKS_SECRET_KEY_PATH = process.env.FIREBLOCKS_SECRET_KEY_PATH;
+const FIREBLOCKS_SECRET_KEY = readFileSync(FIREBLOCKS_SECRET_KEY_PATH, "utf-8");
+
+const fireblocks = new Fireblocks({
+  apiKey: FIREBLOCKS_API_KEY,
+  secretKey: FIREBLOCKS_SECRET_KEY,
+  basePath: BasePath.US,
+});
+
+let txInfo: any;
+
+const transactionPayload = {
+  operation: TransactionOperation.TypedMessage,
+  assetId: "ETH",
+  source: {
+    type: TransferPeerPathType.VaultAccount,
+    id: "0", // The vault account ID representing the address used to sign
+  },
+  note: `Test EIP-191 Message`,
+  extraParameters: {
+    rawMessageData: {
+      messages: [
+        {
+          content: Buffer.from("Hello, Ethereum!").toString("hex"),
+          type: "EIP191",
+        },
+      ],
+    },
+  },
+};
+
+const getTxStatus = async (txId: string): Promise&lt;TransactionResponse&gt; =&gt; {
+  try {
+    let response: FireblocksResponse&lt;TransactionResponse&gt; =
+      await fireblocks.transactions.getTransaction({ txId });
+    let tx: TransactionResponse = response.data;
+    let messageToConsole: string = `Transaction ${tx.id} is currently at status - ${tx.status}`;
+
+    console.log(messageToConsole);
+    while (tx.status !== TransactionStateEnum.Completed) {
+      await new Promise((resolve) =&gt; setTimeout(resolve, 3000));
+
+      response = await fireblocks.transactions.getTransaction({ txId });
+      tx = response.data;
+
+      switch (tx.status) {
+        case TransactionStateEnum.Blocked:
+        case TransactionStateEnum.Cancelled:
+        case TransactionStateEnum.Failed:
+        case TransactionStateEnum.Rejected:
+          throw new Error(
+            `Signing request failed/blocked/cancelled: Transaction: ${tx.id} status is ${tx.status}`,
+          );
+        default:
+          console.log(messageToConsole);
+          break;
+      }
+    }
+    while (tx.status !== TransactionStateEnum.Completed);
+
+    return tx;
+  } catch (error) {
+    throw error;
+  }
+};
+
+const signArbitraryMessage = async (): Promise&lt;
+  TransactionResponse | undefined
+&gt; =&gt; {
+  try {
+    const transactionResponse = await fireblocks.transactions.createTransaction(
+      {
+        transactionRequest: transactionPayload,
+      },
+    );
+    const txId = transactionResponse.data.id;
+    if (!txId) {
+      throw new Error("Transaction ID is undefined.");
+    }
+    txInfo = await getTxStatus(txId);
+
+    console.log(txInfo);
+    return transactionResponse.data;
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+signArbitraryMessage();
+</code></pre>
+<pre><code class="language-javascript">import {
+  BasePath,
+  Fireblocks,
+  FireblocksResponse,
+  TransactionOperation,
+  TransactionResponse,
+  TransactionStateEnum,
+  TransferPeerPathType,
+} from "@fireblocks/ts-sdk";
+import { readFileSync } from "fs";
+
+require("dotenv").config();
+
+const FIREBLOCKS_API_KEY = process.env.FIREBLOCKS_API_KEY;
+const FIREBLOCKS_SECRET_KEY_PATH = process.env.FIREBLOCKS_SECRET_KEY_PATH;
+const FIREBLOCKS_SECRET_KEY = readFileSync(FIREBLOCKS_SECRET_KEY_PATH, "utf-8");
+
+const fireblocks = new Fireblocks({
+  apiKey: FIREBLOCKS_API_KEY,
+  secretKey: FIREBLOCKS_SECRET_KEY,
+  basePath: BasePath.US,
+});
+
+const getTxStatus = async (txId: string): Promise&lt;TransactionResponse&gt; =&gt; {
+  try {
+    let response: FireblocksResponse&lt;TransactionResponse&gt; =
+      await fireblocks.transactions.getTransaction({ txId });
+    let tx: TransactionResponse = response.data;
+    let messageToConsole: string = `Transaction ${tx.id} is currently at status - ${tx.status}`;
+
+    console.log(messageToConsole);
+    while (tx.status !== TransactionStateEnum.Completed) {
+      await new Promise((resolve) =&gt; setTimeout(resolve, 3000));
+
+      response = await fireblocks.transactions.getTransaction({ txId });
+      tx = response.data;
+
+      switch (tx.status) {
+        case TransactionStateEnum.Blocked:
+        case TransactionStateEnum.Cancelled:
+        case TransactionStateEnum.Failed:
+        case TransactionStateEnum.Rejected:
+          throw new Error(
+            `Signing request failed/blocked/cancelled: Transaction: ${tx.id} status is ${tx.status}`,
+          );
+        default:
+          console.log(messageToConsole);
+          break;
+      }
+    }
+    while (tx.status !== TransactionStateEnum.Completed);
+    return tx;
+  } catch (error) {
+    throw error;
+  }
+};
+
+const chainId = 1; // Update the chainId for the relevant EVM network
+
+const eip712message = {
+  types: {
+    EIP712Domain: [
+      { name: "name", type: "string" },
+      { name: "version", type: "string" },
+      { name: "chainId", type: "uint256" },
+      { name: "verifyingContract", type: "address" },
+    ],
+    Permit: [
+      { name: "holder", type: "address" },
+      { name: "spender", type: "address" },
+      { name: "nonce", type: "uint256" },
+      { name: "expiry", type: "uint256" },
+      { name: "allowed", type: "bool" },
+    ],
+  },
+  primaryType: "Permit",
+  domain: {
+    name: "Dai Stablecoin",
+    version: "1",
+    chainId, // Update the chainId for the relevant EVM network
+    verifyingContract: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+  },
+  message: {
+    holder: "0x289826f7248b698B2Aef6596681ab0291BFB2599",
+    spender: "0x043f38E9e8359ca32cD57503df25B8DEF2845356",
+    nonce: 123,
+    expiry: 1655467980,
+    allowed: true,
+  },
+};
+
+const transactionPayload = {
+  operation: TransactionOperation.TypedMessage,
+  assetId: "ETH",
+  source: {
+    type: TransferPeerPathType.VaultAccount,
+    id: "0", // The vault account ID represnting the address used to sign
+  },
+  note: "Test EIP-712 Message",
+  extraParameters: {
+    rawMessageData: {
+      messages: [
+        {
+          content: eip712message,
+          type: "EIP712",
+        },
+      ],
+    },
+  },
+};
+
+let txInfo: any;
+
+const signArbitraryMessage = async (): Promise&lt;
+  TransactionResponse | undefined
+&gt; =&gt; {
+  try {
+    const transactionResponse = await fireblocks.transactions.createTransaction(
+      {
+        transactionRequest: transactionPayload,
+      },
+    );
+    const txId = transactionResponse.data.id;
+    if (!txId) {
+      throw new Error("Transaction ID is undefined.");
+    }
+    txInfo = await getTxStatus(txId);
+    console.log(txInfo);
+
+    return transactionResponse.data;
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+signArbitraryMessage();
+</code></pre>
+<hr/>
+<h2 id="structuring-the-signature">签名结构</h2>
+<p>一旦输入信件签名请求成功签名，您可以使用 <a href="https://developers.fireblocks.com/reference/gettransaction.md">接交易接TxId 端点</a> 获取交易。 已签名的交易会以下列格式出现:</p>
+<pre><code class="language-json">{
+  "id": "&lt;your_transaction_id&gt;",
+  "assetId": "ETH",
+  "source": {
+    "id": "&lt;vault_account_id&gt;",
+    "type": "VAULT_ACCOUNT",
+    "name": "&lt;vault_account_name&gt;",
+    "subType": ""
+  },
+  "destination": {
+    "id": null,
+    "type": "UNKNOWN",
+    "name": "N/A",
+    "subType": ""
+  },
+  "requestedAmount": null,
+  "amount": null,
+  "netAmount": -1,
+  "amountUSD": null,
+  "fee": -1,
+  "networkFee": -1,
+  "createdAt": 1712522541024,
+  "lastUpdated": 1712522564793,
+  "status": "COMPLETED",
+  "txHash": "",
+  "subStatus": "",
+  "sourceAddress": "",
+  "destinationAddress": "",
+  "destinationAddressDescription": "",
+  "destinationTag": "",
+  "signedBy": [],
+  "createdBy": "&lt;API_KEY&gt;",
+  "rejectedBy": "",
+  "addressType": "",
+  "note": "Test EIP191 Message",
+  "exchangeTxId": "",
+  "feeCurrency": "ETH",
+  "operation": "TYPED_MESSAGE",
+  "amountInfo": {},
+  "feeInfo": {},
+  "signedMessages": [
+    {
+      "derivationPath": [
+        44,
+        60,
+        0,
+        0,
+        0
+      ],
+      "algorithm": "MPC_ECDSA_SECP256K1",
+      "publicKey": "03af66c4551559d54bfbfd14c84870a337b06bf2738ed6427480ec56ee551c7458",
+      "signature": {
+        "r": "c8ab06c7c3447ac8f594a643d5942ceb2451b9434bb29c4b1a40da5cf3240300",
+        "s": "2bfba73d825b240f2e2949df139c2f3e26e6cdd36579eb1a0cbd4abc4e6e348a",
+        "v": 0,
+        "fullSig": "c8ab06c7c3447ac8f594a643d5942ceb2451b9434bb29c4b1a40da5cf32403002bfba73d825b240f2e2949df139c2f3e26e6cdd36579eb1a0cbd4abc4e6e348a"
+      },
+      "content": "90089ed244695164981f5f54e78bea15387a2bdda0dca6a81e1fe79cd30075db"
+    }
+  ],
+  "extraParameters": {
+    "rawMessageData": {
+      "messages": [
+        {
+          "type": "ETH_MESSAGE",
+          "index": 0,
+          "content": "494e53455254205445585420484552452121"
+        }
+      ]
+    }
+  },
+  "destinations": [],
+  "blockInfo": {},
+  "assetType": "BASE_ASSET"
+}
+</code></pre>
+<pre><code class="language-json">{
+  "id": "&lt;your_transaction_id&gt;",
+  "assetId": "ETH",
+  "source": {
+    "id": "&lt;vault_account_id&gt;",
+    "type": "VAULT_ACCOUNT",
+    "name": "&lt;vault_account_name&gt;",
+    "subType": ""
+  },
+  "destination": {
+    "id": null,
+    "type": "UNKNOWN",
+    "name": "N/A",
+    "subType": ""
+  },
+  "requestedAmount": null,
+  "amount": null,
+  "netAmount": -1,
+  "amountUSD": null,
+  "fee": -1,
+  "networkFee": -1,
+  "createdAt": 1712520602396,
+  "lastUpdated": 1712520622523,
+  "status": "COMPLETED",
+  "txHash": "",
+  "subStatus": "",
+  "sourceAddress": "",
+  "destinationAddress": "",
+  "destinationAddressDescription": "",
+  "destinationTag": "",
+  "signedBy": [],
+  "createdBy": "&lt;API_KEY&gt;",
+  "rejectedBy": "",
+  "addressType": "",
+  "note": "Test EIP-712 Message",
+  "exchangeTxId": "",
+  "feeCurrency": "ETH",
+  "operation": "TYPED_MESSAGE",
+  "amountInfo": {},
+  "feeInfo": {},
+  "signedMessages": [
+    {
+      "derivationPath": [
+        44,
+        60,
+        0,
+        0,
+        0
+      ],
+      "algorithm": "MPC_ECDSA_SECP256K1",
+      "publicKey": "03af66c4551559d54bfbfd14c84870a337b06bf2738ed6427480ec56ee551c7458",
+      "signature": {
+        "r": "2e31d257c1bcd232c50d628e9e97407373c4a1c5cc79672039a1f7946984a702",
+        "s": "370b8e16123e30968ba7018a6726f97dfc82f5547f99fe78b432a40a1d1f8564",
+        "v": 0,
+        "fullSig": "2e31d257c1bcd232c50d628e9e97407373c4a1c5cc79672039a1f7946984a702370b8e16123e30968ba7018a6726f97dfc82f5547f99fe78b432a40a1d1f8564"
+      },
+      "content": "36c0b1b40bcd032c871ca176243f5ff7e603a9ce91ff8dae62d79ab8dee6817a"
+    }
+  ],
+  "extraParameters": {
+    "rawMessageData": {
+      "messages": [
+        {
+          "type": "EIP712",
+          "index": 0,
+          "content": {
+            "types": {
+              "Permit": [
+                {
+                  "name": "holder",
+                  "type": "address"
+                },
+                {
+                  "name": "spender",
+                  "type": "address"
+                },
+                {
+                  "name": "nonce",
+                  "type": "uint256"
+                },
+                {
+                  "name": "expiry",
+                  "type": "uint256"
+                },
+                {
+                  "name": "allowed",
+                  "type": "bool"
+                }
+              ],
+              "EIP712Domain": [
+                {
+                  "name": "name",
+                  "type": "string"
+                },
+                {
+                  "name": "version",
+                  "type": "string"
+                },
+                {
+                  "name": "chainId",
+                  "type": "uint256"
+                },
+                {
+                  "name": "verifyingContract",
+                  "type": "address"
+                }
+              ]
+            },
+            "domain": {
+              "name": "Dai Stablecoin",
+              "chainId": 1,
+              "version": "1",
+              "verifyingContract": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+            },
+            "message": {
+              "nonce": 123,
+              "expiry": 1655467980,
+              "holder": "0x289826f7248b698B2Aef6596681ab0291BFB2599",
+              "allowed": true,
+              "spender": "0x043f38E9e8359ca32cD57503df25B8DEF2845356"
+            },
+            "primaryType": "Permit"
+          }
+        }
+      ]
+    }
+  },
+  "destinations": [],
+  "blockInfo": {},
+  "assetType": "BASE_ASSET"
+}
+</code></pre>
+<p>要访问签名，请在 <code>signedMessages</code> 数组的第一个索引(0 ) 处向天体导航。在此对象中，<code>signature</code> 对象包含三个组成部分: <code>r</code>、 <code>s</code> 和 <code>v</code>:</p>
+<ul>
+<li><code>r</code>:这是签名的第一个32字节，代表椭圆曲线上的点的 X 坐标</li>
+<li><code>s</code>:这是签名的第二个32字节，代表椭圆曲线点的弧度部分。</li>
+<li><code>v</code>: 此参数对于正确重建用于签名的公钥至关重要。 它有助于区分可能与公钥对等的公钥</li>
+</ul>
+<p>在基于 EVM 的区块链上，主要有两种组合完整、结构正确的签名的方法，主要是在<code>v</code> 值的计算方法上有所不同，<a href="https://github.com/ethereum/EIPs/blob/master/EIPS/eip-155.md">EIP-155</a> 引入了修改。 EIP-155 通过将 <code>chainId</code> 纳入 <code>v</code> 值来防止某些类型的重播攻击:</p>
+<pre><code class="language-javascript">const signature = txInfo.signedMessages[0].signature;
+const v = 27 + signature.v;
+
+const finalSignature =  "0x" + signature.r + signature.s + v.toString(16);
+</code></pre>
+<pre><code class="language-javascript">const signature = txInfo.signedMessages[0].signature;
+const v = chainId * 2 + 35 + signature.v;
+
+const finalSignature = "0x" + signature.r + signature.s + v.toString(16);
+</code></pre>
+<p>在与任何基于 EVM 的区块链合作时，必须考虑到<code>chainId</code> 值，因为它直接影响到<code>v</code>参数的计算。</p>
+<p>正确计算<code>v</code>可确保签名与交易所要使用的网络正确对应，从而防止跨链重播攻击。</p>
+<p>EVM 网络<code>chainId</code>值的完整清单可以找到 <a href="https://chainlist.org/">这里</a>。</p>
+<hr/>
+<h2 id="verifying-the-signature">验证签名</h2>
+<p>在下面的例子中，我们正在使用<a href="https://docs.ethers.org/v6/">ethers.js</a>(v6.11.1)来验证签名的打印信件:</p>
+<pre><code class="language-javascript">import { verifyMessage } from "ethers"
+
+const mySignerAddress = "&lt;my_signer_address&gt;"
+const message = "Hello, Ethereum!"
+const signature = "&lt;signature_from_fireblocks&gt;"
+
+function verifyMessageWithEthers(message, signature) {
+    const signerAddress = verifyMessage(message, signature);
+    return signerAddress;
+}
+
+const signerAddress = verifyMessageWithEthers(message, signature);
+
+if(signerAddress === mySignerAddress) {
+  console.log(`Signature is valid!`);
+} else {
+  console.log('Signature is invalid!');
+}
+</code></pre>
+<pre><code class="language-javascript">const { ethers } = require('ethers');
+
+const domain = {
+  name: "Dai Stablecoin",
+  version: "1",
+  chainId: 1,
+  verifyingContract: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+};
+
+const types = {
+  Permit: [
+    { name: "holder", type: "address" },
+    { name: "spender", type: "address" },
+    { name: "nonce", type: "uint256" },
+    { name: "expiry", type: "uint256" },
+    { name: "allowed", type: "bool" }
+  ]
+};
+
+const value = {
+  holder: "0x289826f7248b698B2Aef6596681ab0291BFB2599",
+  spender: "0x043f38E9e8359ca32cD57503df25B8DEF2845356",
+  nonce: 123,
+  expiry: 1655467980,
+  allowed: true
+};
+
+const signature = '&lt;my_signature_from_fireblocks&gt;';
+
+async function verifySignature() {
+  try {
+    const signerAddress = await ethers.verifyTypedData(domain, types, value, signature);
+    console.log('Recovered address:', signerAddress);
+
+    if (signerAddress.toLowerCase() === value.holder.toLowerCase()) {
+      console.log('Signature is valid!');
+    } else {
+      console.log('Signature is invalid.');
+    }
+  } catch (error) {
+    console.error('Error verifying signature:', error);
+  }
+}
+
+verifySignature();
+</code></pre>

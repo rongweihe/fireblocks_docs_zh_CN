@@ -1,0 +1,43 @@
+<p>每个金库账户可以包含多个资产钱包，每个钱包可提供一个或多个充值标识。为客户分配收款信息前，先区分资产所采用的地址模型。</p>
+<h2 id="address-generation">生成充值地址</h2>
+<h3 id="account-based-wallets">账户型钱包</h3>
+<ul><li>以 ETH 为例，普通账户模型的单个资产钱包只提供一个充值地址。若同一资产需要另一个独立地址，应使用另一个金库账户。</li><li>XRP 等网络支持 memo、tag 或 note。可生成多个充值标识，链上地址相同，由各自的标签区分客户。</li></ul>
+<h3 id="utxo-wallets">UTXO 钱包</h3>
+<p>比特币等 UTXO 型资产的同一钱包可生成多个不同地址，所以一个金库可汇集多个客户的充值。业务系统需保存地址和客户的关联。</p>
+<h3 id="hedera-hts-tokens">Hedera HTS 代币</h3>
+<p>接收 HTS 代币需要建立链上关联。创建钱包时可以用查询参数 <code>blockchainWalletType</code> 指定关联与付费方式。</p>
+<table><thead><tr><th>参数值</th><th>执行方式</th></tr></thead><tbody>
+<tr><td><code>Unassociated</code></td><td>不预先建立付费关联。适用账户在首次收取该代币时由发送方承担相关费用。</td></tr>
+<tr><td><code>Associated</code></td><td>创建钱包后立即从金库 HBAR 余额支付关联费用，需要签名确认。</td></tr>
+</tbody></table>
+<aside class="callout">2026 年 7 月之前创建的 HBAR 钱包须先使用金库 HBAR 完成关联。未关联的账户接收该代币时可能在链上报 <code>TOKEN_NOT_ASSOCIATED_TO_ACCOUNT</code>。详见<a href="/docs/add-a-hedera-asset-wallet">添加 Hedera 资产钱包</a>。</aside>
+<h3 id="create-vault-wallet-code-example">创建金库钱包示例</h3>
+<p>以下假设已取得当前测试工作区的金库 ID 和正确的资产 ID，SDK 已按该工作区完成认证。调用<a href="/api-reference/vaults/create-a-new-vault-wallet">创建金库钱包</a>后，保存返回的地址等字段。</p>
+<pre><code class="language-typescript">const { data: wallet } = await fireblocks.vaults.createVaultAccountAsset({
+  vaultAccountId,
+  assetId
+});</code></pre>
+<p>REST 路径为 <code>POST /vault/accounts/{vaultAccountId}/{assetId}</code>。既有的旧版 Python SDK 提供 <code>create_vault_asset</code> 方法。</p>
+<h3 id="response-example">钱包响应示例</h3>
+<pre><code class="language-json">{
+  "id": "148",
+  "address": "&lt;返回的充值地址&gt;",
+  "legacyAddress": "&lt;适用时返回的旧格式地址&gt;",
+  "tag": ""
+}</code></pre>
+<h3 id="create-deposit-address-for-utxo-and-tag/memo-based-assets">为 UTXO 和带标签资产增加充值标识</h3>
+<p>调用<a href="/api-reference/vaults/create-new-asset-deposit-address">创建充值地址</a>时，用匿名客户标识作为描述，并存储服务端实际返回的地址及标签。</p>
+<pre><code class="language-typescript">const { data: deposit } = await fireblocks.vaults.createVaultAccountAssetAddress({
+  vaultAccountId,
+  assetId,
+  createAddressRequest: { description: "customer-0429" }
+});</code></pre>
+<p>REST 路径为 <code>POST /vault/accounts/{vaultAccountId}/{assetId}/addresses</code>。使用旧版 Python SDK 时，对应方法为 <code>generate_new_address</code>。</p>
+<h3 id="response-example-2">充值标识响应示例</h3>
+<pre><code class="language-json">{
+  "address": "&lt;新充值地址&gt;",
+  "bip44AddressIndex": 1,
+  "legacyAddress": "&lt;旧格式地址，如适用&gt;",
+  "tag": ""
+}</code></pre>
+<p>示例中的占位符不可用于转账。对于标签型链，向用户展示充值信息时需要同时提供实际地址和 <code>tag</code>。</p>

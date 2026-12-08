@@ -1,0 +1,144 @@
+
+<h2 id="overview">概览</h2>
+<p>您可以配置多个 API 联合签名器以激活状态运行，确保交易操作符合您的业务连续性要求。 如果一个 API 联合签名器失败或受损，剩下的联合签名器将继续无缝地签署交易。</p>
+<h2 id="configuring-multiple-co-signers-to-work-in-parallel">配置多个联合签名器平行工作</h2>
+<p>完成联合签名器的设置和配置后，您可以使用策略来配置它们平行工作。</p>
+<p>每个 API 联合签名器必须至少有一个 API 用户指定签名者角色。 这些 API用户应该添加到交易类型政策中的 <strong>指定的签名者/组</strong> 字段。可以单独添加 API 用户，也可以按用户组添加。同一规则中的指定签名人必须全部为 API 用户，不允许混合配置 API 用户和 Fireblocks 控制台用户。参见 <a href="https://support.fireblocks.io/hc/en-us/articles/29184395887772-About-Policies">如下条款</a> 来了解如何创建和修改您的政策。</p>
+<p>一旦所有者和行政官员批准更新政策，多个联合签名器就平行运作。</p>
+<ol>
+<li>使用控制台或API启动交易。</li>
+<li>Fireblocks比工作区比策略对交易进行评价，使之符合适当的规则，该规则包括指定的签名者/组字段中的API个用户。</li>
+<li>Fireblocks调用所有联合签名器个与策略条规则指定的签名者组字段所列API个用户配对的用户，以确认其可供签署。</li>
+<li>Fireblocks更改了每个交易的指定API用户的顺序，并将交易发送到一个可用的联合签名器和一个配对的联合签名器签字。</li>
+<li>如果为 API 联合签名器配置了回调处理程序，它将根据定义的回调逻辑决定交易是否签名或拒绝。 如果没有配置回调处理程序，API 用户将自动在交易上签名。</li>
+</ol>
+<h2 id="configuring-policy-rules-for-a-group-of-api-co-signers">为API 联合签名器人组合制定策略条规则</h2>
+<h3 id="exchange-or-fiat-accounts">汇兑账户或交易账户</h3>
+<p>您不能在源代码字段包含一个交换账户或 fiat 账户的规则中将多个 API 用户或用户组添加到指定的签名者 / group 字段。 这样做导致交易个符合该规则的用户自动失败。 您必须在策略条规则中为交换账户和 fifat 账户指定一个 API 个用户。</p>
+<h3 id="policy-configuration">策略配置</h3>
+<p>取决于您要如何定制策略 (即是创建包容性规则还是排除规则), 您可以使用不同的方法来确保交易匹配正确的规则。 在下面的例子中，组 1 成员是 API 联合签名器。</p>
+<h4 id="method-1-including-api-co-signers-only-for-supported-sources">方法1:只包括支持源的API 联合签名器</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">规则</th>
+<th style="text-align:left">启动者</th>
+<th style="text-align:left">类型</th>
+<th style="text-align:left">来源</th>
+<th style="text-align:left">达斯特。</th>
+<th style="text-align:left">白名单内的 / OTA</th>
+<th style="text-align:left">数额</th>
+<th style="text-align:left">时间段</th>
+<th style="text-align:left">资产</th>
+<th style="text-align:left">行动</th>
+<th style="text-align:left">核定数</th>
+<th style="text-align:left">指定签名者/组</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">1</td>
+<td style="text-align:left">任意</td>
+<td style="text-align:left"><code>Tx</code></td>
+<td style="text-align:left">任何 VA</td>
+<td style="text-align:left">任意</td>
+<td style="text-align:left">白名单内的 + OTA 组合键</td>
+<td style="text-align:left">$0</td>
+<td style="text-align:left">单轴</td>
+<td style="text-align:left">任意</td>
+<td style="text-align:left">允许</td>
+<td style="text-align:left">-</td>
+<td style="text-align:left">第1组</td>
+</tr>
+<tr>
+<td style="text-align:left">2</td>
+<td style="text-align:left">任意</td>
+<td style="text-align:left"><code>Tx</code></td>
+<td style="text-align:left">任意</td>
+<td style="text-align:left">任意</td>
+<td style="text-align:left">白名单内的 + OTA 组合键</td>
+<td style="text-align:left">$0</td>
+<td style="text-align:left">单轴</td>
+<td style="text-align:left">任意</td>
+<td style="text-align:left">核定数</td>
+<td style="text-align:left">泰温</td>
+<td style="text-align:left">-</td>
+</tr>
+</tbody>
+</table>
+<p>上表中的规则规定:</p>
+<ul>
+<li>第1条:这项规则允许从任何金库账户到任何白名单内的目的地的任何单一交易或任何资产的金额超过0美元的一次性地址。 然而，所有符合这一规则的交易都必须由第1组成员之一签字。</li>
+<li>第2条:这一规则允许任何来源的任何交易进入任何白名单内的目的地或任何资产的金额超过0美元的一次性地址。 然而，所有符合该规则的交易都必须得到Tywin的批准。</li>
+</ul>
+<p>因此，根据第一个匹配原则，API 联合签名器只签署一个交易，其中来源是金库账户。</p>
+<h4 id="method-2-excluding-api-co-signers-from-unsupported-sources">方法2:将API 联合签名器从不支持的来源中排除</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">规则</th>
+<th style="text-align:left">启动者</th>
+<th style="text-align:left">类型</th>
+<th style="text-align:left">来源</th>
+<th style="text-align:left">达斯特。</th>
+<th style="text-align:left">白名单内的 / OTA</th>
+<th style="text-align:left">数额</th>
+<th style="text-align:left">时间段</th>
+<th style="text-align:left">资产</th>
+<th style="text-align:left">行动</th>
+<th style="text-align:left">核定数</th>
+<th style="text-align:left">指定签名者/组</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">1</td>
+<td style="text-align:left">任意</td>
+<td style="text-align:left"><code>Tx</code></td>
+<td style="text-align:left">任何交易，任何 Fiat</td>
+<td style="text-align:left">任意</td>
+<td style="text-align:left">白名单内的 + OTA 组合键</td>
+<td style="text-align:left">$0</td>
+<td style="text-align:left">单轴</td>
+<td style="text-align:left">任意</td>
+<td style="text-align:left">核定数</td>
+<td style="text-align:left">泰温</td>
+<td style="text-align:left">-</td>
+</tr>
+<tr>
+<td style="text-align:left">2</td>
+<td style="text-align:left">任意</td>
+<td style="text-align:left"><code>Tx</code></td>
+<td style="text-align:left">任意</td>
+<td style="text-align:left">任意</td>
+<td style="text-align:left">白名单内的 + OTA 组合键</td>
+<td style="text-align:left">$0</td>
+<td style="text-align:left">单轴</td>
+<td style="text-align:left">任意</td>
+<td style="text-align:left">核定数</td>
+<td style="text-align:left">泰温</td>
+<td style="text-align:left">第1组</td>
+</tr>
+</tbody>
+</table>
+<p>上表中的规则规定:</p>
+<ul>
+<li>第1条:该规则允许任何交易所或任何固定账户向任何白名单内的目的地或任何资产的金额超过0美元的一次性地址提供任何交易。 然而，所有符合这一规则的交易都必须得到Tywin的批准。</li>
+<li>第2条:该规则允许任何来源的任何交易进入任何白名单内的目的地或一次性地址，金额超过任何资产的0美元。 但是，所有符合这一规则的交易都必须得到Tywin的批准，然后由第1组的成员之一签字。</li>
+</ul>
+<p>因此，根据第一个匹配原则，API 联合签名器只签署单一的交易，其中来源不是交换账户或交易账户。</p>
+<h2 id="multiple-api-co-signers-deployment-options">多API 联合签名器部署选项</h2>
+<p>联合签名器可以在云层或预设中部署，视您的需求而定。例如，您可以在一个主动活动被动的建筑中执行三个联合签名器的集束:</p>
+<ul>
+<li><strong>活动联合签名器:</strong> 2 API 联合签名器在一个云服务供应商内部的不同可用区部署。 此配置消除了一个故障点，并确保连续运行而不中断。</li>
+<li><strong>被动联合签名器:</strong> 第三个API 联合签名器是作为故障而部署的。这个预设联合签名器确保冗余，允许在更新或维护以云为基础的联合签名器期间不间断地运行。</li>
+</ul>
+<h2 id="backup-recovery">备份和恢复</h2>
+<p>支持 API 联合签名器服务器和数据是被推荐用于精简机器更新或更换过程的。 这种备份也可以用于灾难恢复( DR), 但是，建议在高可用性( 激活性) 的情况下再设置一个 API 联合签名器，并在出问题时使用它。 您可以参考以下文章中的一条了解更多关于备份和恢复 API 联合签名器的信息:</p>
+<ul>
+<li><a href="https://developers.fireblocks.com/cosigners/sgx/api-cosigner-maintenance-sgx#migrate-to-a-new-machine">SGX API 联合签名器备份和恢复</a></li>
+<li><a href="https://developers.fireblocks.com/cosigners/aws/api-cosigner-maintenance-aws-nitro.md#migrate-to-a-new-machine">AWS 氮 API 联合签名器备份和回收</a></li>
+</ul>
+<h2 id="best-practices">最佳实践</h2>
+<p>为确保业务的连续性，使用预设数据中心(如有可能)和云服务供应商在高可用率下安装API 联合签名器。</p>
+<p>如果只有一家基础设施供应商可以托管所有API 联合签名器，则在部署预科时，遵循每个云服务商的最佳做法，在不同数据中心建立跨区域复制和多个API 联合签名器实例。</p>

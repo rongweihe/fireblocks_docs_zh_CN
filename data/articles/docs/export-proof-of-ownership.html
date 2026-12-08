@@ -1,0 +1,88 @@
+
+<blockquote>
+<p>为您通过 Fireblocks API 拥有的地址创建所有权证明 PDF。</p>
+</blockquote>
+<p>所有权证明文件是确认区块链地址属于您法律实体、监管机构、审计员、银行或对应方的PDF。您可以为注册到您自己法律实体的任何地址创建一个地址。它使用地址登记数据，所以您的工作区必须参加<a href="https://developers.fireblocks.com/reference/address-registry.md">地址登记处</a>。</p>
+<h2 id="what-you-can-do-through-the-api">API 支持的操作</h2>
+<table>
+<thead>
+<tr>
+<th>任务</th>
+<th>控制台</th>
+<th>API</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>创建所有权证明 PDF</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/create-a-proof-of-ownership-pdf-for-an-address"><code>POST /address_registry/proof_of_ownership_exports</code></a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="step-1-check-the-address">第1步:检查地址</h2>
+<p>查找地址并检查回复中的 <code>proofOfOwnershipAvailable</code>。 当它是 <code>true</code> 时，创建文档可能会成功。 见 <a href="https://developers.fireblocks.com/reference/address-registry.md#look-up-an-address">找一个地址</a>。</p>
+<h2 id="step-2-create-the-document">第2步:创建文档</h2>
+<p>发送地址。 它必须用与查找端点相同的格式解决您的工作区。 请求接受一个可选的 <code>Idempotency-Key</code> 信头，有效期为24小时。</p>
+<pre><code class="language-json">{ "address": "0x742d35cc6634c0532925a3b844bc9e7595f0beb0" }
+</code></pre>
+<pre><code class="language-ts">const { data } = await fireblocks.compliance.createAddressRegistryProofOfOwnership({
+  addressRegistryCreateProofOfOwnershipRequest: {
+    address: "0x742d35cc6634c0532925a3b844bc9e7595f0beb0",
+  },
+});
+fs.writeFileSync("proof-of-ownership.pdf", Buffer.from(data.pdf, "base64"));
+</code></pre>
+<p>PDF在<code>pdf</code>中返回基数64。</p>
+<p>收到后立即保存 PDF。 Fireblocks 不存储它，没有办法再下载它。</p>
+<h2 id="errors">错误</h2>
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th>含义</th>
+<th>怎么办?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>400</code></td>
+<td>地址不见了，否则您的工作区不被选入地址注册处。</td>
+<td>检查申请和参加情况</td>
+</tr>
+<tr>
+<td><code>403</code></td>
+<td>您的工作区被禁止创建所有权证明文件。</td>
+<td>联系Fireblocks支援部</td>
+</tr>
+<tr>
+<td><code>404</code></td>
+<td>地址未找到，不属于您的工作区，或无法用于文档。</td>
+<td>先检查<code>proofOfOwnershipAvailable</code></td>
+</tr>
+<tr>
+<td><code>429</code></td>
+<td>费率有限。</td>
+<td>退出后重试。</td>
+</tr>
+<tr>
+<td><code>500</code></td>
+<td>内部错误; 没有返回 PDF。</td>
+<td>不自动提供重试个支持; 如果支持存在，请联系 Fireblocks 个支持。</td>
+</tr>
+<tr>
+<td><code>503</code></td>
+<td>暂时没有。</td>
+<td>退出后重试。</td>
+</tr>
+</tbody>
+</table>
+<p><code>500</code> 和 <code>503</code> 返回相同的错误代码; 使用 HTTP 状态区分它们。</p>
+<h2 id="limitations">限制</h2>
+<ul>
+<li><strong>您的地址只有:</strong> 地址必须注册到您自己的法律实体。</li>
+<li><strong>没有重新下载:</strong> Fireblocks 不存储 PDF。</li>
+<li>地址登记限制适用于:欧洲或瑞士托管的工作区或开发商沙盒工作区。</li>
+</ul>
+<h2 id="on-the-help-center">帮助中心</h2>
+<p>要导出控制台中的所有权证明，请见<a href="https://support.fireblocks.io/hc/en-us/articles/30614316537884-Export-a-Proof-of-Ownership-Document">导出地址所有权证明</a>。</p>

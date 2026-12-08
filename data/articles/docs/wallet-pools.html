@@ -1,0 +1,272 @@
+
+<blockquote>
+<p>第金库账户组进入钱包个人才库，作为合乎逻辑的来源，挑选有健康意识的成员，建立策略个人才库并进行调节。</p>
+</blockquote>
+<h2 id="overview">概览</h2>
+<p>新建到钱包库? 见 <a href="https://support.fireblocks.io/hc/en-us/articles/27776980063260-Wallet-Pools">钱包池</a> 帮助中心的文章，用于产品介绍和控制台走过。</p>
+<p>A 钱包池将金库账户组在一个逻辑源下。 将集合点命名为交易源，Fireblocks 选择一位成员金库账户，选择不拥挤的成员。</p>
+<p>在EVM个链条上，每金库账户个链条有一个相继的nonce个溪流，因此交易个链条无法在交易个账户中每隔交易个区块进行确认，直到清算为止。因此，一个热的金库账户个链条既是一个输送上限，又是一个失败点。 一个池子可以消除在自己的基础设施中建造金库个旋转和卡住交易个跟踪器的需要。</p>
+<p>人才库是一个受保护的标签，有<code>type: "WALLET_POOL"</code>个，因此它继承了受保护的标签治理:会籍变更由法定人数批准，策略条规则可直接参考人才库。没有钱包 - pool 端点。 人才库通过现有标签( 金库和交易端点 ) 创建、 配置和使用。 标签使用寿命周期见 <a href="https://developers.fireblocks.com/docs/tags.md">标签</a>。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>池子分配交易，而不是资金。 余额从不在成员之间进行总和。 见<a href="#limitations">限制</a>。</p>
+</aside>
+<h2 id="use-cases">应用场景</h2>
+<p>游泳池可以在三个地方解决相同的拥堵问题。 在每种情况下，你都以同样的方式创建游泳池，然后将相关的水流指向它而不是一个金库账户。</p>
+<ul>
+<li><strong>提现金库。。。</strong> 高容量提现运行于一小组热金库账户，其中一个人每隔一段时间从该账户中卡住交易区块，直到它清理。 一个池子将提现分散到几个金库账户上，跳过堆积的区块，然后在多个链上地址之间旋转，这样您的提现图案就不那么可以预测了。 将池子设为交易源，如 <a href="#step-5-send-from-the-pool">步骤5</a> 一样。</li>
+<li><strong>Gas Station型坦克。</strong> Gas Station 使用单个资金账户为工作空间内的金库补充 Gas。在 EVM 上，这些补充交易会共用同一个顺序递增的 nonce 序列。多个金库同时需要补充时，交易可能积压。使用钱包池可将补充操作分散到多个金库。在<strong>设置</strong> &gt; <strong>Gas Station 坦克</strong> 中，选择一个钱包 pool,而不是单一的金库账户。</li>
+<li><strong>免 Gas次中继</strong> 免 Gas 交易你的最终用户持有原生资产个号码，中继服务金库账户个号码，代他们支付Gas个号码。中继服务个号码是金库账户个，nonce个号码是1个nonce个，因此随着免 Gas个容量的增长，它会成为瓶颈。一个游泳池在金库账户个号码之间传播。在<strong>设置</strong> &gt; <strong>启动免 Gas 交易</strong> &gt; <strong>EVM</strong>中，选择钱包池个号码作为中继服务个来源。见<a href="https://developers.fireblocks.com/docs/evm-gasless.md#use-a-wallet-pool-as-the-relay">EVM 通用 Gas 费代付</a>。</li>
+</ul>
+<p>中继服务项选择采用与转账项相同的分级和轮换办法，但其所需数额与Gas项预算而不是转账项预算相比，当最终用户的账户需要首先授权时，则使用更高的限额。 因此，中继服务项人才库需要每个成员比转账项同等数量的人才库多出资产项。每个成员使用一个单独的人才库，因为平衡情况不同。</p>
+<h2 id="requirements">要求</h2>
+<ul>
+<li><strong>角色。</strong> 创建人才库需要拥有者、管理者、非签名管理者或编辑的角色，无需批准。 加入或删除成员要求同样的角色提交，加上所有者、管理或非签名管理者的认可。 没有API可以批准;批准者在Fireblocks移动应用程序中或根据控制台的待审批程序行事。</li>
+<li><strong>SDK.</strong> <code>WALLET_POOL</code>作为转账对等方类型需要 <code>@fireblocks/ts-sdk</code> 24 或以后。 Raw HTTP 使用任何版本。</li>
+<li><strong>成员。</strong> 只有金库账户，每个成员需要转账资产和连锁店的本地资产</li>
+</ul>
+<h2 id="api-flow">API 流量</h2>
+<pre><code class="language-mermaid">flowchart LR
+    A[Create pool tag] --&gt; B[Attach vault accounts]
+    B --&gt; C[Approval clears]
+    C --&gt; D[Add Policy rule]
+    D --&gt; E[Send with pool source]
+</code></pre>
+<h3 id="step-1-create-the-pool">步骤1 创建人才库</h3>
+<p><code>POST /v1/tags</code></p>
+<p><strong>请求体</strong></p>
+<pre><code class="language-json">{
+  "label": "Withdrawal Vaults",
+  "description": "Hot withdrawal pool",
+  "type": "WALLET_POOL",
+  "isProtected": true
+}
+</code></pre>
+<p><strong>回应</strong></p>
+<pre><code class="language-json">{
+  "id": "588af612-c2e6-491a-8bb4-86c85868f42f",
+  "label": "Withdrawal Vaults",
+  "isProtected": true,
+  "type": "WALLET_POOL",
+  "updatedAt": 1786549844000
+}
+</code></pre>
+<p>标签的 <code>id</code> 是池号 ID, 以后每一步都提到它。 池名在工作区之间是独一无二的，与受保护的标记名和其他集合相撞。 关于此端点上的完整字段引用，包括标签规则和每个请求的限制，见 <a href="https://developers.fireblocks.com/docs/tags.md#step-1-create-a-tag">创建标签</a>。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p><code>isProtected: true</code> 不识别游泳池。 普通保护标签也是 <code>isProtected: true</code>, 它们完全省略 <code>type</code>。 要从普通保护标签中告诉游泳池，请检查 <code>type</code> 是 <code>WALLET_POOL</code>。</p>
+</aside>
+<h3 id="step-2-attach-vault-accounts">步骤2. 附上金库账户</h3>
+<p><code>POST /v1/vault/accounts/attached_tags</code></p>
+<p><strong>请求体</strong></p>
+<pre><code class="language-json">{
+  "vaultAccountIds": ["12", "13", "14"],
+  "tagIdsToAttach": ["588af612-c2e6-491a-8bb4-86c85868f42f"]
+}
+</code></pre>
+<p><strong>回应</strong></p>
+<pre><code class="language-json">{
+  "appliedOperations": [],
+  "pendingOperations": [
+    {
+      "vaultAccountId": "12",
+      "tagId": "588af612-c2e6-491a-8bb4-86c85868f42f",
+      "action": "ATTACH",
+      "approvalRequestId": "9f2c1e77-4b0a-4d21-8e6b-1c5a3f0d9b84"
+    }
+  ],
+  "rejectedOperations": []
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>appliedOperations</code></td>
+<td>总是空的游泳池，因为附件需要批准。</td>
+</tr>
+<tr>
+<td><code>pendingOperations</code></td>
+<td>每个条目都带有<code>approvalRequestId</code>。</td>
+</tr>
+<tr>
+<td><code>rejectedOperations</code></td>
+<td>从未排队。 每个条目都携带<code>reason</code>: <code>PENDING_REQUEST_EXISTS</code>(对这对的更改已经在等待批准)、 <code>ATTACHMENT_ALREADY_EXISTS</code>、 <code>ATTACHMENT_DOES_NOT_EXIST</code> 或 <code>CAPACITY_EXCEEDED</code>。</td>
+</tr>
+</tbody>
+</table>
+<p>每金库账户人中只有一个成员变动，所以可以将附件连为一体。对于幂等个供应，在附件上将<code>ATTACHMENT_ALREADY_EXISTS</code>个和在分解上将<code>ATTACHMENT_DOES_NOT_EXIST</code>个视为成功。</p>
+<p>Detaching 使用与 <code>tagIdsToDetach</code> 相同的调用，并遵循同样的批准流程。 删除成员将旋转指针重置到第一个成员。</p>
+<h3 id="step-3-track-the-approval">第3步. 跟踪批准情况</h3>
+<p><code>GET /v1/tags/approval_requests/{approvalRequestId}</code></p>
+<p><strong>回应</strong></p>
+<pre><code class="language-json">{
+  "id": "9f2c1e77-4b0a-4d21-8e6b-1c5a3f0d9b84",
+  "type": "TAG_ATTACH_DETACH",
+  "state": "PENDING"
+}
+</code></pre>
+<p><code>state</code>是<code>PENDING</code>、<code>APPROVED</code>、<code>REJECTED</code>、<code>FAILED</code>、<code>CANCELLED</code>或<code>EXPIRED</code>中的一个。在到达终点之前，对<code>APPROVED</code>以外的任何物品进行处理，因为没有发生改变;<code>EXPIRED</code>和<code>CANCELLED</code>是静默的禁区，使游泳池空无一人。一个游泳池使用与任何受保护的标记相同的审批机制，因此每个国家的含义都见<a href="https://developers.fireblocks.com/docs/tags.md#protected-tags-and-the-approval-flow">保护标签和批准流程</a>。</p>
+<p>发送前先确认会籍，因为一个空池子拒绝每个交易。 用 <code>GET /v1/vault/accounts_paged?includeTagIds={poolId}</code> 查看该池子的成员，然后用 <code>GET /v1/tags?type=WALLET_POOL</code> 列出你的池子。</p>
+<h3 id="step-4-allow-the-pool-in-your-policy">步骤 4 允许在策略中加入游泳池</h3>
+<aside class="callout">
+<strong>警告</strong>
+<p>Fireblocks 向一位成员解决了人才库问题，然后对策略对<strong>该成员</strong>进行评估，而不是对人才库进行评估。 一项规则只允许金库账户个特定身份号作为源头，从而将任何交易个解决给另一个成员的问题堵住，因此同一请求会成功，然后在成员之间的路线移动中失败。 这是第一个人才库失败的最常见的原因交易。</p>
+</aside>
+<p>在控制台中，转到策略，添加或编辑一条规则，在源下从 <strong>钱包池</strong> 类中选择集合。 设定要覆盖的目的地，以覆盖该集合需要到达的任何地方。</p>
+<p>随着金库份清单的增多，参考人才库也保持了规则的稳定性:通过批准流程增加或删除成员，然后是路线和强制执行，不作策略次编辑。</p>
+<h3 id="step-5-send-from-the-pool">步骤5 从游泳池发送</h3>
+<p><code>POST /v1/transactions</code></p>
+<p><strong>请求体</strong></p>
+<pre><code class="language-json">{
+  "assetId": "ETH",
+  "amount": "0.5",
+  "source": { "type": "WALLET_POOL", "id": "588af612-c2e6-491a-8bb4-86c85868f42f" },
+  "destination": {
+    "type": "ONE_TIME_ADDRESS",
+    "oneTimeAddress": { "address": "0xRecipientAddress" }
+  }
+}
+</code></pre>
+<p><code>source.id</code> 是池号: 当您在步骤1中创建池号时，<code>source</code> 返回 <code>id</code> ，而非金库账户 ID。除 source 外，行为与使用金库账户作为来源时一致，返回的仍是标准的精简响应。</p>
+<p><strong>回应</strong></p>
+<pre><code class="language-json">{
+  "id": "f1375359-967d-4b09-a588-f0be8228356c",
+  "status": "SUBMITTED"
+}
+</code></pre>
+<h2 id="identify-the-member-that-sent">指定发送成员</h2>
+<p>从游泳池发送并不取决于此。 当您想要对账或自己的报告时，以及当您稍后可能推出或取消交易时，请读取成员。 请使用 <code>GET /v1/transactions/{txId}</code> 或交易 WebhookB。 两者都包含相同的字段。</p>
+<p><strong>回应</strong></p>
+<pre><code class="language-jsonc">{
+  "id": "f1375359-967d-4b09-a588-f0be8228356c",
+  "assetId": "USDT_ERC20",
+  "source": {
+    "id": "10174",                 // the member Fireblocks selected
+    "type": "VAULT_ACCOUNT",       // rewritten from WALLET_POOL after resolution
+    "name": "Withdrawal 1",
+    "tags": [
+      { "id": "588af612-c2e6-491a-8bb4-86c85868f42f", "label": "Withdrawal Vaults" }
+    ]
+  },
+  "status": "COMPLETED",
+  "note": "Wallet pool tx: 0.01 USDT_ERC20 from Withdrawal Vaults pool to Deposit 3",
+  "extraParameters": {
+    "walletPoolId": "588af612-c2e6-491a-8bb4-86c85868f42f"
+  }
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>source.id</code></td>
+<td>金库账户 Fireblocks成员被选中加入交易</td>
+</tr>
+<tr>
+<td><code>extraParameters.walletPoolId</code></td>
+<td>游泳池ID. 调和这个。 它在改名后幸存下来，并且从游泳池中删除，所以历史的交易保持归属。</td>
+</tr>
+<tr>
+<td><code>note</code></td>
+<td>自动人口。 可读，但格式不是合同; 不分析它。</td>
+</tr>
+</tbody>
+</table>
+<aside class="callout">
+<strong>警告</strong>
+<p><code>GET /v1/transactions?sourceType=WALLET_POOL</code> 不过滤。 参数已被接受，但结果集与未过滤的查询相同，所以它返回了非集合交易。 将集合 ID 传送为 <code>sourceId</code> 返回无效。 在 <code>extraParameters.walletPoolId</code> 上选择客户端，这是唯一可靠的标记。</p>
+</aside>
+<aside class="callout">
+<strong>警告</strong>
+<p><strong>启动和取消目标成员，而不是游泳池。</strong> 以收费取代被卡住的游泳池交易或将其放下，提交替换者为 <code>source.type: VAULT_ACCOUNT</code> 和您在上面读到的 <code>source.id</code>。 以 <code>source.type: WALLET_POOL</code> 名提交的替换者再次运行成员甄选程序，并可能向另一个成员做出决定，其地址和 nonce 并非被卡住交易所使用的地址，因此无法替换。 如果您需要加注或稍后取消，请将已解决的成员保留在交易个记录中。 见 <a href="https://developers.fireblocks.com/docs/boost-transactions.md">加速交易</a>。</p>
+</aside>
+<h2 id="how-fireblocks-selects-a-member">Fireblocks 如何选择成员</h2>
+<p>五个阶段只有前两个阶段可以拒绝交易</p>
+<ol>
+<li><strong>资产过滤器。</strong> 成员没有钱包要求的资产B 被丢弃。 如果剩下的成员都没有，交易将被否决。</li>
+<li><strong>平衡过滤器。</strong> 其余每个成员单独检查<code>available &gt;= amount</code>人，如果没有通过，则交易人因余额不足而被拒绝，这在任何健康检查之前进行。</li>
+<li><strong>收费优惠。</strong>成员也可以支付本地-资产费用。 如果没有人可以，那么所有获得资助的成员都留在游戏中，交易仍然在运行。 Fireblocks无法估算连锁费的地方跳过。</li>
+<li><strong>卫生级别。</strong>账户流量控制报告每个候选人为 <code>HEALTHY</code>、<code>DEGRADED</code>或<code>BLOCKED</code>。 Fireblocks拥有最好的非空级。每个成员都是 <code>BLOCKED</code> 的人才库仍然发出，因此健康影响订单而不是资格。</li>
+<li><strong>圆柱形</strong> 位于该层。 柜台的密钥是租户、 游泳池和 <strong>基数资产</strong>, 所以资产共享一个基础资产共存一个计数器。 它仅在交易创建后才能前进，因此一个失败的创建不会烧掉一个空格。</li>
+</ol>
+<aside class="callout">
+<strong>警告</strong>
+<p>当账户流量控制(Caunt Transformation)不返回任何数据时，包括每个非 EVM 链条上的数据，第4和第5级将被平衡评分所取代:按锁定的升序排序，然后可以下降，然后取第一个。这是决定性的，不是旋转。它将每个交易的同一成员返回，直到平衡转移，所以在非EVM链条上，一个池子既不能避免拥堵，也不能提供地址旋转。</p>
+</aside>
+<h2 id="limitations">限制</h2>
+<ul>
+<li><strong>无总余额。</strong> 一个成员必须只支付全部金额。 由10个账户组成的一个账户，每个账户持有1 ETH, 无法发送5 ETH; 它因余额不足而被拒发。 成员相对于您最大的一个交易的大小，而不是您的总量。</li>
+<li><strong>Gas 注资没有执行。</strong> 无法支付费用的成员被取消优先级，而不是排除在外，这样它仍然可以被选中并产生一个交易来拖延。 提醒注意每个成员的最低本地平衡。</li>
+<li><strong>健康意识路径是EVM。</strong>非EVM链使用上面的决定性后退。</li>
+<li><strong>轮调不是一个严格的顺序。</strong>个国家是每个节点和记忆中的国家，删除成员指针，不要在固定成员命令上进行对账或nonce次预测。</li>
+<li><strong>共有成员共享健康。</strong> A 金库账户可以属于几个池，一个池的体积会影响另一个池看待它的方式。</li>
+<li><strong>没有再平衡。</strong> Fireblocks 不在成员之间转移资金。 驱动您自己重新平衡最小成员的余额，而不是池子总额。</li>
+<li><strong>删除游泳池需要空的。</strong> 排出每个成员并首先批准。 重新命名和删除两者都需要批准。</li>
+</ul>
+<h2 id="troubleshooting">故障排查</h2>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因和修补</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>因余额不足而被拒，而池子充裕</td>
+<td>平衡不相提并论。 在您最大的交易上加一个成员。</td>
+</tr>
+<tr>
+<td>拒绝: 找不到资产</td>
+<td>没有任何成员持有钱包为资产。</td>
+</tr>
+<tr>
+<td>拒绝: 没有游泳池的金库账户</td>
+<td>附件批准未完成或过期。 请检查请求状态。</td>
+</tr>
+<tr>
+<td>断断续续地封锁了策略</td>
+<td>规则范围源到金库账户 ID。 在游泳池上重写它。 见步骤4。</td>
+</tr>
+<tr>
+<td>发自一个付不起Gas美元的成员</td>
+<td>收费是优先选择，让每个成员都得到原生资产美元的资金。</td>
+</tr>
+<tr>
+<td>收费估算<code>1904</code>出错</td>
+<td>集合源没有支持。 对金库账户成员的估计。</td>
+</tr>
+<tr>
+<td>每次都是同一个人</td>
+<td>预期在非EVM链条上以及在没有健康数据时。 在 EVM 上，检查其他成员是否未达到平衡或资产过滤器。</td>
+</tr>
+<tr>
+<td>推进或下降没有替换被卡住的交易</td>
+<td>更替者将池子作为源头，因此成员选择再次进行，从最初的交易人中<code>source.type: VAULT_ACCOUNT</code>人和ID人重新提交。</td>
+</tr>
+<tr>
+<td>使用中拒绝的 Pool 名称</td>
+<td>名称也与保护标签相撞。 检查可用性时 <a href="https://developers.fireblocks.com/docs/tags.md#step-4-list-update-and-delete-tags">列出全部标签</a>, 而不仅仅是池。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="related">相关文档</h2>
+<ul>
+<li>用于控制台走过、支持链和批准行为的 <a href="https://support.fireblocks.io/hc/en-us/articles/27776980063260-Wallet-Pools">钱包池</a></li>
+<li>标记寿命周期、附件桶和批准时的<a href="https://developers.fireblocks.com/docs/tags.md">标签</a>表示继承一个池子</li>
+<li><a href="https://developers.fireblocks.com/docs/set-transaction-authorization-policy.md">制定交易授权策略</a> 用于写出允许游泳池的规则</li>
+<li>了解资金账户阈值和自动补充 Gas<a href="https://developers.fireblocks.com/docs/work-with-gas-station.md">与Gas Station合作</a></li>
+<li>替换或丢弃被卡住的 EVM 交易 <a href="https://developers.fireblocks.com/docs/boost-transactions.md">加速交易</a></li>
+<li>交易完整请求参考的 <a href="https://developers.fireblocks.com/transactions/create-transactions.md">创建交易概览</a></li>
+</ul>

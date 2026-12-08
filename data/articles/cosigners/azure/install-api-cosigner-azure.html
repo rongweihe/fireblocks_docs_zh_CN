@@ -1,0 +1,246 @@
+
+<h2 id="overview">概览</h2>
+<p>要在微软Azure安装SGX 联合签名器并将其连接到您的工作区，请遵循这些步骤:</p>
+<ol>
+<li><strong>设置和配置您的 Azure 环境</strong> 通过创建和配置所需资源来准备您的 Azure 环境。 确保它符合必要的规格和安全设置。</li>
+<li><strong>使用 API 用户在工作区中添加一个联合签名器</strong> 使用 Fireblocks 控制台或 API, 创建 API 用户，并将其用于在工作区中添加联合签名器。</li>
+<li><strong>安装联合签名器并连接到工作空间</strong> 将安装脚本下载到 SGX 可操作的虚拟机器，并运行用于安装联合签名器的脚本。 一旦安装完成，工作区所有人通过 Fireblocks 移动应用程序为 API 用户批准新的 MPC 密钥分片。</li>
+</ol>
+<p>现在可以在 Fireblocks 控制台中查看联合签名器及其配对的 API 用户，也可通过联合签名器 API 查询这些信息。</p>
+<hr/>
+<h2 id="step-1-setup-and-configure-your-azure-environment">步骤1:设置和配置您的 Azure 环境</h2>
+<h3 id="step-11-allowlist-domains">步骤1.1:白名单域</h3>
+<p>联合签名器机器需要在443号端口对以下域进行访问，除非列出另一个端口。<strong>适用场景</strong> 列显示每个域何时使用:</p>
+<ul>
+<li><strong>安装、升级和操作:</strong> 联合签名器运行期间，应持续允许访问该域名。</li>
+<li><strong>安装和升级:</strong> 您可以安装后关闭域名，但每次升级前都重新打开它。</li>
+<li><strong>安装:</strong> 仅在第一次安装时使用。</li>
+</ul>
+<h4 id="fireblocks-domains">Fireblocks 域</h4>
+<p>Fireblocks 域取决于您与工作区连接的环境 Fireblocks SaaS。</p>
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th>适用场景</th>
+<th>全球</th>
+<th>欧洲</th>
+<th>瑞士语</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fireblocks网关</td>
+<td>安装、升级和操作</td>
+<td><code>mobile-api.fireblocks.io</code></td>
+<td><code>eu2-mobile-api.fireblocks.io</code></td>
+<td><code>eu-mobile-api.fireblocks.io</code></td>
+</tr>
+<tr>
+<td>证书服务</td>
+<td>安装、升级和操作</td>
+<td><code>s3signurl.fireblocks.io</code></td>
+<td><code>eu2-signurl.fireblocks.io</code></td>
+<td><code>eu-s3signurl.fireblocks.io</code></td>
+</tr>
+<tr>
+<td>安装脚本下载</td>
+<td>安装和升级</td>
+<td><code>fb-prod-us-customers.s3.amazonaws.com</code></td>
+<td><code>fb-eu2-prod-customers.s3.amazonaws.com</code></td>
+<td><code>fb-eu-prod-customers.s3.amazonaws.com</code></td>
+</tr>
+<tr>
+<td>联合签名器飞地下载</td>
+<td>安装和升级</td>
+<td><code>fb-cosigner-images.s3.amazonaws.com</code></td>
+<td><code>fireblocks-eu2-prod-fr-cosigner.s3.amazonaws.com</code></td>
+<td><code>fireblocks-eu-prod-fr-cosigner.s3.amazonaws.com</code></td>
+</tr>
+</tbody>
+</table>
+<p>安装脚本下载域仅在您下载<a href="#step-3-1-download-the-installation-script">步骤3.1</a>中所述的脚本时才需要在联合签名器机器上。</p>
+<h4 id="third-party-domains">第三方域</h4>
+<table>
+<thead>
+<tr>
+<th>域</th>
+<th>拥有者</th>
+<th>适用场景</th>
+<th>曾经</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>registry.gitlab.com</code></td>
+<td>GitLab</td>
+<td>安装和升级</td>
+<td>拉动联合签名器容器图像</td>
+</tr>
+<tr>
+<td><code>gitlab.com</code></td>
+<td>GitLab</td>
+<td>安装和升级</td>
+<td>向集装箱登记簿签字</td>
+</tr>
+<tr>
+<td><code>cdn.registry.gitlab-static.net</code></td>
+<td>GitLab</td>
+<td>安装和升级</td>
+<td>下载容器图像层</td>
+</tr>
+<tr>
+<td><code>download.docker.com</code></td>
+<td>Docker个</td>
+<td>在 AWS Nitro 上安装</td>
+<td>安装 Docker 引擎</td>
+</tr>
+<tr>
+<td><code>github.com</code></td>
+<td>GitHub</td>
+<td>在 AWS Nitro 上安装</td>
+<td>下载 Docker 作曲</td>
+</tr>
+<tr>
+<td><code>release-assets.githubusercontent.com</code></td>
+<td>GitHub</td>
+<td>在 AWS Nitro 上安装</td>
+<td>下载 Docker Compose( GitHub 将下载重定向到此域)</td>
+</tr>
+<tr>
+<td><code>azure.archive.ubuntu.com</code>（80 端口）</td>
+<td>卡尼诺语</td>
+<td>在 AWS Nitro 上安装</td>
+<td>安装 Ubuntu 软件包</td>
+</tr>
+</tbody>
+</table>
+<p>联合签名器也读了来自 Azure Centro Service (<code>169.254.169.254</code>) 的SGX 证明数据。 这个地址是虚拟机器的本地地址，没有通过互联网接入，但不要在机器上设置屏障。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>如果高级防火墙或云环境无法按 DNS 域名设置出站白名单，则必须允许通过 443 端口向任意目的地址发起出站连接。</p>
+</aside>
+<h3 id="step-12-create-an-intel-sgx-virtual-machine">步骤1.2:创建英特尔SGX虚拟机器</h3>
+<p>跟着这个<a href="https://learn.microsoft.com/en-us/azure/confidential-computing/quick-create-portal">微软安装指南</a> 通过Azure门户创建一个英特尔SGX虚拟机器</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>只要求 <em>配置英特尔 SGX 虚拟机器</em> 区域。 下面列出所需的设置。 您不需要完成连接到 Linux VM 或下一步的步骤区域</p>
+</aside>
+<p><strong>这VM项最低要求是:</strong></p>
+<ul>
+<li>RAM: 16GB</li>
+<li>储存:256GB</li>
+<li>OS:
+<ul>
+<li>Ubuntu 22.04 LTS、24.04 LTs或26.04 L TS(卡诺尼科),Ubuntu 26.04 LT斯需要API 联合签名器版本2026.10.21或以后。</li>
+<li>最新的 Linux 内核版本</li>
+<li>最新英特尔微代码( BIOS 更新)</li>
+<li>在端口 80: <a href="http://azure.archive.ubuntu.com/ubuntu">http://azure.archive.ubuntu.com/ubuntu</a>上安装适合更新的软件包</li>
+</ul>
+</li>
+</ul>
+<p>见官方的<a href="https://azure.microsoft.com/en-us/explore/global-infrastructure/products-by-region/?products=virtual-machines&amp;regions=all">微软文档，以查找每个区域有哪些产品可用</a>。</p>
+<p>完成以下步骤，以创建SGX - VM 能力在 Azure 中:</p>
+<ol>
+<li>选择 Ubuntu 22.04 LTS、 Ubunto 24.04 LTS 或 Ubuntu 26.04 LTS (加拿大语) 作为图像，并使用最新的 Intel 微代码( BIOS 更新)。 微代码自动更新于 Azure。</li>
+<li>选择您的区域。</li>
+<li>在 <strong>高级</strong> 标签下，请选择 <strong>第 2 条</strong>。</li>
+<li>选择大小。推荐的大小为 <code>Standard_DC4s_v3</code>。</li>
+<li>命名您的联合签名器 VM 并创建它。</li>
+</ol>
+<aside class="callout">
+<strong>说明</strong>
+<p>Microsoft 将于2029年10月31日退出DCsv3和DCdsv3 VM系列。Dsv2系列于2026年6月30日退出。自2026年11月1日起，能力限制适用于DCsv 3和 Dadsv3 系列，而Microsoft 不再允许使用这些系列。在开始之前，请确认<code>Standard_DC4s_v3</code>是可用的，并且您在区域中拥有配额，并订阅。更多信息，请见 Microsoft 文档中的 <a href="https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/retirement/dcsv3-series-retirement">DSV3系列和DCDSv3系列退休</a>。</p>
+</aside>
+<p>最后的资源设置窗口应该是这样的:</p>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/b63a9970782cdb96.png"/></p>
+<h3 id="step-13-verify-sgx-is-enabled-on-your-vm">步骤1.3: 在您的 VM 上启用SGX</h3>
+<p>创建虚拟机后，请确认已启用 SGX。SGX 联合签名器需要已启用 SGX 并安装最新补丁的服务器。</p>
+<p>要验证在 VM 上启用 SGX, 请使用 root 权限运行以下命令:</p>
+<pre><code class="language-bash"> apt update
+ apt upgrade
+ apt install cpuid
+ cpuid -1 | grep -i sgx
+</code></pre>
+<p>校验以下内容:</p>
+<ol>
+<li><code>SGX</code>:支持软件保护扩展为 <strong>真实</strong></li>
+<li><code>SGX_LC</code>:SGX发射配置为<strong>真实</strong></li>
+</ol>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/c3cf5f0b5cf330b2.png"/></p>
+<h3 id="step-14-verify-the-required-software-packages">步骤1.4:<strong>核查所需的软件包</strong></h3>
+<p>安装脚本自动安装 Docker、 Docker Compose 和 PIP, 如果机器上尚未显示的话。 这些依赖关系不需要人工安装。</p>
+<blockquote>
+<p>需要安装附属物吗?</p>
+<p>这是安装脚本中执行的命令:</p>
+<p><strong>Docker个</strong></p>
+<details open="">
+<summary>Ubuntu 22.04 and 24.04</summary>
+<pre><code class="language-text">sudo apt-get install -y apt-transport-https ca-certificates curl gnupg-agent software-properties-common
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo apt-key add -
+sudo add-apt-repository -y "deb [arch=amd64] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable"
+sudo apt-get update
+sudo apt-get install -y docker-ce docker-ce-cli containerd.io
+</code></pre>
+</details>
+<details open="">
+<summary>Ubuntu 26.04</summary>
+<p>Ubuntu 26.04 不再包含 <code>apt-key</code>, 所以安装脚本会添加 Docker 仓库，并使用签名键盘:</p>
+<pre><code class="language-text">sudo apt-get install -y ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release &amp;&amp; echo ${VERSION_CODENAME}) stable" | sudo tee /etc/apt/sources.list.d/docker.list
+sudo apt-get update
+sudo apt-get install -y docker-ce docker-ce-cli containerd.io
+</code></pre>
+</details>
+<p><strong>Docker 作曲</strong></p>
+<pre><code class="language-text">sudo curl -L "https://github.com/docker/compose/releases/download/1.29.2/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
+sudo chmod +x /usr/local/bin/docker-compose
+</code></pre>
+<p><strong>PIP</strong></p>
+<pre><code class="language-text">curl https://bootstrap.pypa.io/get-pip.py | python3
+</code></pre>
+</blockquote>
+<p><strong>校验或安装 SGX 驱动程序</strong></p>
+<p>在Ubuntu 22.04、24.04和26.04上，SGX驱动程序被安装在内核中。在运行安装脚本之前，验证它是否有效:</p>
+<pre><code class="language-text">ls /dev/sgx_enclave /dev/sgx_provision
+</code></pre>
+<p>如果列出两个装置，则无需采取进一步行动。 继续下一步。</p>
+<p>如果设备不存在，请确认您正在使用正确的机器类型运行。</p>
+<h3 id="step-15-additional-security-recommendations">第1.5步:附加安保建议</h3>
+<p>强烈建议控制用户和网络进入联合签名器的机器。更多信息请见<a href="https://developers.fireblocks.com/cosigners/overview/co-signer-security-checklist-defense-monitoring.md">安全检查与防护监控</a>。</p>
+<hr/>
+<h2 id="step-2-add-a-co-signer-to-the-workspace-using-an-api-user">步骤2:使用 API 用户在工作区中添加一个联合签名器</h2>
+<p>遵循 <a href="https://developers.fireblocks.com/cosigners/overview/api-cosigner-installation-flow.md#get-the-pairing-token">得到配对令牌</a> 中的说明操作。安装时会用到以下信息，请复制到剪贴板：</p>
+<ul>
+<li>API 用户的配对令牌</li>
+<li>联合签名器安装脚本的下载链接</li>
+</ul>
+<hr/>
+<h2 id="step-3-install-and-connect-the-co-signer-to-the-workspace">步骤 3：安装联合签名器并连接到工作空间</h2>
+<aside class="callout">
+<strong>说明</strong>
+<p>在联合签名器主机上安装需要 root 权限。以 root 用户登录，或使用 <code>sudo</code> 执行命令。</p>
+</aside>
+<h3 id="step-31-download-the-installation-script">第3.1步:下载安装脚本</h3>
+<p>使用从控制台复制的 SGX 联合签名器安装脚本下载链接，执行 <code>curl</code> 命令将软件包下载至主机。可在控制台的 <a href="https://console.fireblocks.io/v3/settings/general/api-co-signer"><strong>设置</strong> &gt; <strong>A. 概况</strong> &gt; <strong>API 联合签名器</strong></a> 中找到下载链接。</p>
+<p>将相应的 URL 粘贴到以下命令中:</p>
+<pre><code class="language-bash">curl -o cosigner "URL"
+</code></pre>
+<h3 id="step-32-run-the-installation-script">第3.2步:运行安装脚本</h3>
+<p>下载安装脚本后，进入脚本所在目录并授予执行权限：</p>
+<pre><code class="language-bash">chmod +x cosigner
+</code></pre>
+<p>要安装联合签名器，请运行:</p>
+<pre><code class="language-bash">./cosigner setup
+</code></pre>
+<p>输入 API 用户的 <strong>对齐代币</strong>。该令牌可从 Fireblocks 控制台取得，用于将 API 用户与联合签名器配对。</p>
+<p>此时可为连接联合签名器与工作空间的 API 用户配置回调处理程序。此步骤可选，也可以 <a href="https://developers.fireblocks.com/cosigners/operations/api-cosigner-operate.md">稍后通过控制台、API 或联合签名器主机上的本地配置完成</a>。</p>
+<p>有关建立回调处理程序与联合签名器接口的详细指示，请参见<a href="https://developers.fireblocks.com/reference/api-cosigner-setup-callback-handler">配置联合签名器回调</a>部分。</p>
+<p>设置程序验证了机器的硬件，并安装了支持 SGX 适当版本和 SGX 联合签名器可执行图像的必要驱动程序。 它包含一个证明流程以确保 SGX ZaX 的可执行文件在 Intel SGX飞地内安全运行。 此外，脚本还安装了其他所需的组件。</p>
+<p>安装完成后，要启动联合签名器运行: <code>./cosigner start</code>。 在进程结束时，联合签名器会生成一个 JSON 配置文件，可用于未来配置更新。</p>
+<h3 id="step-33-approve-mpc-key-shares-for-the-api-user">第3.3步:为 API 用户核准 MPC 密钥分片</h3>
+<p>如果用于配对并连接到工作空间的 API 用户具有 Admin 或 Signer 角色，工作空间所有者会收到通知，需要使用 Fireblocks 移动应用审批该 API 用户新的 MPC 密钥份额请求。</p>
+<p>您现在可以看到您在控制台开发者中心联合签名器标签中安装的联合签名器。 查看它是否在线，API 用户是否配对。 <strong>关于查看联合签名器状态和日志的方法，请参阅 SGX 联合签名器维护文档。</strong></p>

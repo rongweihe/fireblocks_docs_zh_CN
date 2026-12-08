@@ -1,0 +1,144 @@
+
+<p>Hardhat是Ethereum个软件的开发环境，为编辑、汇编、调试和部署智能合约个和dApps提供了工具。</p>
+<p><a href="https://github.com/fireblocks/hardhat-fireblocks">Fireblocks Hardhat 插件</a>将Fireblocks的安全交易功能整合到您的 Hardhat 工作流程中，使安全部署和交易签名成为可能。</p>
+<h2 id="using-hardhat">使用 Hardhat</h2>
+<p>要使用 Fireblocks Hardhat 插件，您必须拥有 <a href="https://hardhat.org/hardhat-runner/docs/getting-started">已安装 Hardhat</a>。</p>
+<p>您可以跟随我们简略的Hardhat 安装步骤在下面或者跳过<a href="https://developers.fireblocks.com/reference/hardhat-plugin.md#fireblocks-plugin">Fireblocks Hardhat 插件</a>部分如果你已经安装了Hardhat。</p>
+<h2 id="install-hardhat">安装 Hardhat</h2>
+<p>如果您需要安装 Hardhat, 您可以在下面使用我们的简略安装指南。 对于完整的指南，请参考官方的 <a href="https://hardhat.org/hardhat-runner/docs/getting-started">Hardhat 安装指南</a>。</p>
+<h3 id="abridged-hardhat-installation-guide">缩略语 Hardhat 安装指南</h3>
+<ol>
+<li>安装 Hardhat 软件包:</li>
+</ol>
+<pre><code class="language-bash">npm install --save-dev hardhat
+</code></pre>
+<ol start="2">
+<li>启动一个新的 Hardhat 项目:</li>
+</ol>
+<pre><code class="language-bash">npx hardhat
+</code></pre>
+<p>这将生成以下 Hardhat 菜单显示:</p>
+<pre><code class="language-text">888    888                      888 888               888
+888    888                      888 888               888
+888    888                      888 888               888
+8888888888  8888b.  888d888 .d88888 88888b.   8888b.  888888
+888    888     "88b 888P"  d88" 888 888 "88b     "88b 888
+888    888 .d888888 888    888  888 888  888 .d888888 888
+888    888 888  888 888    Y88b 888 888  888 888  888 Y88b.
+888    888 "Y888888 888     "Y88888 888  888 "Y888888  "Y888
+
+👷 Welcome to Hardhat v2.10.1 👷‍
+
+? What do you want to do? …
+❯ Create a JavaScript project
+  Create a TypeScript project
+  Create an empty hardhat.config.js
+</code></pre>
+<ol start="3">
+<li>选择 <strong>创建 JavaScript 工程</strong> 并按 <strong>输入</strong> 键。</li>
+<li>跟着程序启动</li>
+</ol>
+<p>完成这些步骤以在当前目录中生成一个新的 JavaScript Hardhat 项目。</p>
+<h2 id="fireblocks-plugin">Fireblocks 插件</h2>
+<p><a href="https://github.com/fireblocks/hardhat-fireblocks">Fireblocks Hardhat 插件</a>帮助将Fireblocks无缝地融入你的Hardhat开发堆。 您可以使用它来部署合约、 签名信息，并安全地通过 Fireblocks 发送交易。</p>
+<h3 id="installing-the-hardhat-plugin">安装 Hardhat 插件</h3>
+<ol>
+<li>安装插件软件包:</li>
+</ol>
+<pre><code class="language-bash">npm install @fireblocks/hardhat-fireblocks
+</code></pre>
+<ol start="2">
+<li>将插件导入到您的 <code>hardhat.config.js</code> 文件:</li>
+</ol>
+<pre><code class="language-javascript">require("@fireblocks/hardhat-fireblocks");
+const { ApiBaseUrl } = require("@fireblocks/fireblocks-web3-provider");
+require('dotenv').config();
+</code></pre>
+<h3 id="configuring-the-hardhat-plugin">配置 Hardhat 插件</h3>
+<p>此插件以可选的 <code>fireblocks</code> 字段扩展 <code>HttpNetworkUserConfig</code> 对象。</p>
+<ol>
+<li>例如，将下面的代码样本复制到您的 <code>hardhat.config.js</code> 配置文件:</li>
+</ol>
+<pre><code class="language-javascript">module.exports = {
+  solidity: "0.8.17",
+  networks: {
+    sepolia: {
+      url: "https://sepolia.drpc.org",
+      fireblocks: {
+        apiBaseUrl: ApiBaseUrl.Sandbox, // Only use in a Sandbox workspace
+        privateKey: process.env.FIREBLOCKS_API_PRIVATE_KEY_PATH,
+        apiKey: process.env.FIREBLOCKS_API_KEY,
+        vaultAccountIds: process.env.FIREBLOCKS_VAULT_ACCOUNT_IDS,
+      }
+    },
+  },
+};
+</code></pre>
+<aside class="callout">
+<strong>说明</strong>
+<p><strong>在沙盒工作</strong></p>
+<p>如果您没有使用沙盒工作区，请删除 <code>apiBaseUrl</code> 线。</p>
+</aside>
+<ol start="2">
+<li>删除您生成的 Hardhat 环境带来的 <code>Lock.sol</code> 文件:</li>
+</ol>
+<pre><code class="language-bash">rm contracts/Lock.sol
+</code></pre>
+<h2 id="deploy-a-contract-using-hardhat-ignition">使用 Hardhat 点火装置部署合约</h2>
+<p>您的 Hardhat 插件已被配置为 Fireblocks 工作，您可以开始在 Sepolia 部署智能合约 Ethereum 测试网。</p>
+<h3 id="create-and-compile-the-solidity-file">创建和编译 Solidity 文件</h3>
+<ol>
+<li>在您的工程文件夹中创建 Solidity 文件:</li>
+</ol>
+<pre><code class="language-bash">touch contracts/HelloWorld.sol
+</code></pre>
+<ol start="2">
+<li>将以下代码样本复制到您的 <code>HelloWorld.sol</code> 文件:</li>
+</ol>
+<pre><code class="language-solidity">pragma solidity ^0.8.17;
+
+contract HelloWorld {
+    string public greet = "Hello World!";
+}
+</code></pre>
+<ol start="3">
+<li>运行以下命令来编译工程:</li>
+</ol>
+<pre><code class="language-bash">npx hardhat compile
+</code></pre>
+<h3 id="update-and-deploy-the-script">更新并部署脚本</h3>
+<ol>
+<li>创建新文件<code>ignition/modules/HelloWorld.js</code>, 并添加以下模块定义:</li>
+</ol>
+<pre><code class="language-javascript">const { buildModule } = require("@nomicfoundation/hardhat-ignition/modules");
+
+module.exports = buildModule("HelloWorld", (m) =&gt; {
+	const helloWorld = m.contract("HelloWorld");
+
+	return { helloWorld };
+});
+</code></pre>
+<ol start="2">
+<li>使用Hardhat点火法将你与Ethereum点火法第测试网号合约部署</li>
+</ol>
+<pre><code class="language-bash">npx hardhat ignition deploy ignition/modules/HelloWorld.js --network sepolia
+</code></pre>
+<p>这需要几分钟时间运行如果一切都是正确配置的。</p>
+<p>一旦部署脚本成功运行，将出现下列消息:</p>
+<pre><code class="language-bash">Hardhat Ignition 🚀
+
+Deploying [ HelloWorld ]
+
+Batch #1
+	Executed HelloWorld#HelloWorld
+
+[ HelloWorld ] successfully deployed 🚀
+
+Deployed Addresses
+
+HelloWorld#HelloWorld - &lt;contract_address&gt;
+</code></pre>
+<h3 id="post-deployment">部署后</h3>
+<p>Hardhat Ignition 为 Sepolia 创建了<code>ignition/deployments/chain-11155111</code> 文件夹，包含所有部署细节。 此数据使 Hardhat Iginition 能够从错误中恢复、 恢复中断的部署并管理部署状态。</p>
+<h2 id="summary">目录</h2>
+<p>现在您已经将 Fireblocks Hardhat 插件整合到您的 Ethereum 发展工作流程中，并使用 Hardhat 点火程序在塞波利亚测试网上安装了智能合约个插件! 此设置可以安全地部署合约，管理交易个有 Fireblocks 个基础设施。</p>

@@ -1,0 +1,742 @@
+
+<h2 id="the-policy-rules-structure">策略条规则结构</h2>
+<p>策略规则对象代表了策略执行的单一逻辑单位。 了解该对象的结构和限制对于与策略编辑 API 一起工作至关重要。 在与策略草稿一起工作时，使用同一对象。 要发布一条规则或一套规则，则在请求体内通过一个包含策略条规则对象的阵列。 数组中每个策略规则对象应具有以下强制性字段:</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Action</code></td>
+<td><code>String</code></td>
+<td>第ALLOW、BLOCK、2-TIER条</td>
+<td>定义交易符合规则标准时发生的情况。</td>
+</tr>
+<tr>
+<td><code>Asset</code></td>
+<td><code>String</code></td>
+<td></td>
+<td>定义正在交易的资产类型。 对于所有资产，请使用“ * ”, 或者指定一个可以使用 <a href="https://developers.fireblocks.com/api-reference/blockchains-&amp;-assets/list-assets-legacy.md">列出所有资产种得到Fireblocks 端点支持的类型</a> 获得的特定 <code>assetID</code> 字符串。</td>
+</tr>
+<tr>
+<td><code>amountCurrency</code></td>
+<td><code>String</code></td>
+<td>第USD、EURO、NATIVE条</td>
+<td>任何资产个用户可根据其NATIVE个价值或USD个或EURO个等值计算转账个。</td>
+</tr>
+<tr>
+<td>Src 和 dst 键</td>
+<td><code>String</code></td>
+<td></td>
+<td>定义允许转账源代码和目的账户。</td>
+</tr>
+<tr>
+<td><code>amountScope</code></td>
+<td><code>String</code></td>
+<td>第SINGLE_TX条，第TIMEFRAME条</td>
+<td>这一限制适用于单一的交易或规定期限内的所有交易。</td>
+</tr>
+<tr>
+<td><code>Amount</code></td>
+<td><code>String</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>periodSec</code></td>
+<td><code>Number</code></td>
+<td></td>
+<td>适用于<code>amountScope</code>字段以秒计的时间，在交易中积累与规则相符的转移数额，直到总金额超过您在最小值下指定的数值。当该期间达到规定的数额时，无论是由一个还是许多交易，在该期间内进一步的交易要么失败，要么需要更多的批准。 - 如果<code>amountScope</code> = “SINGLE_TX”,则<strong>说明:</strong> =“SINGlee_TX”,这意味着该规则不应涵盖一个时间段，设定<code>periodSec</code> =“0”。</td>
+</tr>
+<tr>
+<td><code>Type</code></td>
+<td><code>String</code></td>
+<td>转账( 默认)</td>
+<td>转账的默认值是固定的，且无法更改值。 如果您想要修改规则以适用于其他任何可能的交易类型，请添加 <code>transactionType</code> 键。 ** 注:** 在修改 <code>transactionType</code> 时适用附加强制字段。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="objects-within-the-policy-rule">第策略条规则内的物体</h2>
+<h2 id="externaldescriptor">externalDescriptor</h2>
+<p>每个策略规则都有一个独特的字符串 ID。 “ 规则” 是一个作为策略的一部分在 Fireblocks 中单独管理的物体。 <code>externalDescriptor</code> 键是一个持有 ID 号字符串的物体。 当您想要用 <a href="https://developers.fireblocks.com/api-reference/policy-editor-v2/send-publish-request-for-a-certain-draft-id.md">发送某份 id 端点草稿的发布请求</a> 号来覆盖一项现有规则时，使用该数值来引用该具体规则。 在策略号验证程序完成后，也引用了该规则，其回复则返回到 <code>checkResult</code> 号对象下。</p>
+<h2 id="operators">运算符</h2>
+<p>在字符串中将一个或多个 <code>userID</code> 字符串作为“用户” 密钥的值，以便代表允许签署交易的用户。使用 <a href="https://developers.fireblocks.com/api-reference/users/list-users.md">列出用户端点</a> 获取用户代号。</p>
+<pre><code class="language-json">"operators": {
+             "usersGroups": ["userId1", "userId2", "userId3"]
+           },
+</code></pre>
+<p>或者，为了配置允许所有用户使用的规则，将“用户”键替换为“Wildcard”键，然后通过 <code>*</code>。</p>
+<pre><code class="language-json">"operators": {
+             "wildcard": "*"
+           },
+</code></pre>
+<p>通过“userGroups”而不是“用户”的阵列是可选择的，使用“<a href="https://developers.fireblocks.com/reference/getusergroups.md">列出用户组端点</a>”来获取<code>userGroups</code>ID。</p>
+<pre><code class="language-json">"operators": {
+             "userGroups": ["userGroupID1", "userGroupID2"]
+           },
+</code></pre>
+<p>检查下面关于有效载荷的示例部分，这些有效载荷有任一选项所定义的规则。</p>
+<h2 id="transactiontype">transactionType</h2>
+<p>可以将transactionType个密钥通过以下任一值来配置下列类型的规则:</p>
+<ul>
+<li>转账 - 默认，转账从一个账户到另一个账户的资金。</li>
+<li>CONTRACT_CALL呼叫智能合约</li>
+<li>APPROVE - 使智能合约的核准功能能够用于从指定的钱包. <a href="https://support.fireblocks.io/hc/en-us/articles/4404616097426-Approve-Transaction-Amount-Cap">了解详情</a>退出。</li>
+<li>MINT - 在支持的代币上进行薄荷作业(增加供应)。</li>
+<li>BURN - 在支持的代币上进行燃烧操作(减少供应)。</li>
+<li>STAKE - 允许您分配和锁定资产支持的质押B 来累积回报。 <a href="https://support.fireblocks.io/hc/en-us/articles/4417214701970-Staking-on-Fireblocks">了解详情</a>。</li>
+<li>RAW - 链下信息，用于用您的私钥签名。</li>
+<li>TYPED_MESSAGE - 一种链下消息类型，它遵循预先定义的格式，用于签署特定的ETH 或 BTC 信件。</li>
+</ul>
+<p>策略条规则类型中的每一类型都可能有不同的强制性字段，可见于端点条规则<a href="https://developers.fireblocks.com/api-reference/policy-editor-v2/send-publish-request-for-a-certain-draft-id.md">API 参考文件</a>。例如，对于转账条类型，您可以使用下列任何来源或目的地:</p>
+<ul>
+<li><code>*</code></li>
+<li>VAULT</li>
+<li>ONE_TIME_ADDRESS</li>
+<li>EXCHANGE</li>
+<li>UNMANAGED</li>
+<li>NETWORK_CONNECTION</li>
+<li>FIAT_ACCOUNT</li>
+</ul>
+<aside class="callout">
+<strong>说明</strong>
+<p>使用ONE_TIME_ADDRESS、UNMANAGED和NETWORK_CONNECTION, 只能低于DST。</p>
+</aside>
+<h2 id="src-dst">SRC 和 DST</h2>
+<p>标准转账规则以及合同呼叫规则限制特定来源或目的地的活动，这些规则的例外(如果规则不应包括目的地限制)是输入信件、RAW和Burn 规则类型。</p>
+<p>SRC &amp; DST 对象结构应该是一个数组。 每个数组可以持有一个或两个的数组:</p>
+<ul>
+<li>单一密钥 - " Wildcard ", 因为地址类型不应标出</li>
+<li>两把钥匙 - ID和类型</li>
+<li>三个密钥 - ID, 地址的类型和子类型</li>
+</ul>
+<pre><code class="language-json">            "dst": {
+                 "ids": [
+                     [
+                         "*",
+                         "UNMANAGED"
+                     ],
+                     [
+                         "*",
+                         "EXCHANGE",
+                         "*"
+                     ],
+                     [
+                         "*",
+                         "NETWORK_CONNECTION",
+                         "*"
+                     ]
+                 ]
+             },
+             "src": {
+                 "ids": [
+                     [
+                         "*",
+                         "VAULT",
+                         "*"
+                     ],
+                     [
+                         "*",
+                         "EXCHANGE",
+                         "KRAKEN"
+                     ]
+                 ]
+             },
+</code></pre>
+<p>请在下面的示例栏中检查具有任一选项所定义规则的完整有效载荷。</p>
+<h2 id="publishing-approving-and-validating-policy-rules">公布、核准和确认策略条规则</h2>
+<p>策略号飞行器通常应有不止一条规则来管理工作区号飞行器的运行。因此，多个策略号规则对象通过“规则”对象。<a href="https://developers.fireblocks.com/api-reference/policy-editor-v2/send-publish-request-for-a-certain-draft-id.md">发送某份 id 端点草稿的发布请求</a>号飞行器应接收您全部策略的有效载荷。请在下面的示例部分中查看有多重规则定义的有效载荷的示例部分。</p>
+<h2 id="publish-a-policy-using-an-sdk">使用 SDK 发布一个 Poli cy</h2>
+<p>要发布您的策略，请使用 <code>publishPolicyRules</code> SDK 方法，并包含“ 策略规则” 对象。 在下面的例子中，您可以看到被传递的对象名为“ 规则 ”。 如前所述，典型的策略包括了在与单独对象相同的矩阵下发送的规则。</p>
+<p>以下是一个代码样本，用于配置允许 ETH 交易的单一规则:</p>
+<pre><code class="language-javascript">async function publishPolicyRules(){[
+   rule = [
+        {
+             "action": "ALLOW",
+             "asset": "ETH",
+             "amountCurrency": "USD",
+             "src": {
+                 "ids": [
+                     [
+                         "*"
+                     ]
+                 ]
+             },
+      "dst": {
+                 "ids": [
+                     [
+                         "*"
+                     ]
+                 ]
+             },
+             "amountScope": "SINGLE_TX",
+             "amount": "0",
+             "periodSec": 0,
+             "type": "TRANSFER",
+             "operators": {
+                 "wildcard": "*"
+             }
+      }
+    ]
+   ]
+   console.log(typeof(rule));
+   const publishPolicyRules = await fireblocks.publishPolicyRules(rule);
+   console.log(JSON.stringify(publishPolicyRules, null, 2));
+}
+</code></pre>
+<p>检查下面有多个规则定义的有效载荷的示例部分。</p>
+<h2 id="edit-an-existing-policy-rule">编辑已有的策略条规则</h2>
+<p>使用 <a href="https://developers.fireblocks.com/api-reference/policy-editor-v2/send-publish-request-for-a-certain-draft-id.md">发送某份 id 端点草稿的发布请求</a>, 您可以通过策略条对象细节来编辑现有规则，并添加您想要覆盖的现有规则 externalDescriptor ID。 从 <a href="https://developers.fireblocks.com/api-reference/policy-editor-v2/get-the-active-policy-and-its-validation-by-policy-type.md">将活动策略和策略类型端点进行验证</a> 获取 externalDescriptor 条。 要编辑多个规则，请通过策略条对象，并在每个规则对象中添加每个规则的独特 externalDescriptor 条。</p>
+<h2 id="approving-the-policy-change-inside-the-console">核准控制台号公路内策略条变更</h2>
+<p>一旦您执行上述示例中的代码，您的工作区所有者将会在控制台中收到<strong>审查策略项变动</strong> 通知。 他们必须在获得移动设备批准请求之前登录和审查更改。</p>
+<p>以下是关于所有者应寻找一次进入控制台并浏览<strong>设置</strong>页面的通知:</p>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/36744a3098f76f1f.png"/></p>
+<p>在屏幕的右上角，将出现以下内容:</p>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/9d182c69a8bbca73.png"/></p>
+<h2 id="customizing-the-rules">定制规则</h2>
+<h2 id="time-based-threshold">基于时间的阈值</h2>
+<p>通过<code>amountAggregation</code>个对象，加上amountScope个密钥(设置为“TIMEFRAME”)和<code>periodSec</code>个密钥 (代表时间段以秒计),将配置该规则，使其与交易个总值、来源和目的地包容模式以及时间段相匹配。</p>
+<h3 id="note">说明:</h3>
+<p>这是一个强制性的<em><strong>编号</strong></em>参数，如果没有在规则中使用基于时间的阈值，该参数应定为“0”。</p>
+<p><strong>示例</strong>:15,000美元的累积时间为12小时(12hx60mx60s=43200秒)时的转账区块</p>
+<pre><code class="language-json">             "action": "BLOCK",
+             "amount": "15000",
+             "amountCurrency": "USD",
+             "transactionType": "TRANSFER",
+             "allowedAssetTypes": "FUNGIBLE",
+
+             "amountAggregation": {
+                 "operators": "ACROSS_ALL_MATCHES",
+                 "dstTransferPeers": "ACROSS_ALL_MATCHES",
+                 "srcTransferPeers": "ACROSS_ALL_MATCHES"
+             },
+             "amountScope": "TIMEFRAME",
+             "periodSec": 43200,
+</code></pre>
+<h2 id="applyforapprove">applyForApprove</h2>
+<p>以真实值传递此密钥时，将配置 Contract_Call 条规则，以匹配Web3 智能合约中使用的初始“ 验证” 交易。</p>
+<pre><code class="language-json">       "applyForApprove": true,
+</code></pre>
+<h2 id="applyfortypedmessage">applyForTypedMessage</h2>
+<p>以真实值传递此密钥时，当配置合同_ Call 规则时，将匹配与需要签名 EIP-712 或 ETH 个人信件的分散应用( dApps) 的交互作用。 或者，您可以为此另设一个类型_ Message 规则。 如果使用一次性地址( OTA) 和白名单内的目的地，或没有目的的链下信息，则配置该密钥与合同_ Cll 规则相关。</p>
+<pre><code class="language-json">           "applyForTypedMessage": true,
+</code></pre>
+<h2 id="rawmessagesigning">rawMessageSigning</h2>
+<p>传递此对象时，将配置规则以匹配特定的 Raw 签名消息，包括其衍生路径或签名算法。</p>
+<pre><code class="language-json">       "rawMessageSigning": {
+          "algorithm": "MPC_ECDSA_SECP256K1",
+          "derivationPath": {
+            "path": [
+              44,0,0,0,0
+            ]
+          }
+        },
+</code></pre>
+<p>当将规则配置为“全部金库”作为源时，该规则即适用。在下面的例子中，SRC 对象将源限制为“金库”。与其他允许的源类型不同，金库对每个资产钱包.<a href="https://support.fireblocks.io/hc/en-us/articles/4413379762450-Raw-Signing">见RAW号签署规则策略</a>都有衍生路径。</p>
+<pre><code class="language-json">           "src": {
+               "ids": [
+                   [
+                     "*",
+                     "VAULT",
+                     "*"
+                   ]
+                 ]
+           },
+</code></pre>
+<p>请注意，在通过“algorithm”时，通过“derivationPath”键是强制性的，是可选的。</p>
+<h2 id="policy-validation">策略验证</h2>
+<p>Fireblocks 检查您的规则文件错误。 每条规则都收到一个独特的字符串 ID 来识别规则。 规则 ID 在 <code>externalDescriptor</code> 参数内的策略响应体下被返回。 连同所提交规则的细节，策略响应对象在状态键和 <code>checkResult</code> 对象下显示与验证有关的其他细节:</p>
+<ul>
+<li><code>status</code>: 策略行动的现状</li>
+<li><code>checkResult</code>:显示每条规则所交支票细节的对象</li>
+<li><code>errors</code>(1):表明发现错误总数的数字</li>
+<li><code>results</code>:按提交的每条规则显示审定细节的数组。每个验证结果将有一个索引键，该索引键代表规则在策略规则中的位置。每个验证将包含在其中发现的一系列错误。</li>
+<li><code>errors</code>(2):一组物体，每个反映所确定的具体错误细节。</li>
+</ul>
+<p>以下是一个示例，显示验证字段( 规则本身已被修改):</p>
+<pre><code class="language-json">{
+ "status": "INVALID_CONFIGURATION",
+ "checkResult": {
+   "errors": 1,
+   "results": [
+     {
+       "index": 0,
+       "externalDescriptor": "{\"id\":\"1e9cf057-028d-4657-8da1-b604800ed198\"}",
+       "status": "failure",
+       "errors": [
+         {
+           "errorMessage": "INVALID_ASSET_TYPE",
+           "errorCode": 2,
+           "errorCodeName": "INVALID_PARAMETERS",
+           "errorField": "allowedAssetTypes"
+         }
+       ]
+     }
+   ]
+ }
+}
+</code></pre>
+<h2 id="metadata-response-object">元数据响应对象</h2>
+<p>策略个响应对象连同已提交规则的细节、策略个提交文件的现状和<code>checkResult</code>个对象，载有一些重要的元数据细节:</p>
+<ul>
+<li><code>editedAt</code>: 收到策略编辑请求的时间戳</li>
+<li><code>editedBy</code>:ID 用户提交策略</li>
+<li><code>publishedAt</code>: 出版时间戳策略</li>
+<li><code>publishedBy</code>:发布策略的用户ID</li>
+</ul>
+<p>作为策略响应对象一部分的元数据对象细节示例:</p>
+<pre><code class="language-yaml"> "metadata": {
+ "editedAt": 1708865838000,
+ "editedBy": "a54eb4b7-6a90-2e26-50c1-94369aa00177",
+ "publishedAt": 1708865838314,
+ "publishedBy": "a54eb4b7-6a90-2e26-50c1-94369aa00177"
+}
+</code></pre>
+<h2 id="policy-examples">策略个实例</h2>
+<ul>
+<li>转账 OTA 乐团</li>
+<li>累积转账</li>
+<li>合同联络</li>
+</ul>
+<p>以下JSON 序列显示一套转账规则，以个人/群体/组合配置来显示<code>designatedSigners</code>、<code>authorizationGroups</code>和操作员(启动者)的使用情况。此外，请注意<code>dstAddressType</code>与特定目的类型相符。</p>
+<p>这个例子的流量显示:</p>
+<ul>
+<li>单独处理一次性地址目的地，需要特别批准和签名。</li>
+<li>连续四条规则界定了转账获准前往白名单内的的目的地:<ul>
+<li>整体积累会阻断转账。</li>
+<li>单一交易超过一定数额和在特定地点之间需要特别批准。</li>
+<li>最允许的转账条规则对交易条规则的定义与先前的规则不一致。</li>
+</ul>
+</li>
+</ul>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/2a160cc2f30d148d.png"/></p>
+<pre><code class="language-json">{
+ "draftResponse": {
+     "draftId": "0f8f98d8-43d8-4b68-b167-9b1e35c99e2e",
+     "status": "UNVALIDATED",
+     "rules": [
+         {
+             "dst": {
+                 "ids": [
+                     [
+                         "*"
+                     ]
+                 ]
+             },
+             "src": {
+                 "ids": [
+                     [
+                         "*",
+                         "VAULT",
+                         "*"
+                     ]
+                 ]
+             },
+             "type": "TRANSFER",
+             "asset": "*",
+             "action": "2-TIER",
+             "amount": "0",
+             "operators": {
+                 "usersGroups": [
+                     "5a325451-d970-4dd0-87e4-ae2c54936f4f"
+                 ]
+             },
+             "periodSec": 0,
+             "amountScope": "SINGLE_TX",
+             "amountCurrency": "USD",
+             "dstAddressType": "ONE_TIME",
+             "applyForApprove": false,
+             "transactionType": "TRANSFER",
+             "allowedAssetTypes": "FUNGIBLE",
+             "designatedSigners": {
+                 "users": [
+                     "316c2789-e8f0-45a3-9d2f-16cfec340a10"
+                 ],
+                 "usersGroups": [
+                     "5a325451-d970-4dd0-87e4-ae2c54936f4f"
+                 ]
+             },
+             "externalDescriptor": "{\"id\":\"ca863088-718b-4516-820c-3d06e80c4aad\"}",
+             "authorizationGroups": {
+                 "logic": "OR",
+                 "groups": [
+                     {
+                         "th": 2,
+                         "users": [
+                             "9e165261-cffc-4a7f-9f7e-3ed515cfbf16"
+                         ],
+                         "usersGroups": [
+                             "5a325451-d970-4dd0-87e4-ae2c54936f4f"
+                         ]
+                     }
+                 ],
+                 "allowOperatorAsAuthorizer": false
+             }
+         },
+         {
+             "dst": {
+                 "ids": [
+                     [
+                         "*"
+                     ]
+                 ]
+             },
+             "src": {
+                 "ids": [
+                     [
+                         "*"
+                     ]
+                 ]
+             },
+             "type": "TRANSFER",
+             "asset": "*",
+             "action": "BLOCK",
+             "amount": "10000000",
+             "operators": {
+                 "usersGroups": [
+                     "5a325451-d970-4dd0-87e4-ae2c54936f4f"
+                 ]
+             },
+             "periodSec": 86400,
+             "amountScope": "TIMEFRAME",
+             "amountCurrency": "USD",
+             "dstAddressType": "WHITELISTED",
+             "applyForApprove": false,
+             "transactionType": "TRANSFER",
+             "allowedAssetTypes": "FUNGIBLE",
+             "amountAggregation": {
+                 "operators": "ACROSS_ALL_MATCHES",
+                 "dstTransferPeers": "ACROSS_ALL_MATCHES",
+                 "srcTransferPeers": "ACROSS_ALL_MATCHES"
+             },
+             "externalDescriptor": "{\"id\":\"b4c22327-e0cb-4a8b-9d81-7e352ab4e213\"}"
+         },
+         {
+             "dst": {
+                 "ids": [
+                     [
+                         "*",
+                         "UNMANAGED"
+                     ],
+                     [
+                         "*",
+                         "EXCHANGE",
+                         "*"
+                     ],
+                     [
+                         "*",
+                         "NETWORK_CONNECTION",
+                         "*"
+                     ]
+                 ]
+             },
+             "src": {
+                 "ids": [
+                     [
+                         "*",
+                         "VAULT",
+                         "*"
+                     ],
+                     [
+                         "*",
+                         "EXCHANGE",
+                         "KRAKEN"
+                     ]
+                 ]
+             },
+             "type": "TRANSFER",
+             "asset": "*",
+             "action": "2-TIER",
+             "amount": "100000",
+             "operators": {
+                 "usersGroups": [
+                     "5a325451-d970-4dd0-87e4-ae2c54936f4f"
+                 ]
+             },
+             "periodSec": 0,
+             "amountScope": "SINGLE_TX",
+             "amountCurrency": "USD",
+             "dstAddressType": "WHITELISTED",
+             "applyForApprove": false,
+             "transactionType": "TRANSFER",
+             "allowedAssetTypes": "FUNGIBLE",
+             "externalDescriptor": "{\"id\":\"ea2a03cc-05da-4bdc-a119-4ba23798ed22\"}",
+             "authorizationGroups": {
+                 "logic": "OR",
+                 "groups": [
+                     {
+                         "th": 1,
+                         "users": [
+                             "9e165261-cffc-4a7f-9f7e-3ed515cfbf16",
+                             "316c2789-e8f0-45a3-9d2f-16cfec340a10"
+                         ],
+                         "usersGroups": [
+                             "5a325451-d970-4dd0-87e4-ae2c54936f4f"
+                         ]
+                     }
+                 ],
+                 "allowOperatorAsAuthorizer": false
+             }
+         },
+         {
+             "dst": {
+                 "ids": [
+                     [
+                         "*"
+                     ]
+                 ]
+             },
+             "src": {
+                 "ids": [
+                     [
+                         "*"
+                     ]
+                 ]
+             },
+             "type": "TRANSFER",
+             "asset": "*",
+             "action": "ALLOW",
+             "amount": "0",
+             "operators": {
+                 "usersGroups": [
+                     "5a325451-d970-4dd0-87e4-ae2c54936f4f"
+                 ]
+             },
+             "periodSec": 0,
+             "amountScope": "SINGLE_TX",
+             "amountCurrency": "USD",
+             "dstAddressType": "WHITELISTED",
+             "applyForApprove": false,
+             "transactionType": "TRANSFER",
+             "allowedAssetTypes": "FUNGIBLE",
+             "externalDescriptor": "{\"id\":\"3972a016-6903-4eb6-85f4-07192392f82f\"}"
+         }
+     ],
+     "metadata": {
+         "editedBy": "316c2789-e8f0-45a3-9d2f-16cfec340a10",
+         "editedAt": "2024-02-18T16:19:51.000Z"
+     }
+ },
+ "validation": {
+     "status": "SUCCESS",
+     "checkResult": {
+         "errors": 0,
+         "results": [
+             {
+                 "index": 0,
+                 "externalDescriptor": "{\"id\":\"ca863088-718b-4516-820c-3d06e80c4aad\"}",
+                 "status": "ok",
+                 "errors": []
+             },
+             {
+                 "index": 1,
+                 "externalDescriptor": "{\"id\":\"b4c22327-e0cb-4a8b-9d81-7e352ab4e213\"}",
+                 "status": "ok",
+                 "errors": []
+             },
+             {
+                 "index": 2,
+                 "externalDescriptor": "{\"id\":\"ea2a03cc-05da-4bdc-a119-4ba23798ed22\"}",
+                 "status": "ok",
+                 "errors": []
+             },
+             {
+                 "index": 3,
+                 "externalDescriptor": "{\"id\":\"3972a016-6903-4eb6-85f4-07192392f82f\"}",
+                 "status": "ok",
+                 "errors": []
+             }
+         ]
+     }
+ }
+}
+</code></pre>
+<p>接下来的JSON个例子展示了类似的规则，根据第一回合原则，这些规则可以放在你的策略中，允许Web3互动。</p>
+<p>这个例子的流量显示:</p>
+<ul>
+<li>允许指定金库调用白名单合约的策略规则</li>
+<li>允许其他金库在批准后与白名单内的合同互动的合同呼叫规则</li>
+<li>允许用户与非白名单内的合同互动的规则，但批准限制更大</li>
+</ul>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/53e84ae0d1cd25e2.png"/></p>
+<pre><code class="language-json">{
+ "policy": {
+   "rules": [
+     {
+       "dst": {
+         "ids": [
+           [
+             "*",
+             "UNMANAGED",
+             "CONTRACT"
+           ]
+         ]
+       },
+       "src": {
+         "ids": [
+           [
+             "0",
+             "VAULT",
+             "*"
+           ]
+         ]
+       },
+       "type": "TRANSFER",
+       "asset": "*",
+       "action": "ALLOW",
+       "amount": 0,
+       "operators": {
+         "usersGroups": [
+           "5a325451-d970-4dd0-87e4-ae2c54936f4f"
+         ]
+       },
+       "periodSec": 0,
+       "amountScope": "SINGLE_TX",
+       "amountCurrency": "USD",
+       "dstAddressType": "WHITELISTED",
+       "applyForApprove": true,
+       "transactionType": "CONTRACT_CALL",
+       "allowedAssetTypes": "FUNGIBLE",
+       "applyForDeployment": false,
+       "externalDescriptor": "{\"id\":\"3972a016-6903-4eb6-85f4-07192392f82f\"}",
+       "applyForTypedMessage": true
+     },
+     {
+       "dst": {
+         "ids": [
+           [
+             "*",
+             "UNMANAGED",
+             "CONTRACT"
+           ]
+         ]
+       },
+       "src": {
+         "ids": [
+           [
+             "*",
+             "VAULT",
+             "*"
+           ]
+         ]
+       },
+       "type": "TRANSFER",
+       "asset": "*",
+       "action": "2-TIER",
+       "amount": 0,
+       "operators": {
+         "usersGroups": [
+           "5a325451-d970-4dd0-87e4-ae2c54936f4f"
+         ]
+       },
+       "periodSec": 0,
+       "amountScope": "SINGLE_TX",
+       "amountCurrency": "USD",
+       "dstAddressType": "WHITELISTED",
+       "applyForApprove": true,
+       "transactionType": "CONTRACT_CALL",
+       "allowedAssetTypes": "FUNGIBLE",
+       "applyForDeployment": false,
+       "externalDescriptor": "{\"id\":\"059c0bb7-807a-4de2-a250-bc933e3c8969\"}",
+       "authorizationGroups": {
+         "logic": "OR",
+         "groups": [
+           {
+             "th": 1,
+             "usersGroups": [
+               "5a325451-d970-4dd0-87e4-ae2c54936f4f"
+             ]
+           }
+         ],
+         "allowOperatorAsAuthorizer": false
+       },
+       "applyForTypedMessage": true
+     },
+     {
+       "dst": {
+         "ids": [
+           [
+             "*"
+           ]
+         ]
+       },
+       "src": {
+         "ids": [
+           [
+             "*",
+             "VAULT",
+             "*"
+           ]
+         ]
+       },
+       "type": "TRANSFER",
+       "asset": "*",
+       "action": "2-TIER",
+       "amount": 0,
+       "operators": {
+         "usersGroups": [
+           "5a325451-d970-4dd0-87e4-ae2c54936f4f"
+         ]
+       },
+       "periodSec": 0,
+       "amountScope": "SINGLE_TX",
+       "amountCurrency": "USD",
+       "dstAddressType": "ONE_TIME",
+       "applyForApprove": true,
+       "transactionType": "CONTRACT_CALL",
+       "allowedAssetTypes": "FUNGIBLE",
+       "applyForDeployment": false,
+       "externalDescriptor": "{\"id\":\"ee775834-e46c-4413-a713-de114c0193eb\"}",
+       "authorizationGroups": {
+         "logic": "OR",
+         "groups": [
+           {
+             "th": 2,
+             "usersGroups": [
+               "5a325451-d970-4dd0-87e4-ae2c54936f4f"
+             ]
+           }
+         ],
+         "allowOperatorAsAuthorizer": false
+       },
+       "applyForTypedMessage": true
+     }
+   ],
+   "metadata": {
+     "publishedBy": "316c2789-e8f0-45a3-9d2f-16cfec340a10",
+     "publishedAt": 1710168706517
+   }
+ },
+ "validation": {
+   "status": "SUCCESS",
+   "checkResult": {
+     "errors": 0,
+     "results": [
+       {
+         "index": 0,
+         "externalDescriptor": "{\"id\":\"3972a016-6903-4eb6-85f4-07192392f82f\"}",
+         "status": "ok",
+         "errors": []
+       },
+       {
+         "index": 1,
+         "externalDescriptor": "{\"id\":\"059c0bb7-807a-4de2-a250-bc933e3c8969\"}",
+         "status": "ok",
+         "errors": []
+       },
+       {
+         "index": 2,
+         "externalDescriptor": "{\"id\":\"ee775834-e46c-4413-a713-de114c0193eb\"}",
+         "status": "ok",
+         "errors": []
+       }
+     ]
+   }
+ }
+}
+</code></pre>

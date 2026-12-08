@@ -1,0 +1,33 @@
+<p>UTXO 批量交易将多个收款人编入一笔链上交易。每条 <code>destinations</code> 记录对应一个收款输出，整笔共享输入和手续费。取得链上确认时，这些输出一同生效。与分别付款相比，通常能降低平均每位收款人的费用。</p>
+<h2 id="requirements">前置条件</h2>
+<ul><li>来源金库在目标网络与资产上持有足够的<strong>已确认且本次可花费</strong>输入，能够覆盖全部收款金额之和及网络费。</li><li>交易授权策略允许从该来源向批次中每一种目的地付款。尤其要单独检查一次性地址的使用条件。</li></ul>
+<h2 id="send-a-batched-transaction">构造批量转账</h2>
+<p>向<a href="/api-reference/transactions/create-a-new-transaction">创建交易接口</a>提交一次转账，使用 <code>destinations</code> 数组。每项分别指定 <code>amount</code> 和 <code>destination</code>，省略顶层的同名单一金额与目的地。所有收款项使用相同 <code>assetId</code>。目的地可以混合金库、交易所、白名单钱包或一次性地址。</p>
+<p>下面是用于展示请求结构的比特币测试网示例，金额 <code>"0.001"</code>、<code>"0.0005"</code> 以该测试资产的 BTC 单位计。占位符不可用作真实目的地。</p>
+<pre><code class="language-json">{
+  "assetId": "BTC_TEST",
+  "source": { "type": "VAULT_ACCOUNT", "id": "&lt;来源金库&gt;" },
+  "destinations": [
+    { "amount": "0.001", "destination": {
+      "type": "VAULT_ACCOUNT", "id": "&lt;目的金库&gt;"
+    } },
+    { "amount": "0.0005", "destination": {
+      "type": "ONE_TIME_ADDRESS",
+      "oneTimeAddress": { "address": "&lt;测试网收款地址&gt;" }
+    } }
+  ],
+  "externalTxId": "&lt;持久化的批次业务标识&gt;"
+}</code></pre>
+<p>需要限定输入时添加 <code>utxoSelectionParams</code>。同一批次的重试复用 <code>externalTxId</code>，业务端保存每一笔客户付款到该批次及输出的映射。先查询原批次再决定是否补发。</p>
+<h2 id="size-a-batch">确定批次大小</h2>
+<p>本指南没有给出固定的收款人数上限。实际受输入限制及交易体积影响。源文档按单笔最多选取 250 个 UTXO 说明比特币批次，<strong>250 是输入数量，不是收款人数</strong>。发送前查询<a href="/api-reference/vaults/get-max-spendable-amount-in-a-transaction">单笔最大可花金额</a>，同时预留本批次费用，超出时拆分或先<a href="/reference/consolidate-utxos">合并输入</a>。</p>
+<p>每多一个输出都会增加序列化大小，可能提高整笔总费用。估费时按实际收款数组和输入条件模拟。</p>
+<h2 id="pace-batches-at-scale">安排连续批次的间隔</h2>
+<p>钱包可能用未确认的上一笔找零作为下一笔输入。若前序交易长时间不确认，依赖链会持续增长，并可能受到节点内存池的未确认祖先限制。源文档以常见的 25 笔和每 30 秒一批举例，具体以网络、节点政策和实际确认进度为准。</p>
+<p>可通过为提现金库补充已确认输入、延长批次间隔或分散到多个独立金库，减少对同一笔未确认找零的依赖。参见<a href="/docs/manage-withdrawals-at-scale">大规模处理提现</a>。</p>
+<h2 id="confirm-the-result">核对每个收款输出</h2>
+<p>通过<a href="/api-reference/transactions/get-a-specific-transaction-by-fireblocks-transaction-id">查询交易</a>或<a href="/reference/webhooks-structures-eventtypes-transaction">交易事件</a>获取更新。批量响应中 <code>destination.type</code> 为 <code>MULTI_DESTINATION</code>，顶层 <code>destinationAddress</code> 为空，逐个收款结果要从 <code>destinations</code> 中读取并与链上输出对照。交易广播本身尚不表示已达到业务确认条件。</p>
+<h2 id="troubleshooting">常见问题</h2>
+<ul><li><strong>总余额看似足够，批次仍报余额不足。</strong> 检查已确认可用余额、输入数量上限与费用。若需要超过单笔允许的输入数，拆分批次或先合并 UTXO。</li><li><strong>后续批次一直等待或被拒绝。</strong> 检查前序交易及未确认找零依赖，必要时等待确认、拉开批次间隔，或按支持条件为滞留交易<a href="/docs/boost-transactions">加速</a>。</li></ul>
+<h2 id="what-to-read-next">继续阅读</h2>
+<p><a href="/transactions/batched-transactions">各链的批量交易机制</a>介绍其他资产模型的处理区别。<a href="/reference/select-utxos-for-a-transaction">选择 UTXO</a>说明如何用标签、地址或交易哈希约束批次的资金来源。</p>

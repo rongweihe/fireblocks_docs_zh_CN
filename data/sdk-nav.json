@@ -1,0 +1,107 @@
+{
+  "title": "SDK 与工具",
+  "items": [
+    {
+      "title": "SDK",
+      "items": [
+        {
+          "title": "TypeScript SDK",
+          "path": "/reference/typescript-sdk"
+        },
+        {
+          "title": "Python SDK",
+          "path": "/reference/new-python-sdk"
+        },
+        {
+          "title": "Java SDK",
+          "path": "/reference/java-sdk"
+        },
+        {
+          "title": "旧版 SDK",
+          "items": [
+            {
+              "title": "JavaScript SDK（旧版）",
+              "path": "/reference/js-sdk-legacy"
+            },
+            {
+              "title": "Python SDK（旧版）",
+              "path": "/reference/python-sdk"
+            }
+          ]
+        },
+        {
+          "title": "SDK 迁移指南",
+          "path": "/reference/sdk-migration-guide"
+        }
+      ]
+    },
+    {
+      "title": "命令行工具",
+      "items": [
+        {
+          "title": "Fireblocks 命令行工具",
+          "path": "/docs/fireblocks-cli"
+        },
+        {
+          "title": "CLI 身份验证",
+          "path": "/docs/cli-authentication"
+        },
+        {
+          "title": "CLI 使用指南",
+          "path": "/docs/cli-usage"
+        }
+      ]
+    },
+    {
+      "title": "开发工具",
+      "items": [
+        {
+          "title": "EVM Web3 提供程序",
+          "path": "/reference/evm-web3-provider"
+        },
+        {
+          "title": "EVM 本地 JSON-RPC 服务",
+          "path": "/reference/evm-local-json-rpc"
+        },
+        {
+          "title": "Fireblocks Hardhat 插件",
+          "path": "/reference/hardhat-plugin"
+        },
+        {
+          "title": "Solana Web3 连接适配器",
+          "path": "/reference/solana-web3-adapter"
+        },
+        {
+          "title": "Hedera 代币服务 SDK",
+          "path": "/reference/hedera-token-service-sdk"
+        }
+      ]
+    },
+    {
+      "title": "示例应用",
+      "items": [
+        {
+          "title": "零售钱包示例应用",
+          "items": [
+            {
+              "title": "零售钱包示例应用",
+              "path": "/reference/retail-demo"
+            },
+            {
+              "title": "零售钱包架构简介",
+              "path": "/reference/background-retail-demo-application"
+            },
+            {
+              "title": "数据模型与服务结构",
+              "path": "/reference/structure"
+            },
+            {
+              "title": "配置与运行",
+              "path": "/reference/setup"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

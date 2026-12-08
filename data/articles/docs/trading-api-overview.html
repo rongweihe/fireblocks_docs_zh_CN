@@ -1,0 +1,116 @@
+
+<h2 id="introduction">零售钱包架构简介</h2>
+<p>Fireblocks Trading API 使一些与流动性和转换有关的使用案例得以使用，直接从您的 Fireblocks 工作区中执行交易，将 dApps 和集中提供商合并。</p>
+<ul>
+<li>在同一网络上交换资产个分散和集中的提供者。 例如，通过 Unswap 等 dApps 或像 Scrypt 这样的连接账户，从金库中的 USDC 个交换Ethereum 个以上到 USDT 个以上 Ethereum 个以上</li>
+<li>通过一个供应商的连接账户打开/关闭斜坡。 例如，通过您与Alfred Pay的连接账户将 MXN 在多边形上连接到USDC</li>
+<li>通过账户模型个供应商在不同的链条之间架设资产座桥梁(见<a href="https://developers.fireblocks.com/docs/on-ramp-off-ramp-and-bridgeswap-via-account-based-providers-cefi.md">通过账户模型个供应商(CeFi个)在车站、离车站和桥梁/Swap</a>)</li>
+</ul>
+<p><strong>其他使用案例:</strong></p>
+<ul>
+<li>将一个资产转换为与基于账户的提供商连接的账户中的另一个账户 - 在不久的将来添加</li>
+</ul>
+<p>该指南概述了使用Fireblocks API执行命令的过程，包括先决条件、详细的工作流程以及利用上述不同使用案例成功操作的必要代码实例。</p>
+<h2 id="core-terminology">核心术语</h2>
+<table>
+<thead>
+<tr>
+<th>期数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>顺序</strong></td>
+<td>通过API交易创建了指令，该指令界定了资产件买卖物品、价钱(市场或报价)和如何结算(DVP件或预购了DVP件),每件订单都有独特的ID件，其生命周期状况直到完成或失败为止。</td>
+</tr>
+<tr>
+<td><strong>引文</strong></td>
+<td>由供应商临时出价确定汇率和有效期时间。 报价可以是指示性的( 仅限价格预览) 或承诺的( 到期前可使用和可执行的)。</td>
+</tr>
+<tr>
+<td><strong>提供者</strong></td>
+<td>对外贸易提供商或交换地点:例如，DeFi通常使用Bridge或AlfredPay(账户提供商)和Uniswap(直接准入提供商)。</td>
+</tr>
+<tr>
+<td><strong>定居类型</strong></td>
+<td>定义交易期间资金流动的方式和时间。 - <strong>DVP</strong>:提供者在执行订单前等待用户资金充值，确保只有在收到付款后才交付。 - <strong>预先供资</strong>:使用用户已经与提供者持有的现有余额立即执行。</td>
+</tr>
+<tr>
+<td><strong>执行类型</strong></td>
+<td>定义订单价格的确定方式。 <strong>市场</strong>:按提供方提供的最佳费率立即执行。 <strong>引文</strong>:以锁定速度执行先前使用 Quote 端点创建的已承诺引用。</td>
+</tr>
+<tr>
+<td><strong>参加人数</strong></td>
+<td>定义订单所涉的发端人和受益人。用于确定谁启动交易和谁接收交易，以及提供方要求PII数据达到何种水平(例如，第一当事方对第三方)。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="understanding-trading-providers">了解贸易提供者</h2>
+<p>Fireblocks Trading API支持两类供应商:</p>
+<h3 id="direct-access-providers">直接接入提供者</h3>
+<p>DeFi个平台，如Uniswap,提供直接访问分散协议而不需要账户管理的平台。</p>
+<p><strong>关键特征:</strong></p>
+<ul>
+<li><strong>访问类型</strong>: 直接 -- -- 不需要凭证账户</li>
+<li><strong>核准</strong>:接受一次性服务条件</li>
+</ul>
+<h3 id="account-based-providers">账户模型供应商</h3>
+<p>中央化的供应商要求用户与其开立账户，基于账户的存取需要凭证个(API个密钥)。</p>
+<p><strong>关键特征:</strong></p>
+<ul>
+<li><strong>访问类型</strong>: 账户模型 - 客户在使用API号指令通过 Fireblocks 创建指令之前，需要与提供者开立一个账户。 开立账户后，客户需要在提供者控制台的账户中生成API个密钥，然后通过Fireblocks 控制台的连接账户页面连接账户。 详情请参见 <a href="https://support.fireblocks.io/hc/en-us/articles/27221452097692-Connected-accounts-and-balances">Fireblocks 连接账户</a></li>
+</ul>
+<h2 id="prerequisites">前置条件</h2>
+<h3 id="1-fireblocks-api-credentials">1. Fireblocks API 凭证</h3>
+<ul>
+<li>从Fireblocks获得API和密钥。</li>
+<li>确保凭证人有足够的交易许可。</li>
+</ul>
+<h3 id="2-sdk-installation">2. SDK安装</h3>
+<p>在开始之前安装或更新Fireblocks SDK, 并提供交易支持。</p>
+<h3 id="3-other-requirements">3. 其他所需经费</h3>
+<p>不同的提供者有具体要求:</p>
+<p><strong>对于直接接入提供者:</strong></p>
+<ul>
+<li>交易在链上执行，需要以该链原生资产支付 Gas 费。例如，在 Ethereum 上通过 Uniswap 兑换需要持有 ETH。</li>
+<li>通过智能合约执行直接访问订单。请确认策略允许智能合约调用。</li>
+</ul>
+<p><strong>账户模型份订单:</strong></p>
+<ul>
+<li>最低贸易额因平台而异</li>
+<li>执行和结算通过相关账户处理</li>
+<li>确保您在策略内有命令和转账策略条规则</li>
+</ul>
+<h2 id="high-level-trading-flow">高级别贸易流动</h2>
+<pre><code class="language-text">1. List Providers
+   │
+   ├─→ GET /providers
+   │   └─→ Returns available providers
+   │
+2. Approve Terms (For direct access only)
+   │
+   ├─→ One-time approval for direct access providers - Approved only from the console
+   │
+3. Create Quote (optional - some providers allow creating Market orders without creating a quote beforehand)
+   │
+   ├─→ POST /trading/quotes
+   │   └─→ Get exchange rate, amounts, and fees
+   │
+4. Create Order
+   │
+   ├─→ POST /trading/orders
+   │   ├─→ Using quote (quote-based execution)
+   │   └─→ Direct market order
+   │
+5. Monitor Order
+   │
+   └─→ GET /trading/orders/{orderId}
+       └─→ Track execution status and completion
+</code></pre>
+<h2 id="next-steps">B. 今后的步骤</h2>
+<p>执行实例见以下指南:</p>
+<ul>
+<li><a href="https://developers.fireblocks.com/docs/swap-via-direct-access-providers-defi.md">通过直接存取提供者(DeFi)交换</a> - 使用 Uniswap 等直接访问提供者执行交换的分步骤指南</li>
+<li><a href="https://developers.fireblocks.com/docs/on-ramp-off-ramp-and-bridgeswap-via-account-based-providers-cefi.md">通过账户模型个供应商(CeFi个)在车站、离车站和桥梁/Swap</a> - 使用账户模型个提供商的对接、脱转和互换操作的分步骤指南</li>
+</ul>

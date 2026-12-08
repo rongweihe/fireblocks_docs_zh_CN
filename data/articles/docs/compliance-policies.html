@@ -1,0 +1,184 @@
+
+<blockquote>
+<p>阅读策略条规则，配置服务中断条和延迟行为，并设定工作区条全程限制至Fireblocks API条。</p>
+</blockquote>
+<p>每种检查类型都有自己的合规策略，安装在控制台以下<strong>策略个</strong> &gt; <strong>遵守情况</strong>。 服务中断和延迟行为以及工作区至全程限制是规则之外的设置。 要对交易进行单次筛选，请见<a href="https://developers.fireblocks.com/docs/transaction-screening-operations.md">交易筛查操作</a>。</p>
+<h2 id="how-a-policy-works">策略号车怎么用?</h2>
+<p>策略有两个部分，三个是 Sumsub 和 GTR, 每个列表中列出如果当时的规则。 Fireblocks 从上到下评估规则; 第一个匹配决定动作，最后一条规则总是一个全套默认值。</p>
+<table>
+<thead>
+<tr>
+<th>编</th>
+<th>决定</th>
+<th>行动</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>触发器( 加速策略 )</td>
+<td>哪些交易被筛选</td>
+<td>屏幕，通过，冻结</td>
+</tr>
+<tr>
+<td>丢失旅行规则信件( 仅包含 Sumsub 和 GTR)</td>
+<td>需要审查的交易还没有旅行规则消息时会发生什么?</td>
+<td>等等接受拒绝</td>
+</tr>
+<tr>
+<td>结果(升级后策略)</td>
+<td>结果如何?</td>
+<td>接受、拒绝、通知(每个提供者);等待(诺丁、苏姆子、GTR、TRM实验室);冻结、取消(诺丁)</td>
+</tr>
+</tbody>
+</table>
+<p>Fireblocks向供应商发送交易，每次检查一次，每个目的地，不管有多少规则匹配。</p>
+<p><strong>对于一个有多个目的地的流出交易</strong>, 每一个目的地都经过筛选，最限制性的结果决定结果: 冻结优先，然后拒绝，警告，接受。 所有结果在 <code>complianceResults.amlList</code> 中返回。 所有结果都在 <code>complianceResults.aml</code> 中返回。 Sumsub 和 GTR 适用相同的规则( 拒绝、 等待、 警告、 接受)。 Notabene 每交易中工作一次。 将 Own 筛选每交易中做一个决定。 TRM 实验室只返回最差的结果 <code>amlList</code> 中最差的结果。 接近 AML / KYT 的筛选支持一个目标; 超过转账个则被绕过 <code>BYPASSED_FAILURE</code>。</p>
+<p>结果是 AML / KYT 的风险等级，旅行规则的信息状态，或地址登记筛选的组匹配。 例如: 触发规则 “ 如果ETH 交易外向值超过 10,000 USD, 屏幕 ”, 结果规则“ 如果风险高度高，拒绝 ”。 要构建规则，请参见帮助中心的 <a href="https://support.fireblocks.io/hc/en-us/articles/30614325308828-Building-a-Compliance-Policy">建立遵约机制策略</a>。</p>
+<h2 id="what-you-can-do-through-the-api">API 支持的操作</h2>
+<table>
+<thead>
+<tr>
+<th>任务</th>
+<th>控制台</th>
+<th>API</th>
+<th>SDK 方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>阅读 AML/ KYT 触发器</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/aml--view-screening-policy"><code>GET /screening/aml/screening_policy</code></a></td>
+<td><code>compliance.getAmlScreeningPolicy</code></td>
+</tr>
+<tr>
+<td>阅读 AML/KYT 结果</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/aml--view-post-screening-policy"><code>GET /screening/aml/post_screening_policy</code></a></td>
+<td><code>compliance.getAmlPostScreeningPolicy</code></td>
+</tr>
+<tr>
+<td>读一下 Notabeene触发器</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/travel-rule--view-screening-policy"><code>GET /screening/travel_rule/screening_policy</code></a></td>
+<td><code>compliance.getScreeningPolicy</code></td>
+</tr>
+<tr>
+<td>读取 Notaene 结果</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/travel-rule--view-post-screening-policy"><code>GET /screening/travel_rule/post_screening_policy</code></a></td>
+<td><code>compliance.getPostScreeningPolicy</code></td>
+</tr>
+<tr>
+<td>阅读 Sumsub 和 GTR 策略 (所有三个阶段)</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/get-trlink-policy.md">查询 TRLink 策略</a></td>
+<td>见 API 引用</td>
+</tr>
+<tr>
+<td>读取 AML / KYT 服务中断和延迟设置</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance-screening-configuration/get-aml-screening-policy-configuration"><code>GET /screening/aml/policy_configuration</code></a></td>
+<td><code>complianceScreeningConfiguration.getAmlScreeningConfiguration</code></td>
+</tr>
+<tr>
+<td>更新 AML / KYT 服务中断和延迟设置</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/update-aml-configuration"><code>PUT /screening/aml/policy_configuration</code></a></td>
+<td>见 API 引用</td>
+</tr>
+<tr>
+<td>读取旅行规则服务中断和延迟设置</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance-screening-configuration/get-travel-rule-screening-policy-configuration"><code>GET /screening/travel_rule/policy_configuration</code></a></td>
+<td>见 API 引用</td>
+</tr>
+<tr>
+<td>更新旅行规则服务中断和延迟设置</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/update-travel-rule-configuration"><code>PUT /screening/travel_rule/policy_configuration</code></a></td>
+<td>见 API 引用</td>
+</tr>
+<tr>
+<td>设置绕行和解冻的工作区范围限制</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/tenant--screening-configuration"><code>PUT /screening/configurations</code></a></td>
+<td>见 API 引用</td>
+</tr>
+<tr>
+<td>阅读地址登记筛选策略，设定超时</td>
+<td>是</td>
+<td>No</td>
+<td></td>
+</tr>
+<tr>
+<td>构建、编辑和删除规则</td>
+<td>是; 通过 Fireblocks 支持 Sumsub 和 GTR</td>
+<td>No</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>规则返回为评审顺序。 要修改 Sumsub 规则或 GTR 规则，请将策略模板提交到 Fireblocks 支持，复制您的工作区所有人，需要他们的批准。</p>
+<h2 id="outage-and-delay-settings">服务中断和延迟设置</h2>
+<p>当服务商无法进入或速度缓慢时设置。 它们应用每个检查类型，而不是每个提供者，但有一个例外: <code>bypassScreeningDuringServiceOutages</code> 不适用于 TRM 实验室，它们的超时行为来自它自己的策略条规则。</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bypassScreeningDuringServiceOutages</code></td>
+<td><code>boolean</code></td>
+<td>默认 <code>true</code>: 遗漏的结果绕行筛选( 发送时，输入时被释放)。 <code>false</code>: 缺失的结果使交易失败( 未发送时，已冻结)。</td>
+</tr>
+<tr>
+<td><code>inboundTransactionDelay</code></td>
+<td><code>number</code></td>
+<td>在绕行行为应用之前等待一个输入的结果</td>
+</tr>
+<tr>
+<td><code>outboundTransactionDelay</code></td>
+<td><code>number</code></td>
+<td>等待一个外向的结果之前绕行行为应用。</td>
+</tr>
+</tbody>
+</table>
+<p>默认值和最大值因检查类型和提供者而异。 更新接受可选的 <code>Idempotency-Key</code> 页眉，有效期为24小时。</p>
+<pre><code class="language-ts">const { data } = await fireblocks.complianceScreeningConfiguration.getAmlScreeningConfiguration();
+console.log(data.bypassScreeningDuringServiceOutages, data.inboundTransactionDelay);
+</code></pre>
+<h2 id="workspace-wide-limits">全工作区范围的限制</h2>
+<p>被阻断的操作需要Fireblocks支持票。</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>disableBypass</code></td>
+<td><code>boolean</code></td>
+<td>绕过被拒绝的输出交易的块。</td>
+</tr>
+<tr>
+<td><code>disableUnfreeze</code></td>
+<td><code>boolean</code></td>
+<td>解冻一个冷冻的交易</td>
+</tr>
+</tbody>
+</table>
+<h2 id="limitations">限制</h2>
+<ul>
+<li><strong>每个连接工具策略个</strong> 没有单项策略适用于每个工具。</li>
+<li><strong>无屏蔽路线，AML/ KYT 和 Notabeen 仅:</strong> 金库对金库、金库对交换、ZX A对Gas Station、Gas Station对工作区和非托管钱包在同一工作区内。</li>
+</ul>
+<h2 id="on-the-help-center">帮助中心</h2>
+<p>建立控制台的规则，见<a href="https://support.fireblocks.io/hc/en-us/articles/30614325308828-Building-a-Compliance-Policy">建立遵约机制策略</a>。</p>

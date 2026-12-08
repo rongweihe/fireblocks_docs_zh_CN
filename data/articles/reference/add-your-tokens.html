@@ -1,0 +1,57 @@
+
+<p>Fireblocks允许客户通过 Fireblocks API 在不同的区块链之间添加代币。 要注册一个新的代币，请使用<a href="https://developers.fireblocks.com/reference/registernewasset.md">登记新资产</a> 端点并配有支持区块链的适当参数。</p>
+<p>支持区块链通过API自行增加代币的补贴包括:</p>
+<ul>
+<li>基于 EVM 的链条</li>
+<li>Algorand个</li>
+<li>NEAR</li>
+<li>Solana</li>
+<li>Stellar</li>
+<li>苏依</li>
+<li>TON</li>
+<li>TRON</li>
+</ul>
+<p>API要求提供<code>POST</code>请求，并附有以下参数:</p>
+<ul>
+<li><strong>blockchainId:</strong> 独特的网络标识符(例如<code>ETH</code>)。</li>
+<li><strong>地址:</strong> 资产地址:<ul>
+<li><strong>基于 EVM 的链条:</strong> 代币合约地址</li>
+<li><strong>Algorand(ALGO):</strong> 资产 ID (单位:千美元)</li>
+<li><strong>NEAR:</strong> 代币地址</li>
+<li><strong>Solana:</strong> 代币薄荷账户地址</li>
+<li><strong>Stellar(XLM):</strong> 发行者地址</li>
+<li><strong>苏伊:</strong> 代币类型</li>
+<li><strong>TON:</strong> 代币地址</li>
+<li><strong>TRON(TRX):</strong> 代币合约地址</li>
+</ul>
+</li>
+<li>仅需要 XLM 代币的 <strong>符号:</strong></li>
+</ul>
+<h2 id="code-example">代码示例</h2>
+<p>以下是在您的工作区中添加新的代币的代码示例:</p>
+<pre><code class="language-javascript">import { readFileSync } from 'fs';
+import { Fireblocks, BasePath } from "@fireblocks/ts-sdk";
+
+const FIREBLOCKS_API_SECRET_PATH = "&lt;PATH_TO_YOUR_SECRET&gt;";
+
+// Initialize a Fireblocks API instance with local variables
+const fireblocks = new Fireblocks({
+    apiKey: "&lt;YOUR_API_KEY&gt;",
+    basePath: BasePath.US,
+    secretKey: readFileSync(FIREBLOCKS_API_SECRET_PATH, "utf8"),
+});
+
+(async() =&gt; {
+
+  const addTokenRes = await fireblocks.blockchainsAssets.registerNewAsset({
+    registerNewAssetRequest: {
+      blockchainId: "ETH",
+      address: "0xdBA8e8021FE321af91FC3A08e223EF15908cB2bB"
+    }
+  })
+
+  console.log(JSON.stringify(addTokenRes, null, 2))
+
+})();
+</code></pre>
+<p>在这个例子中，我们正在Ethereum网络上增加<code>0xdBA8e8021FE321af91FC3A08e223EF15908cB2bB</code> 代币(智能合约地址)。</p>

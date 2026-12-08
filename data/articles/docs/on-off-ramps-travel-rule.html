@@ -1,0 +1,181 @@
+
+<blockquote>
+<p>通过Fireblocks Trading API,将发端人和受益人信息添加到挂号单和非挂号单中。</p>
+</blockquote>
+<p>在 ramps 上将 fiat 转换为加密; 在 off ramps 把密码转换为 fifat。 当您通过 Alfred Pay、 Yellow Card 或 Scrypt 等服务商的连接账户发送这些订单时，服务商可以要求提供关于发端人和受益人的信息，这包含在订单的 <code>participantsIdentification</code> 对象中。 它不会通过旅行规则个服务商或您的旅行规则策略; 服务商应用自己的要求，而这些要求取决于服务商、 支付轨道以及资金属于谁。</p>
+<h2 id="what-you-can-do-through-the-api">API 支持的操作</h2>
+<table>
+<thead>
+<tr>
+<th>任务</th>
+<th>控制台</th>
+<th>API</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>阅读提供者的要求</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trading/get-providers"><code>GET /trading/providers</code></a></td>
+</tr>
+<tr>
+<td>使用参与者信息创建命令</td>
+<td>No</td>
+<td><code>POST /trading/orders</code> (<code>fireblocks.trading.createOrder</code>)</td>
+</tr>
+<tr>
+<td>跟踪命令</td>
+<td>No</td>
+<td><code>GET /trading/orders/{orderId}</code> (<code>fireblocks.trading.getOrder</code>)</td>
+</tr>
+<tr>
+<td>连接提供者账户</td>
+<td>是</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<h2 id="step-1-before-you-start">步骤1:在你开始之前</h2>
+<ul>
+<li><strong>买卖API准入。</strong>开关命令使用<a href="https://developers.fireblocks.com/docs/trading-api-overview.md">API贸易</a>。</li>
+<li><strong>与提供者连接的账户</strong>,设于控制台。见帮助中心的<a href="https://support.fireblocks.io/hc/en-us/articles/27221452097692-Connected-accounts-and-balances">连接账户和余额</a>。</li>
+</ul>
+<h2 id="step-2-build-participantsidentification">步骤2:建设participantsIdentification</h2>
+<p>为发端人和受益人分别设定关系。例如，您可以自己出资购买一台机器(<code>FirstParty</code>发端人)并支付客户(<code>ThirdParty</code>受益者)。</p>
+<table>
+<thead>
+<tr>
+<th>关系</th>
+<th>含义</th>
+<th>所需数据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FirstParty</code></td>
+<td>你的行为是为自己; 供应商已经持有你的KYC。</td>
+<td>最小:关系类型和实体类型。</td>
+</tr>
+<tr>
+<td><code>ThirdParty</code></td>
+<td>你在为别人演戏</td>
+<td>提供者可能要求完整的PII,例如姓名、地址和出生日期。</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>originator</code>, <code>beneficiary</code></td>
+<td>每个政党一个对象。</td>
+</tr>
+<tr>
+<td><code>participantRelationshipType</code></td>
+<td><code>FirstParty</code>还是<code>ThirdParty</code>?</td>
+</tr>
+<tr>
+<td><code>entityType</code></td>
+<td><code>INDIVIDUAL</code>还是<code>BUSINESS</code>?</td>
+</tr>
+<tr>
+<td><code>fullName</code></td>
+<td><code>firstName</code>和<code>lastName</code>,个人。</td>
+</tr>
+<tr>
+<td><code>businessName</code></td>
+<td>企业的合法名称，对于企业。</td>
+</tr>
+<tr>
+<td><code>registrationNumber</code></td>
+<td>企业的注册号，为企业。</td>
+</tr>
+<tr>
+<td><code>dateOfBirth</code></td>
+<td>ISO日期，例如<code>1985-03-15</code>。</td>
+</tr>
+<tr>
+<td><code>postalAddress</code></td>
+<td><code>streetName</code>、<code>buildingNumber</code>、<code>postalCode</code>、<code>city</code>、<code>subdivision</code>、<code>district</code>和<code>country</code>(ISO alpha-2)。</td>
+</tr>
+<tr>
+<td><code>externalReferenceId</code></td>
+<td>你为派对提供的推荐信</td>
+</tr>
+</tbody>
+</table>
+<p>为自己而战:</p>
+<pre><code class="language-json">{
+  "participantsIdentification": {
+    "originator": { "entityType": "INDIVIDUAL", "participantRelationshipType": "FirstParty" },
+    "beneficiary": { "entityType": "INDIVIDUAL", "participantRelationshipType": "FirstParty" }
+  }
+}
+</code></pre>
+<p>向第三方付款:</p>
+<pre><code class="language-json">{
+  "participantsIdentification": {
+    "originator": { "entityType": "BUSINESS", "participantRelationshipType": "FirstParty" },
+    "beneficiary": {
+      "entityType": "INDIVIDUAL",
+      "participantRelationshipType": "ThirdParty",
+      "fullName": { "firstName": "Alexander", "lastName": "Johnson" },
+      "dateOfBirth": "1985-03-15",
+      "postalAddress": {
+        "streetName": "Fifth Avenue",
+        "buildingNumber": "350",
+        "postalCode": "10118",
+        "city": "New York",
+        "subdivision": "NY",
+        "district": "Manhattan",
+        "country": "US"
+      },
+      "externalReferenceId": "person_ref_7f3e2d1c4b8a5e9f"
+    }
+  }
+}
+</code></pre>
+<h2 id="step-3-create-the-order">步骤 3: 创建顺序</h2>
+<pre><code class="language-ts">const { data: order } = await fireblocks.trading.createOrder({
+  createOrderRequest: {
+    via: { type: "PROVIDER_ACCOUNT", providerId: "YELLOWCARD", accountId },
+    executionRequestDetails: {
+      type: "MARKET",
+      side: "BUY",
+      baseAmount: "250",
+      baseAssetId: "XOF",
+      baseAssetRail: "LBT",
+      quoteAssetId: "USDT_ERC20",
+      quoteAssetRail: "BLOCKCHAIN",
+    },
+    settlement: {
+      type: "DVP",
+      sourceAccount: { type: "VAULT_ACCOUNT", accountId: vaultAccountId },
+      destinationAccount: { type: "UNMANAGED_WALLET", accountId: whitelistedBankAccountId },
+    },
+    participantsIdentification: {
+      originator: { entityType: "INDIVIDUAL", participantRelationshipType: "FirstParty" },
+      beneficiary: { entityType: "INDIVIDUAL", participantRelationshipType: "FirstParty" },
+    },
+  },
+  idempotencyKey: `order-${Date.now()}`,
+});
+</code></pre>
+<p>当源码为金库账户，Fireblocks 给提供者创建了转账个，与工作区的策略年的转账年的其他人一样，在命令执行之前。 当追踪命令时，<code>PENDING_USER_ACTION</code> 个意味着它需要您采取行动，比如批准; <code>COMPLETED</code>、 <code>FAILED</code> 和 <code>CANCELED</code> 个是终端。</p>
+<p>报价、结算类型和全序流程见<a href="https://developers.fireblocks.com/docs/on-ramp-off-ramp-and-bridgeswap-via-account-based-providers-cefi.md">通过 CeFi 服务出入金与跨链兑换</a>。</p>
+<h2 id="whitelisted-destinations">白名单内的目的地</h2>
+<p>将外部银行账户和密码地址注册为白名单内的目的地，并使用它们作为<code>destinationAccount</code> 和 <code>UNMANAGED_WALLET</code> 类型。 这些账户经过一次核实后再用于未来的订单。</p>
+<h2 id="provider-specific-requirements">供应商的具体要求</h2>
+<p>有些供应商在其供应商清单中公布其要求。 供应商也可以通过订单要求( RFI) 流程在您创建订单后要求更多信息; 圆形支付网络( CPN) 支持此要求。 见 <a href="https://developers.fireblocks.com/docs/circle-payments-network-cpn-api-guide.md">通过 Circle Payments Network 出金</a>。</p>
+<h2 id="limitations">限制</h2>
+<ul>
+<li><strong>发号施令只为 API</strong>,通过贸易API。</li>
+<li><strong>所需字段因供应商和铁路而异;</strong>没有为每个提供者工作的单一字段集。</li>
+</ul>
+<h2 id="on-the-help-center">帮助中心</h2>
+<p>关于连接/关闭的账户概览，见<a href="https://support.fireblocks.io/hc/en-us/articles/30614392673564-On-Off-Ramps-Travel-Rule-Overview">开关/关闭的旅行规则概览</a>。</p>

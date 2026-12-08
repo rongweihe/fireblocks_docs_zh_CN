@@ -1,0 +1,73 @@
+
+<blockquote>
+<p>为了确保工作区业务的安全，必须适当区分职责和授权责任，第一个也是最重要的步骤是区分负责重要管理任务的用户和管理正常业务的用户。</p>
+</blockquote>
+<p>对前者来说，重要的是要了解管理员的许可级别及其对对工作区的任何修改的影响。 请审查<a href="https://support.fireblocks.io/hc/en-us/articles/360012832959-User-roles">条次</a>以获取更多信息。</p>
+<p>对于日常业务，在分配责任时考虑交易进程中的三个关键作用:</p>
+<ul>
+<li>谁来启动交易?</li>
+<li>谁批准交易?</li>
+<li>谁来签交易?</li>
+</ul>
+<p>一旦您定义了这些责任，请审查以下使用案例，以帮助您适当区分职责:</p>
+<p><strong>手动进程:</strong>通常用于涉及大量资产的操作。 这涉及到100%的人手干预。 一个交易UT将通过 Fireblocks 控制台 UI 启动，由某些人(用户或群体)在移动设备上人工批准，并由同一人或其他人签名。 请注意，批准者不需要有MPC 键来批准交易。</p>
+<p><strong>半自动处理:</strong>用于价值不大但仍然足以需要人核查的操作，交易可由个人通过UI或API用户发起并由其中任何一方签字。</p>
+<p><strong>完全自动处理:</strong> 通常用于内部的交易(在 Fireblocks VA 之间) 或小量的提现。 启动交易的 API 用户必须拥有相关权限。 如果同一用户与 API- 联合签名器机器连接，请确保他们被指定发挥签名者许可作用。</p>
+<h2 id="which-api-roles-can-initiate-vs-sign-transactions">哪些API角色可以启动对交易签名</h2>
+<p>签名是不同于启动交易的明显步骤。 一个非签名管理者或编辑 API 用户仍然可以调用 <code>POST /transactions</code> 创建交易，只要 <a href="https://developers.fireblocks.com/docs/set-transaction-authorization-policy.md">交易授权策略 (TAP )</a> 允许的话。 批准者不能启动交易，只批准它们。 一个单独的签名 ATI 用户( 通常与 API 联合签名器相配) 然后根据 TAP 规则在启动的请求上签名。</p>
+<table>
+<thead>
+<tr>
+<th>API 密钥类型</th>
+<th>能够启动交易</th>
+<th>能够批准交易</th>
+<th>能够签名交易</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>行政</strong></td>
+<td>是</td>
+<td>是</td>
+<td>是</td>
+</tr>
+<tr>
+<td><strong>签名者</strong></td>
+<td>是</td>
+<td>是</td>
+<td>是</td>
+</tr>
+<tr>
+<td><strong>非签名管理员</strong></td>
+<td>是(需要指定的签名者)</td>
+<td>是</td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>核准者</strong></td>
+<td>No</td>
+<td>是</td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>编辑器</strong></td>
+<td>是(需要指定的签名者)</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>查看器</strong></td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>安全审计员</strong></td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<p>这样可以将责任划分为API个用户。 例如，应用程序服务器可以使用编辑器 API 密钥启动交易，而 API 联合签名器和签名者 API 个用户可以处理实际签名。</p>
+<p>与交易最终匹配的TAP 规则可以控制是否允许使用特定的启动者、来源、目的地和签名者组合。 确认您的 TAP 规则包括您打算使用的启动者。</p>

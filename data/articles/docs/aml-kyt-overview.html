@@ -1,0 +1,100 @@
+
+<blockquote>
+<p>比较 AML/ KYT 供应商 Fireblocks 支持，并查看您可以通过 API 进行 AML / KYt 筛选。</p>
+</blockquote>
+<p>AML / KYT 屏幕交易对照你供应商的区块链个风险数据，包括制裁、黑网市场、被盗资金和赎金软件暴露。 提供者回信了风险评估; 您的策略决定了发生什么。 它检查任何地址，不论对应方是否在 Fireblocks 网络上。 AML / KYT 是Fireblocks 支持在工作区中可以实现的附加价。</p>
+<h2 id="providers">供应商</h2>
+<table>
+<thead>
+<tr>
+<th>提供者</th>
+<th>风险结果</th>
+<th>接受、拒绝、警告之外的成果行动</th>
+<th>工作区</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://developers.fireblocks.com/docs/chainalysis.md">Chainalysis 集成</a></td>
+<td>分类风险水平，加上匹配的风险类别</td>
+<td>无</td>
+<td>测试网、主网</td>
+</tr>
+<tr>
+<td><a href="https://developers.fireblocks.com/docs/elliptic.md">Elliptic 集成</a></td>
+<td>数值风险评分</td>
+<td>无</td>
+<td>主网</td>
+</tr>
+<tr>
+<td><a href="https://developers.fireblocks.com/docs/trm-labs.md">TRM Labs 集成</a>( 远程访问)</td>
+<td>分类风险水平，加上匹配的风险类别</td>
+<td>单</td>
+<td>主网</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-you-can-do-through-the-api">API 支持的操作</h2>
+<table>
+<thead>
+<tr>
+<th>任务</th>
+<th>控制台</th>
+<th>API</th>
+<th>指南</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>连接提供者</td>
+<td>是</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/docs/chainalysis.md">Chainalysis 集成</a>, <a href="https://developers.fireblocks.com/docs/elliptic.md">Elliptic 集成</a>, <a href="https://developers.fireblocks.com/docs/trm-labs.md">TRM Labs 集成</a></td>
+</tr>
+<tr>
+<td>读取触发和结果</td>
+<td>是</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/docs/compliance-policies.md">合规策略</a></td>
+</tr>
+<tr>
+<td>配置服务中断和延迟行为</td>
+<td>是</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/docs/compliance-policies.md">合规策略</a></td>
+</tr>
+<tr>
+<td>属性交易给您的客户</td>
+<td>No</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/docs/customer-reference-id.md">客户参考 ID</a></td>
+</tr>
+<tr>
+<td>阅读交易的 AML/ KYT 结果</td>
+<td>是</td>
+<td>是的，在<code>aml</code>和<code>amlList</code>领域</td>
+<td><a href="https://developers.fireblocks.com/docs/transaction-screening-operations.md">交易筛查操作</a></td>
+</tr>
+<tr>
+<td>绕过、重新筛选、冻结或解冻</td>
+<td>是，除了冻着</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/docs/transaction-screening-operations.md">交易筛查操作</a></td>
+</tr>
+<tr>
+<td>切换或断开提供者</td>
+<td>通过 Fireblocks 支持</td>
+<td>No</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="limitations">限制</h2>
+<ul>
+<li><strong>一个工作区供应商。</strong> 不同的工作区可以使用不同的提供者。</li>
+<li><strong>覆盖面因提供者而异。</strong>,区块链和资产个供应商可以进行筛选，这取决于其数据覆盖范围，而不是Fireblocks。</li>
+<li><strong>未筛选路径:</strong> 金库至金库、金库至交换、金库至Gas Station、Gas Station至金库和非托管钱包至非托管钱包在同一工作区内，这些路线上的交易个路线仍在你的供应商登记，可以算作使用配额;增加通行证规则以避免这种情况发生。</li>
+<li>PROGRAM_CALL和CONTRACT_CALL 交易和NFT没有经过检查;它们绕过UNSUPPORTED_ASSET。</li>
+</ul>
+<h2 id="on-the-help-center">帮助中心</h2>
+<p>将控制台条规则中的AML / KYT条连接到供应商或建造这些规则，见<a href="https://support.fireblocks.io/hc/en-us/articles/30614362833308-About-AML-KYT">约AML / KYT</a>。</p>

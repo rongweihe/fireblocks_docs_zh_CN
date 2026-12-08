@@ -1,0 +1,95 @@
+
+<blockquote>
+<p>发送Tempo 转账从Fireblocks 收费代币选择，手续费代付，并行 nonce 备忘录和虚拟地址，全部通过 API。</p>
+</blockquote>
+<aside class="callout">
+<strong>说明</strong>
+<p>本节每Tempo个功能都在测试阶段个中，只有API个功能可用。要访问，请联系您的客户成功经理(CSM )。</p>
+</aside>
+<p>Fireblocks在交易个专用堆叠上运行Tempo个，用于支持5个Tempo - 本地功能:费用代币选择、手续费代付、并行 nonce、备忘录和虚拟地址。</p>
+<table>
+<thead>
+<tr>
+<th>功能</th>
+<th>它会做什么</th>
+<th>怎么会这样?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://developers.fireblocks.com/docs/tempo-fee-token-selection.md">选择手续费代币</a></td>
+<td>以任何符合条件的USD个稳定币支付网络费用，每交易人</td>
+<td><code>feeCurrency</code></td>
+</tr>
+<tr>
+<td><a href="https://developers.fireblocks.com/docs/tempo-fee-sponsorship.md">手续费代付(手续费支付方)</a></td>
+<td>不同的金库账户在你的工作区支付网络费用</td>
+<td><code>feePayerAccountId</code></td>
+</tr>
+<tr>
+<td><a href="https://developers.fireblocks.com/docs/tempo-parallel-nonces.md">并行 nonce</a></td>
+<td>同时从一个金库账户发送几个交易</td>
+<td><code>nonceStrategy</code>, <code>nonceLane</code></td>
+</tr>
+<tr>
+<td><a href="https://developers.fireblocks.com/docs/tempo-memos.md">交易备注</a></td>
+<td>附上32字节的参考资料，例如一张ID号发票，附于一张TIP-20 转账。</td>
+<td>目的地的<code>memo</code></td>
+</tr>
+<tr>
+<td><a href="https://developers.fireblocks.com/docs/tempo-virtual-addresses.md">虚拟地址(TIP-1022)</a></td>
+<td>在协议传递给钱包主机的源地址接收充值</td>
+<td>注册一个 GUP 主钱包，然后使用虚拟地址</td>
+</tr>
+</tbody>
+</table>
+<h2 id="before-you-start">开始之前</h2>
+<ul>
+<li><strong>Tempo没有本地居民 Gas 代币</strong> 每笔费用均以USD美元支付，即TIP-20 稳定币美元。 工作区美元中的Tempo个基数资产，如Moderato 测试网号上的<code>TEMPO_MODERATO_TEST</code>个基数，是一个占位符，没有任何价值。</li>
+<li><strong>TIP-20和ERC-20 代币都得到了支持。</strong> 你可以列出Tempo份TIP-20或ERC-20 代币份合同和转账份合同。有些合同只涉及TIP-20 代币份:支付费用、备忘录、手续费代付份和虚拟地址转发。</li>
+</ul>
+<h2 id="tempo-transactions">节奏交易</h2>
+<p>Fireblocks 发送 Tempo 转账作为 <a href="https://tempo.xyz/developers/docs/protocol/transactions/spec-tempo-transaction">节奏交易</a>, EIP-2718 类型 <code>0x76</code> 信封，信封中包含每个 Tempo 个功能的字段: <code>fee_token</code>、 <code>fee_payer_signature</code>、 <code>nonce_key</code>、 <code>nonce</code> 和 <code>valid_before</code>。 Fireblocks 信封建好，标有 MPC 并广播。 您从不处理原始信封。</p>
+<h3 id="two-ways-to-create-a-tempo-transfer">创造Tempo 转账的两个方法</h3>
+<table>
+<thead>
+<tr>
+<th>端点</th>
+<th>何时使用它</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST /v1/operations/tempo/transfer</code></td>
+<td>专用的 Tempo 端点。 它会将每个 Tempo 字段都显示在请求的顶端，用于本节的每一个特性。</td>
+</tr>
+<tr>
+<td><code>POST /v1/transactions</code></td>
+<td>标准创建 - 交易端点。 它支持普通 Tempo 转账。 本节的功能没有在它上。</td>
+</tr>
+</tbody>
+</table>
+<p>两个端点都创建了常规 Fireblocks 交易，与任何其他转账一样具有相同的政策引擎规则、 状态和 Webhooks。 每个请求都设置了独特的 <code>externalTxId</code>, 这样重试无法创建第二个转账。 见 <a href="https://developers.fireblocks.com/reference/api-idempotency.md#transaction-idempotency">交易幂等性</a>。</p>
+<pre><code class="language-json">{
+  "assetId": "PATHUSD_TEMPO_MODERATO_TEST_O46L",
+  "amount": "100",
+  "source": { "type": "VAULT_ACCOUNT", "id": "5" },
+  "destination": {
+    "type": "ONE_TIME_ADDRESS",
+    "oneTimeAddress": { "address": "0x0F9C84F83Bd812E5cd84ca18D91Cb04D4F8fc4b6" }
+  },
+  "feeLevel": "MEDIUM",
+  "externalTxId": "3b1f8c2e-5d4a-4e7b-9a60-2c8d1e5f7a94"
+}
+</code></pre>
+<h3 id="how-fees-appear-on-the-transaction">费用在交易上如何出现</h3>
+<ul>
+<li><strong>网络记录。</strong> A Fireblocks 交易可多次转移资金链上. 每项移动都是网络记录，列在交易个物体的<code>networkRecords</code>个阵列(<code>GET /v1/transactions/{txId}</code>个)中，每个记录都有<code>assetId</code>个、<code>source</code>个、<code>destination</code>个、<code>netAmount</code>个、<code>networkFee</code>个和<code>txHash</code>个。见<a href="https://developers.fireblocks.com/reference/transaction-objects.md#networkrecord">NetworkRecord个对象</a>个。常规的Tempo 转账个总是有至少两个记录，<strong>付款记录</strong>个是交付到目的地的金额。<strong>收费记录</strong>个是收取的费用，<code>assetId</code>标识用于支付这笔费用的代币。</li>
+<li>交易号<strong>收费货币。</strong> <code>feeCurrency</code>号是资产号你要求的代币号费用保留在<code>requestedFeeCurrency</code>号</li>
+<li><strong>收费人。</strong> 在交易的赞助下 <code>feePayerInfo.feePayerAccountId</code>给付的金库账户起名</li>
+</ul>
+<h3 id="limits">限制</h3>
+<ul>
+<li><strong>使用 <code>feeLevel</code>,而不是自定义 Gas 值。</strong> 每Gas 费(<code>maxFeePerGas</code>、<code>maxPriorityFeePerGas</code>)的自定义在测试阶段期间不支持Tempo,而设置<code>feeLevel</code>至<code>LOW</code>、<code>MEDIUM</code>或<code>HIGH</code>。</li>
+<li><strong>仅限转账。</strong> 合约调用仍属于标准 EVM（<code>0x2</code>型)交易号发出，没有获得本节中的Tempo个功能。</li>
+</ul>

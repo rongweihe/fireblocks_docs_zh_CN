@@ -1,0 +1,44 @@
+
+<p>Fireblocks零售演示应用软件旨在作为Fireblocks客户整合进程的参考模式，支持其客户，它体现了Fireblocks倡导建立安全、零售解决方案的最佳做法。</p>
+<p>该演示旨在加速和简化Fireblocks融入您的项目，确保您在Fireblocks平台的基础上遵循建议的最佳做法。</p>
+<p>本条提供了必要的背景材料，说明我们在规划演示应用和制定其商业逻辑时所考虑的因素。</p>
+<p><strong>金库结构</strong></p>
+<p>首先，必须了解如何更好地构建您的Fireblocks 工作区、金库账户和资产钱包以满足零售密码应用程序的要求。</p>
+<p>通常有<a href="https://support.fireblocks.io/hc/en-us/articles/5253421857564-Fireblocks-Vault-structure-best-practices">金库结构的两个主要办法</a>:综合和隔离。在规划零售产品时，<a href="https://support.fireblocks.io/hc/en-us/articles/6986895761948-Account-and-wallet-structure">总括</a> 金库结构通常是更合适的选择，因为它为处理终端用户充值、平衡管理和提现提供了比使用分离结构更好的收费管理效率。</p>
+<p>在执行过程中，我们使用了金库账户号中央总括软件来持有最终用户资金。 UTXO号基于资产号(例如BTC号)的最终用户直接存入金库号总括软件，每个用户充值号专用充值地址号，而账户模型资产号(例如ETH号)存入充值金库账户号中间软件，后来被冲到金库号总括软件。</p>
+<p>此外，我们正使用三个指定的提现金库来进行高提现次处理。 使用多个提现金库来进行更强有力的提现次处理，因为提现项请求可能会积压很长时间，因为提现钱包项具体资产项请求中有交易项未证实。 这种积压情况应当按照专门的商业逻辑来处理，但一般而言，如果有多个提现金库项申请，可以确保您的申请能够维持稳定而有力的提现项处理。</p>
+<p>Fireblocks 工作区T 金库和钱包的配置由应用程序 <a href="https://developers.fireblocks.com/reference/setup.md#setup-script">设置脚本</a> 首次运行该应用程序时完成。</p>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/93ffc59463492876.png"/></p>
+<p><strong>最终用户钱包</strong></p>
+<p>一个可能为数百万最终用户服务的零售应用程序必须能够创建和操作数百万个密码充值地址，将它们分配到我们内部分类账中正确的最终用户账户，并正确管理其余额。 在计划该应用程序时，我们必须考虑我们将支持的资产种类型(UTXO - 以账户模型为基础 / Tag 或 Memo ), 因为不同类型需要不同的钱包个创建和管理方法。</p>
+<p>当一个最终用户首次登录时，我们需要为该用户建立一个账户或钱包实体，为我们所支持的资产持有全部充值地址。视资产类型而定，当用户要求新的充值地址时，后端将出现不同的商业逻辑。对于 UTXO 或 Tag/Memo 基於资产 (如 BTC、 ADA等),我们将在 Ompnibus 金库账户内创建一个新的专用 <strong>充值地址</strong>, 并将其分配给我们数据库中的用户账户( 我们的内部分类账)。对于基于账户的资产(如ETH、SOL等),我们将设立一个新的中间部分<strong>金库账户</strong>,然后在专用中间部分金库账户内设立一个金库账户，每当用户要求一个新的充值地址时。人们可以通过首先检查用户是否有未使用的金库账户来改进这个过程，该资产还没有被请求的钱包。如果存在这样的账户，我们可以用它来创建新的充值地址，而不是每次用户要求新地址时就创建一个新的金库账户。此外，由于为基于账户的资产产生充值地址的程序通常需要两次API呼叫Fireblocks(一次用于创建新的金库账户，另一次用于生成充值地址),因此增加一种类似工作的服务以分批创建金库账户是有益的。一旦最终用户要求新的充值地址，后端程序将在创建充值地址时使用备妥的金库账户，并将其分配给相关最终用户( 以用户参考代号重新命名金库账户并相应更新内部分类账)。</p>
+<p>在我们的执行中，这种商业逻辑主要由<a href="https://github.com/fireblocks/retail-demo/blob/main/backend/src/service/fireblocks/vaultAccount.service.ts">VaultAccount项服务</a>处理。</p>
+<p><strong>充值管理-归集和UTXO合并</strong></p>
+<p>在计划零售密码应用时，我们必须考虑的另一个方面是<a href="https://developers.fireblocks.com/reference/sweep-to-omnibus-1.md#sweeping">归集</a>个基于资产个账户的金库账户。 对于UTXO 资产充值个账户，我们必须有一个机制，将<a href="https://developers.fireblocks.com/reference/consolidate-utxos.md">合并</a>个我们(来自最终用户充值个)的钱包个总投入变成UTXO个较大的系统，以便更有效地进行该线下的程序，例如内部重新平衡交易个账户和提现个最终用户。</p>
+<p><strong>归集</strong></p>
+<p>在设计归集机制时，我们应考虑到若干因素，例如:</p>
+<ul>
+<li>触发(我们应该何时扫过中间的金库? )</li>
+<li>排序( 现在应该清理哪个金库? )</li>
+<li>Gas 余额(代币归集美元Gas个上调)</li>
+<li>资产归集订单(在基地资产之前扫清代币)</li>
+</ul>
+<p>在执行过程中，我们启动了基于简单<a href="https://github.com/fireblocks/retail-demo/blob/6f3dabed7cf7cab0435462fb17d409d62839cfad/backend/src/service/sweeping.service.ts#L13">时间间隔</a>的归集机制，但其他可能和更为复杂的办法可能基于充值(账户模型资产)的设定阈值，或者基于对特定网络Gas(Gas)率的监测，只有在Gas率相对较低的情况下，才启动归集(归集)机制，作为一种更具成本效益的方法。 至于分类，我们正为钱包(平衡高于资产(账户模型)的设定门槛值)的所有用户查询数据库，并将余额映射到相关的Fireblocks 金库账户ID(Fireblocks 811),这样我们才能通过这些阈值，并据此触发归集交易。 根据你触发归集流程的逻辑，你还可以改变排序和选择哪些中间值金库(金库)进行扫描的流程。</p>
+<p>业务逻辑为账户模型资产归集，由归集服务处处理。</p>
+<p><strong>UTXO 合并</strong></p>
+<p>在 Fireblocks 中，UTXO - 以资产交易为基础的输入可包含多达 250 个输入，而默认输入选择机制则从最低值到最高值选择输入。 这些预设可能导致这样一种情况，即:在数量庞大的加密零售应用程序中，从终端用户收到代币个小量的充值个小数量，而不断增长的UTXO 个小清单将有足够的余额支持来自 Omnibus 钱包的交易个大数量的请求。 如果能够正确实施UTXO 个整合解决方案，将有助于防止这种情况的发生，并确保应用程序在任何时候都具有高吞吐量的运作。</p>
+<p>在我们的实施中，我们创造了两个UTXO合并工作，其中之一是第一个常规工作的备份程序。我们为每个UTXO 资产的应用程序维护一个充值计数器一旦柜台达到249 充值，就启动常规整合工作，进行交易整合并重设柜台。备份程序每天运行，检查所有UTXO 钱包中是否有250个未使用输入。这项检查是直接在综合金库账户上与<a href="https://developers.fireblocks.com/reference/getunspentinputs.md">Fireblocks API 自动处理器</a>进行的，并为合并过程增加了另一项保障。如果发现250个输入或更多，将触发合并交易，直到该条件不再满足。合并的交易将同时把综合的金库账户作为源头和目的地。这将确保综合钱包将拥有可用于未来交易的高价值投入。</p>
+<p>UTXO合并的商业逻辑由<a href="https://github.com/fireblocks/retail-demo/blob/main/backend/src/service/consolidation.service.ts">合并事务</a>处理。</p>
+<p><strong>内部平衡</strong></p>
+<p>如上所述，一个可缩放的零售加密应用程序必须有几个专用提现金库账户，以支持提现的高吞吐量。 要有效运行，这些金库必须保持所有支持的资产在任何特定时间的足够平衡。 为此，我们需要一个内部再平衡机制，确保提现金库始终得到资金。 这个机制可以用 Fireblocks API 程序开发，但在执行过程中，我们选择利用新的<a href="https://support.fireblocks.io/hc/en-us/articles/14873112741660-Automation">自动化</a> 功能。 如果资产的余额低于提现交易处理和完成后设定的阈值，这个功能允许我们在测试网工作区中设置了自动触发器。 下面是一个例子。</p>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/f4910bcf7d7ce10b.png"/></p>
+<p>这种重新平衡的方法需要您设定您支持的每个资产的最低和最高阈值。 最小阈值将是一个重新平衡交易的触发量，而最大阈值将是提现金库在交易的重新平衡完成后将达到的水平。</p>
+<p><strong>终端用户提现</strong></p>
+<p>终端用户提现是零售加密应用程序生命周期中的一个关键阶段，严重影响了平台的声誉。 要高效处理大量提现请求，请使用多个专用提现金库账户。 除了这一策略外，还需要考虑强大的提现逻辑。</p>
+<p>一个扎实的提现系统应当:</p>
+<ul>
+<li>校验用户余额:检查用户可用余额是否足以支付提现数额和任何相关费用。</li>
+<li>旋转提现金库: 包含一种方法，例如随机选择程序，在提现金库账户不同的源与交易源之间轮流使用。</li>
+</ul>
+<p>在我们的处理方法中，我们应用了一个简单的随机逻辑。应用程序随机选择一个与可用的提现金库账户(例如，在1到3之间选择)相对应的数字，这决定了用于交易源的金库账户 ID。 <a href="https://github.com/fireblocks/retail-demo/blob/6f3dabed7cf7cab0435462fb17d409d62839cfad/backend/src/utils/vaultConfig.ts#L37">参见这里的代码示例</a>。</p>
+<p>提现流程由<a href="https://github.com/fireblocks/retail-demo/blob/6f3dabed7cf7cab0435462fb17d409d62839cfad/backend/src/controller/transaction.controller.ts#L55">交易控制器</a>和<a href="https://github.com/fireblocks/retail-demo/blob/6f3dabed7cf7cab0435462fb17d409d62839cfad/backend/src/service/fireblocks/transaction.service.ts">交易服务</a>处理。</p>

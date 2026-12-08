@@ -1,0 +1,262 @@
+
+<h2 id="overview">概览</h2>
+<p>在Alibaba Cloud安装SGX 联合签名器并连接到您的工作区，请遵循这些步骤:</p>
+<ol>
+<li>
+<p><strong>设置和配置您的 Alibaba Cloud 环境</strong></p>
+<p>通过创建和配置所需资源来准备您的 Alibaba Cloud 环境。 确保它符合必要的规格和安全设置。</p>
+</li>
+<li>
+<p><strong>使用 API 用户在工作区中添加一个联合签名器</strong></p>
+<p>使用 Fireblocks 控制台或 API, 创建一个 API 用户，并用它在工作区中添加联合签名器。</p>
+</li>
+<li>
+<p><strong>安装联合签名器并连接到工作空间</strong></p>
+<p>将安装脚本下载到可操作 SGX 的虚拟机器，并运行用于安装联合签名器的脚本。 一旦安装完成，工作区所有人通过 Fireblocks 移动应用程序为 API 用户批准新的 MPC 密钥分片。</p>
+</li>
+</ol>
+<p>现在可以在 Fireblocks 控制台中查看联合签名器及其配对的 API 用户，也可通过联合签名器 API 查询这些信息。</p>
+<hr/>
+<h2 id="step-1-setup-and-configure-your-alibaba-cloud-environment">步骤1:设置和配置您的 Alibaba Cloud 环境</h2>
+<h3 id="11-allowlist-domains">1.1. 白名单域名</h3>
+<p>为确保联合签名器能够成功安装和运行，在您的白名单中添加以下域名:</p>
+<table>
+<thead>
+<tr>
+<th>域</th>
+<th>拥有者</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mobile-api.fireblocks.io</code></td>
+<td>Fireblocks</td>
+</tr>
+<tr>
+<td><code>signurl.fireblocks.io</code></td>
+<td>Fireblocks</td>
+</tr>
+<tr>
+<td><code>s3signurl.fireblocks.io</code></td>
+<td>Fireblocks</td>
+</tr>
+<tr>
+<td><code>fb-certs.s3.amazonaws.com</code></td>
+<td>AWS</td>
+</tr>
+<tr>
+<td><code>fb-prod-us-customers.s3.amazonaws.com/uploads</code></td>
+<td>AWS</td>
+</tr>
+<tr>
+<td><code>fb-cosigner-images.s3.amazonaws.com</code></td>
+<td>AWS</td>
+</tr>
+<tr>
+<td><code>fb-prod-us-customers.s3.amazonaws.com</code></td>
+<td>AWS</td>
+</tr>
+<tr>
+<td><code>download.docker.com</code></td>
+<td>Docker个</td>
+</tr>
+<tr>
+<td><code>registry.gitlab.com</code></td>
+<td>GitLab</td>
+</tr>
+<tr>
+<td><code>cdn.registry.gitlab-static.net</code></td>
+<td>GitLab</td>
+</tr>
+<tr>
+<td><code>gitlab.com</code></td>
+<td>GitLab</td>
+</tr>
+<tr>
+<td><code>github.com</code></td>
+<td>GitHub</td>
+</tr>
+<tr>
+<td><code>download.01.org</code></td>
+<td>intel SGX 驱动程序</td>
+</tr>
+<tr>
+<td><code>bootstrap.pypa.io</code></td>
+<td>Python 软件基金会</td>
+</tr>
+<tr>
+<td><code>files.pythonhosted.org</code></td>
+<td>Python 软件基金会</td>
+</tr>
+<tr>
+<td><code>pypi.org</code></td>
+<td>Python 软件基金会</td>
+</tr>
+<tr>
+<td><code>pypi.python.org</code></td>
+<td>Python 软件基金会</td>
+</tr>
+</tbody>
+</table>
+<p>Fireblocks 拥有的域名和客户桶根据您连接到的 Fireblocks SaaS 环境而有所不同。 如果您与欧洲或瑞士的域名有关，请按照下表所列域名更新您的白名单:</p>
+<table>
+<thead>
+<tr>
+<th>Fireblocks SaaS</th>
+<th>允许的域</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全球</td>
+<td><code>mobile-api.fireblocks.io</code> <code>signurl.fireblocks.io</code> <code>s3signurl.fireblocks.io</code> <code>fb-prod-us-customers.s3.amazonaws.com</code> <code>fb-prod-us-customers.s3.amazonaws.com/uploads</code></td>
+</tr>
+<tr>
+<td>欧洲</td>
+<td><code>eu2-mobile-api.fireblocks.io</code> <code>eu2-signurl.fireblocks.io</code> <code>eu2-s3signurl.fireblocks.io</code> <code>fb-eu2-prod-customers.s3.amazonaws.com</code> <code>fb-eu2-prod-customers.s3.amazonaws.com/uploads</code></td>
+</tr>
+<tr>
+<td>瑞士语</td>
+<td><code>eu-mobile-api.fireblocks.io</code> <code>eu-signurl.fireblocks.io</code> <code>eu-s3signurl.fireblocks.io</code> <code>fb-eu-prod-customers.s3.amazonaws.com</code> <code>fb-eu-prod-customers.s3.amazonaws.com/uploads</code></td>
+</tr>
+</tbody>
+</table>
+<p>此外，确保为以下服务配置端口访问:</p>
+<table>
+<thead>
+<tr>
+<th>端口</th>
+<th>服务 URL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>443</td>
+<td><code>https://mobile-api.fireblocks.io</code></td>
+</tr>
+<tr>
+<td>443</td>
+<td><code>https://s3signurl.fireblocks.io</code></td>
+</tr>
+<tr>
+<td>443</td>
+<td><code>https://fb-certs.s3.amazonaws.com</code></td>
+</tr>
+<tr>
+<td>443</td>
+<td><code>https://fb-prod-us-customers.s3.amazonaws.com/uploads/</code></td>
+</tr>
+<tr>
+<td>443</td>
+<td><code>https://bootstrap.pypa.io/get-pip.py</code></td>
+</tr>
+<tr>
+<td>443</td>
+<td><code>https://download.docker.com/linux</code></td>
+</tr>
+<tr>
+<td>443</td>
+<td><code>https://download.01.org/intel-sgx/</code></td>
+</tr>
+<tr>
+<td>5000</td>
+<td><code>https://registry.gitlab.com/customer-cosigner</code></td>
+</tr>
+</tbody>
+</table>
+<aside class="callout">
+<strong>说明</strong>
+<p>如果高级防火墙或云环境无法按 DNS 域名设置出站白名单，则必须允许通过 443 端口向任意目的地址发起出站连接。</p>
+</aside>
+<h3 id="12-create-an-sgx-virtual-machine">1.2. 创建SGX虚拟机器</h3>
+<aside class="callout">
+<strong>说明</strong>
+<p>关于要选择的示例类型，请参见此 <a href="https://www.alibabacloud.com/help/en/elastic-compute-service/latest/security-enhanced-instance-family-overview">Alibaba安全强化程序家庭概览</a> 文档。</p>
+</aside>
+<p><strong>VM套最低硬件要求是:</strong></p>
+<ul>
+<li>RAM: 16GB</li>
+<li>储存:256GB</li>
+<li>OS:
+<ul>
+<li>Ubuntu 22.04 LTS、24.04 LTs或26.04 L TS(卡诺尼科),Ubuntu 26.04 LT斯需要API 联合签名器版本2026.10.21或以后。</li>
+<li>最新的 Linux 内核版本</li>
+<li>最新英特尔微代码( BIOS 更新)</li>
+</ul>
+</li>
+</ul>
+<p>完成以下步骤，在阿里巴巴云中创建SGX能力VM:</p>
+<ol>
+<li>在<strong>工作场所</strong>页面上，请单击 <strong>弹性计算服务</strong>。</li>
+</ol>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/44e984e23327a27d.png"/></p>
+<ol start="2">
+<li>在概览标签上，单击 <strong>创建实例</strong>。</li>
+</ol>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/7b35a1120ee29cd5.png"/></p>
+<ol start="3">
+<li>从自定义启动中选择以下选项:<ol>
+<li>区域: 选择区域。</li>
+<li>实例类型: 在“ 查找实例类型名称” 中输入“ g7t”, 然后选择 <code>ecs.g7t.2xlarge</code>( 建议)。</li>
+</ol>
+</li>
+</ol>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/ee2dcacf39605e1e.png"/></p>
+<ol start="4">
+<li>完成您组织的网络、系统配置和分组页面，每页策略页。</li>
+<li>单击 <strong>创建实例</strong>。</li>
+</ol>
+<h3 id="13-verify-sgx-is-enabled-on-your-vm">1.3. 在您的 VM 上启用SGX</h3>
+<p>创建虚拟机后，请确认已启用 SGX。SGX 联合签名器需要已启用 SGX 并安装最新补丁的服务器。</p>
+<p>要验证在 VM 上启用 SGX, 请使用 root 权限运行以下命令:</p>
+<pre><code class="language-bash"> apt update
+ apt upgrade
+ apt install cpuid
+ cpuid -1 | grep -i sgx
+</code></pre>
+<p>校验以下内容:</p>
+<ol>
+<li><code>SGX</code>:支持软件保护扩展为 <strong>真实</strong></li>
+<li><code>SGX_LC</code>:SGX发射配置为<strong>真实</strong></li>
+</ol>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/c3cf5f0b5cf330b2.png"/></p>
+<h3 id="14-additional-security-recommendations">1.4. 其他安保建议</h3>
+<p>强烈建议控制用户和网络进入联合签名器的机器。更多信息请见<a href="https://developers.fireblocks.com/cosigners/overview/co-signer-security-checklist-defense-monitoring.md">安全检查与防护监控</a>。</p>
+<hr/>
+<h2 id="step-2-add-a-co-signer-to-the-workspace-using-an-api-user">步骤2:使用 API 用户在工作区中添加一个联合签名器</h2>
+<p>遵循 <a href="https://developers.fireblocks.com/cosigners/overview/api-cosigner-installation-flow.md#get-the-pairing-token">得到配对令牌</a> 中的说明操作。安装时会用到以下信息，请复制到剪贴板：</p>
+<ul>
+<li>API 用户的配对令牌</li>
+<li>联合签名器安装脚本的下载链接</li>
+</ul>
+<hr/>
+<h2 id="step-3-install-and-connect-the-co-signer-to-the-workspace">步骤 3：安装联合签名器并连接到工作空间</h2>
+<aside class="callout">
+<strong>说明</strong>
+<p>在联合签名器主机上安装需要 root 权限。以 root 用户登录，或使用 <code>sudo</code> 执行命令。</p>
+</aside>
+<h3 id="31-download-the-installation-script">3.1. 下载安装脚本</h3>
+<p>使用从控制台复制的 SGX 联合签名器安装脚本下载链接，执行 <code>curl</code> 命令将软件包下载至主机。可在控制台的 <a href="https://console.fireblocks.io/v3/settings/general/api-co-signer"><strong>设置</strong> &gt; <strong>A. 概况</strong> &gt; <strong>API 联合签名器</strong></a> 中找到下载链接。</p>
+<p>将相应的 URL 粘贴到以下命令中:</p>
+<pre><code class="language-bash">curl -o cosigner "URL"
+</code></pre>
+<h3 id="32-run-the-installation-script">3.2. 运行安装脚本</h3>
+<p>下载安装脚本后，进入脚本所在目录并授予执行权限：</p>
+<pre><code class="language-bash">chmod +x cosigner
+</code></pre>
+<p>要安装联合签名器，请运行:</p>
+<pre><code class="language-bash">./cosigner setup
+</code></pre>
+<p>输入 API 用户的 <strong>对齐代币</strong>。该令牌可从 Fireblocks 控制台取得，用于将 API 用户与联合签名器配对。</p>
+<p>此时可为连接联合签名器与工作空间的 API 用户配置回调处理程序。此步骤可选，也可以 <a href="https://developers.fireblocks.com/cosigners/operations/api-cosigner-operate.md">稍后通过控制台、API 或联合签名器主机上的本地配置完成</a>。</p>
+<p>有关建立回调处理程序与联合签名器接口的详细指示，请参见<a href="https://developers.fireblocks.com/reference/api-cosigner-setup-callback-handler">配置联合签名器回调</a>部分。</p>
+<p>设置程序验证了机器的硬件，并安装了支持 SGX 适当版本和 SGX 联合签名器可执行图像的必要驱动程序。 它包含一个证明流程以确保 SGX ZaX 的可执行文件在 Intel SGX飞地内安全运行。 此外，脚本还安装了其他所需的组件。</p>
+<p>安装完成后，联合签名器会自动启动，并生成可用于后续更新的 JSON 配置文件。</p>
+<h3 id="33-approve-mpc-key-shares-for-the-api-user">3.3: 核准用于API用户的MPC 密钥分片</h3>
+<p>如果用于配对并连接到工作空间的 API 用户具有 Admin 或 Signer 角色，工作空间所有者会收到通知，需要使用 Fireblocks 移动应用审批该 API 用户新的 MPC 密钥份额请求。</p>
+<p>在控制台 Developer Center 的 Co-signers 页签中，可查看已安装的联合签名器、在线状态及配对的 API 用户。</p>
+<hr/>
+<aside class="callout">
+<strong>说明</strong>
+<p>关于查看联合签名器状态和日志的方法，请参阅 SGX 联合签名器维护文档。</p>
+</aside>

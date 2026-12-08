@@ -1,0 +1,31 @@
+<p>Fireblocks 会报告交易主状态和子状态。初次发现交易的时点取决于资产模型，例如 UTXO 型充值可以在 mempool 中被发现，而账户型充值通常在交易纳入区块后出现。新交易通知与最终确认之间可能经历多次状态更新。</p>
+<aside class="callout">对支持的交易，Account Traffic Control 可在停滞时发送 <code>transaction.alert.stuck</code>。处理器拿到交易 ID 后，再决定是否查询、加速或人工核查。</aside>
+<h2 id="webhook-examples-best-practice">通过 Webhook 监控交易</h2>
+<p>在工作区<a href="/reference/webhooks-gettingstarted-configuringwebhooks">配置接收地址</a>并订阅 <code>transaction.status.updated</code>。先验证原始请求签名，再异步处理已可靠保存的通知。依据交易 ID 更新进度，使用 <code>subStatus</code> 了解审批、签名或链上执行的更多细节。字段说明见<a href="/reference/statuses">交易主状态</a>及<a href="/reference/sub-statuses">子状态</a>。</p>
+<h3 id="basic-example">读取通知字段</h3>
+<p>以下示例针对已完成验签的 Webhooks v2 通知。事件 ID 用于识别重复投递，<code>data.id</code> 用于关联同一交易的多条事件。</p>
+<pre><code class="language-javascript">function readTransactionUpdate(event) {
+  if (event.eventType !== "transaction.status.updated") return null;
+  const { id, status, subStatus } = event.data;
+  return { eventId: event.id, transactionId: id, status, subStatus };
+}</code></pre>
+<p>接收端应在事件可靠入队或落库后返回 HTTP 200。重复事件要能安全确认，乱序事件要与已知状态及交易查询结果核对。</p>
+<h3 id="act-on-transaction-success-example">处理交易完成</h3>
+<p>达到工作区确认策略后，交易可进入 <code>COMPLETED</code>。用该事件触发业务核对，并保留相关链上交易哈希、资产和账户标识。充值场景在<a href="/docs/validate-balances">核对余额及链上状态</a>后再向客户入账。</p>
+<h3 id="act-on-transaction-failure-example">处理失败、拒绝和取消</h3>
+<p>例如 <code>BLOCKED</code>、<code>REJECTED</code>、<code>CANCELLED</code> 和 <code>FAILED</code> 代表不同结果。保存主状态、子状态及关联交易 ID，有针对性地处理策略阻止、审批拒绝或执行失败。<code>CANCELLING</code> 表示取消过程仍在进行。可查阅<a href="/reference/api-error-codes">错误代码</a>。</p>
+<h2 id="non-production-monitoring-example">测试环境中按 ID 查询</h2>
+<p>尚未配置 Webhook 的测试环境可以轮询<a href="/api-reference/transactions/get-a-specific-transaction-by-fireblocks-transaction-id">根据 ID 查询交易</a>。以下示例只读取状态，设置次数上限并在遇到失败或取消时停止。超出观察窗口表示结果待核实。</p>
+<pre><code class="language-typescript">async function observeTransaction(txId: string) {
+  const stopped = new Set(["BLOCKED", "REJECTED", "CANCELLED", "FAILED"]);
+  for (let attempt = 0; attempt &lt; 20; attempt++) {
+    const { data } = await fireblocks.transactions.getTransaction({ txId });
+    const status = String(data.status);
+    if (status === "COMPLETED" || stopped.has(status)) {
+      return { status, subStatus: data.subStatus };
+    }
+    if (attempt &lt; 19) await new Promise(resolve =&gt; setTimeout(resolve, 3000));
+  }
+  throw new Error("观察窗口结束，请查询原交易");
+}</code></pre>
+<p>三秒间隔与次数仅为测试示例。生产流量使用推送为主，查询用于补齐中断或核查异常，避免状态轮询占用业务 API 的<a href="/reference/rate-limiting">限流配额</a>。</p>

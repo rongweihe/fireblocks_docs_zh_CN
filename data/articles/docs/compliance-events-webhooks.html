@@ -1,0 +1,91 @@
+
+<blockquote>
+<p>订阅Webhook活动，阅读其筛选结果，并可靠地处理。</p>
+</blockquote>
+<p>利用这些活动对筛选结果作出反应，而不是投票。</p>
+<h2 id="events">活动</h2>
+<table>
+<thead>
+<tr>
+<th>你想知道的东西</th>
+<th>事件</th>
+<th>订阅</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>交易开始筛查，或被接受、拒绝或冻结用于任何检查</td>
+<td><code>transaction.status.updated</code>(Webhooks v1: <code>TRANSACTION_STATUS_UPDATED</code>)</td>
+<td>Webhooks v2 号</td>
+</tr>
+<tr>
+<td>Sumsub 或 GTR 旅行规则消息需要更多的数据，或者丢失了</td>
+<td><code>TRLink.RequiredActions</code>, <code>TRLink.NoTRMessage</code></td>
+<td><strong>遵守情况</strong> 通知类别</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="输出和收到的交易状态更改，每个发送交易. status. 更新的 Webhook 事件" loading="lazy" src="/assets/media/ba43357e1f6c170c.jpg"/></p>
+<p>Fireblocks 发送 <code>transaction.status.updated</code> 时，每次状态变化、 输出和输入。 对于每个 <code>status</code> 和 <code>subStatus</code> 的含义，请参见 <a href="https://developers.fireblocks.com/docs/transaction-screening-operations.md#transaction-states">交易国家</a>。</p>
+<h2 id="subscribe">订阅</h2>
+<ul>
+<li><strong>Webhooks v2:</strong>设置了端点，并订阅了您需要的活动。见<a href="https://developers.fireblocks.com/reference/webhooks-overview.md">Webhook 概览</a></li>
+<li>在控制台中为 <strong>遵约通知:</strong>, 转到 <strong>设置</strong> &gt; <strong>通知</strong> &gt; <strong>Webhooks</strong> &gt; <strong>创建 Webhook</strong>, 并选择 <strong>遵守情况</strong>。</li>
+</ul>
+<p>然后可靠地处理事件:</p>
+<ul>
+<li>处理之前，每个事件都有<strong>校验</strong>ZA。见<a href="https://developers.fireblocks.com/reference/validating-webhooks.md">验证 Webhook 签名</a></li>
+<li><strong>快速确认:</strong>马上返回<code>200</code> 并且不同步地处理</li>
+<li><strong>不依赖命令:</strong>事件可能失控与交易的当前状态相比</li>
+<li>关于通知的<strong>复制</strong> <code>id</code>。对于旅行规则的通知，请在发货时使用<code>destinationScreeningId</code>;否则则使用信封<code>id</code>。</li>
+<li><strong>行动前的补丁:</strong>在绕过、重新筛选、解冻或提交判决之前，先从API读取当前状况。</li>
+<li><strong>恢复遗漏的事件:</strong> Webhooks v2 可以重新发送通知30天。见<a href="https://developers.fireblocks.com/reference/webhooks-resend-troubleshooting.md">重发通知与故障排查</a>。</li>
+</ul>
+<h2 id="get-full-details-on-a-status-event">获取状态事件的全部细节</h2>
+<p><code>transaction.status.updated</code> 的 <code>data</code> 是完整的交易对象。 <code>subStatus</code> 不表示是哪个检查作出了决定; 读取 <code>complianceResults</code> 对象，其中记录每次检查的服务商、判定和风险级别。amlScreeningResult 是旧版对象，应使用 <code>complianceResults</code> 代替 <code>amlScreeningResult</code>。</p>
+<p>对于原始供应商的有效载荷，请打<a href="https://developers.fireblocks.com/api-reference/compliance/provides-all-the-compliance-details-for-the-given-screened-transaction"><code>GET /screening/transaction/{txId}</code></a>。见关于字段的<a href="https://developers.fireblocks.com/docs/transaction-screening-operations.md#read-the-result">读取结果</a>。</p>
+<pre><code class="language-ts">app.post("/webhooks/fireblocks", async (req, res) =&gt; {
+  res.sendStatus(200); // acknowledge first, then process
+  const event = req.body;
+  if (event.eventType !== "transaction.status.updated") return;
+
+  const tx = event.data;
+  if (tx.status === "REJECTED" &amp;&amp; tx.subStatus === "REJECTED_AML_SCREENING") {
+    const { data } = await fireblocks.compliance.getScreeningFullDetails({ txId: tx.id });
+    await notifyCompliance(tx.id, data.aml?.verdict, data.aml?.risk);
+  }
+});
+</code></pre>
+<h2 id="travel-rule-notifications-sumsub-gtr">旅行规则通知(Sumsub、GTR)</h2>
+<p>这些是<strong>遵守情况</strong> 类( <code>categoryId: "7"</code>) 的审计记录通知，不是 Webhooks v2 事件。 请用 <code>note.messageType</code> 区分它们。 <code>note</code> 是 JSON 编码的字符串: 先解析它。 只有 <code>screeningMessage</code> 和 <code>messageType</code> 总是存在。</p>
+<p><strong><code>TRLink.RequiredActions</code></strong>: 旅行规则消息需要更多的数据。 每个目的地发送一次。</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>trmId</code></td>
+<td>旅行规则的讯息</td>
+</tr>
+<tr>
+<td><code>customerIntegrationId</code></td>
+<td>集成称决心端点。</td>
+</tr>
+<tr>
+<td><code>requiredActions</code></td>
+<td>要采取的行动，每个行动都有<code>type</code>、<code>description</code>和<code>data</code>。</td>
+</tr>
+<tr>
+<td><code>destinationScreeningId</code></td>
+<td>当通知来自目的筛选时，此点适用于:仅用于跟踪和重复;将信息与目的地连接，由<code>amount</code>和<code>destination</code>匹配。</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>TRLink.NoTRMessage</code></strong>: 需要旅行规则消息的交易没有。 包括 <code>txId</code>、 <code>destinationScreeningId</code> 和目的地细节。 创建和链接信息，或者提交手动决定。</p>
+<p>关于这两种流动，见<a href="https://developers.fireblocks.com/docs/sumsub.md">Sumsub 集成</a>和<a href="https://developers.fireblocks.com/docs/gtr.md">GTR</a>。</p>
+<h2 id="on-the-help-center">帮助中心</h2>
+<p>在控制台中，检查结果出现在<strong>交易历史</strong> &gt; <strong>交易细节</strong>。</p>

@@ -1,0 +1,57 @@
+<aside class="callout"><p>Fireblocks 建议先安装<a href="/docs/building-with-ai#fireblocks-documentation-mcp">文档 MCP</a>，以便开发工具直接检索官方资料。手动安装见<a href="/docs/quickstart">快速入门</a>。</p></aside>
+<p><a href="https://github.com/fireblocks/java-sdk">Java SDK</a> 在 JVM 项目中封装 Fireblocks API，并以异步响应返回金库与交易等结果。</p>
+<h2 id="using-the-fireblocks-java-sdk">使用 Fireblocks Java SDK</h2>
+<p>准备 Java 11 或以上版本，以及 Maven 或 Gradle。</p>
+<h3 id="installation">安装 SDK</h3>
+<p>以下依赖使用原文示例版本 37.0.0。选择项目版本时可参考<a href="https://github.com/fireblocks/java-sdk/releases">官方发行记录</a>。</p>
+<h4 id="maven-users">Maven 项目</h4>
+<figure class="code-example"><figcaption>pom.xml</figcaption><pre><code class="language-xml">&lt;dependency&gt;
+  &lt;groupId&gt;com.fireblocks.sdk&lt;/groupId&gt;
+  &lt;artifactId&gt;fireblocks-sdk&lt;/artifactId&gt;
+  &lt;version&gt;37.0.0&lt;/version&gt;
+&lt;/dependency&gt;</code></pre></figure>
+<h4 id="gradle-users">Gradle 项目</h4>
+<figure class="code-example"><figcaption>build.gradle</figcaption><pre><code class="language-groovy">implementation 'com.fireblocks.sdk:fireblocks-sdk:37.0.0'</code></pre></figure>
+<h3 id="getting-started">开始使用</h3>
+<h4 id="initiate-fireblocks-client">初始化 Fireblocks 客户端</h4>
+<p>客户端可读取 <code>FIREBLOCKS_BASE_PATH</code>、<code>FIREBLOCKS_API_KEY</code> 和 <code>FIREBLOCKS_SECRET_KEY</code> 环境变量，也可通过 <code>ConfigurationOptions</code> 显式设置。</p>
+<table><thead><tr><th scope="col">工作区环境</th><th scope="col">API 基础地址</th></tr></thead><tbody><tr><td>美国沙盒</td><td><code>https://sandbox-api.fireblocks.io/v1</code></td></tr><tr><td>美国主网或测试网</td><td><code>https://api.fireblocks.io/v1</code></td></tr><tr><td>EU 主网或测试网</td><td><code>https://eu-api.fireblocks.io/v1</code></td></tr><tr><td>EU2 主网或测试网</td><td><code>https://eu2-api.fireblocks.io/v1</code></td></tr></tbody></table>
+<p>凭证必须与目标区域及环境匹配。不同 SDK 可使用自己的 <code>BasePath</code> 枚举。详见<a href="/docs/workspace-environments">工作区环境</a>。</p>
+<figure class="code-example"><figcaption>Java · 沙盒客户端</figcaption><pre><code class="language-java">import com.fireblocks.sdk.BasePath;
+import com.fireblocks.sdk.ConfigurationOptions;
+import com.fireblocks.sdk.Fireblocks;
+
+ConfigurationOptions config = new ConfigurationOptions()
+    .basePath(BasePath.Sandbox)
+    .apiKey(System.getenv("FIREBLOCKS_API_KEY"))
+    .secretKey(System.getenv("FIREBLOCKS_SECRET_KEY"));
+Fireblocks client = new Fireblocks(config);</code></pre></figure>
+<h3 id="examples">调用示例</h3>
+<p>以下为客户端初始化后的调用片段。示例中的业务单号、资产和金库 ID 均由调用方提供。</p>
+<h4 id="creating-a-vault-account">创建金库账户</h4>
+<p>将建户请求和该次业务的幂等键传给 <code>vaults().createVaultAccount</code>。返回的 <code>CompletableFuture</code> 可能以异常结束，应在业务调用边界处理异常。</p>
+<figure class="code-example"><figcaption>Java · 创建金库</figcaption><pre><code class="language-java">CreateVaultAccountRequest request = new CreateVaultAccountRequest().name(vaultName);
+VaultAccount vault = client.vaults()
+    .createVaultAccount(request, savedIdempotencyKey)
+    .get().getData();</code></pre></figure>
+<h4 id="retrieving-vault-accounts">分页查询金库账户</h4>
+<p>未指定的筛选项可按该版本方法签名传入 null，limit 控制单页数量，完整结果需继续使用游标。</p>
+<figure class="code-example"><figcaption>Java · 分页读取</figcaption><pre><code class="language-java">VaultAccountsPagedResponse page = client.vaults().getPagedVaultAccounts(
+    null, null, null, null, null, null, null,
+    new java.math.BigDecimal("10"), null, null, null
+).get().getData();</code></pre></figure>
+<h4 id="creating-a-transaction">创建交易</h4>
+<p>为来源、目标分别建立 peer path，将金额以十进制字符串传给 <code>TransactionRequestAmount</code>。重试使用同一业务 <code>externalTxId</code> 并先核对原交易。</p>
+<figure class="code-example"><figcaption>Java · 交易请求</figcaption><pre><code class="language-java">TransactionRequest request = new TransactionRequest()
+    .operation(TransactionOperation.TRANSFER)
+    .assetId(sandboxAssetId)
+    .amount(new TransactionRequestAmount(amountText))
+    .source(new SourceTransferPeerPath()
+        .type(TransferPeerPathType.VAULT_ACCOUNT).id(sourceVaultId))
+    .destination(new DestinationTransferPeerPath()
+        .type(TransferPeerPathType.VAULT_ACCOUNT).id(destinationVaultId))
+    .externalTxId(savedExternalTxId);
+CreateTransactionResponse accepted = client.transactions()
+    .createTransaction(request, null, null).get().getData();
+String transactionId = accepted.getId();</code></pre></figure>
+<p>用返回的 <code>transactionId</code> 跟踪状态。创建请求已被接收后，还可能需要策略审批、签名、广播与链上确认。</p>

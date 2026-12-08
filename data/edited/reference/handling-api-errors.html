@@ -1,0 +1,33 @@
+<p>调用异常可能发生在本地签名、网络传输或 Fireblocks 服务端。排查时先记录调用的端点、HTTP 状态、业务错误码和可用的请求标识，以决定是修正输入、检查权限，还是核查已提交交易。</p>
+<h2 id="error-types">错误类型</h2>
+<p>通常可分为三类：请求抵达服务端前或传输期间发生的非 HTTP 错误、带 4xx 状态的请求问题，以及服务端 5xx。对表中没有列出的错误，应结合响应消息、端点上下文和<a href="/reference/api-error-codes">错误码目录</a>判断。</p>
+<h2 id="non-http-errors">非 HTTP 错误</h2>
+<ul><li>运行环境问题包括缺少命令、路径错误、语法或缩进错误、可用内存不足。先验证程序能否运行到发起 API 调用的位置。</li><li>网络不可达、解析失败及连接中断需要区分发生阶段。已发送后超时的写请求可能已被处理，应先查询原操作。</li><li>SDK 会在本地签署 JWT。若在签名时失败，先检查私钥解析和配置，再排查服务端。</li></ul>
+<h3 id="private-key-corruption">私钥格式或内容异常</h3>
+<p>例如 OpenSSL 解析器报 <code>DECODER routines::unsupported</code>、运行库提示无法反序列化密钥，常见原因有误传 CSR 或证书、PEM 头尾不完整、环境变量换行损坏，或当前运行库不支持该密钥格式。</p>
+<p>在存放私钥的受控环境中验证文件完整性。下例尝试从现有 RSA 私钥导出公钥，成功只表明文件可被读取；之后仍需确认公钥与该 API 用户登记的公钥相符。</p>
+<figure class="code-example"><figcaption>Shell · 检查 RSA 文件</figcaption><pre><code class="language-bash">openssl rsa -in /secure/path/fireblocks_secret.key -pubout -out /secure/path/fireblocks_public.pem</code></pre></figure>
+<h2 id="4xx-status-codes">HTTP 4xx</h2>
+<table><thead><tr><th scope="col">状态</th><th scope="col">排查方向</th></tr></thead><tbody><tr><td><code>400 Bad Request</code></td><td>请求字段、资源引用或业务条件未满足。</td></tr><tr><td><code>401 Unauthorized</code></td><td>检查凭证对应关系和 JWT。</td></tr><tr><td><code>403 Forbidden</code></td><td>检查 API 用户角色和端点访问条件。</td></tr><tr><td><code>404 Not Found</code></td><td>检查资源 ID、嵌套路径与工作区。</td></tr><tr><td><code>429 Too Many Requests</code></td><td>按 Retry-After 等待，参照<a href="/reference/rate-limiting">限流说明</a>。</td></tr></tbody></table>
+<h3 id="400-bad-request">400 · 请求无效</h3>
+<p>400 表明服务端收到请求但无法按给定数据执行。相同 HTTP 状态可对应不同业务错误，应优先读取错误码及消息，再对照该操作的参数定义。</p>
+<h4 id="400-example-bad-request">示例：资产或账户标识无效</h4>
+<p>假设服务在指定金库刷新资产余额。该调用同时依赖一个有效的金库账户和工作区支持的资产，任一值错误都可能使请求被拒绝。先核对数据库中该业务用户所关联的金库，再核对目标链的资产标识。</p>
+<h4 id="handling-a-400-error">读取业务错误</h4>
+<p>从 SDK 异常中提取 HTTP 状态、Fireblocks 业务码与消息。不同 SDK 的封装位置可能不同，应按当前 SDK 错误类型读取。记录诊断信息时，应排除私钥、完整 Authorization 头和个人数据。</p>
+<h4 id="implementing-400-error-handling">在业务代码中处理 400</h4>
+<p>原文的提现示例把两个操作分开：先核对金库与资产，再创建交易。下面列出其中的典型业务码，具体映射以当前端点和错误码文档为准。</p>
+<table><thead><tr><th scope="col">业务码</th><th scope="col">含义与处理</th></tr></thead><tbody><tr><td><code>1503</code></td><td>资产无效。检查 Fireblocks 资产 ID 及当前工作区可用资产。</td></tr><tr><td><code>11001</code></td><td>金库账户 ID 无效。核对请求参数及用户与金库的映射，不能据此推定另一个金库属于该用户。</td></tr><tr><td><code>1438</code></td><td>创建交易时发现重复 externalTxId。先按此标识查询原交易并核对业务参数。</td></tr></tbody></table>
+<p>各端点可复用同一套异常分类，同时让业务层决定补偿方式。金额、地址或链上执行失败有时在提交后的交易状态中体现，详见<a href="/reference/monitoring-transaction-status">监控交易状态</a>。</p>
+<h3 id="401-unauthorized">401 · 鉴权失败</h3>
+<p>确认 API Key、私钥和基础地址属于同一工作区。手工签名时再核对 RS256、唯一 nonce、时间窗口、URI 及原始请求体摘要。部署后才出现 401 时，检查实际进程使用的凭证路径与时间同步。</p>
+<p>可对照 <a href="/reference/signing-a-request-jwt-structure">JWT 字段约定</a>逐项检查，避免在排错日志中输出令牌。</p>
+<h3 id="403-forbidden">403 · 无权执行</h3>
+<p>已认证的用户仍可能无权调用特定端点。例如审计日志、用户管理或跨用户审批查询各有角色要求。检查目标工作区、端点列出的权限及实际 API 用户角色。</p>
+<h3 id="404-not-found">404 · 找不到资源</h3>
+<p>确认 URL 与调用环境正确，再检查路径中的各级 ID。原文以 <code>1004</code> 为例说明金库账户不存在。若上游映射指向不存在的资源，需先恢复或纠正映射，再决定是否另建账户。</p>
+<h2 id="500-status-code">HTTP 500</h2>
+<p>5xx 表示服务端未正常完成请求或返回结果。先检查入参和 <a href="https://status.fireblocks.com/">Fireblocks 服务状态</a>，保留时间、端点、请求标识及错误消息，以便向支持团队核对。</p>
+<p>资金写入出现 5xx 时，先核对已提交请求及交易状态。确认可安全重试时采用有上限的退避策略，并沿用该业务请求的幂等设计。参见 <a href="/reference/api-idempotency">API 幂等性</a>。</p>
+<h2 id="common-validations-to-perform">常见的前置校验</h2>
+<ul><li>资产：确认所用资产 ID 在目标工作区与目标链受支持；不要仅凭展示符号绑定资产。</li><li>一次性收款地址：按目标链校验格式与校验和，并核对需要的 tag 或 memo。</li><li>金额：校验正数、资产精度和可用额度。业务记账层需要具备并发控制，查询余额本身不能防止并发超额支出。</li><li>金库账户：常规金库 ID 应符合预期格式，还需确认当前用户对该账户有权操作。策略层应限制允许的资金来源与目的地。</li></ul>

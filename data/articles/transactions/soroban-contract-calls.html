@@ -1,0 +1,333 @@
+
+<blockquote>
+<p>Fireblocks 金库号车Stellar号呼叫索洛班智能合约号，提交SOROBAN_CALL号操作的交易信封。</p>
+</blockquote>
+<aside class="callout">
+<strong>说明</strong>
+<p>Soroban 合约调用目前处于抢先体验阶段。请联系 Fireblocks 支持团队，为工作空间启用此功能。</p>
+</aside>
+<p>Soroban是斯特拉尔网络上的智能合约平台。要从Fireblocks 金库中调用Soroban合同，你将建立一个未签名的Stellar 交易信封，该信封可以援引合同，然后连同合同一起提交。 <a href="https://developers.fireblocks.com/api-reference/transactions/create-a-new-transaction.md">创建交易</a> 端点使用 <code>SOROBAN_CALL</code> 运行。</p>
+<p>您提交的信封与 Soroban dApp 手中的钱包一样。 Fireblocks 解码它，决定脚印、 资源费、 序列号以及自模拟中的授权条目，并签署它从您引用中重建的交易。 只有合同本身没有变化。</p>
+<h2 id="before-you-start">开始之前</h2>
+<p>确保具备以下要素:</p>
+<ul>
+<li><strong>工作空间必须已启用 Soroban 合约调用功能。</strong> 如果不是，则请求无效，编号HTTP <code>403</code>和错误代码<code>16001</code>(<code>SOROBAN_CALL_FORBIDDEN</code>)。</li>
+<li><strong>来源金库中的 XLM。</strong>费用由源代码金库 Stellar 账户以 XLM 方式支付。 金库需要足够的 XLM来支付资源费和包容费。</li>
+<li><strong>A 白名单内的合约钱包</strong> 对于您想要调用的合同，除非您的工作区启用了一次性地址。 见 <a href="#whitelist-the-contract">白名单合同</a>.</li>
+<li><strong>Soroban 合约调用的策略规则</strong>没有匹配规则，调用被阻止。详见<a href="#policy-configuration">策略配置</a></li>
+</ul>
+<h2 id="how-soroban-contract-calls-work-on-fireblocks">Soroban合同如何要求Fireblocks的工作</h2>
+<p>你建造并提交信封:</p>
+<ol>
+<li><strong>盖个信封</strong> 使用一个 Stellar SDK 来构建一个 <code>invokeHostFunction</code> 操作的 <code>TransactionEnvelope</code> 来引用您的合同。 设置源账户到金库账户的 Stellar 地址，并设定一个时限。 见 <a href="#envelope-requirements">信封要求</a>。</li>
+<li><strong>编码</strong> 将未签名的信封序列化为 XDR, 并在底部64 编码。 请不要签名。</li>
+<li><strong>提交它。</strong> 拨打新交易个，<code>operation</code>个设于<code>SOROBAN_CALL</code>个，基数64个信封设于<code>extraParameters.sorobanCallData.envelopeXdr</code>个。</li>
+</ol>
+<p>Fireblocks 然后按此顺序处理调用:</p>
+<ol>
+<li>验证信封。</li>
+<li>检查交易号，检查金库号的收费XLM</li>
+<li>对调用进行模拟，确定访问范围、资源费用与授权项。</li>
+<li>检查该呼叫仅需要源金库的授权。</li>
+<li>检查金库是否可支付模拟资源费加上包容费。</li>
+<li>对此调用进行策略评估。</li>
+<li>批准后，指定序列号，组装最后的交易，签字并广播。</li>
+</ol>
+<p>由于模拟先于策略评估进行，模拟失败的调用不会提交给审批人。</p>
+<p>建设Soroban 交易，见<a href="https://developers.stellar.org/docs/learn/fundamentals/contract-development/contract-interactions/stellar-transaction">Stellar关于合同援引的文件</a>。</p>
+<h2 id="envelope-requirements">信封要求</h2>
+<p>信封必须满足所有这些条件:</p>
+<ul>
+<li>它完全具有一次<code>invokeHostFunction</code>操作，而且该操作援引了一项合同。</li>
+<li>它没有签名，也没有授权条目。</li>
+<li>它没有备忘也没有免费包装纸</li>
+<li>其源账户是您作为 <code>source</code> 使用的金库账户的 Stellar 地址。 不接受多路( <code>M...</code>) 地址。</li>
+<li>它有一个时间期限与非零<code>maxTime</code>有关，这一期限仍然在将来。</li>
+<li>它没有其它先决条件:<code>ledgerBounds</code>、<code>minAccountSequence</code>、<code>minAccountSequenceAge</code>、<code>minAccountSequenceLedgerGap</code>和<code>extraSigners</code>必须取消设置。</li>
+<li>其申报费用不超过1,000,000支部队。</li>
+<li>所援引的合同是<code>destination</code>的合同。见<a href="#whitelist-the-contract">白名单合同</a></li>
+</ul>
+<p>Fireblocks 设置脚印、 资源费、 序列号和授权条目本身。 您在信封中为这些设置的值没有被使用。 签名交易的包含费也由 Fireblocks 设定: 您所申报的收费仅与 1,000,000 支队限制和金库的余额进行检查。</p>
+<p>A Stellar 交易的字符不能超过 132,096 字节，即 176,128 base64 字符。 API 拒绝 <code>envelopeXdr</code> 个字符超过 176,128 个的请求。</p>
+<aside class="callout">
+<strong>警告</strong>
+<p>API检查请求形状，显示有<code>envelopeXdr</code>。 Fireblocks在交易创建后解码和验证信封，因此无效信封仍然返回交易 ID。A 交易信封没有签名，信封没有验证，没有签名，以状态<code>FAILED</code>和亚状态<code>INVALID_CONTRACT_CALL_DATA</code>结束。检查交易状态，而不是将成功创建响应视为接受。</p>
+</aside>
+<h2 id="whitelist-the-contract">白名单合同</h2>
+<p>Soroban合同与Fireblocks的其他合同使用钱包的白名单:</p>
+<ol>
+<li>与 <code>POST /v1/contracts</code> 创建钱包合同，给它显示名称。</li>
+<li>将合同的Stellar地址(<code>C...</code>)与<code>POST /v1/contracts/{contractId}/{assetId}</code>加到钱包，使用<code>XLM</code>加到主网或<code>XLM_TEST</code>加到<code>assetId</code>。</li>
+<li>将钱包 ' s ID的合同作为<code>SOROBAN_CALL</code> 交易号合同中的<code>destination</code>号合同和<code>CONTRACT</code>号合同通过。</li>
+</ol>
+<p>将地址添加到合约钱包返回状态 <code>WAITING_FOR_APPROVAL</code>。在地址被批准和启用之前，以<code>400</code>个错误拒绝交易到钱包个地址(代码<code>1412</code>,目的地合同中止)。</p>
+<p>您的信封必须使用钱包上注册的地址。 如果钱包不存在或没有资产的地址，请求会以<code>400</code>错误( 代码 <code>1411</code>, 找不到目的地合同) 被拒绝。 如果钱包持有不同的地址，则创建交易，并以子状态 <code>INVALID_CONTRACT_CALL_DATA</code> 结束 <code>FAILED</code>。</p>
+<p>如果您为工作区启用了一次性地址，您可以将合同中的 <code>C...</code> 地址作为 <code>ONE_TIME_ADDRESS</code> 目的地。交易信封必须引用同一地址。若未启用一次性地址，策略会阻止该调用。</p>
+<h2 id="policy-configuration">策略配置</h2>
+<p>Soroban 合约调用拥有专用策略规则类型，<code>SOROBAN_CALL</code>条。其他业务类型的规则，包括<code>CONTRACT_CALL</code>条、<code>MINT</code>条和<code>BURN</code>，不适用于 Soroban 合约调用。如果<code>SOROBAN_CALL</code>规则与调用匹配，调用会被阻止。</p>
+<p><code>SOROBAN_CALL</code>规则符合三个条件，所有三个条件都必须:</p>
+<ul>
+<li><strong>发起人:</strong>的来电。</li>
+<li>呼叫来自金库账户的<strong>资料来源:</strong></li>
+<li><strong>目标:</strong>合同被调用。</li>
+</ul>
+<p>规则的操作决定允许调用、阻止调用或进入两级审批。放行规则必须指定签名人。 <code>SOROBAN_CALL</code> 规则不支持资产或数量上的条件。 要限制金库可以调用的合同，请设定规则的目的地。</p>
+<h2 id="example-request">请求示例</h2>
+<p>如<a href="https://developers.fireblocks.com/transactions/create-transactions.md#choose-an-interface">选择接口</a>所述，SDK和CLI的例子假定是初始化的<code>fireblocks</code>客户端。</p>
+<details open="">
+<summary>SDK</summary>
+<pre><code class="language-typescript">import { TransferPeerPathType, TransactionOperation } from "@fireblocks/ts-sdk";
+
+const response = await fireblocks.transactions.createTransaction({
+  transactionRequest: {
+    operation: TransactionOperation.SorobanCall,
+    assetId: "XLM_TEST",
+    source: {
+      type: TransferPeerPathType.VaultAccount,
+      id: "&lt;SOURCE_VAULT_ACCOUNT_ID&gt;",
+    },
+    destination: {
+      type: TransferPeerPathType.Contract,
+      id: "&lt;CONTRACT_WALLET_ID&gt;",
+    },
+    extraParameters: {
+      sorobanCallData: {
+        envelopeXdr: "&lt;BASE64_UNSIGNED_ENVELOPE_XDR&gt;", // Required
+      },
+    },
+    externalTxId: "&lt;YOUR_UNIQUE_ID&gt;", // Optional
+  },
+});
+console.log(response.data);
+</code></pre>
+<pre><code class="language-python">from fireblocks.models.transaction_request import TransactionRequest
+from fireblocks.models.transaction_operation import TransactionOperation
+from fireblocks.models.source_transfer_peer_path import SourceTransferPeerPath
+from fireblocks.models.destination_transfer_peer_path import DestinationTransferPeerPath
+from fireblocks.models.transfer_peer_path_type import TransferPeerPathType
+from fireblocks.models.extra_parameters import ExtraParameters
+from fireblocks.models.soroban_call_data import SorobanCallData
+
+transaction_request = TransactionRequest(
+    operation=TransactionOperation.SOROBAN_CALL,
+    asset_id="XLM_TEST",
+    source=SourceTransferPeerPath(
+        type=TransferPeerPathType.VAULT_ACCOUNT,
+        id="&lt;SOURCE_VAULT_ACCOUNT_ID&gt;",
+    ),
+    destination=DestinationTransferPeerPath(
+        type=TransferPeerPathType.CONTRACT,
+        id="&lt;CONTRACT_WALLET_ID&gt;",
+    ),
+    extra_parameters=ExtraParameters(
+        soroban_call_data=SorobanCallData(
+            envelope_xdr="&lt;BASE64_UNSIGNED_ENVELOPE_XDR&gt;",  # Required, pass the base64 string
+        ),
+    ),
+    external_tx_id="&lt;YOUR_UNIQUE_ID&gt;",  # Optional
+)
+
+future = fireblocks.transactions.create_transaction(
+    transaction_request=transaction_request,
+)
+print(future.result().data)  # create_transaction returns a Future
+</code></pre>
+<pre><code class="language-java">import com.fireblocks.sdk.model.*;
+import java.util.Base64;
+
+// envelopeXdr is a byte[] in the Java SDK, which base64-encodes it on the wire.
+// Pass the decoded XDR bytes, not the bytes of the base64 string.
+byte[] envelope = Base64.getDecoder().decode("&lt;BASE64_UNSIGNED_ENVELOPE_XDR&gt;");
+
+TransactionRequest transactionRequest = new TransactionRequest()
+    .operation(TransactionOperation.SOROBAN_CALL)
+    .assetId("XLM_TEST")
+    .source(new SourceTransferPeerPath()
+        .type(TransferPeerPathType.VAULT_ACCOUNT)
+        .id("&lt;SOURCE_VAULT_ACCOUNT_ID&gt;"))
+    .destination(new DestinationTransferPeerPath()
+        .type(TransferPeerPathType.CONTRACT)
+        .id("&lt;CONTRACT_WALLET_ID&gt;"))
+    .extraParameters(new ExtraParameters()
+        .sorobanCallData(new SorobanCallData().envelopeXdr(envelope))) // Required
+    .externalTxId("&lt;YOUR_UNIQUE_ID&gt;"); // Optional
+
+CreateTransactionResponse transaction = fireblocks.transactions()
+    .createTransaction(transactionRequest, null, null)
+    .get()
+    .getData();
+System.out.println(transaction);
+</code></pre>
+</details>
+<details open="">
+<summary>API</summary>
+<pre><code class="language-http">POST /v1/transactions
+</code></pre>
+<pre><code class="language-json">{
+  "operation": "SOROBAN_CALL",
+  "assetId": "XLM_TEST",
+  "source": { "type": "VAULT_ACCOUNT", "id": "&lt;SOURCE_VAULT_ACCOUNT_ID&gt;" },
+  "destination": { "type": "CONTRACT", "id": "&lt;CONTRACT_WALLET_ID&gt;" },
+  "extraParameters": {
+    "sorobanCallData": { "envelopeXdr": "&lt;BASE64_UNSIGNED_ENVELOPE_XDR&gt;" }
+  },
+  "externalTxId": "&lt;YOUR_UNIQUE_ID&gt;"
+}
+</code></pre>
+<p>与JWT签署请求。见<a href="https://developers.fireblocks.com/reference/signing-a-request-jwt-structure.md">签署请求</a></p>
+</details>
+<details open="">
+<summary>CLI</summary>
+<pre><code class="language-bash"># Preview the request without sending it
+fireblocks transactions create-transaction \
+  --data '{"operation":"SOROBAN_CALL","assetId":"XLM_TEST","source":{"type":"VAULT_ACCOUNT","id":"&lt;SOURCE_VAULT_ACCOUNT_ID&gt;"},"destination":{"type":"CONTRACT","id":"&lt;CONTRACT_WALLET_ID&gt;"},"extraParameters":{"sorobanCallData":{"envelopeXdr":"&lt;BASE64_UNSIGNED_ENVELOPE_XDR&gt;"}},"externalTxId":"&lt;YOUR_UNIQUE_ID&gt;"}' \
+  --dry-run
+
+# Execute
+fireblocks transactions create-transaction \
+  --data '{"operation":"SOROBAN_CALL","assetId":"XLM_TEST","source":{"type":"VAULT_ACCOUNT","id":"&lt;SOURCE_VAULT_ACCOUNT_ID&gt;"},"destination":{"type":"CONTRACT","id":"&lt;CONTRACT_WALLET_ID&gt;"},"extraParameters":{"sorobanCallData":{"envelopeXdr":"&lt;BASE64_UNSIGNED_ENVELOPE_XDR&gt;"}},"externalTxId":"&lt;YOUR_UNIQUE_ID&gt;"}' \
+  --no-confirm
+</code></pre>
+</details>
+<h3 id="parameters">参数</h3>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>必填</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>operation</code></td>
+<td>是</td>
+<td>应该是<code>SOROBAN_CALL</code></td>
+</tr>
+<tr>
+<td><code>assetId</code></td>
+<td>是</td>
+<td>收费资产:主网 <code>XLM</code> 或测试网 <code>XLM_TEST</code>。这不是代币调用。 其他资产被拒绝。</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>是</td>
+<td>金库账户，它签了交易并支付费用。它的斯特拉尔地址必须是信封的源账户。</td>
+</tr>
+<tr>
+<td><code>destination</code></td>
+<td>是</td>
+<td>您正在调用的合同的钱包合同，有 <code>CONTRACT</code> 类型。 当启用您的工作区时，您可以使用持有 Stellar 合约地址( <code>C...</code>) 的 <code>ONE_TIME_ADDRESS</code>, 没有备忘录或标签。</td>
+</tr>
+<tr>
+<td><code>amount</code></td>
+<td>No</td>
+<td>Omit it 或将其设置为 <code>0</code>。 拒绝一个非零值。 调用移动的任何值都在合同引用中定义。</td>
+</tr>
+<tr>
+<td><code>extraParameters.sorobanCallData.envelopeXdr</code></td>
+<td>是</td>
+<td>底码64, 未签名 Stellar <code>TransactionEnvelope</code>。 最大 176,128 个字符。</td>
+</tr>
+<tr>
+<td><code>externalTxId</code></td>
+<td>No</td>
+<td>您对请求的独特 ID。 稍后一个具有相同值的请求返回原交易，而不是创建新请求。</td>
+</tr>
+</tbody>
+</table>
+<p>Soroban 合约调用仅有一个目的地：<code>destinations</code>不支持，<code>replaceTxByHash</code>不支持。</p>
+<h2 id="limits-and-constraints">限制和制约</h2>
+<h3 id="sequence-numbers">序列号</h3>
+<p>策略批准后，Fireblocks 使用金库的 Stellar 账户为每次 Soroban 合约调用分配序列号，调用方无需自行设置或管理。</p>
+<h3 id="transaction-validity-window">交易有效性窗口</h3>
+<p>交易签名的交易在 Stellar 网络上有效，从 Fireblocks 指定其序列号时起3小时，时间在策略批准后。 如果它不包含在该窗口中，则过期且无法播放。 提交新的请求以再次尝试。 您在信封中设置的 <code>maxTime</code> 个请求只有在请求得到验证时才被检查，并且不会被带入已签名的交易。</p>
+<h3 id="cancelling">正在取消</h3>
+<p>在签名前均可取消 Soroban 合约调用。若审批人拒绝，最终状态为<code>CANCELLED</code>。</p>
+<h3 id="policy-approval-window">策略批准窗口</h3>
+<p>策略必须在10分钟内做出裁决，包括批准者接受双层规则的时间。如果不是，交易将结束<code>FAILED</code>,其次级地位为<code>TIMEOUT</code>。</p>
+<h3 id="authorization">授权</h3>
+<p>Fireblocks 仅支持只需源金库授权的调用。若模拟结果表明还需合约账户或第二签名人等其他地址授权，调用会在策略评估前失败。完全无需授权的调用也不受支持：它会通过策略评估，随后失败并返回 <code>INVALID_CONTRACT_CALL_DATA</code> 号次级状态失败。</p>
+<h3 id="fee-estimation">费用估算</h3>
+<p><a href="https://developers.fireblocks.com/api-reference/transactions/estimate-transaction-fee.md">估算交易手续费</a> 端点不支持<code>SOROBAN_CALL</code>业务，Fireblocks从自己的模拟中确定资源费。</p>
+<h2 id="transaction-outcomes">交易结果</h2>
+<p>索罗班合同可以提前结束，交易的次级地位确定了原因。</p>
+<table>
+<thead>
+<tr>
+<th>何时</th>
+<th>发生什么事了?</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>策略年前</td>
+<td>信封的验证失败，或者其合同与目的地不符。 见<a href="#envelope-requirements">信封要求</a>。</td>
+<td><code>FAILED</code></td>
+</tr>
+<tr>
+<td>策略年前</td>
+<td>交易没有通过筛选。</td>
+<td><code>FAILED</code>或<code>REJECTED</code></td>
+</tr>
+<tr>
+<td>策略年前</td>
+<td>金库没有持有足够的 XLM 收费。</td>
+<td><code>FAILED</code>,次级地位 <code>INSUFFICIENT_FUNDS_FOR_FEE</code></td>
+</tr>
+<tr>
+<td>策略年前</td>
+<td>模拟失败，因此调用无法成功如建。</td>
+<td><code>FAILED</code>,次级地位 <code>SMART_CONTRACT_SIMULATION_FAILED</code></td>
+</tr>
+<tr>
+<td>策略年前</td>
+<td>此调用需要源金库以外的地址授权。</td>
+<td><code>FAILED</code>,次级地位 <code>UNSUPPORTED_TRANSACTION_TYPE</code></td>
+</tr>
+<tr>
+<td>策略个</td>
+<td><code>SOROBAN_CALL</code>策略规则阻止此调用，或没有找到匹配规则。</td>
+<td><code>BLOCKED</code>,次级地位 <code>BLOCKED_BY_POLICY</code></td>
+</tr>
+<tr>
+<td>策略个</td>
+<td>一名批准者拒绝了这一请求。</td>
+<td><code>CANCELLED</code></td>
+</tr>
+<tr>
+<td>策略个</td>
+<td>10分钟内没有作出判决。</td>
+<td><code>FAILED</code>,次级地位 <code>TIMEOUT</code></td>
+</tr>
+<tr>
+<td>策略之后</td>
+<td>此调用无需授权，因此 Fireblocks 无法为其签名。</td>
+<td><code>FAILED</code>,次级地位 <code>INVALID_CONTRACT_CALL_DATA</code></td>
+</tr>
+<tr>
+<td>广播后</td>
+<td>交易在被包含之前过期。</td>
+<td><code>FAILED</code>,次级地位 <code>TX_OUTDATED</code></td>
+</tr>
+<tr>
+<td>广播后</td>
+<td>网络拒绝交易，例如因为一个陈旧的序列号或费用太低。</td>
+<td><code>FAILED</code>、次级地位 <code>INVALID_NONCE_TOO_LOW</code>或<code>FAIL_ON_LOW_FEE</code></td>
+</tr>
+<tr>
+<td>广播后</td>
+<td>合约调用在链上执行失败。</td>
+<td><code>FAILED</code>,次级地位 <code>SMART_CONTRACT_EXECUTION_FAILED</code></td>
+</tr>
+<tr>
+<td>广播后</td>
+<td>成功执行的调用链上。</td>
+<td><code>COMPLETED</code></td>
+</tr>
+</tbody>
+</table>
+<p>对于失败或过期的调用，Fireblocks 不会代替你重新构建或再次提交。请先查清原因，再发起新请求。</p>
+<h2 id="webhooks">Webhooks</h2>
+<p>Soroban 合约调用的状态变化通过标准 Fireblocks 交易 Webhook 通知， <code>SOROBAN_CALL</code>为交易的 <code>operation</code>。 如果您在操作类型上的 Webhook 处理器分支，请添加 <code>SOROBAN_CALL</code> 这样交易就不会被跳过。</p>

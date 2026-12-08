@@ -1,0 +1,161 @@
+
+<blockquote>
+<p>查看您可以启用的筛选检查和提供者，如何设置，以及工作区类型支持它。</p>
+</blockquote>
+<p>有些检查是通过 API 在您自己的代码中设置的; 另一些检查是在控制台中设置的管理员连接。 当启用数个时，它们按此顺序运行: 地址登记筛选、 AML/ KYT、 带您的自动筛选、 旅行规则。</p>
+<h2 id="availability-and-requirements">可用性和要求</h2>
+<table>
+<thead>
+<tr>
+<th>提供者</th>
+<th>定价</th>
+<th>启用时间</th>
+<th>你提供</th>
+<th>工作区</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://developers.fireblocks.com/docs/address-registry-screening.md">地址登记筛选</a></td>
+<td>免费</td>
+<td>你启动它</td>
+<td>什么都没有</td>
+<td>测试网、主网</td>
+</tr>
+<tr>
+<td><a href="https://developers.fireblocks.com/docs/chainalysis.md">Chainalysis 集成</a></td>
+<td>⁇</td>
+<td>Fireblocks 支持</td>
+<td>API 密钥</td>
+<td>测试网、主网</td>
+</tr>
+<tr>
+<td><a href="https://developers.fireblocks.com/docs/elliptic.md">Elliptic 集成</a></td>
+<td>⁇</td>
+<td>Fireblocks 支持</td>
+<td>API 密钥和秘密</td>
+<td>主网</td>
+</tr>
+<tr>
+<td><a href="https://developers.fireblocks.com/docs/trm-labs.md">TRM Labs 集成</a></td>
+<td>⁇</td>
+<td>Fireblocks 支持</td>
+<td>API 密钥</td>
+<td>主网</td>
+</tr>
+<tr>
+<td><a href="https://developers.fireblocks.com/reference/bring-your-own-screening-check-developer-guide.md">带来您的自定义筛选</a></td>
+<td>优待，早期访问</td>
+<td>您的客户成功管理器</td>
+<td>什么都没有</td>
+<td>开发者沙盒、测试网、主网</td>
+</tr>
+<tr>
+<td><a href="https://developers.fireblocks.com/docs/notabene.md">Notabene 集成</a></td>
+<td>⁇</td>
+<td>Fireblocks 支持</td>
+<td>API个密钥、秘密和VASP DID</td>
+<td>开发者沙盒、测试网、主网</td>
+</tr>
+<tr>
+<td><a href="https://developers.fireblocks.com/docs/sumsub.md">Sumsub 集成</a></td>
+<td>⁇</td>
+<td>Fireblocks 支持</td>
+<td>无; Sumsub 发送您的凭证至 Fireblocks</td>
+<td>开发者沙盒、测试网、主网</td>
+</tr>
+<tr>
+<td><a href="https://developers.fireblocks.com/docs/gtr.md">GTR</a></td>
+<td>⁇</td>
+<td>Fireblocks 支持</td>
+<td>API 密钥和秘密</td>
+<td>开发者沙盒、测试网、主网</td>
+</tr>
+<tr>
+<td><a href="https://developers.fireblocks.com/docs/interact-with-trust.md">TRUST</a></td>
+<td>免费</td>
+<td>不需要增强能力</td>
+<td>什么都没有</td>
+<td>开发者沙盒、测试网、主网</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-you-can-set-up-through-the-api">通过API可以建立什么</h2>
+<table>
+<thead>
+<tr>
+<th>检查</th>
+<th>提供者</th>
+<th>任务</th>
+<th>通过</th>
+<th>指南</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>地址登记筛选</td>
+<td>Fireblocks</td>
+<td>管理对应组，激活</td>
+<td>API</td>
+<td><a href="https://developers.fireblocks.com/docs/address-registry-screening.md">地址登记簿筛查概览</a></td>
+</tr>
+<tr>
+<td>地址登记筛选</td>
+<td>Fireblocks</td>
+<td>构建策略</td>
+<td>仅控制台</td>
+<td><a href="https://developers.fireblocks.com/docs/address-registry-screening.md">地址登记簿筛查概览</a></td>
+</tr>
+<tr>
+<td>AML/KYT</td>
+<td>Chainalysis、Elliptic、TRM实验室</td>
+<td>连接提供者</td>
+<td>仅控制台</td>
+<td><a href="https://developers.fireblocks.com/docs/aml-kyt-overview.md">反洗钱与交易监控概览</a></td>
+</tr>
+<tr>
+<td>带来您的自定义筛选</td>
+<td>您自己的进程或提供者</td>
+<td>启动并提交判决</td>
+<td>API</td>
+<td><a href="https://developers.fireblocks.com/reference/bring-your-own-screening-check-developer-guide.md">接入自有筛查系统概览</a></td>
+</tr>
+<tr>
+<td>旅行规则</td>
+<td>Notabene、Sumsub、GTR、TRUST</td>
+<td>整合 Fireblocks SDK 创建并附加旅行规则消息</td>
+<td>API</td>
+<td><a href="https://developers.fireblocks.com/docs/travel-rule-overview.md">旅行规则概览</a></td>
+</tr>
+<tr>
+<td>旅行规则</td>
+<td>Notabene 集成</td>
+<td>连接提供者</td>
+<td>仅控制台</td>
+<td><a href="https://developers.fireblocks.com/docs/notabene.md">Notabene 集成</a></td>
+</tr>
+<tr>
+<td>旅行规则</td>
+<td>Sumsub, GTR 总计</td>
+<td>连接和断开提供者</td>
+<td>API</td>
+<td><a href="https://developers.fireblocks.com/docs/sumsub.md">Sumsub 集成</a>, <a href="https://developers.fireblocks.com/docs/gtr.md">GTR</a></td>
+</tr>
+<tr>
+<td>旅行规则</td>
+<td>TRUST</td>
+<td>发布地址所有权证明</td>
+<td>API</td>
+<td><a href="https://developers.fireblocks.com/docs/interact-with-trust.md">TRUST</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="limits">限制</h2>
+<ul>
+<li><strong>每工作区个AML / KYT个供应商。</strong> 不同的工作区可以使用不同的提供者。</li>
+<li><strong>合并旅行规则提供者:</strong> Sumsub和GTR可在同一工作区上活动; Notabene不能与Sumsub或GTR一起运行。 TRUST与任何提供者一起工作。</li>
+<li>欧洲或瑞士环境没有<strong>地址登记筛选</strong>。</li>
+<li><strong>切换或断开</strong>个供应商通过Fireblocks个支持，但Sumsub和GTR个除外，它们可以通过API个和<a href="https://developers.fireblocks.com/api-reference/trlink/disconnect-customer-integration.md">断开客户集成</a>个连接断开。断开连接删除了供应商的策略个，并永久删除其储存的凭证个。</li>
+</ul>
+<h2 id="on-the-help-center">帮助中心</h2>
+<p>连接Fireblocks 控制台的供应商，看看支票的合在一起情况，见<a href="https://support.fireblocks.io/hc/en-us/articles/30614328257692-What-You-Can-Connect">可连接的服务</a>。</p>

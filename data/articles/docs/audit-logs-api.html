@@ -1,0 +1,293 @@
+
+<p>审计日志 API 返回了您在 Fireblocks 工作区中发生的事件的结构化记录。 使用它为合规工具、 SIEM 平台、 监控仪表板和自动化管道提供数据。 关于端点的全部参考，见 <a href="https://developers.fireblocks.com/api-reference/audit-logs/get-audit-logs.md">查询审计日志</a>。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>如果您已经在使用遗留的 <code>timePeriod</code> 和 <code>cursor</code> 参数，您的整合将继续工作，没有更改代码。</p>
+</aside>
+<hr/>
+<h2 id="endpoint">端点</h2>
+<pre><code class="language-text">GET /v1/management/audit_logs
+</code></pre>
+<hr/>
+<h2 id="permissions">权限</h2>
+<p>调用方的 API 密钥必须与下列工作区用户角色之一相关:</p>
+<ul>
+<li>行政</li>
+<li>非签名管理员</li>
+<li>审计人</li>
+<li>安全管理员</li>
+<li>安全审计员</li>
+</ul>
+<p>任何其他角色返回 <code>403 Forbidden</code> 错误。</p>
+<hr/>
+<h2 id="query-parameters">查询参数</h2>
+<h3 id="date-range">日期范围</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">参数</th>
+<th style="text-align:left">类型</th>
+<th style="text-align:left">说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>startTime</code></td>
+<td style="text-align:left">整数( 时数)</td>
+<td style="text-align:left">查询窗口开始。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>endTime</code></td>
+<td style="text-align:left">整数( 时数)</td>
+<td style="text-align:left">查询窗口的尾端。 必须严格大于 <code>startTime</code>。 当省略时默认为当前时间。</td>
+</tr>
+</tbody>
+</table>
+<p>如果没有提供<code>startTime</code>份或<code>timePeriod</code>份，则端点份从过去24小时返回的事件。</p>
+<p><strong>示例</strong></p>
+<pre><code class="language-text">?startTime=1735689600000    // 2026-01-01T00:00:00Z
+&amp;endTime=1738367999000      // 2026-01-31T23:59:59Z
+</code></pre>
+<hr/>
+<h3 id="filters">过滤器</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">参数</th>
+<th style="text-align:left">类型</th>
+<th style="text-align:left">说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>category</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">事件类别。 见<a href="#filter-values">过滤值</a>。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>subject</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">活动主题。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>event</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">事件类型。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>user</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">触发事件的用户名。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>userId</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">触发事件的ID个用户。</td>
+</tr>
+</tbody>
+</table>
+<p><strong>用法注释:</strong></p>
+<ul>
+<li>每个过滤器都通过重复查询键来接受一个或多个值。</li>
+<li>价值对案件敏感，必须完全吻合。</li>
+<li>含有空格或特殊字符的值必须用 URL 编码，例如<code>Outgoing transaction</code> 成为 <code>Outgoing%20transaction</code>。</li>
+</ul>
+<p><strong>组合逻辑:</strong></p>
+<ul>
+<li><strong>相同</strong> 字段的多个值合并为 <strong>OR</strong>。例如，<code>?category=Administration&amp;category=Security</code> 返回任一类别的事件。</li>
+<li><strong>不一样</strong>个字段的数值合并为 <strong>AND</strong>。例如，<code>?category=Security&amp;userId=abc123</code> 返回用户 <code>abc123</code> 触发的安保类别 <strong>和</strong> 的事件。</li>
+<li>不支持不同字段的 OR 逻辑。 您无法在单个查询中获取用户 X 或 Y 类的事件。</li>
+</ul>
+<hr/>
+<h3 id="sorting-and-pagination">排序和页码</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">参数</th>
+<th style="text-align:left">类型</th>
+<th style="text-align:left">默认</th>
+<th style="text-align:left">说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>order</code></td>
+<td style="text-align:left">字符串( <code>ASC</code> 或 <code>DESC</code>)</td>
+<td style="text-align:left"><code>DESC</code></td>
+<td style="text-align:left">排序方向。 区分大小写。 结果总是按事件时间戳排序。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>pageSize</code></td>
+<td style="text-align:left"><code>integer</code></td>
+<td style="text-align:left"><code>200</code></td>
+<td style="text-align:left">每页结果数。 最小 <code>1</code>, 最大 <code>500</code>。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>pageCursor</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">—</td>
+<td style="text-align:left">光标在上一个响应的 <code>next</code> 字段中返回。 通过此值获取下一页。</td>
+</tr>
+</tbody>
+</table>
+<p>鼠标定位以光标为基础。 当结果更多时，回复包含一个非null <code>next</code> 值。 回复不包括总计。</p>
+<hr/>
+<h2 id="response">回应</h2>
+<h3 id="top-level-shape">顶级形状</h3>
+<pre><code class="language-json">{
+  "data": [ /* audit log events */ ],
+  "next": "eyJjdXJzb3IiOiAi..."
+}
+</code></pre>
+<p><code>next</code>是<code>null</code>,因为没有新的页面。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>对于后向兼容性，反应还包括折旧 <code>cursor</code> 字段的数值与 <code>next</code>新的整合应改为: <code>next</code>.</p>
+</aside>
+<hr/>
+<h3 id="per-event-fields">每件活动字段</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">字段</th>
+<th style="text-align:left">类型</th>
+<th style="text-align:left">说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>id</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">事件的独特标识符。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>timestamp</code></td>
+<td style="text-align:left">ISO 8601</td>
+<td style="text-align:left">事件发生的时间。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>category</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">活动类别。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>subject</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">活动主题。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>event</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">事件类型。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>userId</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">触发事件的ID个用户。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>tenantId</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">工作区名租户 ID人</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="filter-values">过滤值</h2>
+<p>所有过滤值都来自由 Fireblocks 维护的受控词汇表。 相对于词汇表中未包含的数值过滤返回空结果集。</p>
+<h3 id="category-15-values"><code>category</code>(15个数值)</h3>
+<p><code>Administration</code> · <code>Whitelist</code> · <code>Wallets</code> · <code>Exchanges</code> · <code>Settlements</code> · <code>Policies</code> · <code>Compliance</code> · <code>Transactions</code> · <code>Web3</code> · <code>Developers</code> · <code>Assets</code> · <code>Keys</code> · <code>Automation</code> · <code>Orders</code> · <code>Security</code></p>
+<h3 id="subject-61-values"><code>subject</code>(61个数值)</h3>
+<p>主题描述了所采取行动的实体类型。 <code>Transaction</code>, <code>Policy</code>, <code>Vault</code>, <code>Wallet</code>, <code>User</code>, <code>Sign in</code>, <code>Webhook endpoint</code>,并 <code>Report</code>。见 <a href="https://developers.fireblocks.com/reference/audit-log-events.md">审计日志事件</a> 全部名单。</p>
+<h3 id="event-200-values"><code>event</code> (~ 200 值)</h3>
+<p>事件描述已采取的行动，例如<code>Submitted</code>、<code>Completed</code>、<code>Failed</code>、<code>Created</code>、<code>Approved</code>、<code>Changed password</code>。事件值按主题范围排列;同一事件名称可以在多个主题下出现。先用 <code>category</code> 或 <code>subject</code> 过滤，以缩小相关数据集。完整列表见 <a href="https://developers.fireblocks.com/reference/audit-log-events.md">审计日志事件</a>。</p>
+<hr/>
+<h2 id="examples">示例</h2>
+<h3 id="filter-by-multiple-categories-within-a-date-range">在日期范围内按多个类别过滤</h3>
+<pre><code class="language-text">GET /v1/management/audit_logs
+    ?category=Administration
+    &amp;category=Security
+    &amp;startTime=1735689600000
+    &amp;endTime=1738367999000
+</code></pre>
+<p>2026年1月1日至1月31日返回<code>Administration</code>或<code>Security</code>类事件。</p>
+<hr/>
+<h3 id="query-everything-a-specific-user-did-in-a-date-range">查询特定用户在日期范围内所做的一切</h3>
+<pre><code class="language-text">GET /v1/management/audit_logs
+    ?userId=abc123
+    &amp;startTime=1735689600000
+    &amp;endTime=1738367999000
+</code></pre>
+<hr/>
+<h3 id="filter-by-category-subject-and-event-together">按类别、主题和事件一起过滤</h3>
+<pre><code class="language-text">GET /v1/management/audit_logs
+    ?category=Transactions
+    &amp;subject=Outgoing%20transaction
+    &amp;event=Completed
+    &amp;startTime=1735689600000
+</code></pre>
+<p>返回仅完成退出的交易。</p>
+<hr/>
+<h3 id="paginate-through-results">通过结果显示相距</h3>
+<p><strong>第一项请求:</strong></p>
+<pre><code class="language-text">GET /v1/management/audit_logs?category=Security&amp;pageSize=100&amp;order=DESC
+</code></pre>
+<p><strong>回应:</strong></p>
+<pre><code class="language-json">{
+  "data": [ /* ... */ ],
+  "next": "eyJjdXJzb3IiOiAi..."
+}
+</code></pre>
+<p><strong>下一页:</strong></p>
+<pre><code class="language-text">GET /v1/management/audit_logs?category=Security&amp;pageSize=100&amp;order=DESC&amp;pageCursor=eyJjdXJzb3IiOiAi...
+</code></pre>
+<p>当<code>next</code>是 <code>null</code>, 你已经收回了所有的结果。</p>
+<hr/>
+<h2 id="errors">错误</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">状态</th>
+<th style="text-align:left">何时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>400 Bad Request</code></td>
+<td style="text-align:left"><code>startTime</code>或<code>endTime</code>不是一定的整数;<code>endTime</code>不严格大于<code>startTime</code>;<code>order</code>不完全等于<code>ASC</code>或<code>DESC</code>;<code>pageSize</code>不等于<code>1</code>至<code>500</code>。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>403 Forbidden</code></td>
+<td style="text-align:left">调用方没有访问审计日志的权限。</td>
+</tr>
+</tbody>
+</table>
+<p>错误反应包括机器可读代码和人类可读信息:</p>
+<pre><code class="language-json">{
+  "message": "Invalid pageSize. Must be between 1 and 500.",
+  "code": 2903
+}
+</code></pre>
+<hr/>
+<h2 id="backward-compatibility">向后兼容</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">遗产参数</th>
+<th style="text-align:left">状态</th>
+<th style="text-align:left">改为使用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>timePeriod</code>(数值:<code>DAY</code>、<code>WEEK</code>)</td>
+<td style="text-align:left">过期。 当提供 <code>startTime</code> 时忽略该参数。两个参数均未提供时，默认为 <code>DAY</code>。</td>
+<td style="text-align:left"><code>startTime</code> / <code>endTime</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><code>cursor</code></td>
+<td style="text-align:left"><code>pageCursor</code>的化名。 如果两者都发送，<code>pageCursor</code>就会获胜。</td>
+<td style="text-align:left"><code>pageCursor</code></td>
+</tr>
+</tbody>
+</table>

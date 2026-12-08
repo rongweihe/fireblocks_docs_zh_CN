@@ -1,0 +1,100 @@
+
+<blockquote>
+<p>通过一个目的地阵列来创建新的交易，在一个链上交易中支付许多收件人。 比较 EVM、 Solana 和 UTXO 链条的批量。</p>
+</blockquote>
+<p>批量的交易从一个源头向一个链上交易中的许多收件人发送一个资产。 您用标准创建它 <a href="https://developers.fireblocks.com/api-reference/transactions/create-a-new-transaction.md">创建交易</a> 端点通过一个 <code>destinations</code> 数组，而不是单 <code>destination</code>Fireblocks 建立一个交易，支付每个条目的费用，签名一次并播放一次。 Batched 交易也被称为多目的地交易，这是控制台使用的标签。</p>
+<p>新建成批量交易。 请查看帮助中心的 <a href="https://support.fireblocks.io/hc/en-us/articles/29027864601500">批量交易概览</a> 产品介绍，然后使用这些指南进行 API 行为。</p>
+<h2 id="why-batch">为什么分批</h2>
+<ul>
+<li><strong>降低费用。</strong> 批量支付一元基费并携带一套交易元数据，而不是每个接收者一个元数据。 随着接收者数量的增加，储蓄会增长。</li>
+<li><strong>原子结算。</strong> 每批转账人一起结账，或者其中没有人结账。</li>
+<li><strong>一个签名</strong> 批次经过你的策略号签名一次而不是每个接收者签一次</li>
+<li><strong>一张唱片</strong> 跟踪、调节并报告一个交易 ID</li>
+</ul>
+<p>典型的用途是发薪和承包商付款、伙伴和附属公司付款、国库分配、空投和奖励方案以及大量提现流动。 <a href="https://developers.fireblocks.com/docs/manage-withdrawals-at-scale.md#transaction-batching">大规模处理提现</a>.</p>
+<h2 id="how-it-works">工作原理</h2>
+<pre><code class="language-mermaid">flowchart LR
+  A["POST /v1/transactions&lt;br/&gt;with destinations[]"] --&gt; B[Policy evaluation]
+  B --&gt; C[Sign once]
+  C --&gt; D[One on-chain transaction]
+  D --&gt; E[Every recipient paid,&lt;br/&gt;or none]
+</code></pre>
+<p><code>destinations</code>中的每个条目都携带自己的<code>amount</code>和<code>destination</code>。不包含顶级<code>amount</code>和<code>destination</code>字段。</p>
+<pre><code class="language-jsonc">{
+  "assetId": "&lt;ASSET_ID&gt;",
+  "source": { "type": "VAULT_ACCOUNT", "id": "&lt;SOURCE_VAULT_ACCOUNT_ID&gt;" },
+  "destinations": [
+    { "amount": "10", "destination": { "type": "VAULT_ACCOUNT", "id": "&lt;VAULT_ACCOUNT_ID&gt;" } },
+    { "amount": "25", "destination": { "type": "ONE_TIME_ADDRESS", "oneTimeAddress": { "address": "&lt;ADDRESS&gt;" } } }
+  ],
+  "externalTxId": "&lt;YOUR_UNIQUE_ID&gt;" // Optional - Rejects duplicates, see Transaction idempotency
+}
+</code></pre>
+<p>批次总是发送一个资产。 要支付不同的资产的接收者，请提交每批 <code>externalTxId</code>。每个批次都应设置唯一的 externalTxId，同一批次重试时复用该值，避免向相同收款人重复付款。见 <a href="https://developers.fireblocks.com/reference/api-idempotency.md#transaction-idempotency">交易幂等性</a>。</p>
+<h2 id="choose-your-chain">选择您的链</h2>
+<p>申请的形状无处不在。 支持资产，费用支付和限额在每连锁家庭都不同。</p>
+<table>
+<thead>
+<tr>
+<th>连锁家庭</th>
+<th>资产</th>
+<th>谁付的学费</th>
+<th>每批接收者</th>
+<th>指南</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>EVM</strong></td>
+<td>仅ERC-20 代币</td>
+<td>一个通过<a href="https://developers.fireblocks.com/docs/evm-gasless.md">EVM 免 Gas 交易</a>的金库账户中继器。</td>
+<td>至多400</td>
+<td><a href="https://developers.fireblocks.com/transactions/evm-batched-transactions.md">EVM 批量交易</a></td>
+</tr>
+<tr>
+<td><strong>Solana</strong></td>
+<td>第SOL和SPL 代币条</td>
+<td>来源金库账户，或手续费支付方至<a href="https://developers.fireblocks.com/docs/solana-gasless.md">Solana Gas 费代付</a></td>
+<td>SOL最多16人，SPL 代币最多7人</td>
+<td><a href="https://developers.fireblocks.com/transactions/solana-batched-transactions.md">Solana 批量交易</a></td>
+</tr>
+<tr>
+<td><strong>UTXO</strong>(Bitcoin及其他)</td>
+<td>链子是原生资产</td>
+<td>来源金库账户</td>
+<td>无固定上限;受交易规模和250个输入的限制</td>
+<td><a href="https://developers.fireblocks.com/transactions/utxo-batched-transactions.md">UTXO 批量交易</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="read-a-batched-transaction">读取批量的交易</h2>
+<p>当您 <a href="https://developers.fireblocks.com/api-reference/transactions/get-a-specific-transaction-by-fireblocks-transaction-id.md">买个交易</a> 或收到 <a href="https://developers.fireblocks.com/reference/monitoring-transaction-status.md">交易 Webhook</a> 时，一个批量的交易与三个域中的一个单一目的地不同:</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>批量交易值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>destination.type</code></td>
+<td><code>MULTI_DESTINATION</code>,见<a href="https://developers.fireblocks.com/reference/transaction-sources-destinations.md#multi_destination">来源和目的地</a></td>
+</tr>
+<tr>
+<td><code>destinations</code></td>
+<td>每个接收者一个条目，其中<code>amount</code>个、<code>amountUSD</code>个、<code>destination</code>个、<code>amlScreeningResult</code>个和<code>authorizationInfo</code>个。</td>
+</tr>
+<tr>
+<td><code>destinationAddress</code></td>
+<td>空的，从<code>destinations</code>读取每个收件人的地址</td>
+</tr>
+</tbody>
+</table>
+<p>阅读每名接收者的结果，例如筛选结果，取自 <code>destinations</code> 而不是从顶层字段。 <a href="https://developers.fireblocks.com/reference/transaction-objects.md">交易对象</a> 整个计划。</p>
+<h2 id="good-to-know">很高兴知道</h2>
+<ul>
+<li><strong>仅限API</strong> 您通过 API 创建了批量交易。 控制台在交易历史中列出它们，标有 <strong>多目的地</strong> 的标签，但无法建立它。</li>
+<li><strong>现有策略人。</strong> Batches 浏览您目前的策略条规则。 您不需要新的批准组。</li>
+<li><strong>每个接受者遵守规定。</strong> 旅行规则和 AML 筛选分别评估每个目的地。 在 <code>destinations</code> 中的单项设置 <code>travelRuleMessageId</code> 或 <code>customerRefId</code>。</li>
+</ul>

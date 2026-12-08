@@ -1,0 +1,36 @@
+
+<blockquote>
+<p>在金库账户中创建 HBAR 和 Hedera 代币 Service (HTS) 资产钱包，并选择每个 HTS 代币是如何与账户链上关联的。</p>
+</blockquote>
+<h2 id="overview">概览</h2>
+<p>在 Hedera 上，账户必须先在链上与 Hedera Token Service（HTS）代币建立关联，才能接收该代币。默认情况下，创建 HTS 资产钱包仅在 Fireblocks 内部建立钱包记录；后续何时完成链上关联，取决于所选的资金提供方式。</p>
+<p>同一金库账户内的所有 HTS 资产钱包共用该金库的 HBAR 充值地址。类似地，在 Solana 上，每种 SPL 代币需要相应的链上代币账户，通常由首次发送该代币的一方支付创建账户所需资金。不同链的结构比较见<a href="https://developers.fireblocks.com/docs/create-direct-custody-wallets.md">金库结构与钱包创建</a>,与其它区块链个账户相比情况如何。</p>
+<h2 id="add-an-hbar-asset-wallet-to-a-vault-account">在金库账户中添加一个HBAR 资产钱包</h2>
+<p>加上HBAR 资产钱包，使用Fireblocks 控制台:</p>
+<ol>
+<li>转到<strong>账户</strong> &gt; <strong>金库</strong>,Fireblocks 控制台。</li>
+<li>选择要添加 HBAR 资产钱包的金库账户。</li>
+<li>选择 <strong>+ 创建钱包</strong>。</li>
+<li>在添加资产钱包窗口中，从下拉列表中选择 <strong>HBAR</strong>。 您也可以开始输入资产的名称来搜索它。 您可以在每金库账户中只添加一个资产类型。</li>
+<li>选择 <strong>添加</strong>。</li>
+</ol>
+<p>您也可以使用 <a href="https://developers.fireblocks.com/reference/create-vault-wallet.md">创建金库钱包</a> API 流程创建钱包。</p>
+<h2 id="add-an-hts-asset-wallet-to-a-vault-account">在金库账户中添加一个 HTS 资产钱包</h2>
+<p>创建 HTS 资产钱包与上面的 HBAR 钱包相同，从下调列表中选择 HTS 代币。 在 Fireblocks 中创建钱包内部注册资产。 此时提交链上个协会交易。</p>
+<p>代币项结社费由两个注资项备选方案之一支付:</p>
+<ol>
+<li><strong>第一个发件人支付费用:</strong> 第一次收到交易项申请时，将扣除这笔费用，无需事先采取行动。</li>
+<li><strong>来自金库 HBAR余额的资金:</strong> 这笔费用在设立钱包项之后立即从金库项HBAR项余额中扣除，这一办法需要交易签名项。</li>
+</ol>
+<p>创建钱包至 API 时，设定 <code>blockchainWalletType</code> 参数来选择注资选项。 详情请参见 <a href="https://developers.fireblocks.com/reference/create-vault-wallet.md#hedera-hts-tokens">海德拉 HTS 代币</a>。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>并非所有发送方都支持向尚未关联该代币的账户转账。Fireblocks 支持向此类目的地发起出账转账。</p>
+</aside>
+<h2 id="hbar-wallets-created-before-july-2026">HBAR 钱包创建于2026年7月</h2>
+<p>2026年7月前创建的HBAR 钱包并不支持发件人资助的协会。 对于这些钱包，在接收充值之前先创建代币钱包和<strong>来自金库 HBAR余额的资金</strong> 选项。</p>
+<h2 id="deposits-to-unassociated-accounts">充值至无关联账户</h2>
+<p>充值到一个与代币无关的账户，发件人不支付联系费，将链上与 <code>TOKEN_NOT_ASSOCIATED_TO_ACCOUNT</code> 错误不符。 如果充值与此错误不符，将代币与账户挂钩，并要求发件人重试转账。</p>
+<h2 id="listing-hts-tokens">列出 HTS 代币</h2>
+<p>要在您的工作区中添加一个未列出的 HTS 代币，请联系 Fireblocks 支持，并连接到相关区块勘探器上的代币页面。 <a href="https://developers.fireblocks.com/docs/add-your-tokens-1">学习更多关于添加未列出的代币</a></p>
+<p>尚未通过Fireblocks 控制台和API提供代币业务，见<a href="https://developers.fireblocks.com/reference/hedera-token-service-sdk.md">Hedera 代币服务 SDK</a>。</p>

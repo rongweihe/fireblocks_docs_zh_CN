@@ -1,0 +1,61 @@
+
+<aside class="callout">
+<strong>警告</strong>
+<ol>
+<li><strong>IMPORTANT</strong>:回调处理程序公社必须使用NOT公社进行性能测试。</li>
+<li>由于法律规定，Fireblocks不能为主网工作区承担保管责任。 因此，只有测试网工作区才有这一选择。</li>
+</ol>
+</aside>
+<h2 id="overview">概览</h2>
+<p>从零开始设置新的联合签名器可能很费时间。 为了加速开发并准备您的工作区用于自动化和 API 驱动的工作流程，Fireblocks 提供了在配置自己的工作之前使用社区测试联合签名器的选项。</p>
+<p>社区测试联合签名器由Fireblocks托管和管理，为所有客户提供测试网工作区。任何工作区所有人都可以批准将API用户配对，生成MPC 密钥分片套件，并用于签署交易。</p>
+<p>测试和验证签名或自动审批流程时，建议搭建自托管 API 联合签名器，并在其就绪后替换公共测试联合签名器。要停用公共测试联合签名器，可解除配对或删除原先与其配对的 API 用户。</p>
+<hr/>
+<h2 id="connecting-to-the-communal-test-co-signer">连接到社区测试联合签名器</h2>
+<p>要使用 Fireblocks 社区 API 联合签名器B, 请在测试网工作区中使用控制台创建一个新的 API 用户，并选择将其与社区联合签名器连接的选项。</p>
+<p>使用 <a href="https://support.fireblocks.io/hc/en-us/articles/360012832959-User-roles#h_01KS8CGP2QAYH4GCEZ0T598MT7">签名者</a> 或 <a href="https://support.fireblocks.io/hc/en-us/articles/360012832959-User-roles#h_01KS8CGP2P2FR6DY86YSM3QZF4">行政</a> 权限选择用户角色，将允许您测试交易签名并批准工作区更改。 如果您只想要测试 Z XB 配置的修改，您可以选择 <a href="https://support.fireblocks.io/hc/en-us/articles/360012832959-User-roles#h_01KS8CGP2QDZ1NPHVT1B78TSFM">非签名管理员</a> 用户角色。</p>
+<p>在 <a href="https://support.fireblocks.io/hc/en-us/articles/360020612820-Workspace-types">沙盒工作区</a> 中，每个 API 用户会自动与 Fireblocks 社区测试联合签名器匹配。 这个联合签名器为工作区环境中的所有 APIC 用户管理 MPC 密钥分片。</p>
+<hr/>
+<h2 id="testing-a-callback-handler-with-the-communal-test-co-signer">用社区测试回调处理程序测试联合签名器</h2>
+<p><a href="https://developers.fireblocks.com/cosigners/callback-handler/create-api-co-signer-callback-handler.md">设置回调处理程序</a>,然后 <a href="https://developers.fireblocks.com/cosigners/operations/api-cosigner-operate.md#configure-the-callback-handler">配置它</a> 对于 API 用户配对社区测试联合签名器。</p>
+<h3 id="allowlist-the-co-signer-ip-address">白名单联合签名器 IP 地址</h3>
+<p>社区测试联合签名器从一个固定的IP地址发出回调处理程序个请求。 白名单个IP个地址用于Fireblocks个环境，工作区个用户可以接收回调处理程序个请求。</p>
+<table>
+<thead>
+<tr>
+<th>环境</th>
+<th>IP 地址</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US</td>
+<td><code>104.45.129.142</code></td>
+</tr>
+<tr>
+<td>EU</td>
+<td><code>172.161.101.44</code></td>
+</tr>
+<tr>
+<td>EU2</td>
+<td><code>13.80.47.145</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="verify-co-signer-request-signatures">核查联合签名器请求签名</h3>
+<p>社区测试联合签名器在它发送给您的回调处理程序的要求上签名。 请使用以下公钥来验证这些签名:</p>
+<pre><code class="language-text">-----BEGIN PUBLIC KEY-----
+MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqx1xUqdXs3A/VvFrcH1D
+QN0geYPp7d5NYBOrDMUm0BZl4gUpKDL5OBt4hKr81BSsUXfafMmeyy0/hdFPLrw8
+/HnDMPEAhik38dVutNSIu7uOwuk8yyENaxQhQH+hBmUMHiBbMlv0e7YsHLz8QYJi
+0fgTRNHekpO7jNB/WaoxlKfMpdpOplcSyN4Oi8828vvBZ7Dj/Ji2AuK+1ECO98RG
+M7Hu0pT1dS2PnoRF0WdgsDi4a+M+Ya/n90dvAI8AgxwBf/mbmNtNr1e2FPdF2Wat
+LZTZaGKeh71clgNByJ8qkkJ62LTValNFX+NkdA46jjhm7L8OrNkxFBtxBHQ5aQ3x
+QwIDAQAB
+-----END PUBLIC KEY-----
+</code></pre>
+<hr/>
+<h2 id="known-limitations">已知的限制</h2>
+<p>对于UTXO 工作区，例如<code>BTC_TEST</code>在测试网工作区中，Fireblocks社区测试联合签名器最多支持50交易投入。从交易来源金库账户头50个投入是根据要求的数量自动选择的。</p>
+<p>对于所有其他工作区和签字配置，最多250 交易个输入得到Bitcoin 交易个支持。</p>
+<p>如果Fireblocks社区测试联合签名器的交易签名因需要超过50个输入而失败，交易子状态将是<code>INTERNAL_ERROR</code>。</p>

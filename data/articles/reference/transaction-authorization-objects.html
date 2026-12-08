@@ -1,0 +1,69 @@
+
+<h2 id="authorizationinfo">AuthorizationInfo</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>allowOperatorAsAuthorizer</code></td>
+<td><code>boolean</code></td>
+<td>如果交易的发起人可以成为批准者之一，设为“ true ”</td>
+</tr>
+<tr>
+<td><code>logic</code></td>
+<td><code>string</code></td>
+<td>“AND”或“OR”;是以下所列不同授权组之间的逻辑。</td>
+</tr>
+<tr>
+<td><code>groups</code></td>
+<td><a href="#authorizationgroup">AuthorizationGroups</a> 列表</td>
+<td>批准交易项授权组和用户清单。 在不同组之间适用的逻辑是上面的“ 逻辑” 字段。 回复中的每个元素是用户 ID (通过 <a href="https://developers.fireblocks.com/api-reference/users/list-users.md">列出用户</a> 端点找到), 其值是 <a href="#approvalstatus">ApprovalStatus</a>。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="authorizationgroup">AuthorizationGroup</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>th</code></td>
+<td><code>number</code></td>
+<td>本授权组所需核准者的门槛值</td>
+</tr>
+<tr>
+<td><code>users</code></td>
+<td>用户对象</td>
+<td>用于交易个批准程序的用户的映射。 响应中的每个用户都是“ 关键值 ”, 其密钥是 ID 个用户( 通过 <a href="https://developers.fireblocks.com/api-reference/users/list-users.md">列出用户</a> 端点个用户找到), 值是 <a href="#approvalstatus">ApprovalStatus</a> 个用户。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="approvalstatus">ApprovalStatus</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>approval</code></td>
+<td><code>string</code></td>
+<td>[PENDING_AUTHORIZATION,APPROVED,REJECTED,NA]</td>
+</tr>
+</tbody>
+</table>

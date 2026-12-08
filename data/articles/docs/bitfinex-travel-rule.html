@@ -1,0 +1,76 @@
+
+<blockquote>
+<p>旅行规则 <code>piiData</code> 字段 Bitfinex 需要提现以及如何识别对应方 VASP。</p>
+</blockquote>
+<p>Bitfinex 需要提现旅行规则 <code>piiData</code>。 充值发送 VASP 将发端数据直接发送到 Bitfinex。 如何构建、 加密和发送有效载荷，见 <a href="https://developers.fireblocks.com/docs/exchanges-travel-rule.md">交易所旅行规则概览</a>。</p>
+<h2 id="required-fields-for-withdrawals">提现所需的字段</h2>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>值</th>
+<th>必填条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data.beneficiary.participantRelationshipType</code></td>
+<td><code>FirstParty</code>, <code>ThirdParty</code></td>
+<td>总是</td>
+</tr>
+<tr>
+<td><code>data.beneficiary.entityType</code></td>
+<td><code>Individual</code>, <code>Business</code></td>
+<td>总是</td>
+</tr>
+<tr>
+<td><code>data.beneficiary.names[0].primaryName</code></td>
+<td>免费文本，加上<code>nameType</code> <code>Latin</code></td>
+<td><code>Individual</code></td>
+</tr>
+<tr>
+<td><code>data.beneficiary.names[0].secondaryName</code></td>
+<td>免费文本</td>
+<td><code>Individual</code></td>
+</tr>
+<tr>
+<td><code>data.beneficiary.company.name</code></td>
+<td>免费文本</td>
+<td><code>Business</code></td>
+</tr>
+<tr>
+<td><code>data.beneficiary.postalAddress.streetName</code></td>
+<td>免费文本</td>
+<td>总是</td>
+</tr>
+<tr>
+<td><code>data.beneficiary.postalAddress.buildingNumber</code></td>
+<td>免费文本</td>
+<td>总是</td>
+</tr>
+<tr>
+<td><code>data.beneficiary.postalAddress.city</code></td>
+<td>免费文本</td>
+<td>总是</td>
+</tr>
+<tr>
+<td><code>data.beneficiary.postalAddress.postalCode</code></td>
+<td>免费文本</td>
+<td>总是</td>
+</tr>
+<tr>
+<td><code>data.beneficiary.postalAddress.country</code></td>
+<td>免费文本</td>
+<td>总是</td>
+</tr>
+<tr>
+<td><code>data.beneficiaryVASP.vaspCode</code></td>
+<td>Bitfinex VASP 列表中的值</td>
+<td>总是</td>
+</tr>
+</tbody>
+</table>
+<h2 id="identify-the-counterparty-vasp">确定对应方VASP</h2>
+<p>Bitfinex通过<a href="https://docs.bitfinex.com/reference/virtual-asset-service-providers">VASP 名单端点</a>公布了它所支持的VASP的全部清单。</p>
+<h2 id="on-the-help-center">帮助中心</h2>
+<p>要在控制台中提供 Bitfinex 旅行规则数据，请见<a href="https://support.fireblocks.io/hc/en-us/articles/30750103946140-Bitfinex-travel-rule">Bitfinex 旅行规则</a>。</p>

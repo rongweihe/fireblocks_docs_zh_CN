@@ -1,0 +1,648 @@
+
+<p>本条列出了与<a href="https://developers.fireblocks.com/reference/statuses.md">初级交易状态</a>有关的子状况清单。 子状况通常会给初级状态增加澄清，如交易由于用户输入错误而失效。 有些主要状况没有亚状况。</p>
+<p>交易状态在 Fireblocks 控制台的交易B 历史和最近活动面板中显示。 您可以悬停在最近活动面板上的状况，查看子状态和其他细节。</p>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/6c4c32638588dc85.jpg"/></p>
+<h2 id="transaction-sub-statuses">交易亚状态</h2>
+<h2 id="pending_3rd_party-sub-statuses">PENDING_3RD_PARTY次地位</h2>
+<table>
+<thead>
+<tr>
+<th>状态码</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>3RD_PARTY_PROCESSING</code></td>
+<td>交易正在等待第三方服务如交易所的批准。</td>
+</tr>
+<tr>
+<td><code>3RD_PARTY_PENDING_SERVICE_MANUAL_APPROVAL</code></td>
+<td>Fireblocks正在等待第三方服务手动批准交易</td>
+</tr>
+<tr>
+<td><code>PENDING_3RD_PARTY_MANUAL_APPROVAL</code></td>
+<td>第三方服务正在等待客户的批准，通常通过电子邮件或交易所的应用程序。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="confirming-sub-statuses">CONFIRMING次地位</h2>
+<table>
+<thead>
+<tr>
+<th>状态码</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>3RD_PARTY_CONFIRMING</code></td>
+<td>交易正在等待第三方服务的确认，例如交换。</td>
+</tr>
+<tr>
+<td><code>PENDING_BLOCKCHAIN_CONFIRMATIONS</code></td>
+<td>交易正在等待区块链的确认</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="completed-sub-statuses">COMPLETED次地位</h2>
+<table>
+<thead>
+<tr>
+<th>状态码</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>3RD_PARTY_COMPLETED</code></td>
+<td>交易是在第三方服务(如交换)中完成的。</td>
+</tr>
+<tr>
+<td><code>COMPLETED_BUT_3RD_PARTY_FAILED</code></td>
+<td>交易是在区块链上完成的，正如块探索器所显示的那样，但它在相关的第三方平台上失败了。这通常是第三方系统错误。如果交易是从Fireblocks 工作区中的金库账户发送的，余额将从账户中扣除。如果交换器没有显示最近历史上的交易或将交易标为失败，请联系交易的细节。</td>
+</tr>
+<tr>
+<td><code>COMPLETED_BUT_3RD_PARTY_REJECTED</code></td>
+<td>交易是在区块链上完成的，显示在区块勘探器上，但被关联第三方平台拒绝。如果交易是从Fireblocks 工作区中金库账户发送的，余额将从账户中扣除。交易所可能因用户输入错误而拒绝交易。例如，一些交易所需要账户或充值最小值。或者，交易可能是在交换时手工取消的。如果该交易所没有显示最近历史中的交易，或者将交易标为失败了，请联系交易的细节。</td>
+</tr>
+<tr>
+<td><code>CONFIRMED</code></td>
+<td>交易在区块链上达到了规定数目的确认，并得到所有各方的承认</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="blocked-sub-statuses">BLOCKED次地位</h2>
+<table>
+<thead>
+<tr>
+<th>状态码</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BLOCKED_BY_POLICY</code></td>
+<td>交易号规则因策略条规则而无法完成。 策略号规则所阻止的交易号规则包括策略号规则(在您工作区策略设置中出现)。如果您想要允许交易号规则，请创建新的策略号规则，以便按照第一次匹配原则正确执行交易号规则。<code>BLOCKED_BY_POLICY</code>号次级地位还表明，您的交易号规则由于源地址是受制裁的地址而受阻。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="cancelled-sub-statuses">CANCELLED次地位</h2>
+<table>
+<thead>
+<tr>
+<th>状态码</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>3RD_PARTY_CANCELLED</code></td>
+<td>一家第三方取消了交易，比如交换。</td>
+</tr>
+<tr>
+<td><code>3RD_PARTY_REJECTED</code></td>
+<td>交易被第三方拒绝，例如交易所，或没有得到用户的及时批准。</td>
+</tr>
+<tr>
+<td><code>CANCELLED_BY_USER</code></td>
+<td>交易是用Fireblocks 控制台或Fireblocks API或API 联合签名器取消的。</td>
+</tr>
+<tr>
+<td><code>CANCELLED_BY_USER_REQUEST</code></td>
+<td>您的工作区连接 Fireblocks 支持的用户取消了交易。</td>
+</tr>
+<tr>
+<td><code>REJECTED_BY_USER</code></td>
+<td>交易被一个签名者UT用Fireblocks移动应用程序或API 联合签名器否决。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="rejected-sub-statuses">REJECTED次地位</h2>
+<table>
+<thead>
+<tr>
+<th>状态码</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AUTO_FREEZE</code></td>
+<td>交易号检查为<a href="https://support.fireblocks.io/hc/en-us/articles/30614325361948-Transaction-Screening-Operations#h_01M4DKZG1P699AMPVNJ80NMY9G">自动冻结</a>号，交易号检查为策略号，任何相关的资产号检查在行政级用户解冻之前将无法使用。</td>
+</tr>
+<tr>
+<td><code>FROZEN_MANUALLY</code></td>
+<td>输入的交易个用户被Fireblocks 控制台个用户或API个用户手动冻结，任何相关的资产个用户只有在行政级用户解冻后才能使用。</td>
+</tr>
+<tr>
+<td><code>REJECTED_AML_SCREENING</code></td>
+<td>交易被你们的AML服务供应商确定为高风险，并因此被拒绝。 任何相关的资产在管理级用户解冻之前将无法使用。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="failed-sub-statuses">FAILED次地位</h2>
+<h3 id="user-input-issues">用户输入问题</h3>
+<table>
+<thead>
+<tr>
+<th>状态码</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ACTUAL_FEE_TOO_HIGH</code></td>
+<td>交易项失败是因为规定的收费低于目前的Gas 价格项。 这一问题通常发生在提交和签署交易项网络收费交易项之间大幅增加的情况下。 将交易项收费设为当前费率，并重新提交交易项。</td>
+</tr>
+<tr>
+<td><code>ADDRESS_WHITELISTING_SUSPENDED</code></td>
+<td>退出交易失败，因为最近目的地地址是白名单内的。 这只适用于使用 <a href="https://support.fireblocks.io/hc/en-us/articles/360019661399">此特性</a> 手动启用的工作区。 在白名单内的地址激活后重新提交交易。</td>
+</tr>
+<tr>
+<td><code>AMOUNT_TOO_SMALL</code></td>
+<td>由于提现项申请低于最低允许金额，交易项申请没有成功，大约区块链项申请要求交易项申请完成，或者，交易项手续费高于毛额交易项的净额转账项。在重新申请交易之前，确认转账项申请费高于区块链项或交易项要求的最低金额。最低转账项申请额每区块链项有不同。已知最低金额:Bitcoin项(BTC) - 546项Cardano项(ADA) - 1 ADA项+适用交易项手续费。</td>
+</tr>
+<tr>
+<td><code>AUTHORIZATION_FAILED</code></td>
+<td>API 联合签名器回调处理程序没有正确批准或签署交易。 检查您的回调处理程序认证逻辑，或者确认您的回调处理程序和 API 联合签名器在重新提交交易之前配置正确。</td>
+</tr>
+<tr>
+<td><code>AUTHORIZER_NOT_FOUND</code></td>
+<td>交易失败的原因是没有找到授权人，或者唯一可用的授权人就是交易的启动人。 如果MPC个设备设置对策略个组的授权人或授权人来说不完整，则出现这种情况。 确保所有授权人完成了MPC个设备设置，然后再重新提交交易。</td>
+</tr>
+<tr>
+<td><code>ENV_UNSUPPORTED_ASSET</code></td>
+<td>交易失败是因为您的工作区不支持指定的资产。 这个资产可能是主网工作区TO 上的测试网资产，也可能是反之。 确认正确的资产ID 在重新提交交易之前已经选中。</td>
+</tr>
+<tr>
+<td><code>ERROR_UNSUPPORTED_TRANSACTION_TYPE</code></td>
+<td>交易失败，因为Fireblocks目前不支持指定的区块链的交易类型。</td>
+</tr>
+<tr>
+<td><code>FAIL_ON_LOW_FEE</code></td>
+<td>交易失败，因为它提交 <code>failOnLowFee</code> 设置为 <code>true</code> 所指定的费用低于当前 <code>MEDIUM</code> Fireblocks 失败了交易而不是没有确认就让它卡住。 <a href="https://developers.fireblocks.com/reference/estimate-transaction-fee.md">估计交易费用</a>,然后以更高的收费重新提交交易。更多信息请参见 <a href="https://developers.fireblocks.com/transactions/transfers.md#fees-and-amounts">收费和金额</a>.</td>
+</tr>
+<tr>
+<td><code>GAS_LIMIT_TOO_LOW</code></td>
+<td>交易项失败，因为Gas 上限项被定在最低数额以下，以完成交易项，导致区块链项被拒绝。在重新提交交易项之前，确保将所有费用参数设定为足够数额。</td>
+</tr>
+<tr>
+<td><code>GAS_PRICE_TOO_LOW_FOR_RBF</code></td>
+<td>指定的 Gas 价格过低，替换交易（RBF）失败。根据此子状态说明，重新提交 RBF 交易时，Gas 价格需比原交易至少高 15%。</td>
+</tr>
+<tr>
+<td><code>INCOMPLETE_USER_SETUP</code></td>
+<td>交易失败的原因是交易的启动者没有完成MPC 密钥设置。 确保工作区所有者和签名者在重新提交交易之前都完成了他们的 MPC 设置。</td>
+</tr>
+<tr>
+<td><code>INSUFFICIENT_FUNDS</code></td>
+<td>交易失败了，因为金库账户没有足够的资金满足提现的要求。</td>
+</tr>
+<tr>
+<td><code>INSUFFICIENT_FUNDS_FOR_FEE</code></td>
+<td>交易失败的原因是金库账户没有足够资金支付所要求的费用，代币转账(例如USCC)的费用由交易来源的同一金库账户UT支付。</td>
+</tr>
+<tr>
+<td><code>INTEGRATION_SUSPENDED</code></td>
+<td>交易失败了，因为Fireblocks支持取消交换一体化。</td>
+</tr>
+<tr>
+<td><code>INVALID_ADDRESS</code></td>
+<td>交易失败，因为目标是一个不支持的一次性地址格式。 在重新提交交易前验证地址格式是否与资产和区块链匹配。</td>
+</tr>
+<tr>
+<td><code>INVALID_CONTRACT_CALL_DATA</code></td>
+<td>交易失败，原因是其数据编码不正确。 通常情况下，发生这种情况是因为使用 Raw 签名功能时出现内部错误或错误。 确认在重新提交此交易之前合约调用和原始签名数据编码正确。 请检查 Fireblocks 状态页面，以查找正在中断的服务。 如果没有的话，请重新提交您的交易。</td>
+</tr>
+<tr>
+<td><code>INVALID_FEE_PARAMS</code></td>
+<td>由于费用参数不一致或未知，交易未能成功。 确认为指定的区块链正确输入了所有费用参数。</td>
+</tr>
+<tr>
+<td><code>INVALID_NONCE_FOR_RBF</code></td>
+<td>替换交易失败是因为 Fireblocks 没有找到待处理的交易。 在重新提交此 RBF 交易之前确认原始交易的状态。 RBF ZaXA 只能与<em>没有</em> 已经失败或确认的交易一起使用。 请检查 Fireblocks 状态页面，以查找正在中断的服务。 如果没有，请重新提交您的交易。</td>
+</tr>
+<tr>
+<td><code>INVALID_NONCE_TOO_HIGH</code></td>
+<td>交易失败，原因是 Fireblocks 系统选择了 nonce 个太高，在最后交易和此系统之间造成缺口。 因此，交易个无法处理。 检查 Fireblocks 个状态页面是否正在中断服务。 如果没有，请重新提交交易个。</td>
+</tr>
+<tr>
+<td><code>INVALID_NONCE_TOO_LOW</code></td>
+<td>交易失败，因为分配的 nonce 已被同一账户之前确认的交易使用。例如，用 RBF 或 drop 交易替换待处理交易时，原交易可能已在替换前完成。如果本交易引用了另一笔交易，请核对两笔交易的状态后再决定是否重新提交。</td>
+</tr>
+<tr>
+<td><code>INVALID_TAG_OR_MEMO</code></td>
+<td>交易失败是因为一些资产要求的无效目的标记或备忘录。 请将选中的资产类型的正确目标标记或备忘录重新提交此交易。</td>
+</tr>
+<tr>
+<td><code>INVALID_UNMANAGED_WALLET</code></td>
+<td>交易失败，原因是相关的内部白名单内的B 钱包已删除或不存在。 验证输入的钱包 ID 是否正确。 如果钱包不存在，在重新提交交易前创建并批准钱包和地址。</td>
+</tr>
+<tr>
+<td><code>MAX_FEE_EXCEEDED</code></td>
+<td>当前网络 Gas 价格超过指定的最高费用，导致交易失败。重新提交前，请核对所有费用参数是否符合当前费率。</td>
+</tr>
+<tr>
+<td><code>MISSING_TAG_OR_MEMO</code></td>
+<td>交易失败，原因是缺少一些资产要求的目的地标记或备忘录。 请将选中的资产类型的目标标记或备忘录重新提交。</td>
+</tr>
+<tr>
+<td><code>MISSING_DEPOSIT_CONFIRMATIONS_FOR_WITHDRAWAL</code></td>
+<td>交易之所以失败，是因为交易所没有收到对相关主账户或子账户进行信用确认的数量。 这仅适用于 Binance 交易所账户。 通过 Binance: 使用 Binance 用户资产 (USER_DATA) 端点来验证您的资产是否可用于提现。</td>
+</tr>
+<tr>
+<td><code>NEED_MORE_TO_CREATE_DESTINATION</code></td>
+<td>交易失败，原因是创建目的地账户的资金不足。 确认交易金额在重新提交交易之前超过了最低要求。 只有Polkadot、Kusama和Westend( 测试网) 区块链有这一限制。</td>
+</tr>
+<tr>
+<td><code>NO_MORE_PREPROCESSED_INDEXES</code></td>
+<td>此子状态仅适用于冷钱包工作空间发出的出账交易，表示冷钱包设备的可用签名次数已耗尽。请使用其他已有设备，或为工作空间配置新的签名设备。</td>
+</tr>
+<tr>
+<td><code>NON_EXISTING_ACCOUNT_NAME</code></td>
+<td>交易失败，因为目的地地址无法验证。 这只适用于白名单内的地址、 交易所账户地址或 EOS、 NEAR 和 Stellar 网络上的一次性地址。 在重新创建此交易前要核实目的地地址是否正确。 对于某些交易所，您可能需要在账户设置中手动生成充值地址。</td>
+</tr>
+<tr>
+<td><code>RAW_MSG_EMPTY_OR_INVALID</code></td>
+<td>原始签名交易失败，原因是原始数据不正确。 在重新提交此交易前验证原始数据。</td>
+</tr>
+<tr>
+<td><code>RAW_MSG_LEN_INVALID</code></td>
+<td>原始签名交易失败，原因是原始数据不正确，或者适用于 ECDSA 签名的电文长度参数不正确。 在重新提交此交易前验证原始数据和 ECDSA 签名参数。</td>
+</tr>
+<tr>
+<td><code>SIGNER_NOT_FOUND</code></td>
+<td>未找到签名人，交易失败。策略指定的签名人可能尚未设置 MPC 签名设备，或已不再是工作空间的活跃用户。再次提交前请确认其可用，且已完成 MPC 设备设置。</td>
+</tr>
+<tr>
+<td><code>TIMEOUT</code></td>
+<td>交易失败，原因是交易请求因内部错误或过期窗口内未核准或签名而超时。 如果批准和签名在正确的时间段内完成，请检查 Fireblocks 状态页面中的持续服务中断。 如果没有，请重新提交交易。 触发此错误的超时是可配置的。 默认情况下，Fireblocks 应用工作区 - 级别超时，但您可以使用 <code>transactionTimeout</code> 参数覆盖每签名者或每交易。 见 <a href="https://support.fireblocks.io/hc/en-us/articles/27174908726044-Transaction-Timeout-Configuration">交易超时配置</a>。</td>
+</tr>
+<tr>
+<td><code>TOO_MANY_INPUTS</code></td>
+<td>交易失败，原因是它需要更多的 UTXO 投入。 这适用于基于 Bitcoin 的区块链. Cardano 交易，而<code>TX_SIZE_EXCEEDED_MAX</code> 的失败太大了。</td>
+</tr>
+<tr>
+<td><code>TX_SIZE_EXCEEDED_MAX</code></td>
+<td><code>TX_SIZE_EXCEEDED_MAX</code>次状态显示交易失败，因为它超过了 16 KB 的大小限制，这只适用于交易的 Cardano 区块链。 大小取决于输入的数量和它们来自的不同地址的数量。 要检查您可以发送到交易个地址，请使用 <a href="https://developers.fireblocks.com/api-reference/vaults/get-max-spendable-amount-in-a-transaction.md">查询单笔交易最大可支出金额</a>。</td>
+</tr>
+<tr>
+<td><code>UNAUTHORISED__DEVICE</code></td>
+<td>交易失败，原因是一个未经授权的设备被用于启动、 批准或签署它。 确认批准和签名设备有Fireblocks 移动应用程序的最新版本，然后重新提交此交易。</td>
+</tr>
+<tr>
+<td><code>UNAUTHORISED__USER</code></td>
+<td>交易失败的原因是一个未经授权的用户试图启动或批准它。 如果用户的设置不完整，或者在交易完成之前用户已被禁用，则可能发生这种情况。 确认所有相关用户已经完成了移动设置，在重新使用 Fireblocks 移动应用程序前正在使用最新版本。</td>
+</tr>
+<tr>
+<td><code>UNALLOWED_RAW_PARAM_COMBINATION</code></td>
+<td>原始签名交易失败，原因是原始数据参数不正确。 在重新提交此交易前验证原始数据参数。</td>
+</tr>
+<tr>
+<td><code>UNSUPPORTED_OPERATION</code></td>
+<td>交易失败是因为 Fireblocks 或第三方服务目前不支持指定的操作。 如果有的话，请检查第三方服务的状况页面，以及 Fireblocks Status 页面是否中断服务。 如果没有，请重新提交您的交易。</td>
+</tr>
+<tr>
+<td><code>UNSUPPORTED_TRANSACTION_TYPE</code></td>
+<td>交易由于 API 错误或内部系统错误而失败。 确认操作参数被设置为转账或其他值，然后确定指定的参数是否匹配操作类型。</td>
+</tr>
+<tr>
+<td><code>ZERO_BALANCE_IN_PERMANENT_ADDRESS</code></td>
+<td>交易失败，原因是永久地址没有持有足够的 Omni。 请检查 Fireblocks 状态页面是否中断服务。 如果没有的话，请重新提交您的交易</td>
+</tr>
+</tbody>
+</table>
+<h3 id="mpc-issues">MPC问题</h3>
+<table>
+<thead>
+<tr>
+<th>状态码</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OUT_OF_DATE_SIGNING_KEYS</code></td>
+<td>交易失败了，因为签名者的密钥分片必须更新到MPC-CMP协议。 <a href="https://support.fireblocks.io/hc/en-us/articles/4411991378962">了解更多关于将任何设备更新到 Fireblocks 帮助中心的 MPC-CMP 的信息</a></td>
+</tr>
+</tbody>
+</table>
+<h3 id="fireblocks-system-issues">Fireblocks系统问题</h3>
+<table>
+<thead>
+<tr>
+<th>状态码</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CONNECTIVITY_ERROR</code></td>
+<td>交易因内部网络错误而失败。 请检查 Fireblocks 状态页面是否中断服务。 如果没有，请重新提交您的交易。</td>
+</tr>
+<tr>
+<td><code>ERROR_ASYNC_TX_IN_FLIGHT</code></td>
+<td>交易失败，原因是处理过程中出现 Fireblocks 内部错误。 请检查 Fireblocks Status 页面正在中断服务。 如果没有，请重新提交您的交易。</td>
+</tr>
+<tr>
+<td><code>INTERNAL_ERROR</code></td>
+<td>交易失败，原因是处理过程中出现 Fireblocks 内部错误。 请检查 Fireblocks Status 页面正在中断服务。 如果没有，请重新提交您的交易。</td>
+</tr>
+<tr>
+<td><code>INVALID_ROUTING_DESTINATION</code></td>
+<td>交易失败，原因是 Fireblocks 系统无法识别有效的目的地。 此状态是 Fireblocks 网络交易。 请检查 Fireblocks status 页面是否持续中断服务。 如果没有的话，请重新提交您的交易</td>
+</tr>
+<tr>
+<td><code>LOCKING_NONCE_ACCOUNT_TIMEOUT</code></td>
+<td>交易失败，因为交易请求因内部错误超时。 请检查 Fireblocks 状态页面正在中断服务。 如果没有，请重新提交您的交易。</td>
+</tr>
+<tr>
+<td><code>NETWORK_ROUTING_MISMATCH</code></td>
+<td>交易失败，原因是 Fireblocks 网络无法识别一个有效的路径。 请检查 Fireblocks status 页面中正在中断的服务。 如果没有，请重新提交您的交易。</td>
+</tr>
+<tr>
+<td><code>NONCE_ALLOCATION_FAILED</code></td>
+<td>交易失败，原因是内部错误无法创建交易。 请检查 Fireblocks 状态页面是否正在中断服务。 如果没有的话，请重新提交您的交易</td>
+</tr>
+<tr>
+<td><code>RESOURCE_ALREADY_EXISTS</code></td>
+<td>交易失败，原因是处理过程中出现 Fireblocks 内部错误。 请检查 Fireblocks Status 页面正在中断服务。 如果没有，请重新提交您的交易。</td>
+</tr>
+<tr>
+<td><code>SIGNING_ERROR</code></td>
+<td>交易失败的原因是在MPC 签名过程中出现内部错误。 交易签名者应该在重新使用此交易之前确保他们的 Fireblocks 移动应用程序更新到最新版本。</td>
+</tr>
+<tr>
+<td><code>TX_OUTDATED</code></td>
+<td>交易失败，因为Fireblocks系统为这交易设定的nonce被另外交易人使用。请检查 Fireblocks 状态页面中正在中断的服务。如果没有，请重新提交交易。</td>
+</tr>
+<tr>
+<td><code>UNKNOWN_ERROR</code></td>
+<td>交易失败是因为Fireblocks 系统中出错。 请检查 Fireblocks 状态页面是否中断服务。 如果没有，请重新提交您的交易。</td>
+</tr>
+<tr>
+<td><code>UNSUPPORTED_MEDIA_TYPE</code></td>
+<td>交易失败，原因是处理过程中出现 Fireblocks 内部错误。 请检查 Fireblocks Status 页面正在中断服务。 如果没有，请重新提交您的交易。</td>
+</tr>
+<tr>
+<td><code>VAULT_WALLET_NOT_READY</code></td>
+<td>交易失败是因为指定的金库账户中的资产钱包无法用于交易。 此状态通常在同时在同一金库账户中创建多个资产钱包之后发生。 在重新提交交易之前激活钱包</td>
+</tr>
+</tbody>
+</table>
+<h3 id="third-party-account-issues">第三方账户问题</h3>
+<table>
+<thead>
+<tr>
+<th>状态码</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ADDRESS_NOT_WHITELISTED</code></td>
+<td>交易没有成功，因为它试图从交易所中提取资金到一个非白名单内的目的地址。</td>
+</tr>
+<tr>
+<td><code>API_KEY_MISMATCH</code></td>
+<td>交易失败，原因是第三方账户 API 连接信息不再准确。 确认根据您的第三方账户门户，API Key、 API Secret 和其他参数是有效的，然后在重新提交此交易之前删除并重新将第三方账户添加到您的 Fireblocks 工作区中。</td>
+</tr>
+<tr>
+<td><code>ASSET_NOT_ENABLED_ON_DESTINATION</code></td>
+<td>交易失败，因为资产型在第三方目的地需要人工增强能力，如交换。</td>
+</tr>
+<tr>
+<td><code>DEST_TYPE_NOT_SUPPORTED</code></td>
+<td>交易失败，原因是从第三方账户到选定目的地的交易不支持。 此子状态目前只适用于从 Paxos 交易所账户到一次性地址的提现。 为确保完成来自 Paxos 的提现交易地址，请使用白名单内的地址，而不是一次性地址。</td>
+</tr>
+<tr>
+<td><code>EXCEEDED_DECIMAL_PRECISION</code></td>
+<td>交易失败的原因是第三方服务不支持交易个数字的交易个小数数，即Fireblocks个数字。 交换或faat 连接可能随后报告一个错误，该数字不支持。 重新提交交易个小数，即交易个数字。 目前，这个问题最常见的是 Coinbase、 Coinbase Pro 和 Crypto. com。</td>
+</tr>
+<tr>
+<td><code>EXCHANGE_CONFIGURATION_MISMATCH</code></td>
+<td>交易失败，原因是相关的交换整合暂时无法进行。 检查 Fireblocks 状态页面以获取更多信息。 联系 Fireblocks 支持解决这一问题。 在不提供 Fireblocks 支持的情况下重新提交交易支持将导致交易失败。</td>
+</tr>
+<tr>
+<td><code>EXCHANGE_VERSION_INCOMPATIBLE</code></td>
+<td>交易失败是因为暂时无法进行相关的汇兑整合。 联系 Fireblocks 支持解决这一问题。 不提供 Fireblocks 支持而重新提交交易将导致交易失败。</td>
+</tr>
+<tr>
+<td><code>INVALID_EXCHANGE_ACCOUNT</code></td>
+<td>交易由于相关的交易所账户被禁用或不存在而失败。</td>
+</tr>
+<tr>
+<td><code>METHOD_NOT_ALLOWED</code></td>
+<td>交易失败是因为暂时无法进行相关的汇兑整合。 联系 Fireblocks 支持解决这一问题。 不提供 Fireblocks 支持而重新提交交易将导致交易失败。</td>
+</tr>
+<tr>
+<td><code>NON_EXISTENT_AUTO_ACCOUNT</code></td>
+<td>交易失败，原因是您的 Fireblocks 工作区中的第三方账户配置不正确。 目前，这只发生在 Paxos 交易所账户中。 校验第三方账户配置正确。 如果需要，从您的 Fireblocks 工作区中删除账户，再添加一次，然后重新提交交易。</td>
+</tr>
+<tr>
+<td><code>ON_PREMISE_CONNECTIVITY_ERROR</code></td>
+<td>这一子状况只适用于交易，使用Fireblocks的预置交换服务(FOPES)。 这个次级状况表明Fireblocks由于与FOPES的连接错误而无法检索第三方账户的细节。</td>
+</tr>
+<tr>
+<td><code>PEER_ACCOUNT_DOES_NOT_EXIST</code></td>
+<td>第三方账户配置有误：子账户名称在第三方账户中已不存在，或此前指向该账户的 Fireblocks Network 设置已被删除。再次提交前，请核对第三方子账户配置和 Fireblocks Network 设置。</td>
+</tr>
+<tr>
+<td><code>THIRD_PARTY_MISSING_ACCOUNT</code></td>
+<td>交易失败是因为您的 Fireblocks 工作区中的第三方账户配置不正确。 目前，此子状态只发生在 Zodia Fireblocks 网络账户中。 验证第三方账户配置是否正确。 如果需要，请从您的 Z XBZ 工作区删除账户连接，再添加一次，然后重新提交此交易。</td>
+</tr>
+<tr>
+<td><code>UNAUTHORISED__IP_WHITELISTING</code></td>
+<td>交易失败，原因是第三方账户配置错误。 第三方账户要求将一个 Fireblocks IP 地址列出白名，而该信息目前不正确或缺失。 从您的工作区中删除第三方账户，再使用正确的 Fireblocks P IP 位子添加一次，然后重新提交此交易。</td>
+</tr>
+<tr>
+<td><code>UNAUTHORISED__MISSING_CREDENTIALS</code></td>
+<td>交易项合同失败，因为丢失了凭证项第三方服务，例如交换。</td>
+</tr>
+<tr>
+<td><code>UNAUTHORISED__MISSING_PERMISSION</code></td>
+<td>交易之所以失败，是因为缺少第三方服务的API许可，例如交易所的API。</td>
+</tr>
+<tr>
+<td><code>UNAUTHORISED__OTP_FAILED</code></td>
+<td>交易失败的原因是第三方账户配置不正确。 第三方账户要求指定一个双倍数身份验证 (2FA) 注册代码，在第三方账户配置期间输入了一个错误代码。 从您的工作区中删除第三方账户，使用正确的 2FA 细节再添加一次，然后重新提交交易。</td>
+</tr>
+<tr>
+<td><code>WITHDRAW_LIMIT</code></td>
+<td>交易由于超过交易所的提现限额而失败了。</td>
+</tr>
+<tr>
+<td><code>PROVIDER_INSUFFICIENT_BALANC</code></td>
+<td>交易之所以失败，是因为提供商报告余额不足，无法完成提现。 请检查您在提供商的余额，并确保在重新提交交易之前有足够的资金。</td>
+</tr>
+<tr>
+<td><code>PROVIDER_ADDRESS_NOT_VERIFIED</code></td>
+<td>交易失败，因为提现地址尚未被提供者验证。 在重新提交此交易前先检查您的提供者账户设置中的地址。</td>
+</tr>
+<tr>
+<td><code>PROVIDER_COMPLIANCE_INFO_REQUIRED</code></td>
+<td>交易失败，因为交换要求为此提现提供额外的遵约信息。 如果支持的话，通过交易 PII 提供所需的信息，或者直接通过提供者平台提供。</td>
+</tr>
+<tr>
+<td><code>PROVIDER_ACCOUNT_ERROR</code></td>
+<td>交易失败，原因是与提供方账户配置有问题。 在重新提交此交易之前，请验证您的提供方账户是否有效且已正确配置。</td>
+</tr>
+<tr>
+<td><code>PROVIDER_WITHDRAWAL_LIMIT_EXCEEDED</code></td>
+<td>交易失败，原因是提现金额超过了提供者设定的上限。 在重新提交此交易之前，请降低数量或检查提供者的提现对您的账户等级的限制。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="third-party-system-issues">第三方系统问题</h3>
+<table>
+<thead>
+<tr>
+<th>状态码</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>3RD_PARTY_FAILED</code></td>
+<td>交易失败了，有第三方服务，如交换。 请检查第三方服务的状况页面和 Fireblocks 状态页面正在中断服务。 如果没有的话，请重新提交您的交易。</td>
+</tr>
+<tr>
+<td><code>API_CALL_LIMIT</code></td>
+<td>交易失败，因为它超过了第三方服务( 如交换) 的 API 调用限制。 等待几秒钟再拨打更多的 API ( API)。 不同的交换之间调用限制不一而足。 确保遵循每个交换所的公布限制以避免交易失灵。</td>
+</tr>
+<tr>
+<td><code>API_INVALID_SIGNATURE</code></td>
+<td>交易之所以失败，是因为第三方服务的API(如交易所的API)提供了无效的签名。如果这个问题不止一次发生，请从您的 Fireblocks 工作区中删除交易所账户，然后再连接它。这可能需要在您的交易所账户设置中生成一个新的API 密钥和 API 秘密。</td>
+</tr>
+<tr>
+<td><code>CANCELLED_EXTERNALLY</code></td>
+<td>交易之所以失败，是因为与交易源地址有关的第三方服务被取消。</td>
+</tr>
+<tr>
+<td><code>FAILED_AML_SCREENING</code></td>
+<td>交易次反洗钱检查(AML次)失败，因为AML个服务提供者没有通报其结果。</td>
+</tr>
+<tr>
+<td><code>INVALID_FEE</code></td>
+<td>交易项失败是因为提现项和交易项收费所需的资产项费用中，有交易所账户项余额不足。 提现项和交易项交易所账户项收费是在提交交易项之后计算的。 审查汇率的提现项费用策略项，然后核实账户中所有费用都有足够的余额，然后再重新提交交易项。</td>
+</tr>
+<tr>
+<td><code>INVALID_THIRD_PARTY_RESPONSE</code></td>
+<td>交易之所以失败，是因为Fireblocks从第三方服务(如交换)收到未经承认或无效的答复。如果这个问题一再发生，请将交易所账户从您的 Fireblocks 工作区中删去，然后重新连接。这可能需要在您的交易所账户设置中产生一个新的API 密钥和 API 秘密。 在重新连接交易所账户后再提交交易。</td>
+</tr>
+<tr>
+<td><code>MANUAL_DEPOSIT_ADDRESS_REQUIRED</code></td>
+<td>交易失败是因为 Fireblocks 在从交换器中获取充值地址时遇到错误。 从您的交易所账户设置中手动生成选中的资产的充值地址。 用该地址重新提交交易。</td>
+</tr>
+<tr>
+<td><code>MISSING_DEPOSIT ADDRESS</code></td>
+<td>交易失败，因为 Fireblocks 无法从交换中检索到充值地址。 验证充值地址是准确的，然后重新提交交易。 如果这个问题反复出现，从您的 Fireblocks 工作区中删除交易所账户并重新连接它。 这可能需要从您的交易所账户设置中生成一个新的 API 密钥和 API。 在重新连接交易所账户后重新提交 Z XA。</td>
+</tr>
+<tr>
+<td><code>NO_DEPOSIT_ADDRESS</code></td>
+<td>交易失败，原因是充值地址无法使用或没有在第三方服务上创建，如交换。 验证充值地址是否准确，然后重新提交交易。 如果这个问题反复出现，从您的 Fireblocks 工作区中删除交易所账户然后重新连接它。 这可能需要从您的交易所账户设置中生成一个新的 API 密钥和 APIC 秘密。 在重新连接交易所账户之后再向交易报告。</td>
+</tr>
+<tr>
+<td><code>SUB_ACCOUNTS_NOT_SUPPORTED</code></td>
+<td>交易失败，原因是此汇兑整合不支持主账户和子账户之间或不同子账户之间的交易。 您只能在 Fireblocks 到此汇兑主账户中创建交易。 使用您的交易所账户门户与此子账户进行交易。</td>
+</tr>
+<tr>
+<td><code>SPEND_COINBASE_TOO_EARLY</code></td>
+<td><code>SPEND_COINBASE_TOO_EARLY</code>次状况显示交易次失败，因为Coinbase账户中作为采矿裁决收到的UTXO 资产次裁决没有达到最低区块链次确认，在资产次确认收到所需数目后，你可以撤回资产次。 Bitcoin次采矿奖励需要100次确认才能撤回。</td>
+</tr>
+<tr>
+<td><code>THIRD_PARTY_INTERNAL_ERROR</code></td>
+<td>交易失败是因为 Fireblocks 收到来自第三方服务的内部错误回复，如交换。 此错误通常与 Binance 有关。 请检查第三者服务的状况页面和 Fireblocks Status 页面是否持续中断服务。 如果没有，请重新提交您的交易。</td>
+</tr>
+<tr>
+<td><code>TX_ID_NOT_ACCEPTED_BY_THIRD_PARTY</code></td>
+<td>交易失败，原因是在试图通过 Zodia 注册解决目的地地址时发生了意外错误。 如果交易此子状态一再失败，请联系 Zodia Support 请求援助。</td>
+</tr>
+<tr>
+<td><code>UNSUPPORTED_ASSET</code></td>
+<td>交易失败，因为指定的资产没有第三方服务支持，例如交换。 确认在您的交易所账户设置中资产是可用且启用的。 然后提交一个交易，其资产数额较低。</td>
+</tr>
+<tr>
+<td><code>PROVIDER_SYSTEM_ERROR</code></td>
+<td>交易失败，原因是服务商正在经历一个临时的系统问题。 稍后再试。 如果这个问题还存在，请检查服务商的状态页面是否持续中断。</td>
+</tr>
+<tr>
+<td><code>PROVIDER_WITHDRAWAL_SUSPENDED</code></td>
+<td>交易失败，因为提供商中止了资产的提现。 请检查提供商的状态页面，以更新提现可用性。</td>
+</tr>
+<tr>
+<td><code>PROVIDER_ASSET_NOT_AVAILABLE</code></td>
+<td>交易失败，因为此资产或区块链目前无法在供应商上使用提现。 考虑使用替代链条或稍后再试。</td>
+</tr>
+<tr>
+<td><code>PROVIDER_WITHDRAWAL_MAINTENANCE</code></td>
+<td>交易失败，因为供应商正在进行区块链维护。 在重新提交此交易前先检查提供者的状态页面估计完成时间。</td>
+</tr>
+<tr>
+<td><code>PROVIDER_RATE_LIMITED</code></td>
+<td>交易失败，因为提供商在很短的时间内拒绝了太多交易的请求。 在重新提交此交易前先等待几分钟。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="blockchain-issues">区块链问题</h3>
+<table>
+<thead>
+<tr>
+<th>状态码</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DOUBLE_SPENDING</code></td>
+<td>交易之所以失败，是因为区块链确定在Mempool存在一个带有重复散装物的交易。 这可能是由Fireblocks内部错误或另一个用户在Fireblocks外与全部私钥签字造成的。 这只与基于UTXO的UTXO XB 交易有关。 在此情况下，只有最初的交易被处理过。 请检查您在交易历史上的任何问题初始交易的状况。 请检查Fireblocks状态页面是否持续服务中断。 如果没有，请重新提交您的交易。</td>
+</tr>
+<tr>
+<td><code>DROPPED_BY_BLOCKCHAIN</code></td>
+<td>交易在区块链号合同确认之前没有成功，或交易号合同已经开采，但被丢弃。资金再次流入源账户。这可以有几种原因: - <strong>替换nonce人(RBF人):</strong>个更高的交易美元，nonce个相同的nonce个合同取代了原合同。这可以来自手册RBF份合同或Fireblocks个加压或降压操作。 - <strong>Mempool驱逐:</strong> 交易个合同由于低Gas 价格个合同、网络拥塞或超时而被从混合合同中移除。 - <strong>网络拒绝:</strong> 交易号合同被节点否决，然后才被纳入一个区块。</td>
+</tr>
+<tr>
+<td><code>INSUFFICIENT_RESERVED_FUNDING</code></td>
+<td>交易失败是因为选中的资产必须始终留在资产钱包中。 目前，这只适用于Polkadot和Westend(Polkadot 测试网) 区块链。 以至少0.01 DOT留在源账户中的数额重新提交交易。</td>
+</tr>
+<tr>
+<td><code>INVALID_SIGNATURE</code></td>
+<td>交易之所以失败，是因为区块链拒绝它是因为一个无效的签名。 请检查 Fireblocks 状态页面正在中断服务。 如果没有，请重新提交您的交易。</td>
+</tr>
+<tr>
+<td><code>PARTIALLY_FAILED</code></td>
+<td>一份或多份以单一操作方式提交的交易合计数失败，请注意，总计的交易可单独提交区块链网络，可以部分或完全完成或失效。 确认每个累计交易的地位和亚地位，并确定每一个找到解决方案的问题。</td>
+</tr>
+<tr>
+<td><code>POWERUP_SUGGESTION_FAILURE</code></td>
+<td>处理 EOS 链交易费时发生 Fireblocks 内部错误。请查看 Fireblocks 状态页是否存在 EOS 服务中断；若没有相关中断，可重试。</td>
+</tr>
+<tr>
+<td><code>REACHED_MEMPOOL_LIMIT_FOR_ACCOUNT</code></td>
+<td>此子状态只发生在Tezos 区块链上的交易。 区块链的模组不允许从一个账户中输入一个以上的活动交易。 因此，如果该来源的金库账户已经存在，其他所有正在等待区块链确认的交易将被否决。 等到来自同一来源金库账户的所有前Tezoes 交易都完成或失败后再发送另一个交易时。</td>
+</tr>
+<tr>
+<td><code>REJECTED_BY_BLOCKCHAIN</code></td>
+<td>交易失败的原因是被区块链或EOS节点拒绝。 通常，当所选费用大大低于当前平均费率时，交易会被区块链拒绝。 用更高的收费将交易重新提交，或者检查区块链网络活动并在网络不活跃时重新提交。</td>
+</tr>
+<tr>
+<td><code>SMART_CONTRACT_EXECUTION_FAILED</code></td>
+<td>当交易因智能合约错误而返回时发生此错误。 请检查交易的 <code>errorDescription</code> 字段，以了解具体的返回原因。</td>
+</tr>
+<tr>
+<td><code>SMART_CONTRACT_SIMULATION_FAILED</code></td>
+<td>交易在签署前被比照区块链，模拟显示它会恢复或失败。 为避免链上故障和网络费浪费，Fireblocks在签署前失败了交易。 常见的原因是合同逻辑会回归(例如，要求失败、缺少备抵或批准或代币余额不足)、调用数据或参数无效，或者不允许操作的合同状态。</td>
+</tr>
+<tr>
+<td><code>TOO_LONG_MEMPOOL_CHAIN</code></td>
+<td>交易失败，是因为有太多未经证实的交易正在从地址发送。 在重新提交交易之前，等待来自同一金库账户的未经证实的交易得到确认。 如果这个问题继续存在，请考虑使用多个金库账户来分配活动。</td>
+</tr>
+</tbody>
+</table>

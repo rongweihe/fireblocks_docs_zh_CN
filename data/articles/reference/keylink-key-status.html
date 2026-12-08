@@ -1,0 +1,99 @@
+
+<blockquote>
+<p>Fireblocks 密钥链接 API 字段如何在控制台中显示的密钥状态上签名和验证密钥映射，以及当一个验证密钥时可以认证签名密钥。</p>
+</blockquote>
+<p>Fireblocks 控制台显示每个密钥链接签名密钥和验证密钥的状态。 密钥链接 API 不将此状态作为单一字段返回。 相反，控制台是来自 API 响应中的若干字段。 使用本页上的表格从 API 到 API 同一种状态来计算，这样您系统和控制台会同意。</p>
+<h2 id="signing-key-status">签名密钥状态</h2>
+<p>A 签名密钥是您HSM或关键管理系统中金库账户的交易号钥匙，其控制台号状态取决于<a href="https://developers.fireblocks.com/api-reference/key-link/get-list-of-signing-keys.md">列出签名密钥</a>号返回的三个字段:<code>enabled</code>号、<code>vaultAccountId</code>号和<code>agentUserId</code>号。</p>
+<table>
+<thead>
+<tr>
+<th><code>enabled</code></th>
+<th><code>vaultAccountId</code></th>
+<th><code>agentUserId</code></th>
+<th>控制台状态</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>false</code></td>
+<td><code>null</code></td>
+<td>设置</td>
+<td>有待证明</td>
+<td>该密钥已注册并与代理用户链接，正在等待所有权证明。</td>
+</tr>
+<tr>
+<td><code>true</code></td>
+<td><code>null</code></td>
+<td>设置</td>
+<td>待分配</td>
+<td>所有权证明成功。 密钥没有指定给金库账户，也没有控制地址。</td>
+</tr>
+<tr>
+<td><code>true</code></td>
+<td>设置</td>
+<td>设置</td>
+<td>活动</td>
+<td>该密钥被指定用于金库账户并用于签名。</td>
+</tr>
+</tbody>
+</table>
+<p>每个签名密钥在创建时都与代理用户链接，所以<code>agentUserId</code>总是设置的。 在签名密钥启用后，它永远不会返回 <code>enabled: false</code>。</p>
+<h2 id="validation-key-status">验证密钥状态</h2>
+<p>验证密钥验证您注册的签名密钥: 每份新的签名密钥证书都必须由您的验证密钥之一签名。 其控制台状态取决于 <code>enabled</code>、 <code>revoked</code> 和 <code>expirationTime</code> 个字段在 <a href="https://developers.fireblocks.com/api-reference/key-link/get-list-of-registered-validation-keys.md">列出已注册的验证密钥</a> 之前返回，以及密钥的核准请求。</p>
+<table>
+<thead>
+<tr>
+<th>API 字段</th>
+<th>控制台状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>expirationTime</code>已经过去</td>
+<td>已过期</td>
+</tr>
+<tr>
+<td><code>enabled: true</code>和未过期</td>
+<td>活动</td>
+</tr>
+<tr>
+<td><code>enabled: false</code>,等待行政法定人数批准</td>
+<td>待核准</td>
+</tr>
+<tr>
+<td><code>enabled: false</code>,批准被拒绝</td>
+<td>拒绝</td>
+</tr>
+<tr>
+<td><code>revoked: true</code></td>
+<td>未列入控制台</td>
+</tr>
+</tbody>
+</table>
+<p>批准状态不是 API 响应的一部分。 控制台读取该状态时，验证键被添加到您的工作区时所创建的核准请求。 当您只有 API 对 CPI 响应时，未撤销的 <code>enabled: false</code> 的验证密钥要么等待批准，要么被拒绝。</p>
+<p>要在列表中包含被撤销的验证密钥，请将 <code>includeRevoked</code> 查询参数设为 <code>true</code>。</p>
+<h3 id="when-a-validation-key-can-certify-signing-keys">当验证密钥能够认证签名密钥时</h3>
+<p>验证密钥只有在所有这些条件都属实时才能认证新的签名密钥:</p>
+<ul>
+<li><code>enabled</code>是<code>true</code></li>
+<li><code>revoked</code>是<code>false</code></li>
+<li>密钥未过期( <code>expirationTime</code> 是未来)</li>
+</ul>
+<h3 id="revoke-a-validation-key">取消验证密钥</h3>
+<p>当您不再想要验证新的签名密钥时，例如当密钥退出或失密时，取消验证密钥。</p>
+<aside class="callout">
+<strong>警告</strong>
+<p>撤销一个验证密钥是永久性的。 您无法重新启用一个被撤销的验证密钥。 要认证新的签名密钥，请添加一个不同的验证密钥。</p>
+</aside>
+<p>撤销控制台中的验证密钥:</p>
+<ol>
+<li>转到<strong>设置</strong> &gt; <strong>外部密钥</strong> &gt; <strong>验证密钥</strong>。</li>
+<li>查找要撤销的密钥，然后选择 <strong>取消密钥</strong>。</li>
+</ol>
+<p>要撤销使用 API 的验证密钥，请使用 <a href="https://developers.fireblocks.com/api-reference/key-link/revokes-a-validation-key.md">撤销验证密钥</a>。</p>
+<h2 id="related-pages">相关网页</h2>
+<ul>
+<li><a href="https://developers.fireblocks.com/reference/keylink-transaction-metadata.md">Key Link 交易元数据</a></li>
+</ul>

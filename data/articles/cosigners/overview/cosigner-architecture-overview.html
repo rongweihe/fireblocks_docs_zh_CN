@@ -1,0 +1,118 @@
+
+<h2 id="how-automated-signing-and-approvals-work">自动签名和批准如何运作</h2>
+<h3 id="overview">概览</h3>
+<p>API 联合签名器将两件事自动化，否则需要用手输入Fireblocks移动应用程序:</p>
+<ul>
+<li><strong>交易签名</strong>——一个配对的签名者或管理性API用户提供其MPC 密钥分片T,这样联合签名器就可以代表它签署交易。这是Fireblocks移动应用程序也参加的多签名者MPC程序，由Fireblocks操作的一套独立的Cloud 联合签名器，每人在API 联合签名器同时持有密钥分片T。请参考<a href="https://support.fireblocks.io/hc/en-us/articles/6984668676124-MPC-CMP">关于 Fireblocks MPC</a>作为MPC基本签名算法的背景。</li>
+<li><strong>交易和配置批准</strong> - 一个配对的非签名管理者或核准者 API 用户对交易做出批准决定，而对于非签名管理者，则对工作区配置做出批准决定。 每个用户都有自己的审批键，联合签名器用它来签署批准; 批准并不通过MPC 进行。</li>
+</ul>
+<p>通过在您的环境中托管联合签名器并将其与 API 用户配对，您可以配置 <a href="https://support.fireblocks.io/hc/en-us/articles/29184395887772-About-Policies">策略个</a> 到 <a href="https://support.fireblocks.io/hc/en-us/articles/29211687914268-Policy-rule-parameters#h_01KYS72RFHKWNZVCZGAMX77KAK">指定 API 用户</a> 和联合签名器作为签名者或符合您标准的规则的核准者。 联合签名器然后自动签名或批准这些请求，而无需人手窃听移动应用程序。 A 联合签名器用高交易容量或频繁活动来匹配工作区。</p>
+<p>要运行自动化，请在您的环境中将 API 联合签名器安装在支持飞地的机器或虚拟机器上。 飞地是一个安全的运行时间，能够分离并保护数据和代码，包括来自该机的特许用户。 Fireblocks API 联合签名器在 Intel SGX、 AWS Nitro 或 Google Cluud 机密空间飞地操作。 它们可以部署在主要云层平台上，如 Azure、 AWs、 Googles Cloud、 IBM Cloud 和 Alibaba Cloud, 以及英特尔 SGX 能力服务器的连接点。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>Fireblocks 已经完全整合了 AWS Nitro Enclave 技术。 如果您目前正在使用基于 KMS 的 AWS API 联合签名器，建议升级为最新的 Nitro 版本，以提高安全和性能。</p>
+</aside>
+<p>观察下图，其中显示交易或配置变化请求来自控制台或API至Fireblocks ' 策略服务、配置管理员、签名服务和批准服务，以及如何到达客户的API 联合签名器、移动设备、API个用户和Fireblocks云联合签名器# 1和2。</p>
+<p><img alt="Fireblocks平台请求流程图和API 联合签名器个架构图:控制台或API个请求要么进入策略处(交易个，发送到签名处或批准处),要么进入配置管理员(配置改动，直接发送到审批处);签名者/Admin API个用户参加了MPC个签名，Fireblocks个云联合签名器个，以及不签署行政/批准API个用户通过移动和API 联合签名器个门户和回调处理程序个可选择的回调处理程序个门户，以自己的批准键发出批准。" loading="lazy" src="/assets/media/3fef8ef96a3dfff3.png"/></p>
+<p>有关飞地联合签名器每一类特定结构的详细信息，请参阅以下各条:</p>
+<ul>
+<li><a href="https://developers.fireblocks.com/cosigners/sgx/intel-sgx-api-co-signer">在Azure、IBM云或Alibaba云运行的 SGX 联合签名器结构</a></li>
+<li><a href="https://developers.fireblocks.com/cosigners/aws/aws-nitro-api-co-signer.md">Nitro 联合签名器个建筑在AWS个中运行</a></li>
+<li><a href="https://developers.fireblocks.com/cosigners/google-cloud/gcp-confidential-space-api-co-signer.md">在谷歌云中运行的机密空间联合签名器架构</a></li>
+</ul>
+<h3 id="using-api-users-to-connect-the-co-signer-to-your-workspace">使用 API 用户连接联合签名器和您的工作区</h3>
+<p>要连接新的或现有的联合签名器至你的工作区，请与来自工作区的API个用户对齐。 连接现有的联合签名器和另外的工作区的AWS Nitro、 SGX、 Azure支持; 不支持GCP。 现有的联合签名器通常与贵组织内的其他工作区个用户相关。</p>
+<p>对联合签名器号进行对称，使用控制台号机为API个特定用户提供的JWT至代币号电路，在联合签名器个安装期间使用代币号电路对准初始API个密钥，使Fireblocks ' SaaS.能够与Fireblocks SaaS.进行通信。 联合签名器号电路完全由工作区个用户和API个用于建立连接的用户识别。</p>
+<p>第一个 API 用户的配对程序需要管理级访问 Fireblocks 控制台和联合签名器 VM 根访问。 在此过程中，您将为联合签名器提供一个连接到 APIC 用户的对齐代币，使平台能够识别联合签名器，并将其与工作区连接。</p>
+<p>您可以将多个 API 用户配对为单个联合签名器。 此外，来自不同的工作区的 API用户也可以配对为同一个 API 联合签名器，除非使用 GCP 机密空间联合签名器。</p>
+<h3 id="connecting-your-business-logic-to-the-co-signer">将你的商业逻辑与联合签名器联系起来</h3>
+<p>您可以通过一个名为回调处理程序的功能将您的商业逻辑与联合签名器连接起来，该功能由每个 API 用户配置。 回调处理程序是 HTTPS 服务器，在指定的端点上接收来自联合签名器的要求( 用于签名者或 Admin API) 或批准请求( 用于不签名管理者或核准 API用户 )。 Z回调处理程序响应时会有一个动作，如批准或拒绝请求。 如果没有配置回调处理程序，联合签名器自动签名或批准该用户的所有请求。</p>
+<p>在单个联合签名器中，一些 API 用户可以使用配置的回调处理程序操作，而其他用户则可以不用它来运行。 当为配对 API用户配置回调处理程序时，您会指定回调处理程序服务器的 URL, 并选择安全通信方法以建立安全的频道。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p><strong>冷工作区</strong></p>
+<p>在冷的工作区中，API 联合签名器仅参与批准阶段。 交易签名使用冷的移动应用程序进行离线操作，所以联合签名器从未签名。 API 用户的角色可以与冷的工作区中的联合签名器相匹配，因此可以拥有回调处理程序:</p>
+<ul>
+<li><strong>非签名管理员</strong>——交易批准和配置改变批准。</li>
+<li><strong>核准者</strong> - 交易批准。</li>
+</ul>
+<p>回调处理程序火灾是在对这些用户提出批准申请时发生的。</p>
+</aside>
+<p>参考 <a href="https://developers.fireblocks.com/cosigners/callback-handler/create-api-co-signer-callback-handler.md">配置联合签名器回调</a> 了解更多关于它。</p>
+<h3 id="callback-best-practices">B. 回调最佳做法</h3>
+<p>当签署或批准请求到达API 联合签名器时，即与请求的细节一起援引回调，我们建议密切监测这一信函，以确保回调迅速和可靠地作出反应，因为联合签名器在回调批准请求之前不会签字或批准。</p>
+<h2 id="installing-an-api-co-signer">安装 API 联合签名器</h2>
+<h3 id="available-api-co-signer-types">可用的 API 联合签名器类型</h3>
+<p>Fireblocks为API 联合签名器提供多种部署选项，既可在云层环境中，也可在符合必要飞地技术要求的区域部署。这些选项利用各种飞地技术来保护联合签名器(用于签名者和管理员的MPC 密钥分片)存储的API用户密钥、非签名管理者和核准者的批准密钥，使您能够选择最适合生产环境要求的解决方案。</p>
+<p>对于控制台步骤，配对令牌，以及下一步要到哪里去，见<a href="https://developers.fireblocks.com/cosigners/overview/api-cosigner-installation-flow.md">安装</a>。 每个平台的命令都在该平台的安装页面上。</p>
+<h3 id="high-throughput-workspaces">高通量工作区</h3>
+<p>对于高通量工作区，我们建议设置一个以上的API 联合签名器。这个设置使得联合签名器之间的可获性和负载平衡得以实现，从而可以提高总通量。</p>
+<p>所需的联合签名器数量取决于签署阶段的飞行中交易数量，作为大拇指规则，每2.5个TPS保持一个联合签名器(有一个VCPU)。</p>
+<p><strong>了解详情</strong></p>
+<ul>
+<li><a href="https://developers.fireblocks.com/cosigners/operations/multiple-cosigners-high-availability.md">高可用部署</a></li>
+<li><a href="https://developers.fireblocks.com/cosigners/overview/api-cosigner-installation-flow.md">安装</a></li>
+</ul>
+<h3 id="host-type-recommendations">东道国类型建议</h3>
+<p>我们建议至少使用 <strong>Standard_DC4s_v3</strong> 以 Azure 为例。 微软将于2029年10月31日退出 DSv3 和 DDCdsv3 系列，自2026年11月1日起限制它们的容量，因此确认您所在区域有可用的大小，并在您启动前订阅。 在 AWS 上，安装指南需要 a <code>c5.xlarge</code> or <code>c5a.xlarge</code> 实例，见 <a href="https://developers.fireblocks.com/cosigners/aws/install-api-cosigner-aws.md">在 AWS Nitro 上安装</a>在 GCP 上，安装脚本为您选择了 N2D 机器类型，如 <a href="https://developers.fireblocks.com/cosigners/google-cloud/install-api-cosigner-gcp.md">在 Google Cloud 上安装</a>此外，我们建议使用最新的联合签名器版本。</p>
+<p>下表概述了每个云提供商的主要考虑因素:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">提供者</th>
+<th style="text-align:left">关键考虑因素</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Azure(基于SGX)</strong></td>
+<td style="text-align:left">提供最高安全水平的硬件安全，只依靠 Fireblocks 和 Intel。 由于 SGX 以 CPU 为基础，它有性能限制，包括速度降低、 内存有限以及线索数量固定。 因此，它是最慢的选择。</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>AWS 硝酸盐</strong></td>
+<td style="text-align:left">硬件和安全都需要对 AWS 的信任。 这仍然是一个保密的计算解决方案，但云提供商是威胁模型的一部分。 AWS是一个声誉很高、公开交易的公司，具有很强的工程实践。</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>GCP</strong></td>
+<td style="text-align:left">推荐您使用 Google Cloud。 和 AWS Nitro 一样，这是一个保密的计算解决方案，云提供商是威胁模型的一部分。</td>
+</tr>
+</tbody>
+</table>
+<p><strong>最佳实践</strong></p>
+<ul>
+<li><strong>最高担保额:</strong>人选择 Azure人+SGX人</li>
+<li><strong>最佳表现:</strong>人选择 AWS人+Nitro人</li>
+</ul>
+<h3 id="available-enclave-types">可用飞地类型</h3>
+<p>通过提及以下资源，更多地了解飞地技术Fireblocks的使用:</p>
+<ul>
+<li><a href="https://learn.microsoft.com/en-us/azure/confidential-computing/confidential-computing-enclaves">微软 Azure SGX 组合式能够保密计算VM</a></li>
+<li>预先准备的<a href="https://www.intel.com/content/www/us/en/architecture-and-technology/software-guard-extensions-processors.html">英特尔 SGX 驱动处理器</a></li>
+<li><a href="https://aws.amazon.com/ec2/nitro/nitro-enclaves/">AWS Nitro个可安装的EC2个实例</a></li>
+<li><a href="https://cloud.google.com/confidential-computing/confidential-space/docs/confidential-space-overview">Google 云层机密空间工作量容器</a></li>
+<li><a href="https://cloud.ibm.com/docs/bare-metal?topic=bare-metal-bm-server-provision-sgx">IBM Cloud Bare金属服务器 SGX - 有能力的机器</a></li>
+<li><a href="https://www.alibabacloud.com/help/en/ecs/user-guide/build-an-sgx-encrypted-computing-environment">Alibaba Cloud Intel SGX - 有能力的 Elastic 计算服务( ECS ) 实例</a></li>
+</ul>
+<h2 id="configuring-your-workspace-to-sign-or-approve-using-an-api-co-signer">使用 API 联合签名器配置您的工作区签名或批准</h2>
+<p>为了让API 联合签名器人能够参与签名或审批，将您工作区的 API 名用户配对。 配对生成用户需要操作的钥匙，并安全存放在您的联合签名器名用户中。</p>
+<p>API 用户的作用决定了哪个键是生成的，联合签名器代表它可以自动生成什么:</p>
+<ul>
+<li><strong>签名者或管理员</strong> — 配对生成了独一无二的MPC 密钥分片(存储在您的联合签名器中，在 Cloud 联合签名器# 1 和 # 2 上拥有匹配的股份), 加上一个工作区配置密钥。 联合签名器可以代表 API 用户通过多签名者 MPC 进程签署交易，管理者也可以投递配置更改批准。</li>
+<li><strong>非签名管理员</strong> - 配对在您的联合签名器中生成 API 用户的核准密钥。 联合签名器可以将 API 在交易和工作区配置上的核准自动化。 它不能签名。</li>
+<li><strong>核准者</strong> - 配对在您的联合签名器中生成 API 用户的核准密钥。 联合签名器可以将 API 在交易上的核准自动化，它不能签名。</li>
+</ul>
+<p>整个角色参考文件请查阅<a href="https://support.fireblocks.io/hc/en-us/articles/360012832959-User-roles">用户角色</a>。</p>
+<p>要激活自动化，请将 <a href="https://support.fireblocks.io/hc/en-us/articles/29184395887772-About-Policies">策略个</a>至<a href="https://support.fireblocks.io/hc/en-us/articles/29211687914268-Policy-rule-parameters#h_01KYS72RFHKWNZVCZGAMX77KAK">指定配对的 API 用户</a> 配置为签名者或您想要自动设定的规则的核准者。 当交易或配置更改符合规则时，请将请求发送到联合签名器和 API 个用户配对。</p>
+<p>使用FireblocksREST API、API 联合签名器和可选回调处理程序的端到端流量如下:</p>
+<ol>
+<li>使用Fireblocks API启动新的交易或配置变化，并在后端生成。</li>
+<li>与您的策略号申请相比，对申请进行了评估，以确定谁必须签署和批准申请。</li>
+<li>如果在策略中将API个用户与API 联合签名器个用户配对指定为签名者个用户或核准者，则将请求发送给与API个用户有关的联合签名器个用户。</li>
+<li>设在你们安全环境下的API 联合签名器对Fireblocks SaaS进行民意调查，以调查待决的请求。如果有请求，SaaS立即提供请求的细节。</li>
+<li>如果为该 API 用户配置了回调处理程序，API 联合签名器会向回调处理程序发送安全请求，要求作出决定。</li>
+<li>如果回调处理程序返回“approved”，联合签名器将继续处理请求。对于 Signer 或 Admin 角色的 API 用户，它通过 MPC 与 Fireblocks 云端联合签名器共同签署交易；对于 Non-Signing Admin 或 Approver 角色，它使用该用户的审批密钥签署审批。返回“rejected”时请求被拒绝。若无法连接回调处理程序，参见 <a href="https://developers.fireblocks.com/cosigners/callback-handler/response-object.md#timeouts-and-connection-retries">超时和连接重试</a>。 如果它返回 “ 恢复 ”, Fireblocks 稍后在联合签名器使用 HTTPS Long Polling 时重新发布请求。 请参考 <a href="https://developers.fireblocks.com/cosigners/callback-handler/create-api-co-signer-callback-handler.md">配置联合签名器回调</a> 来学习更多内容。</li>
+</ol>
+<h2 id="manage-paired-api-users">管理配对的 API 用户</h2>
+<p>连接联合签名器后，您可以将新增的 API 用户配对、 配置回调处理程序、 解除 API 用人或重命名联合签名器。 见 <a href="https://developers.fireblocks.com/cosigners/operations/api-cosigner-operate.md">运行 API 联合签名器</a>。</p>
+<h2 id="communal-test-co-signer">共享测试联合签名器</h2>
+<p>测试网工作区可以使用Fireblocks主机的社区测试联合签名器，而不是首先安装。见<a href="https://developers.fireblocks.com/cosigners/overview/use-communal-cosigner.md">共享测试联合签名器</a>。</p>

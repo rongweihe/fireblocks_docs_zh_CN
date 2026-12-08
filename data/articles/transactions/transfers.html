@@ -1,0 +1,559 @@
+
+<blockquote>
+<p>提供交易端点个新的创建系统资金，从金库账户个或钱包池个至金库账户个一次性地址、白名单内的钱包个、交易所账户个和Fireblocks个网络连接。</p>
+</blockquote>
+<p>一个转账将一个资产从源头移动到一个或多个目的地，这是<a href="https://developers.fireblocks.com/api-reference/transactions/create-a-new-transaction.md">创建交易</a> 端点的默认 <code>operation</code>。 本页面中的例子假定了一个在 <a href="https://developers.fireblocks.com/transactions/create-transactions.md#choose-an-interface">选择接口</a> 中所描述的初始客户端，并使用测试网资产 <code>ETH_TEST5</code> (Ethereum Sedolia), 这样您就可以在不移动真实资金的情况下尝试每个客户端。 为了保护请求不受重复，请按 <a href="https://developers.fireblocks.com/reference/api-idempotency.md#transaction-idempotency">交易幂等性</a> 所述对每一项请求设置独有的 <code>externalTxId</code>。 完整的字段、 符号和限制列表都在 <a href="https://developers.fireblocks.com/api-reference/transactions/create-a-new-transaction.md">API 参考</a> 中。</p>
+<h2 id="vault-account-to-vault-account">金库账户改为金库账户</h2>
+<p>此示例将0.001 <code>ETH_TEST5</code>从一个金库账户发送到另一个，这是最常见的转账。 用您自己的金库账户 ID 替换占位符。</p>
+<details open="">
+<summary>SDK</summary>
+<pre><code class="language-typescript">import { TransferPeerPathType } from "@fireblocks/ts-sdk";
+
+const response = await fireblocks.transactions.createTransaction({
+  transactionRequest: {
+    assetId: "ETH_TEST5",
+    amount: "0.001",
+    source: {
+      type: TransferPeerPathType.VaultAccount,
+      id: "&lt;SOURCE_VAULT_ACCOUNT_ID&gt;",
+    },
+    destination: {
+      type: TransferPeerPathType.VaultAccount,
+      id: "&lt;DESTINATION_VAULT_ACCOUNT_ID&gt;",
+    },
+    note: "First transfer", // Optional - Free-text note shown in your workspace, not sent to the blockchain
+    externalTxId: "&lt;YOUR_UNIQUE_ID&gt;", // Optional - Your unique ID; Fireblocks rejects later requests with the same value
+  },
+});
+console.log(response.data);
+</code></pre>
+<pre><code class="language-python">from fireblocks.models.transaction_request import TransactionRequest
+from fireblocks.models.source_transfer_peer_path import SourceTransferPeerPath
+from fireblocks.models.destination_transfer_peer_path import DestinationTransferPeerPath
+from fireblocks.models.transfer_peer_path_type import TransferPeerPathType
+from fireblocks.models.transaction_request_amount import TransactionRequestAmount
+
+transaction_request = TransactionRequest(
+    asset_id="ETH_TEST5",
+    amount=TransactionRequestAmount("0.001"),
+    source=SourceTransferPeerPath(
+        type=TransferPeerPathType.VAULT_ACCOUNT,
+        id="&lt;SOURCE_VAULT_ACCOUNT_ID&gt;",
+    ),
+    destination=DestinationTransferPeerPath(
+        type=TransferPeerPathType.VAULT_ACCOUNT,
+        id="&lt;DESTINATION_VAULT_ACCOUNT_ID&gt;",
+    ),
+    note="First transfer",  # Optional - Free-text note shown in your workspace, not sent to the blockchain
+    external_tx_id="&lt;YOUR_UNIQUE_ID&gt;",  # Optional - Your unique ID; Fireblocks rejects later requests with the same value
+)
+
+future = fireblocks.transactions.create_transaction(
+    transaction_request=transaction_request,
+)
+print(future.result().data)  # create_transaction returns a Future
+</code></pre>
+<pre><code class="language-java">import com.fireblocks.sdk.model.*;
+
+TransactionRequest transactionRequest = new TransactionRequest()
+    .assetId("ETH_TEST5")
+    .amount(new TransactionRequestAmount("0.001"))
+    .source(new SourceTransferPeerPath()
+        .type(TransferPeerPathType.VAULT_ACCOUNT)
+        .id("&lt;SOURCE_VAULT_ACCOUNT_ID&gt;"))
+    .destination(new DestinationTransferPeerPath()
+        .type(TransferPeerPathType.VAULT_ACCOUNT)
+        .id("&lt;DESTINATION_VAULT_ACCOUNT_ID&gt;"))
+    .note("First transfer") // Optional - Free-text note shown in your workspace, not sent to the blockchain
+    .externalTxId("&lt;YOUR_UNIQUE_ID&gt;"); // Optional - Your unique ID; Fireblocks rejects later requests with the same value
+
+CreateTransactionResponse transaction = fireblocks.transactions()
+    .createTransaction(
+        transactionRequest,
+        null, // Optional - xEndUserWalletId (UUID), only for end-user wallet operations
+        null) // Optional - Not used for transactions; use externalTxId in the request body
+    .get()
+    .getData();
+System.out.println(transaction);
+</code></pre>
+</details>
+<details open="">
+<summary>API</summary>
+<pre><code class="language-http">POST /v1/transactions
+</code></pre>
+<pre><code class="language-json">{
+  "assetId": "ETH_TEST5",
+  "amount": "0.001",
+  "source": { "type": "VAULT_ACCOUNT", "id": "&lt;SOURCE_VAULT_ACCOUNT_ID&gt;" },
+  "destination": { "type": "VAULT_ACCOUNT", "id": "&lt;DESTINATION_VAULT_ACCOUNT_ID&gt;" },
+  "note": "First transfer",
+  "externalTxId": "&lt;YOUR_UNIQUE_ID&gt;"
+}
+</code></pre>
+<p>如<a href="https://developers.fireblocks.com/reference/signing-a-request-jwt-structure.md">签署请求</a>所述，以JWT签署请求。</p>
+</details>
+<details open="">
+<summary>CLI</summary>
+<pre><code class="language-bash"># Preview the request without sending it
+fireblocks transactions create-transaction \
+  --data '{"assetId":"ETH_TEST5","amount":"0.001","source":{"type":"VAULT_ACCOUNT","id":"&lt;SOURCE_VAULT_ACCOUNT_ID&gt;"},"destination":{"type":"VAULT_ACCOUNT","id":"&lt;DESTINATION_VAULT_ACCOUNT_ID&gt;"},"externalTxId":"&lt;YOUR_UNIQUE_ID&gt;"}' \
+  --dry-run
+
+# Execute
+fireblocks transactions create-transaction \
+  --data '{"assetId":"ETH_TEST5","amount":"0.001","source":{"type":"VAULT_ACCOUNT","id":"&lt;SOURCE_VAULT_ACCOUNT_ID&gt;"},"destination":{"type":"VAULT_ACCOUNT","id":"&lt;DESTINATION_VAULT_ACCOUNT_ID&gt;"},"externalTxId":"&lt;YOUR_UNIQUE_ID&gt;"}' \
+  --no-confirm
+</code></pre>
+</details>
+<p>本页的其余例子只改变来源或目的地，因此它们只显示请求和呼叫，而且它们依赖与上述例子相同的进口。</p>
+<h2 id="send-to-a-one-time-address">发送到一次性地址</h2>
+<p>一次性地址会发送到区块链地址，但您没有保存在工作区中，所以它不会被您的白名单覆盖。 请将地址放在 <code>oneTimeAddress</code> 中，并只为使用备忘录或目的地标记的资产添加 <code>tag</code>。</p>
+<details open="">
+<summary>SDK</summary>
+<pre><code class="language-typescript">await fireblocks.transactions.createTransaction({
+  transactionRequest: {
+    assetId: "ETH_TEST5",
+    amount: "0.001",
+    source: { type: TransferPeerPathType.VaultAccount, id: "&lt;SOURCE_VAULT_ACCOUNT_ID&gt;" },
+    destination: {
+      type: TransferPeerPathType.OneTimeAddress,
+      oneTimeAddress: {
+        address: "&lt;DESTINATION_ADDRESS&gt;",
+        // tag: "&lt;MEMO_OR_TAG&gt;", // Optional - Memo or destination tag for assets that require one
+      },
+    },
+  },
+});
+</code></pre>
+<pre><code class="language-python">from fireblocks.models.one_time_address import OneTimeAddress
+
+transaction_request = TransactionRequest(
+    asset_id="ETH_TEST5",
+    amount=TransactionRequestAmount("0.001"),
+    source=SourceTransferPeerPath(
+        type=TransferPeerPathType.VAULT_ACCOUNT,
+        id="&lt;SOURCE_VAULT_ACCOUNT_ID&gt;",
+    ),
+    destination=DestinationTransferPeerPath(
+        type=TransferPeerPathType.ONE_TIME_ADDRESS,
+        one_time_address=OneTimeAddress(
+            address="&lt;DESTINATION_ADDRESS&gt;",
+            # tag="&lt;MEMO_OR_TAG&gt;",  # Optional - Memo or destination tag for assets that require one
+        ),
+    ),
+)
+fireblocks.transactions.create_transaction(transaction_request=transaction_request).result()
+</code></pre>
+<pre><code class="language-java">TransactionRequest transactionRequest = new TransactionRequest()
+    .assetId("ETH_TEST5")
+    .amount(new TransactionRequestAmount("0.001"))
+    .source(new SourceTransferPeerPath()
+        .type(TransferPeerPathType.VAULT_ACCOUNT)
+        .id("&lt;SOURCE_VAULT_ACCOUNT_ID&gt;"))
+    .destination(new DestinationTransferPeerPath()
+        .type(TransferPeerPathType.ONE_TIME_ADDRESS)
+        .oneTimeAddress(new OneTimeAddress()
+            .address("&lt;DESTINATION_ADDRESS&gt;")
+            // .tag("&lt;MEMO_OR_TAG&gt;") // Optional - Memo or destination tag for assets that require one
+        ));
+
+fireblocks.transactions().createTransaction(transactionRequest, null, null).get();
+</code></pre>
+</details>
+<details open="">
+<summary>API</summary>
+<pre><code class="language-http">POST /v1/transactions
+</code></pre>
+<pre><code class="language-json">{
+  "assetId": "ETH_TEST5",
+  "amount": "0.001",
+  "source": { "type": "VAULT_ACCOUNT", "id": "&lt;SOURCE_VAULT_ACCOUNT_ID&gt;" },
+  "destination": {
+    "type": "ONE_TIME_ADDRESS",
+    "oneTimeAddress": { "address": "&lt;DESTINATION_ADDRESS&gt;" }
+  }
+}
+</code></pre>
+<p>如<a href="https://developers.fireblocks.com/reference/signing-a-request-jwt-structure.md">签署请求</a>所述，以JWT签署请求。</p>
+</details>
+<details open="">
+<summary>CLI</summary>
+<pre><code class="language-bash">fireblocks transactions create-transaction \
+  --data '{"assetId":"ETH_TEST5","amount":"0.001","source":{"type":"VAULT_ACCOUNT","id":"&lt;SOURCE_VAULT_ACCOUNT_ID&gt;"},"destination":{"type":"ONE_TIME_ADDRESS","oneTimeAddress":{"address":"&lt;DESTINATION_ADDRESS&gt;"}},"externalTxId":"&lt;YOUR_UNIQUE_ID&gt;"}' \
+  --dry-run
+</code></pre>
+</details>
+<h2 id="send-to-an-allowlisted-wallet">发送白名单内的钱包</h2>
+<p>要将您在工作区中保存的钱包发送到目的地 <code>type</code> 设置为 <code>INTERNAL_WALLET</code>、 <code>EXTERNAL_WALLET</code> 或 <code>CONTRACT</code> 并传递钱包的 <code>id</code>。 此示例使用外部钱包，而其他两个钱包类型仅在 <code>type</code> 值和 ID 上有所不同。 请参见 <a href="https://developers.fireblocks.com/docs/whitelist-addresses.md">白名单地址</a> 如何创建这些钱包和对等类型 <a href="https://developers.fireblocks.com/reference/transaction-sources-destinations.md">来源和目的地</a>。</p>
+<details open="">
+<summary>SDK</summary>
+<pre><code class="language-typescript">await fireblocks.transactions.createTransaction({
+  transactionRequest: {
+    assetId: "ETH_TEST5",
+    amount: "0.001",
+    source: { type: TransferPeerPathType.VaultAccount, id: "&lt;SOURCE_VAULT_ACCOUNT_ID&gt;" },
+    destination: {
+      type: TransferPeerPathType.ExternalWallet, // Also TransferPeerPathType.InternalWallet or TransferPeerPathType.Contract
+      id: "&lt;EXTERNAL_WALLET_ID&gt;",
+    },
+  },
+});
+</code></pre>
+<pre><code class="language-python">transaction_request = TransactionRequest(
+    asset_id="ETH_TEST5",
+    amount=TransactionRequestAmount("0.001"),
+    source=SourceTransferPeerPath(
+        type=TransferPeerPathType.VAULT_ACCOUNT,
+        id="&lt;SOURCE_VAULT_ACCOUNT_ID&gt;",
+    ),
+    destination=DestinationTransferPeerPath(
+        type=TransferPeerPathType.EXTERNAL_WALLET,  # Also INTERNAL_WALLET or CONTRACT
+        id="&lt;EXTERNAL_WALLET_ID&gt;",
+    ),
+)
+fireblocks.transactions.create_transaction(transaction_request=transaction_request).result()
+</code></pre>
+<pre><code class="language-java">TransactionRequest transactionRequest = new TransactionRequest()
+    .assetId("ETH_TEST5")
+    .amount(new TransactionRequestAmount("0.001"))
+    .source(new SourceTransferPeerPath()
+        .type(TransferPeerPathType.VAULT_ACCOUNT)
+        .id("&lt;SOURCE_VAULT_ACCOUNT_ID&gt;"))
+    .destination(new DestinationTransferPeerPath()
+        .type(TransferPeerPathType.EXTERNAL_WALLET) // Also INTERNAL_WALLET or CONTRACT
+        .id("&lt;EXTERNAL_WALLET_ID&gt;"));
+
+fireblocks.transactions().createTransaction(transactionRequest, null, null).get();
+</code></pre>
+</details>
+<details open="">
+<summary>API</summary>
+<pre><code class="language-http">POST /v1/transactions
+</code></pre>
+<pre><code class="language-json">{
+  "assetId": "ETH_TEST5",
+  "amount": "0.001",
+  "source": { "type": "VAULT_ACCOUNT", "id": "&lt;SOURCE_VAULT_ACCOUNT_ID&gt;" },
+  "destination": { "type": "EXTERNAL_WALLET", "id": "&lt;EXTERNAL_WALLET_ID&gt;" }
+}
+</code></pre>
+<p>如<a href="https://developers.fireblocks.com/reference/signing-a-request-jwt-structure.md">签署请求</a>所述，以JWT签署请求。</p>
+</details>
+<details open="">
+<summary>CLI</summary>
+<pre><code class="language-bash">fireblocks transactions create-transaction \
+  --data '{"assetId":"ETH_TEST5","amount":"0.001","source":{"type":"VAULT_ACCOUNT","id":"&lt;SOURCE_VAULT_ACCOUNT_ID&gt;"},"destination":{"type":"EXTERNAL_WALLET","id":"&lt;EXTERNAL_WALLET_ID&gt;"},"externalTxId":"&lt;YOUR_UNIQUE_ID&gt;"}' \
+  --dry-run
+</code></pre>
+</details>
+<h2 id="send-to-an-exchange-account-or-network-connection">发送到交易所账户或网络连接</h2>
+<p>要发送到连接的交易所账户，请使用 <code>type</code> <code>EXCHANGE_ACCOUNT</code> 和交易所账户的 ID。 要发送到 Fireblocks 网络连接，请使用  <code>NETWORK_CONNECTION</code> 和 ID 连接。 此示例显示了交易所账户和 <a href="https://developers.fireblocks.com/reference/connect-to-exchanges-fiat-providers">连接交易所与法币服务商</a> 解释如何连接账户并找到他们的 ID。</p>
+<details open="">
+<summary>SDK</summary>
+<pre><code class="language-typescript">await fireblocks.transactions.createTransaction({
+  transactionRequest: {
+    assetId: "ETH_TEST5",
+    amount: "0.001",
+    source: { type: TransferPeerPathType.VaultAccount, id: "&lt;SOURCE_VAULT_ACCOUNT_ID&gt;" },
+    destination: {
+      type: TransferPeerPathType.ExchangeAccount, // Or TransferPeerPathType.NetworkConnection
+      id: "&lt;EXCHANGE_ACCOUNT_ID&gt;",
+    },
+  },
+});
+</code></pre>
+<pre><code class="language-python">transaction_request = TransactionRequest(
+    asset_id="ETH_TEST5",
+    amount=TransactionRequestAmount("0.001"),
+    source=SourceTransferPeerPath(
+        type=TransferPeerPathType.VAULT_ACCOUNT,
+        id="&lt;SOURCE_VAULT_ACCOUNT_ID&gt;",
+    ),
+    destination=DestinationTransferPeerPath(
+        type=TransferPeerPathType.EXCHANGE_ACCOUNT,  # Or NETWORK_CONNECTION
+        id="&lt;EXCHANGE_ACCOUNT_ID&gt;",
+    ),
+)
+fireblocks.transactions.create_transaction(transaction_request=transaction_request).result()
+</code></pre>
+<pre><code class="language-java">TransactionRequest transactionRequest = new TransactionRequest()
+    .assetId("ETH_TEST5")
+    .amount(new TransactionRequestAmount("0.001"))
+    .source(new SourceTransferPeerPath()
+        .type(TransferPeerPathType.VAULT_ACCOUNT)
+        .id("&lt;SOURCE_VAULT_ACCOUNT_ID&gt;"))
+    .destination(new DestinationTransferPeerPath()
+        .type(TransferPeerPathType.EXCHANGE_ACCOUNT) // Or NETWORK_CONNECTION
+        .id("&lt;EXCHANGE_ACCOUNT_ID&gt;"));
+
+fireblocks.transactions().createTransaction(transactionRequest, null, null).get();
+</code></pre>
+</details>
+<details open="">
+<summary>API</summary>
+<pre><code class="language-http">POST /v1/transactions
+</code></pre>
+<pre><code class="language-json">{
+  "assetId": "ETH_TEST5",
+  "amount": "0.001",
+  "source": { "type": "VAULT_ACCOUNT", "id": "&lt;SOURCE_VAULT_ACCOUNT_ID&gt;" },
+  "destination": { "type": "EXCHANGE_ACCOUNT", "id": "&lt;EXCHANGE_ACCOUNT_ID&gt;" }
+}
+</code></pre>
+<p>如<a href="https://developers.fireblocks.com/reference/signing-a-request-jwt-structure.md">签署请求</a>所述，以JWT签署请求。</p>
+</details>
+<details open="">
+<summary>CLI</summary>
+<pre><code class="language-bash">fireblocks transactions create-transaction \
+  --data '{"assetId":"ETH_TEST5","amount":"0.001","source":{"type":"VAULT_ACCOUNT","id":"&lt;SOURCE_VAULT_ACCOUNT_ID&gt;"},"destination":{"type":"EXCHANGE_ACCOUNT","id":"&lt;EXCHANGE_ACCOUNT_ID&gt;"},"externalTxId":"&lt;YOUR_UNIQUE_ID&gt;"}' \
+  --dry-run
+</code></pre>
+</details>
+<h2 id="send-from-a-wallet-pool">从钱包池子发送</h2>
+<p>一个逻辑源下的钱包游泳池金库账户组，所以你将游泳池命名为<code>source</code>和Fireblocks,从中挑选一名成员金库账户，该游泳池的设置见<a href="https://developers.fireblocks.com/docs/wallet-pools.md">钱包池</a>,其中也包括策略个设置和对账。</p>
+<details open="">
+<summary>SDK</summary>
+<pre><code class="language-typescript">await fireblocks.transactions.createTransaction({
+  transactionRequest: {
+    assetId: "ETH_TEST5",
+    amount: "0.001",
+    source: { type: TransferPeerPathType.WalletPool, id: "&lt;WALLET_POOL_ID&gt;" },
+    destination: { type: TransferPeerPathType.VaultAccount, id: "&lt;DESTINATION_VAULT_ACCOUNT_ID&gt;" },
+  },
+});
+</code></pre>
+<pre><code class="language-python">transaction_request = TransactionRequest(
+    asset_id="ETH_TEST5",
+    amount=TransactionRequestAmount("0.001"),
+    source=SourceTransferPeerPath(
+        type=TransferPeerPathType.WALLET_POOL,
+        id="&lt;WALLET_POOL_ID&gt;",
+    ),
+    destination=DestinationTransferPeerPath(
+        type=TransferPeerPathType.VAULT_ACCOUNT,
+        id="&lt;DESTINATION_VAULT_ACCOUNT_ID&gt;",
+    ),
+)
+fireblocks.transactions.create_transaction(transaction_request=transaction_request).result()
+</code></pre>
+<pre><code class="language-java">TransactionRequest transactionRequest = new TransactionRequest()
+    .assetId("ETH_TEST5")
+    .amount(new TransactionRequestAmount("0.001"))
+    .source(new SourceTransferPeerPath()
+        .type(TransferPeerPathType.WALLET_POOL)
+        .id("&lt;WALLET_POOL_ID&gt;"))
+    .destination(new DestinationTransferPeerPath()
+        .type(TransferPeerPathType.VAULT_ACCOUNT)
+        .id("&lt;DESTINATION_VAULT_ACCOUNT_ID&gt;"));
+
+fireblocks.transactions().createTransaction(transactionRequest, null, null).get();
+</code></pre>
+</details>
+<details open="">
+<summary>API</summary>
+<pre><code class="language-http">POST /v1/transactions
+</code></pre>
+<pre><code class="language-json">{
+  "assetId": "ETH_TEST5",
+  "amount": "0.001",
+  "source": { "type": "WALLET_POOL", "id": "&lt;WALLET_POOL_ID&gt;" },
+  "destination": { "type": "VAULT_ACCOUNT", "id": "&lt;DESTINATION_VAULT_ACCOUNT_ID&gt;" }
+}
+</code></pre>
+<p>如<a href="https://developers.fireblocks.com/reference/signing-a-request-jwt-structure.md">签署请求</a>所述，以JWT签署请求。</p>
+</details>
+<details open="">
+<summary>CLI</summary>
+<pre><code class="language-bash">fireblocks transactions create-transaction \
+  --data '{"assetId":"ETH_TEST5","amount":"0.001","source":{"type":"WALLET_POOL","id":"&lt;WALLET_POOL_ID&gt;"},"destination":{"type":"VAULT_ACCOUNT","id":"&lt;DESTINATION_VAULT_ACCOUNT_ID&gt;"},"externalTxId":"&lt;YOUR_UNIQUE_ID&gt;"}' \
+  --dry-run
+</code></pre>
+</details>
+<h2 id="send-to-multiple-destinations">发送到多个目的地</h2>
+<p>分批支付交易笔链上交易笔。不是单笔<code>destination</code>笔，而是通过<code>destinations</code>笔阵列，其中每个条目都有自己的<code>amount</code>和<code>destination</code>笔。Batching在UTXO 区块链、Solana和EVM个链条上工作，每个链条的费用支付和限额不同，为资产美元;见<a href="https://developers.fireblocks.com/transactions/batched-transactions.md">捆绑交易</a>。该例子向Bitcoin 测试网 (<code>BTC_TEST</code>)号单次发送两个一次性地址。选择哪个UTXO项资助交易，见<a href="https://developers.fireblocks.com/reference/select-utxos-for-a-transaction.md">为交易选择 UTXO</a>。</p>
+<details open="">
+<summary>SDK</summary>
+<pre><code class="language-typescript">await fireblocks.transactions.createTransaction({
+  transactionRequest: {
+    assetId: "BTC_TEST",
+    source: { type: TransferPeerPathType.VaultAccount, id: "&lt;SOURCE_VAULT_ACCOUNT_ID&gt;" },
+    destinations: [
+      {
+        amount: "0.001",
+        destination: {
+          type: TransferPeerPathType.OneTimeAddress,
+          oneTimeAddress: { address: "&lt;DESTINATION_ADDRESS_1&gt;" },
+        },
+      },
+      {
+        amount: "0.002",
+        destination: {
+          type: TransferPeerPathType.OneTimeAddress,
+          oneTimeAddress: { address: "&lt;DESTINATION_ADDRESS_2&gt;" },
+        },
+      },
+    ],
+  },
+});
+</code></pre>
+<pre><code class="language-python">from fireblocks.models.transaction_request_destination import TransactionRequestDestination
+
+transaction_request = TransactionRequest(
+    asset_id="BTC_TEST",
+    source=SourceTransferPeerPath(
+        type=TransferPeerPathType.VAULT_ACCOUNT,
+        id="&lt;SOURCE_VAULT_ACCOUNT_ID&gt;",
+    ),
+    destinations=[
+        TransactionRequestDestination(
+            amount="0.001",
+            destination=DestinationTransferPeerPath(
+                type=TransferPeerPathType.ONE_TIME_ADDRESS,
+                one_time_address=OneTimeAddress(address="&lt;DESTINATION_ADDRESS_1&gt;"))),
+        TransactionRequestDestination(
+            amount="0.002",
+            destination=DestinationTransferPeerPath(
+                type=TransferPeerPathType.ONE_TIME_ADDRESS,
+                one_time_address=OneTimeAddress(address="&lt;DESTINATION_ADDRESS_2&gt;"))),
+    ],
+)
+fireblocks.transactions.create_transaction(transaction_request=transaction_request).result()
+</code></pre>
+<pre><code class="language-java">TransactionRequest transactionRequest = new TransactionRequest()
+    .assetId("BTC_TEST")
+    .source(new SourceTransferPeerPath()
+        .type(TransferPeerPathType.VAULT_ACCOUNT)
+        .id("&lt;SOURCE_VAULT_ACCOUNT_ID&gt;"))
+    .addDestinationsItem(new TransactionRequestDestination()
+        .amount("0.001")
+        .destination(new DestinationTransferPeerPath()
+            .type(TransferPeerPathType.ONE_TIME_ADDRESS)
+            .oneTimeAddress(new OneTimeAddress().address("&lt;DESTINATION_ADDRESS_1&gt;"))))
+    .addDestinationsItem(new TransactionRequestDestination()
+        .amount("0.002")
+        .destination(new DestinationTransferPeerPath()
+            .type(TransferPeerPathType.ONE_TIME_ADDRESS)
+            .oneTimeAddress(new OneTimeAddress().address("&lt;DESTINATION_ADDRESS_2&gt;"))));
+
+fireblocks.transactions().createTransaction(transactionRequest, null, null).get();
+</code></pre>
+</details>
+<details open="">
+<summary>API</summary>
+<pre><code class="language-http">POST /v1/transactions
+</code></pre>
+<pre><code class="language-json">{
+  "assetId": "BTC_TEST",
+  "source": { "type": "VAULT_ACCOUNT", "id": "&lt;SOURCE_VAULT_ACCOUNT_ID&gt;" },
+  "destinations": [
+    {
+      "amount": "0.001",
+      "destination": { "type": "ONE_TIME_ADDRESS", "oneTimeAddress": { "address": "&lt;DESTINATION_ADDRESS_1&gt;" } }
+    },
+    {
+      "amount": "0.002",
+      "destination": { "type": "ONE_TIME_ADDRESS", "oneTimeAddress": { "address": "&lt;DESTINATION_ADDRESS_2&gt;" } }
+    }
+  ]
+}
+</code></pre>
+<p>如<a href="https://developers.fireblocks.com/reference/signing-a-request-jwt-structure.md">签署请求</a>所述，以JWT签署请求。</p>
+</details>
+<details open="">
+<summary>CLI</summary>
+<pre><code class="language-bash">fireblocks transactions create-transaction \
+  --data '{"assetId":"BTC_TEST","source":{"type":"VAULT_ACCOUNT","id":"&lt;SOURCE_VAULT_ACCOUNT_ID&gt;"},"destinations":[{"amount":"0.001","destination":{"type":"ONE_TIME_ADDRESS","oneTimeAddress":{"address":"&lt;DESTINATION_ADDRESS_1&gt;"}}},{"amount":"0.002","destination":{"type":"ONE_TIME_ADDRESS","oneTimeAddress":{"address":"&lt;DESTINATION_ADDRESS_2&gt;"}}}],"externalTxId":"&lt;YOUR_UNIQUE_ID&gt;"}' \
+  --dry-run
+</code></pre>
+</details>
+<h2 id="fees-and-amounts">收费和金额</h2>
+<p>请求中的这些可选字段控制费用及其处理方式，每个字段都在<a href="https://developers.fireblocks.com/api-reference/transactions/create-a-new-transaction.md">创建交易</a>页面上完整描述。</p>
+<ul>
+<li><code>feeLevel</code>适用于UTXO、EVM和Solana 区块链，并规定了收费水平，数值为<code>LOW</code>、<code>MEDIUM</code>和<code>HIGH</code>。</li>
+<li><code>fee</code>是<code>feeLevel</code>的替代办法，它提供以UTXO为基础的区块链的每字节费用，或交易的Riple费用。</li>
+<li><code>priorityFee</code>是Ethereum - 基数区块链的<code>feeLevel</code>的替代办法，并在格韦设定了EIP-1559项优先收费。</li>
+<li><code>maxFee</code>是当当前<code>feeLevel</code>美元值较高时您愿意支付的最高限额(每字节Gas 价格美元或费用)。</li>
+<li><code>failOnLowFee</code> 使交易失效，而不是当目前的 <code>MEDIUM</code> 收费水平高于交易规定的收费时被卡住而不确认。 失败的交易有 <code>FAILED</code> 状态和 <code>FAIL_ON_LOW_FEE</code> <a href="https://developers.fireblocks.com/reference/sub-statuses.md#user-input-issues">亚状态</a> 状态。</li>
+<li><code>treatAsGrossAmount</code>从要求的数额中扣除了费用，只有在资产是诸如ETH等基准资产时才考虑，因此对于资产如USDC则忽略不计。</li>
+</ul>
+<p>要在创建交易之前看到它的成本，请使用 <a href="https://developers.fireblocks.com/reference/estimate-transaction-fee.md">估计交易费用</a>。 以下示例将其中多个字段合并在一起。</p>
+<details open="">
+<summary>SDK</summary>
+<pre><code class="language-typescript">await fireblocks.transactions.createTransaction({
+  transactionRequest: {
+    assetId: "ETH_TEST5",
+    amount: "0.001",
+    source: { type: TransferPeerPathType.VaultAccount, id: "&lt;SOURCE_VAULT_ACCOUNT_ID&gt;" },
+    destination: { type: TransferPeerPathType.VaultAccount, id: "&lt;DESTINATION_VAULT_ACCOUNT_ID&gt;" },
+    feeLevel: TransactionRequestFeeLevelEnum.Medium, // Optional - Also "LOW" or "HIGH"
+    maxFee: "&lt;MAX_FEE&gt;", // Optional - Numeric string, caps the fee if the feeLevel value is higher
+    failOnLowFee: true, // Optional - Fail instead of getting stuck when the fee is below the MEDIUM level
+    treatAsGrossAmount: true, // Optional - Deduct the fee from the amount, base assets only
+    // priorityFee: "&lt;GWEI&gt;", // Conditional - Alternative to feeLevel for EIP-1559 chains, in Gwei
+    // fee: "&lt;FEE&gt;", // Conditional - Alternative to feeLevel for UTXO fee per byte or Ripple
+  },
+});
+</code></pre>
+<pre><code class="language-python">transaction_request = TransactionRequest(
+    asset_id="ETH_TEST5",
+    amount=TransactionRequestAmount("0.001"),
+    source=SourceTransferPeerPath(
+        type=TransferPeerPathType.VAULT_ACCOUNT,
+        id="&lt;SOURCE_VAULT_ACCOUNT_ID&gt;",
+    ),
+    destination=DestinationTransferPeerPath(
+        type=TransferPeerPathType.VAULT_ACCOUNT,
+        id="&lt;DESTINATION_VAULT_ACCOUNT_ID&gt;",
+    ),
+    fee_level="MEDIUM",  # Optional - Also "LOW" or "HIGH"
+    max_fee="&lt;MAX_FEE&gt;",  # Optional - Numeric string, caps the fee if the fee_level value is higher
+    fail_on_low_fee=True,  # Optional - Fail instead of getting stuck when the fee is below the MEDIUM level
+    treat_as_gross_amount=True,  # Optional - Deduct the fee from the amount, base assets only
+    # priority_fee=TransactionRequestPriorityFee("&lt;GWEI&gt;"),  # Conditional - Alternative to fee_level for EIP-1559 chains, in Gwei
+    # fee=TransactionRequestFee("&lt;FEE&gt;"),  # Conditional - Alternative to fee_level for UTXO fee per byte or Ripple
+)
+fireblocks.transactions.create_transaction(transaction_request=transaction_request).result()
+</code></pre>
+<pre><code class="language-java">TransactionRequest transactionRequest = new TransactionRequest()
+    .assetId("ETH_TEST5")
+    .amount(new TransactionRequestAmount("0.001"))
+    .source(new SourceTransferPeerPath()
+        .type(TransferPeerPathType.VAULT_ACCOUNT)
+        .id("&lt;SOURCE_VAULT_ACCOUNT_ID&gt;"))
+    .destination(new DestinationTransferPeerPath()
+        .type(TransferPeerPathType.VAULT_ACCOUNT)
+        .id("&lt;DESTINATION_VAULT_ACCOUNT_ID&gt;"))
+    .feeLevel(TransactionRequest.FeeLevelEnum.MEDIUM) // Optional - Also LOW or HIGH
+    .maxFee("&lt;MAX_FEE&gt;") // Optional - Numeric string, caps the fee if the feeLevel value is higher
+    .failOnLowFee(true) // Optional - Fail instead of getting stuck when the fee is below the MEDIUM level
+    .treatAsGrossAmount(true); // Optional - Deduct the fee from the amount, base assets only
+    // .priorityFee(new TransactionRequestPriorityFee("&lt;GWEI&gt;")) // Conditional - Alternative to feeLevel for EIP-1559 chains, in Gwei
+    // .fee(new TransactionRequestFee("&lt;FEE&gt;")) // Conditional - Alternative to feeLevel for UTXO fee per byte or Ripple
+
+fireblocks.transactions().createTransaction(transactionRequest, null, null).get();
+</code></pre>
+</details>
+<details open="">
+<summary>API</summary>
+<pre><code class="language-http">POST /v1/transactions
+</code></pre>
+<pre><code class="language-json">{
+  "assetId": "ETH_TEST5",
+  "amount": "0.001",
+  "source": { "type": "VAULT_ACCOUNT", "id": "&lt;SOURCE_VAULT_ACCOUNT_ID&gt;" },
+  "destination": { "type": "VAULT_ACCOUNT", "id": "&lt;DESTINATION_VAULT_ACCOUNT_ID&gt;" },
+  "feeLevel": "MEDIUM",
+  "maxFee": "&lt;MAX_FEE&gt;",
+  "failOnLowFee": true,
+  "treatAsGrossAmount": true
+}
+</code></pre>
+<p>如<a href="https://developers.fireblocks.com/reference/signing-a-request-jwt-structure.md">签署请求</a>所述，以JWT签署请求。</p>
+</details>
+<details open="">
+<summary>CLI</summary>
+<pre><code class="language-bash">fireblocks transactions create-transaction \
+  --data '{"assetId":"ETH_TEST5","amount":"0.001","source":{"type":"VAULT_ACCOUNT","id":"&lt;SOURCE_VAULT_ACCOUNT_ID&gt;"},"destination":{"type":"VAULT_ACCOUNT","id":"&lt;DESTINATION_VAULT_ACCOUNT_ID&gt;"},"feeLevel":"MEDIUM","maxFee":"&lt;MAX_FEE&gt;","failOnLowFee":true,"treatAsGrossAmount":true,"externalTxId":"&lt;YOUR_UNIQUE_ID&gt;"}' \
+  --dry-run
+</code></pre>
+</details>

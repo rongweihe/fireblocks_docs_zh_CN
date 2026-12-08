@@ -1,0 +1,44 @@
+
+<blockquote>
+<p>连接 Elliptic 用于 AML/ KYT 筛选: Fireblocks 发送的信息、 风险分数返回、 超时和支持资产。</p>
+</blockquote>
+<p>Elliptic 是一个 AML / KYT 提供商。 额外加价是 Fireblocks 支持在主网工作区上启用，您在控制台上连接; 没有 API 连接。 您通过 API 读取策略和任何 AML / KYT 提供商的结果相同; 见 <a href="https://developers.fireblocks.com/docs/aml-kyt-overview.md">反洗钱与交易监控概览</a>。</p>
+<h2 id="what-is-sent-and-returned">发送和归还的东西</h2>
+<p>Fireblocks 发送交易哈希(即将发送)或目的地地址(即将发送)、 资产和区块链，<a href="https://developers.fireblocks.com/docs/customer-reference-id.md">客户参考 ID</a>。 Elliptic 返回一个数字风险分数。</p>
+<p>在<code>GET /screening/transaction/{txId}</code>中，<code>risk</code>字段通常带有分数，但也具有绝对值，例如<code>noRiskDetected</code>,所以不认为它总是数字化的。</p>
+<p>结果(缩小策略)行动:接受、拒绝、警告。</p>
+<h2 id="connect">连接</h2>
+<p>您需要一个 Elliptic API 密钥和密钥; 如果您无法创建它们，请联系您的 Elliptic 账户管理器。 在控制台中输入; 默认触发器( 加速策略 ) 和结果规则，直到您创建自己的规则。 要切换到新的凭证，请向 Fireblocks 支持。</p>
+<h2 id="timeouts">超时</h2>
+<table>
+<thead>
+<tr>
+<th>方向</th>
+<th>单</th>
+<th>决议者</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>来电</td>
+<td>最多10分钟</td>
+<td>交易哈希，经过一些区块链确认后</td>
+</tr>
+<tr>
+<td>输出</td>
+<td>最多1分钟</td>
+<td>地址</td>
+</tr>
+</tbody>
+</table>
+<p>如果没有结果及时到来，<code>bypassScreeningDuringServiceOutages</code>将决定发生什么;见<a href="https://developers.fireblocks.com/docs/compliance-policies.md#outage-and-delay-settings">服务中断和延迟设置</a>。</p>
+<h2 id="supported-assets">支持的资产</h2>
+<p>Elliptic 支持多种区块链及桥接、兑换等跨链活动，通常会自动支持新部署的代币。</p>
+<h2 id="limitations">限制</h2>
+<ul>
+<li>仅主网次;测试网资产次不支持，所以你不能在测试网工作区次检查中测试Elliptic次。</li>
+<li>拒绝详情只能从 Fireblocks 获取，不能从 Elliptic 获取。</li>
+<li>只使用椭圆总风险分数;源子和目的地分数不是规则条件。无效分数记录为<code>noRiskDetected</code>。</li>
+</ul>
+<h2 id="on-the-help-center">帮助中心</h2>
+<p>要连接 Elliptic 或测试您在控制台中的规则，请见 <a href="https://support.fireblocks.io/hc/en-us/articles/30614362937372-Elliptic">Elliptic 集成</a>。</p>

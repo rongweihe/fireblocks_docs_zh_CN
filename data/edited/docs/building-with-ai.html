@@ -1,0 +1,48 @@
+<p>Fireblocks 为 AI 辅助开发提供文档检索、命令行操作和工作空间查询工具。先将编程助手连接到官方文档，再按需求选择 SDK、CLI 或平台内置工具。</p>
+<p><a href="/docs/quickstart">快速入门</a>介绍如何连接文档、配置 API 鉴权，以及通过 SDK 或 CLI 完成第一次调用。</p>
+<h2 id="developer-tools">开发者工具</h2>
+<p>以下工具适用于使用 Fireblocks API 编写和调试代码。</p>
+<h3 id="fireblocks-documentation-mcp">Fireblocks Documentation MCP</h3>
+<p>文档 MCP 服务允许 Cursor、Claude Code、Codex 及其他兼容 MCP 的编程助手直接检索、读取和交叉查阅 Fireblocks 开发者文档。Fireblocks 建议先配置此服务，这样助手可根据当前的 API 行为、鉴权方式和数据模型回答问题。</p>
+<p>请参照<a href="/docs/quickstart#step-0-connect-your-ai-agent-to-fireblocks-docs">各客户端的配置步骤</a>，或将兼容客户端直接指向 <code>https://developers.fireblocks.com/mcp</code>。连接后，可以询问金库账户包含哪些字段、JWT 签名如何生成，或交易确认时会触发哪些 Webhook。</p>
+<p>如果没有 MCP 客户端，可使用文档页的“复制页面”功能，将所需内容粘贴到 Claude、ChatGPT 或其他模型中。也可以让支持访问网页的工具打开指定页面，例如在 Claude Projects 中引用 URL。MCP 能自动按需检索和更新，复制单页则适合围绕一个具体主题提供上下文。</p>
+<h3 id="llmstxt-and-llms-fulltxt">llms.txt 和 llms-full.txt</h3>
+<p>官方站按 <a href="https://llmstxt.org/">llms.txt 格式</a>提供可直接读取的静态文本。<a href="https://developers.fireblocks.com/llms.txt">llms.txt</a> 是简明目录和入口，<a href="https://developers.fireblocks.com/llms-full.txt">llms-full.txt</a> 则聚合较大范围的文档，适合一次载入单个文件。</p>
+<p>不便运行 MCP 客户端、需要对快照进行离线索引，或工具只识别 llms.txt URL 时，可以使用文本导出。日常编程优先使用 Documentation MCP，按问题取回相关页面，减少上下文中无关内容的体积。</p>
+<hr>
+<h3 id="fireblocks-cli">Fireblocks CLI</h3>
+<p>CLI 将 Fireblocks API 操作封装为具有类型约束、通过 JWT 签名的命令。<code>help-index</code> 可输出精简的 JSON 命令索引，供编程助手查找合适的操作。</p>
+<p>CLI 可用于探索工作空间、验证 API 调用、执行脚本和 CI 任务，也便于助手提出可供你审阅的命令。生产集成中可与 SDK 配合使用。安装后，在自己的终端输入凭据，助手无需接触密钥。</p>
+<details open><summary>npm 安装</summary><pre><code class="language-bash">npm install -g @fireblocks/fireblocks-cli</code></pre></details>
+<details><summary>Homebrew（macOS）</summary><pre><code class="language-bash">brew tap fireblocks/fireblocks-cli
+brew install fireblocks-cli</code></pre></details>
+<details><summary>独立二进制文件和其他方式</summary><p>可从 <a href="https://github.com/fireblocks/fireblocks-cli/releases">GitHub Releases</a> 获取预编译文件，也可使用 yarn 或 pnpm。详见 <a href="/docs/fireblocks-cli">Fireblocks CLI</a>。</p></details>
+<p>连接工作空间，然后确认凭据可用：</p>
+<pre><code class="language-bash">fireblocks configure
+fireblocks whoami</code></pre>
+<ul><li><code>fireblocks help-index</code> 输出面向助手的 JSON 命令目录。</li><li><code>--dry-run</code> 用于在执行前预览支持此选项的请求。</li><li><code>--no-confirm</code> 跳过自动化流水线中的交互确认。</li><li>错误以结构化 JSON 写入标准错误流，并使用不同退出码区分类别。</li></ul>
+<aside class="callout">涉及创建或修改数据时，可先让助手显示完整的 <code>fireblocks</code> 命令。在支持的操作上通过 <code>--dry-run</code> 预览，核对后再执行。<a href="/docs/fireblocks-cli">CLI 参考</a></aside>
+<hr>
+<h2 id="platform-ai-tools">平台 AI 工具</h2>
+<p>以下工具面向控制台和资金运营场景，可在工作空间权限范围内查询实时数据。</p>
+<h3 id="fireblocks-ai-link">Fireblocks AI Link</h3>
+<p>AI Link 是连接工作空间数据的 MCP 服务，支持从 Claude、ChatGPT 或 Cursor 等工具查询余额、交易、地址和工作空间状态。适用于用自然语言查询运营数据、构建仪表板，或在不编写 API 调用代码的情况下执行日常查询。</p>
+<table><thead><tr><th scope="col">模式</th><th scope="col">能力</th><th scope="col">部署</th><th scope="col">适用场景</th></tr></thead><tbody>
+<tr><td>Remote MCP</td><td>只读</td><td>Fireblocks 托管</td><td>连接 ChatGPT、Claude 等外部 AI 平台。</td></tr>
+<tr><td>Local MCP</td><td>读取与写入（交易）</td><td>开源、自托管</td><td>自行控制数据和定制工作流。</td></tr>
+</tbody></table>
+<p>例如，可以查询稳定币占总持仓的比例、汇总本月所有金库支出的手续费，或查看 ID 为 42 的金库账户余额。AI Link 通过 <a href="https://support.fireblocks.io/hc/en-us/articles/22235997516444-Fireblocks-Labs-Early-Access-Feature-Hub">Fireblocks Labs</a> 提供抢先体验，本地 MCP 服务也在 GitHub 上开放源码。</p>
+<hr>
+<h3 id="fireblocks-genie">Fireblocks Genie</h3>
+<p>Genie 是内置于 Fireblocks 控制台的 AI 助手，主要服务于资金、财务和运营团队。它可根据工作空间数据，实时回答余额、费用、持仓和具体交易等问题，无需另行连接外部工具。</p>
+<ul><li>使用自然语言查询工作空间的余额、费用和持仓。</li><li>通过 AI Transaction Summary，以易读的语言解释复杂的 DeFi 智能合约调用。</li><li>遵循工作空间的策略、审批人数要求及用户角色权限。</li></ul>
+<p>可通过 <a href="https://support.fireblocks.io/hc/en-us/articles/22235997516444-Fireblocks-Labs-Early-Access-Feature-Hub">Fireblocks Labs</a> 申请抢先体验。</p>
+<hr>
+<h2 id="how-the-tools-fit-together">如何选择与搭配工具</h2>
+<table><thead><tr><th scope="col">工具</th><th scope="col">主要用户</th><th scope="col">使用位置</th><th scope="col">实时工作空间数据</th></tr></thead><tbody>
+<tr><td>Documentation MCP</td><td>开发者、编程助手</td><td>IDE、编程助手</td><td>不需要，仅检索文档。</td></tr>
+<tr><td>Fireblocks CLI</td><td>开发者、自动化助手</td><td>终端、脚本</td><td>需要，通过 API 操作。</td></tr>
+<tr><td>AI Link</td><td>开发者、运营人员</td><td>外部 AI 工具</td><td>需要，按部署模式提供只读或读写能力。</td></tr>
+<tr><td>Genie</td><td>运营和资金团队</td><td>Fireblocks 控制台</td><td>需要，通过控制台访问。</td></tr>
+</tbody></table>
+<p>各类开发流程均可先配置 Documentation MCP，随后选择 SDK 或 CLI。需要从自己的 AI 工具查询工作空间时使用 AI Link；在控制台内工作的团队可使用 Genie。</p>

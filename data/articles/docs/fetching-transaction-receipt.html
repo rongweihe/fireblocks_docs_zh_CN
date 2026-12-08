@@ -1,0 +1,79 @@
+
+<blockquote>
+<p>本指南介绍如何通过 Fireblocks SDK 和相应端点获取交易回执。</p>
+</blockquote>
+<p>使用 Fireblocks SDK 的 <code>getTransactionReceipt</code> 功能，您可以得到区块链所确认任何交易的交易回执功能。这个功能包含 <code>baseAssetId</code> (表示区块链 ) 和 <code>txHash</code> （交易哈希），由 SDK 查询区块链并返回交易回执。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>这一功能专门用于EVM个兼容链(Ethereum个虚拟机)。</p>
+</aside>
+<h2 id="prerequisites">前置条件</h2>
+<p>获取交易回执前，请准备以下信息：</p>
+<ol>
+<li><strong>基地资产 ID</strong>:区块链执行区块链的<code>baseAssetId</code>（例如以太坊的 ETH），即该链手续费代币在 Fireblocks 中的资产 ID。要查询资产 ID，参见<a href="https://support.fireblocks.io/hc/en-us/articles/8993656344092-Supported-blockchain-networks">名单assetId</a>)。</li>
+<li><strong>交易哈希</strong>: 您想要取回交易中交易回执的 <code>txHash</code>。 这是区块链上交易的独有标识符，是一个十六进制字符串( 与 0x 前缀 )。 您可以从交易细节或区块链探险者处获得交易哈希。</li>
+</ol>
+<h2 id="example-fetching-a-transaction-receipt">示例：获取交易回执</h2>
+<p>以下示例使用 Fireblocks SDK 获取交易回执：</p>
+<h3 id="1-initialize-the-fireblocks-sdk">1. 初始化Fireblocks SDK</h3>
+<p>首先，导入Fireblocks SDK 并用您的 Fireblocks API 键和私钥初始化它:</p>
+<pre><code class="language-typescript">import { Fireblocks, BasePath } from '@fireblocks/ts-sdk';
+
+const privateKey = '...'; // Your Fireblocks API private key
+const apiKey = '...'; // Your Fireblocks API key
+
+const fireblocksSdk = new Fireblocks({
+	apiKey,
+	basePath: BasePath.US, // Use BasePath.EU for the EU region
+	secretKey: privateKey,
+});
+</code></pre>
+<h3 id="2-fetch-the-transaction-receipt">2 去拿交易交易回执</h3>
+<p>要获取交易回执，请使用合约交互控制器的<code>getTransactionReceipt</code>功能:</p>
+<pre><code class="language-typescript">const baseAssetId = 'ETH'; // The base asset ID for Ethereum
+const txHash = '0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef'; // The transaction hash
+
+const receipt = await fireblocks.getTransactionReceipt(baseAssetId, txHash);
+
+console.log(receipt);
+</code></pre>
+<p>响应是交易回执对象，包含交易状态、已消耗的 Gas、日志等信息。关于回执结构，请参见<a href="#endpoint-model">端点模型</a>节。</p>
+<h2 id="endpoint-model">端点模型</h2>
+<h3 id="transaction-receipt">交易收据</h3>
+<p>交易回执响应对象包含以下字段：</p>
+<ul>
+<li><code>status</code>:交易的地位(如成败)。</li>
+<li><code>gasUsed</code>: 交易所消耗的Gas美元。</li>
+<li><code>logs</code>:交易产生的日志(如果有的话)。</li>
+<li><code>transactionHash</code>:交易的大麻。</li>
+<li><code>blockHash</code>:含有交易的区块的散列。</li>
+<li><code>blockNumber</code>:含有交易的区块号。</li>
+<li><code>contractAddress</code>:所订立的合约地址(如果有的话)。</li>
+<li><code>cumulativeGasUsed</code>: 交易组使用的累计Gas。</li>
+<li><code>from</code>:发件人的地址。</li>
+<li><code>to</code>:接收器的地址。</li>
+<li><code>effectiveGasPrice</code>:每单位Gas美元的实际价格。</li>
+<li><code>type</code>:交易的类型。</li>
+<li><code>logs</code>:交易产生的日志(如果有的话)。</li>
+<li><code>logsBloom</code>:交易日志的开花过滤器。</li>
+<li><code>transactionIndex</code>:区块中的交易指数。</li>
+</ul>
+<aside class="callout">
+<strong>说明</strong>
+<p><code>logs</code> 字段包含一个日志对象阵列，每个都是由交易生成的日志。 每个日志对象包括以下字段:</p>
+<ul>
+<li><code>address</code>:生成日志的合约地址。</li>
+<li><code>topics</code>:与日志相关的一系列专题。</li>
+<li><code>data</code>:日志中的数据。</li>
+<li><code>blockNumber</code>:包含日志的区块编号。</li>
+<li><code>transactionHash</code>:生成日志的交易大麻。</li>
+<li><code>transactionIndex</code>:区块中的交易指数。</li>
+<li><code>blockHash</code>:含有日志的区块的散列。</li>
+<li><code>logIndex</code>: 区块中的日志索引。</li>
+<li><code>removed</code>:表示日志是否被删除。</li>
+</ul>
+</aside>
+<aside class="callout">
+<strong>说明</strong>
+<p>如果交易没有执行或区块链不支持，有些字段在答复中可能是空的。</p>
+</aside>

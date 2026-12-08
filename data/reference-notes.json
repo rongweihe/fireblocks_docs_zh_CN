@@ -1,0 +1,350 @@
+{
+  "/reference/typescript-sdk": {
+    "lead": "官方 TypeScript 客户端的包名是 @fireblocks/ts-sdk。可先用沙箱的 API 用户读取金库账户，验证客户端配置。",
+    "points": [
+      "Fireblocks 构造函数接收 apiKey、secretKey 和 basePath。BasePath.Sandbox 指向沙箱，凭证也需来自同一工作区。",
+      "金库操作位于 vaults 命名空间。getPagedVaultAccounts 用于分页读取，createVaultAccount 会写入新账户，返回数据可从响应的 data 获取。"
+    ]
+  },
+  "/reference/new-python-sdk": {
+    "lead": "当前 Python 客户端使用 PyPI 软件包 fireblocks，导入后用 ClientConfiguration 指定 API 用户、签名私钥和工作区地址。",
+    "points": [
+      "示例在 with Fireblocks(configuration) 上下文中访问 vaults 客户端，将 CreateVaultAccountRequest 传给 create_vault_account。",
+      "私钥应从受控路径在进程内读取。可通过 BasePath.Sandbox 指定沙箱，核对返回结果或异常后再继续请求。"
+    ]
+  },
+  "/reference/java-sdk": {
+    "lead": "Java SDK 以 Java 11 或以上版本为基础，通过 Maven 或 Gradle 引入依赖。",
+    "points": [
+      "客户端可从环境变量或构建器读取 API Key、签名私钥与基础 URL。各命名空间分别处理金库与交易等操作。",
+      "多种调用返回 CompletableFuture<ApiResponse<…>>。等待异步调用完成后，再读取响应数据或处理异常。"
+    ]
+  },
+  "/reference/js-sdk-legacy": {
+    "lead": "旧包 fireblocks-sdk 于 2026 年 11 月 1 日结束维护。现有系统可借本页识别旧调用，新版入口是 @fireblocks/ts-sdk。",
+    "points": [
+      "旧代码既可能使用 FireblocksSDK，也可能用 Axios 手工构造并签署请求。迁移时应分别排查这两条调用路径。",
+      "原有软件包仍可获取；此日期后不再提供修复、支持或对后续 API 变动的兼容保证。"
+    ]
+  },
+  "/reference/python-sdk": {
+    "lead": "旧 Python 客户端的 PyPI 名称是 fireblocks-sdk。官方已于 2026 年 11 月 1 日结束维护，继任包名为 fireblocks。",
+    "points": [
+      "旧项目可能通过旧 SDK 或 Requests 直接请求接口。本页的金库列表与创建调用可用来识别依赖。",
+      "升级前应一并检查导入路径、方法签名和返回类型，再在测试工作区核对结果。"
+    ]
+  },
+  "/reference/sdk-migration-guide": {
+    "lead": "旧 JavaScript 和 Python SDK 已于 2026 年 11 月 1 日结束维护。迁移涉及库名、调用命名空间与响应处理。",
+    "points": [
+      "JavaScript/TypeScript 从 fireblocks-sdk 迁往 @fireblocks/ts-sdk，Python 从 fireblocks-sdk 迁往 fireblocks。原文提供旧方法到新方法的对照表。",
+      "升级后逐项验证已使用的端点、异常和权限。旧软件包继续存在，后续接口变动可能使旧调用失效。"
+    ]
+  },
+  "/docs/fireblocks-cli": {
+    "lead": "Fireblocks CLI 把 REST 操作组织为按命名空间划分的终端命令，使用与 SDK 相同的 JWT 请求签名。",
+    "points": [
+      "可安装 @fireblocks/fireblocks-cli，运行 fireblocks --version 确认版本，再通过 fireblocks configure 配置目标工作区。",
+      "验证身份后可先查询金库账户。vaults、transactions 等命名空间的可用操作以当前 CLI 的帮助输出为准。"
+    ]
+  },
+  "/docs/cli-authentication": {
+    "lead": "CLI 发起请求时需要 API Key、对应 RSA 私钥和匹配工作区的基础地址。多个工作区可分别使用命名 profile。",
+    "points": [
+      "凭证解析优先级依次为命令行参数、环境变量、配置文件中的 profile。排查身份异常时先检查高优先级的旧设置。",
+      "fireblocks configure 可记录私钥路径。沙箱应使用对应的基础 URL，配置完可用 fireblocks whoami 核实身份。"
+    ]
+  },
+  "/docs/cli-usage": {
+    "lead": "命令由命名空间、操作名和参数组成。可用 --help 查看特定操作，用 --dry-run 预览目标请求。",
+    "points": [
+      "路径与查询参数使用对应命令行选项，结构化请求体通过 --data 传入。交互式写入通常会提示确认。",
+      "支持幂等的常规写入可固定 --idempotency-key，创建交易则在请求体保存并复用 externalTxId，以便超时后核对原交易。"
+    ]
+  },
+  "/reference/evm-web3-provider": {
+    "lead": "EVM 应用可以把 Fireblocks Web3 Provider 接入 web3.js、ethers.js 或 viem，由 Fireblocks 参与交易签名。",
+    "points": [
+      "创建 provider 时需把工作区凭证与目标链、金库账户对应起来。上层库仍通过熟悉的 provider 或 transport 入口发起调用。",
+      "可先列出可用地址再测试发送。涉及合约或价值转移时，还需跟踪交易哈希与确认状态。"
+    ]
+  },
+  "/reference/evm-local-json-rpc": {
+    "lead": "本地 JSON-RPC 服务将 EVM 工具的请求转接到 Fireblocks，可供 web3.py、Brownie 和 Foundry 等工具使用。",
+    "points": [
+      "先配置 Fireblocks 连接信息与目标网络，再把开发工具的 RPC URL 指向本地服务。链 ID 应与配置的目标网络一致。",
+      "文档以 Sepolia 说明部署流程。应用通过本地 RPC 发起请求，工作区仍按配置处理签名和审批。"
+    ]
+  },
+  "/reference/hardhat-plugin": {
+    "lead": "Hardhat 插件让合约工程通过 Fireblocks 发起部署，并保留 Hardhat 原有的编译与部署流程。",
+    "points": [
+      "在项目中安装并加载插件，为目标网络填写 Fireblocks 凭证、链 ID 和金库账户设置。",
+      "示例用 Hardhat Ignition 部署编译后的合约。可结合工作区交易记录和目标网络的部署结果核对合约地址。"
+    ]
+  },
+  "/reference/solana-web3-adapter": {
+    "lead": "该适配器把 Solana web3.js 应用的交易交给 Fireblocks 的 Program Call API 处理和签名。",
+    "points": [
+      "应用仍按 Solana 方式构造指令和交易，适配器负责与 Fireblocks 对接。官方代码仓库提供可对照的示例。"
+    ]
+  },
+  "/reference/hedera-token-service-sdk": {
+    "lead": "该客户端遵循 HIP-338，把 Hedera SDK 的签名操作委托给 Fireblocks TypeScript SDK，并在内部使用 Raw Signing。",
+    "points": [
+      "可用它覆盖控制台和标准 API 尚未原生提供的 Hedera 代币操作。",
+      "原始消息签名要求调用方理解实际签署的内容。沙箱默认开放该能力，生产工作区需另外开通。"
+    ]
+  },
+  "/reference/retail-demo": {
+    "lead": "零售钱包示例把终端用户的充值、归集和提现串联起来，展示应用后端怎样映射到 Fireblocks 金库。",
+    "points": [
+      "运行前需准备测试工作区、策略、测试资产与接收 Webhook 的服务地址；原文还涵盖余额再平衡。",
+      "演示包含前后端及数据库配置，部署时应核对示例环境变量引用的工作区和金库账户。"
+    ]
+  },
+  "/reference/background-retail-demo-application": {
+    "lead": "示例选用 Omnibus 金库集中持有资产，并按链的记账方式给用户分配充值路径。",
+    "points": [
+      "UTXO 资产可使用同一金库下的专属充值地址；账户模型资产可通过中间账户接收，再归集至中央金库。",
+      "示例另设多个提现金库以减少排队，并解释它们与归集、再平衡及用户余额记录的关系。"
+    ]
+  },
+  "/reference/structure": {
+    "lead": "零售示例将用户、钱包、资产、交易、金库账户及钱包资产余额分开建模。",
+    "points": [
+      "WalletService、VaultService 与 TransactionService 各自处理其业务对象，调用 Fireblocks 的代码集中在 API 客户端和面向金库、交易的服务中。",
+      "沿一次充值或提现追踪时，可从业务交易记录开始，核对关联的钱包、资产与 Fireblocks 交易记录。"
+    ]
+  },
+  "/reference/setup": {
+    "lead": "运行零售示例前需要就绪的测试工作区、资产、金库和 Webhook 配置，并完成前后端的本地环境设置。",
+    "points": [
+      "后端环境需配置数据库连接、身份验证、Fireblocks 凭证与示例金库 ID。前端则要指向相应后端。",
+      "原文提供 Docker 启动方式。先验证服务间连通性和通知投递，再测试示例充值、归集或提现。"
+    ]
+  },
+  "/reference/api-overview": {
+    "lead": "Fireblocks 各语言 SDK 都以 REST API 为基础。可用 OpenAPI 描述检查方法、路径、请求字段和响应模型。",
+    "points": [
+      "TypeScript、Python 与 Java 提供维护中的官方客户端。EVM Provider、Solana 适配器等工具则对接各链的开发接口。",
+      "需要接收状态变化时，可结合 Webhook 与按 ID 查询接口处理异步结果。"
+    ]
+  },
+  "/docs/api-lifecycle": {
+    "lead": "操作从试用到退役可能处于 EA、GA、Deprecated 或 Closed 阶段。生命周期会影响兼容性承诺和升级计划。",
+    "points": [
+      "OpenAPI 的 x-lifecycle 与参考页可用于识别阶段。已弃用操作的响应可能携带 Deprecation、Sunset 和迁移 Link。",
+      "Closed 操作关闭后至少 90 天返回 HTTP 410 和业务码 9028，此后可能返回 404。使用 EA 操作时应固定并验证 SDK 版本。"
+    ]
+  },
+  "/reference/signing-a-request-jwt-structure": {
+    "lead": "每次请求同时发送 X-API-Key 和 Authorization: Bearer <JWT>。API 用户、公钥配对所用的私钥和区域地址必须属于同一工作区。",
+    "points": [
+      "JWT 使用 RS256 签名，sub 为 API Key，uri 绑定请求 URI，nonce 对每次请求唯一。iat、exp 均用 Unix 秒，exp 必须早于 iat 加 30 秒。",
+      "bodyHash 是对实际发送的原始 HTTP 请求体计算 SHA-256 后得到的十六进制摘要。签名后重新序列化 JSON 会改变摘要。"
+    ]
+  },
+  "/reference/api-idempotency": {
+    "lead": "常规请求幂等和创建交易的业务去重使用不同的标识。前者缓存响应，后者阻止重复创建同一笔交易。",
+    "points": [
+      "对支持的 POST、PUT 操作，可设置最长 40 个字符的 Idempotency-Key；相同键在 24 小时内返回首次保存的响应，包括首次返回的错误。",
+      "创建交易时在请求体指定唯一、稳定的 externalTxId。重复值会返回 HTTP 400 和业务码 1438。遇到超时应按原标识查询，核对结果后再决定后续动作。"
+    ]
+  },
+  "/reference/rate-limiting": {
+    "lead": "限流按工作区、端点和滚动分钟窗口计算。同一工作区内多个 API 用户和密钥共享该端点的额度。",
+    "points": [
+      "收到 HTTP 429 后按 Retry-After 的秒数等待，再进行有上限、带随机抖动的退避重试。限流响应还可包含 X-RateLimit-Limit 和 X-RateLimit-WindowSize。",
+      "批量任务可平滑发起请求，状态通知可由 Webhook 驱动。创建交易的重试还必须结合 externalTxId 核对。"
+    ]
+  },
+  "/reference/transaction-sources-destinations": {
+    "lead": "Fireblocks 用来源和目的地对象描述资金或调用的两端。可用的 type 随操作和链上交互形式而变化。",
+    "points": [
+      "VAULT_ACCOUNT 引用金库账户，EXCHANGE_ACCOUNT 引用交易所账户。ONE_TIME_ADDRESS 描述一次性目标地址，相关链可能还需要 tag 或 memo。",
+      "MULTI_DESTINATION、PROGRAM_CALL 等应结合各自支持的交易类型使用。处理返回记录时也可能看到 UNKNOWN。"
+    ]
+  },
+  "/reference/explore-postman-collection": {
+    "lead": "Postman 集合通过预请求脚本为每次调用生成 JWT。开始之前先建立并选中目标工作区的环境。",
+    "points": [
+      "脚本从当前环境读取 fireblocksApiKey 和 fireblocksSecretKey，并向选定区域的 base URL 发送。敏感值应只保存在受控本地环境。",
+      "用只读接口验证身份。遇到鉴权错误时，依次检查当前环境、地址、凭证配对及 PEM 内容。"
+    ]
+  },
+  "/reference/api-error-codes": {
+    "lead": "HTTP 状态码说明请求的总体结果，Fireblocks 业务错误码进一步标记原因。排错时应记录两者与请求标识。",
+    "points": [
+      "400 可表示无效参数或业务冲突，例如重复 externalTxId 对应 1438。401 类错误应检查鉴权，429 应按服务端提示退避。",
+      "出现未知结果时先核对原操作。尤其是交易创建，不能仅凭错误状态就换业务标识再次发起。"
+    ]
+  },
+  "/reference/handling-api-errors": {
+    "lead": "诊断错误时先判断异常发生在本地配置、网络传输还是 API 响应阶段，再由 HTTP 状态与业务码选择处理方式。",
+    "points": [
+      "签名失败可能源于私钥格式或内容损坏。请求参数错误需修正入参，鉴权或权限错误需检查凭证、角色与访问范围。",
+      "超时或 5xx 可能缺少明确的操作结果。资金写入应先用已保存的外部交易 ID 查询，限流重试应遵守 Retry-After 并设上限。"
+    ]
+  },
+  "/reference/statuses": {
+    "lead": "交易可能经历提交、审批、签名、广播和确认等阶段。对账时应同时看 API 主状态、子状态及实际交易类型。",
+    "points": [
+      "BROADCASTING 和 CONFIRMING 表示仍在进行。完成的判定与工作区确认策略和交易所在网络相关。",
+      "同一笔交易可能收到多次 COMPLETED 通知。更新本地状态或入账时需识别重复事件，并按交易 ID 关联先前记录。"
+    ]
+  },
+  "/reference/sub-statuses": {
+    "lead": "子状态给主状态补充原因，例如资金不足、手续费不足、策略拦截或第三方拒绝。",
+    "points": [
+      "INSUFFICIENT_FUNDS 与 INSUFFICIENT_FUNDS_FOR_FEE 指向不同的余额问题。代币转账可能需要来源账户持有对应链的基础资产支付网络费。",
+      "COMPLETED_BUT_3RD_PARTY_FAILED 表示链上已完成而第三方处理失败。核对链上结果和第三方流水后再决定是否需要补偿。"
+    ]
+  },
+  "/reference/api-endpoints-overview": {
+    "lead": "每个 REST 端点可按 HTTP 方法、资源路径、参数、请求体和响应码查阅。路径参数名与字段大小写应保留原样。",
+    "points": [
+      "OpenAPI 3.0 描述可导入 Postman 等客户端。用工作区测试前先准备 JWT 鉴权并核对区域和环境。",
+      "静态页面可用来查请求结构；资金写入要按对应端点的权限、必填条件和幂等规则处理。"
+    ]
+  },
+  "/reference/data-objects": {
+    "lead": "本栏目按业务域整理 API 的输入和输出对象。端点返回模型名时，可跳转到相应对象页核对字段。",
+    "points": [
+      "金库、交易、授权和费用估算各有独立模型；分页与配置审批状态等公共结构列在通用对象中。"
+    ]
+  },
+  "/reference/audit-log-events": {
+    "lead": "审计事件按管理、资产、合规、密钥、策略、交易、钱包等类别组织，用于追踪工作区内发生的操作。",
+    "points": [
+      "对接日志系统时应保留 Event ID，它比面向使用者显示的标题更适合关联事件。Subject、Event 与通知标题可辅助解释记录。"
+    ]
+  },
+  "/reference/vault-objects": {
+    "lead": "金库对象覆盖金库账户、账户内资产、充值地址、未花费输出与公钥。",
+    "points": [
+      "VaultAccountsPagedResponse 同时包含 accounts 与 paging，后者有 before、after 游标；遍历时应使用接口返回的游标。",
+      "查询特定余额或地址时需同时保留金库账户及资产上下文，避免混淆同名资产或不同账户的数据。"
+    ]
+  },
+  "/reference/exchange-objects": {
+    "lead": "ExchangeAccount 描述已连接交易所及其子账户、交易账户和适用于充提的账户类型。",
+    "points": [
+      "isSubaccount 和 mainAccountId 可用于恢复账户的层级。ExchangeAsset 分开给出 total、available 和 lockedAmount。",
+      "余额字段使用字符串，按对应资产处理；提现额度应读取适用的可用量与交易所侧状态。"
+    ]
+  },
+  "/reference/fiat-account-objects": {
+    "lead": "FiatAccount 包含法币账户的标识、名称、地址、类型及其资产列表。",
+    "points": [
+      "每个 FiatAsset 用 id 标识资产，balance 以字符串表示。展示或记账时应将余额和资产类型一起保留。"
+    ]
+  },
+  "/reference/network-objects": {
+    "lead": "网络连接把本地 Network ID 与远程 Network ID 关联起来，routingPolicy 描述资金的路由方式。",
+    "points": [
+      "连接可选择 DEFAULT、CUSTOM 或 NONE 等路由方案。自定义路由还需识别目标账户类型和 ID。",
+      "NetworkIdResponse 的 isDiscoverable 描述该网络 ID 是否可被发现。网络 ID 自身的路由规则与具体连接允许的方案不同。"
+    ]
+  },
+  "/reference/internalexternal-wallet-objects": {
+    "lead": "内部与外部钱包以容器和资产记录两层表示，每个资产记录保存地址、激活状态及必要的链上附加标识。",
+    "points": [
+      "tag 在不同链上可用作 destination tag、memo 等。核对目的地时要和地址、资产一起读取。",
+      "内部钱包资产可包含 balance 和 lockedAmount；外部钱包资产的对象结构不同。customerRefId 可用于关联 AML 客户记录。"
+    ]
+  },
+  "/reference/contract-objects": {
+    "lead": "UnmanagedContract 表示合约钱包容器，以 id、name 和 assets 描述。每个资产条目采用 ContractAsset。",
+    "points": [
+      "资产层记录 address、tag、余额与锁定量，并用 status 及 activationTime 表达配置审批和延迟激活的信息。"
+    ]
+  },
+  "/reference/supported-assets-object": {
+    "lead": "AssetTypeResponse 描述 Fireblocks 资产标识、资产类型及适用的合约信息。资产绑定应参考链和资产 ID。",
+    "points": [
+      "ValidateAddressResponse 分开报告地址格式是否有效、地址是否已激活，以及是否需要额外的 tag、memo 或备注。",
+      "只有 isValid 为真仍无法判定收款方归属；发送前还应核对目标和 requiresTag 等条件。"
+    ]
+  },
+  "/reference/transaction-objects": {
+    "lead": "交易对象涵盖 UTXO 输入选择、来源与目的地、链上记录、费用、广播信息以及特定链的扩展字段。",
+    "points": [
+      "指定 UTXO 时用交易哈希和输出索引识别输入。inputsToSpend 与 inputsToExclude 分别表达指定使用和排除的集合。",
+      "跨链对账时应按当前链解释 BlockInfo、费用和附加哈希。业务交易 ID、链上哈希及资产身份各有不同含义。"
+    ]
+  },
+  "/reference/transaction-authorization-objects": {
+    "lead": "AuthorizationInfo 记录交易审批所需的用户组及组合逻辑。allowOperatorAsAuthorizer 决定发起人能否同时担任审批人。",
+    "points": [
+      "logic 指定审批组之间的 AND 或 OR 关系。还需结合每组阈值与用户 ApprovalStatus 判断审批进展。"
+    ]
+  },
+  "/reference/fee-estimation-objects": {
+    "lead": "费用估算随链的收费模型变化。UTXO 可返回每字节费率，EVM 可能同时涉及 Gas 价格、基础费与优先费。",
+    "points": [
+      "low、medium、high 分别提供不同费用档位。金额与费率多以字符串返回，应保留其单位与精度。",
+      "Solana 的明细还可能有账户创建或存储的 rent。最终费用应以实际交易记录核对。"
+    ]
+  },
+  "/reference/transaction-screening-objects": {
+    "lead": "ComplianceResult 汇集反洗钱和旅行规则筛查。字段可包含服务商、筛查状态、风险与策略判定。",
+    "points": [
+      "AML 结果中的 screeningStatus、risk 与 verdict 描述不同维度。bypassReason 记录跳过筛查的原因，matchedRule 可帮助追溯命中的规则。",
+      "出现多个筛查结果时，按各服务商、交易及目标地址关联记录，再根据对应策略处理。"
+    ]
+  },
+  "/reference/raw-signing-objects": {
+    "lead": "RawMessageData 包含待签消息数组和可选算法。SignedMessage 列出实际签署内容、算法、派生路径、公钥及签名。",
+    "points": [
+      "原始签名的 content 为十六进制数据，EIP-712 消息则对应结构化载荷。不同消息类型需保留准确的编码与域。",
+      "请求已指定来源和资产时可提供 BIP44 的 change 与地址索引；未指定时按原文要求传完整派生路径。冷钱包 ECDSA 原始签名还涉及 preHash。"
+    ]
+  },
+  "/reference/payments-objects": {
+    "lead": "支付模型将跨境结算配置、执行实例和单个步骤分开。配置描述 corridorId 和执行步骤，运行后产生具体执行记录。",
+    "points": [
+      "排查付款进展时可先核对流程执行状态，再检查具体步骤的账户 ID、步骤 ID 与状态，定位停在哪一步。",
+      "资产信息同时保留 assetId 与金额。提交配置或建立执行实例成功，只说明相应阶段已建立。"
+    ]
+  },
+  "/reference/gas-station-objects": {
+    "lead": "GasStationPropertiesResponse 列出加油站各资产的储备余额及配置。触发阈值、补充目标和最高 Gas 价格是不同量。",
+    "points": [
+      "在该页的 ETH 模型中，gasThreshold 和 gasCap 以 ETH 表示，maxGasPrice 以 Gwei 表示，三者均为字符串。"
+    ]
+  },
+  "/reference/user-object": {
+    "lead": "GetUsersResponse 含平台用户 ID、姓名、邮箱、工作区角色和启用状态。",
+    "points": [
+      "用 id 关联审计记录或审批人，用 role 与 enabled 了解该工作区内的角色和账户状态。处理展示或日志时需考虑邮箱等个人信息。"
+    ]
+  },
+  "/reference/webhook-object": {
+    "lead": "ResendWebhooksResponse 返回 messagesCount，记录本次重发的通知数量。",
+    "points": [
+      "消费者仍需按通知和业务交易的标识处理重复投递。重发计数无法确认接收端是否成功处理或完成入账。"
+    ]
+  },
+  "/reference/nft-objects": {
+    "lead": "NFT 模型分开描述媒体文件、系列、代币本身以及代币的持有关系。",
+    "points": [
+      "MediaEntityResponse 保留媒体 URL 和 contentType。TokenCollectionResponse 与 TokenResponse 标识不同层级，TokenOwnershipResponse 补充持有方信息。",
+      "核对某持有地址时应结合链、合约或系列以及具体代币标识，避免仅凭展示名关联。"
+    ]
+  },
+  "/reference/web3-connection-objects": {
+    "lead": "WalletConnect 会话把金库账户、dApp 给出的会话元数据和已批准的 chainIds 关联起来。",
+    "points": [
+      "CreateConnectionRequest 要指定金库、WalletConnect URI 和目标链。创建响应含连接 ID，后续可对待确认连接作出批准或拒绝。",
+      "SessionMetadata 中的名称、图标和 URL 由 dApp 提供，显示这些字段时仍需独立核对应用身份。"
+    ]
+  },
+  "/reference/general-objects": {
+    "lead": "ConfigChangeRequestStatus 表达配置变更的审批进度，Paging 则保存分页游标。",
+    "points": [
+      "WAITING_FOR_APPROVAL 表示仍待审批；其余值包括 APPROVED、CANCELLED、REJECTED 与 FAILED。此状态属于配置变更流程。",
+      "Paging.next 是下一页游标。分页时原样传回接口并沿用当前查询条件。"
+    ]
+  }
+}

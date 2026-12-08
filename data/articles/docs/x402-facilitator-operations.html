@@ -1,0 +1,526 @@
+
+<blockquote>
+<p>操作并部署Fireblocks x402 调解人:配置文件、认证模型、管理API、CLI、支付指示完整性、生产部署和操作员风险。</p>
+</blockquote>
+<p>该页面涵盖商业一体化以外的所有内容:配置文件、两个认证面、管理API、CLI、任择支付指示完整性、生产部署、多机械托管和运营人责任。协议概述和快速启动见<a href="https://developers.fireblocks.com/docs/x402-facilitator-overview.md">概览</a>。商业一体化和定价见<a href="https://developers.fireblocks.com/docs/x402-facilitator-integration.md">集成支付协调器</a>。</p>
+<h2 id="the-config-file">配置文件</h2>
+<p>在 <code>config/facilitator.json</code> 中的所有非运行寿命。 文件在启动时被装入并验证; 更改需要服务器重新启动。</p>
+<pre><code class="language-jsonc">{
+  "tenant_id": "acme",
+  "default_configuration_id": "default",
+  "assets": [
+    {
+      "asset_id": "USDC_BASE",
+      "blockchain_id": "0318d40f-7709-4f10-b980-11f3abaf31ac",
+      "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "decimals": 6,
+      "chain_id": 8453,
+      "eip712_name": "USD Coin",
+      "eip712_version": "2",
+      "transfer_mechanism": "eip-3009",
+      "stable": true,
+      "price_symbol": null
+    }
+  ],
+  "configurations": [
+    {
+      "configuration_id": "default",
+      "public_host": "https://pay.myservice.com",
+      "fireblocks": {
+        "api_key": "...",
+        "api_secret_path": "./secrets/fireblocks.pem",
+        "receiver_vault": "0",
+        "base_url": "https://api.fireblocks.io",
+        "deposit_address_cache": {
+          "USDC_BASE": "0xMerchantVaultAddress"
+        }
+      },
+      "api_keys": [
+        {
+          "key_id": "ak_...",
+          "hash": "sha256:...",
+          "scopes": ["process-payments"],
+          "label": "agent"
+        }
+      ],
+      "products": [
+        {
+          "product_id": "prod_...",
+          "name": "Premium Data",
+          "endpoint": "/premium",
+          "scheme": "exact",
+          "usd_price": 0.10,
+          "pricing": [
+            { "asset_id": "USDC_BASE", "amount": null }
+          ],
+          "description": null,
+          "mime_type": "application/json",
+          "category": null,
+          "is_discoverable": false
+        }
+      ]
+    }
+  ]
+}
+</code></pre>
+<p>有几件事要说:</p>
+<ul>
+<li><code>configurations[]</code>——一个促进程序可容纳许多商人，每个配置都有Fireblocks 凭证个钥匙、API个钥匙和产品目录，客户由<code>Host</code>个标头匹配<code>public_host</code>的正确配置路由。</li>
+<li><code>asset_id</code>是Fireblocks本地标识符(例如<code>USDC_BASE</code>、<code>USDC_POLYGON</code>、<code>ETH_BASE</code>),没有单独的代币或区块链登记册——资产条目载有促进者所需的一切。</li>
+<li>资产为USD个混凝土稳定币设定了<code>stable: true</code>个(请求时间没有网络呼叫),为资产个活价格设定了<code>price_symbol: "&lt;coingecko-id&gt;"</code>个。</li>
+<li>产品使用 <code>pricing[]</code> 来列出被接受的资产，可选用 <code>usd_price</code> 转换。 产品上遗留的 <code>{asset_id, price}</code> 仍然被接受并归为单入 <code>pricing[]</code>。</li>
+</ul>
+<p>API 密钥 <strong>散列数</strong> 被维持; 创建时将纯文本返回一次，并且不再返回。 如果您丢失了密钥，请撤销它，并刻录新密钥。</p>
+<h2 id="auth-model">认证模型</h2>
+<p>调解人暴露了两个独立的鉴定面，它们从来不是混在一起的。</p>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>认证</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/api/admin/*</code></td>
+<td>JWT(HS256或JWKS)</td>
+<td>接线员，按路线检查范围</td>
+</tr>
+<tr>
+<td><code>/api/payments/*</code></td>
+<td>持久性 API 密钥</td>
+<td>机器客户端( 机器服务器、 代理商), 范围为一个配置。</td>
+</tr>
+<tr>
+<td><code>/api/discovery/*</code>, <code>/api/health</code>, <code>/api/payments/supported</code></td>
+<td>公开</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h3 id="management-api-jwt">管理API(JWT)</h3>
+<p>在开发过程中，从<code>npm run setup</code>的HS256秘密脚手架中将之刻薄:</p>
+<pre><code class="language-bash">npm run setup:admin-token -- --preset full       # all four admin scopes
+npm run setup:admin-token -- --preset readonly   # admin:read + payments:read
+npm run setup:admin-token -- --preset payments-ops
+npm run setup:admin-token -- --scopes "payments:read admin:read"
+</code></pre>
+<p>导出为 <code>X402_ADMIN_TOKEN</code> 和 <code>x402</code> CLI 加上任何直接的卷轴。</p>
+<pre><code class="language-bash">export X402_ADMIN_TOKEN=&lt;paste token&gt;
+x402 payments list
+curl -H "authorization: Bearer $X402_ADMIN_TOKEN" http://localhost:3000/api/admin/facilitator
+</code></pre>
+<p>生产时，点 <code>X402_ADMIN_JWT_JWKS_URL</code> 在你的身份提供商的JWKS 端点。 <code>tenant_id</code>, <code>sub</code>, <code>scope</code> (空间限制)和可选 <code>configuration_ids</code>.</p>
+<h3 id="payment-processing-api-keys">付款处理 (API 键)</h3>
+<p>付款 API 代币是不透明的无记名字符串，通过 <code>x402 keys create</code> 或 <code>POST /api/admin/tokens</code> 折叠。 只有 SHA-256 散列在配置文件中; 纯文本在创建时显示一次，不再显示。 密钥被覆盖到一个配置中，<code>merchant-a</code> 的密钥无法解决 <code>merchant-b</code> 的付款。</p>
+<p>您实际使用的范围:</p>
+<ul>
+<li><code>process-payments</code> - 拨打<code>/api/payments/{create,verify,settle}</code></li>
+<li><code>api:read</code>——只读访问(保留给未来的公共阅读路线)</li>
+<li><code>*</code> - 通配符</li>
+</ul>
+<h2 id="management-api">API管理</h2>
+<p>管理 API 是操作员覆盖的表面，每条路线都经过 JWT 验证和锁定。</p>
+<h3 id="admin-scopes">管理范围</h3>
+<table>
+<thead>
+<tr>
+<th>范围</th>
+<th>路线</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>admin:read</code></td>
+<td><code>GET /facilitator</code>, <code>GET /assets</code>, <code>GET /products</code>, <code>GET /tokens</code>, <code>GET /fireblocks</code></td>
+</tr>
+<tr>
+<td><code>admin:write</code></td>
+<td><code>POST</code>/<code>DELETE</code>,资产，产品，代币和<code>fireblocks test</code></td>
+</tr>
+<tr>
+<td><code>payments:read</code></td>
+<td><code>GET /payments</code>, <code>GET /payments/:id</code></td>
+</tr>
+<tr>
+<td><code>payments:write</code></td>
+<td><code>POST /payments/:id/mark-failed</code>, <code>POST /payments/:id/refund</code>, <code>POST /payments/:id/sync</code>, <code>POST /payments/sync-all</code>, <code>POST /payments/sweep-expired</code></td>
+</tr>
+<tr>
+<td><code>*</code></td>
+<td>通配符——通过每次行政管理范围检查</td>
+</tr>
+</tbody>
+</table>
+<h3 id="targeting-a-configuration">瞄准配置</h3>
+<p>当租户持有多个配置时，管理员会请求使用 <code>X-Configuration-ID</code> 页眉或 <code>?configuration=&lt;id&gt;</code> 查询参数选择一个。 如果忽略了，则请求目标 <code>default_configuration_id</code>:</p>
+<pre><code class="language-bash">curl -H "Authorization: Bearer $X402_ADMIN_TOKEN" \
+     -H "X-Configuration-ID: merchant-b" \
+     http://localhost:3000/api/admin/products
+</code></pre>
+<p>经认证的用户<code>configurationIds</code>赠款必须包括所选择的配置，否则请求返回 <strong>403</strong>。</p>
+<h3 id="inspecting-configuration">检查配置</h3>
+<p><code>GET /api/admin/facilitator</code> 返回正文范围所覆盖的配置块，并编辑 <code>fireblocks.api_key</code>。</p>
+<h3 id="assets">资产</h3>
+<p><code>GET /api/admin/assets</code> 和 <code>GET /api/admin/assets/:assetId</code> 列表或获取一个已配置的资产。</p>
+<p><code>POST /api/admin/assets</code>登记为资产。促进者呼叫 Fireblocks' <code>listAssets</code> 以填充 <code>address</code>/<code>decimals</code> / <code>chain_id</code>;您提供身体中的 x402 特定字段。</p>
+<pre><code class="language-bash">curl -X POST https://facilitator.example.com/api/admin/assets \
+  -H "Authorization: Bearer $X402_ADMIN_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "asset_id": "USDC_BASE",
+    "transfer_mechanism": "eip-3009",
+    "eip712_name": "USD Coin",
+    "eip712_version": "2",
+    "stable": true
+  }'
+</code></pre>
+<p><code>POST /api/admin/assets/sync</code> 重设 Fireblocks - 每资产个范围拥有田地。 体积: <code>{ "apply": false }</code> 份模拟 diff 报告; <code>true</code> 份待写。 返回资产 <code>diffs[]</code> 份和任何 <code>errors[]</code> 份。</p>
+<h3 id="products">产品</h3>
+<p><code>GET /api/admin/products</code>和<code>GET /api/admin/products/:productId</code>清单或与资产合用产品。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>未支持在 HTTP 上添加和编辑产品。 请使用 <code>x402 products</code> CLI。 上面的 HTTP 端点仅用于目的读取。</p>
+</aside>
+<h3 id="api-tokens">API 代币自动交换分机</h3>
+<p>核发凭证号机器的端点号主写</p>
+<p><code>POST /api/admin/tokens</code> 薄荷键:</p>
+<pre><code class="language-bash">curl -X POST https://facilitator.example.com/api/admin/tokens \
+  -H "Authorization: Bearer $X402_ADMIN_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"scopes":["process-payments"],"label":"agent-primary"}'
+</code></pre>
+<pre><code class="language-json">{
+  "token": "x402_ak_AbCd1234_plaintextOnlyReturnedOnce",
+  "keyId": "ak_AbCd1234",
+  "label": "agent-primary",
+  "scopes": ["process-payments"]
+}
+</code></pre>
+<p><code>GET /api/admin/tokens</code> 列出密钥( shes 省略)。 <code>DELETE /api/admin/tokens/:keyId</code> 取消密钥，在成功时返回 <strong>204</strong>, 如果密钥不存在，则返回<strong>404</strong>。</p>
+<h3 id="inspecting-payments">检查付款</h3>
+<p><code>GET /api/admin/payments</code>和<code>GET /api/admin/payments/:paymentId</code>是只读付款检查。范围:<code>payments:read</code>。清单上的查询参数:<code>?status=&lt;status&gt;</code>、<code>?limit=&lt;n&gt;</code>、<code>?offset=&lt;n&gt;</code>。</p>
+<pre><code class="language-json">[
+  {
+    "paymentId": "pay_abc",
+    "tenantId": "acme",
+    "configurationId": "default",
+    "productId": "prod_7Lm3nOp",
+    "assetId": "USDC_BASE",
+    "amount": 0.1,
+    "amountBaseUnits": 100000,
+    "recipientAddress": "0x…",
+    "fromAddress": "0x…",
+    "status": "completed",
+    "transferMechanism": "eip-3009",
+    "transactionHash": "0x…",
+    "blockNumber": 12345678
+  }
+]
+</code></pre>
+<h3 id="managing-payments">管理付款</h3>
+<p><code>POST /api/admin/payments/:paymentId/mark-failed</code> 强制将一排卡在 <code>failed</code> 中，原因由操作员提供。 没有链上动作—— 对于幸福路径转换从未结束的行( 服务器崩溃中叶、 结算调查超时和类似)。 范围: <code>payments:write</code>。</p>
+<p><code>POST /api/admin/payments/:paymentId/refund</code> 退还链上腿落地的付款<code>status</code> is <code>completed</code> or <code>settled</code>))提交 <code>CONTRACT_CALL</code> 致代币号 <code>transfer(to, amount)</code> 状态转换: <code>refunding → refunded</code>,或: <code>refund_failed</code> 返回时记录Fireblocks个错误。 <strong>409</strong> 当付款不能退还的时候， <strong>502</strong> 当链上退款失败时。 范围: <code>payments:write</code>.</p>
+<p><code>POST /api/admin/payments/:paymentId/sync</code> 将一笔付款与 Fireblocks 进行对账。 读取长期的 <code>fireblocksTxId</code>, 询问Fireblocks 交易的当前状态，转换行数:</p>
+<ul>
+<li><code>completed</code> 与 <code>transactionHash</code> 和 <code>blockNumber</code> 在 Fireblocks <code>COMPLETED</code> 上。</li>
+<li><code>failed</code> 在 Fireblocks 上 <code>FAILED</code>, <code>CANCELLED</code>, <code>BLOCKED</code>,或: <code>REJECTED</code>.</li>
+<li>在交易还在飞行的时候不要行动</li>
+</ul>
+<p><code>POST /api/admin/payments/sync-all</code> 在调用器范围中，每<code>settling</code>行都使用相同的对调通道。 每一个配置( 仅处理功能) 的启动器都使用同样的对调通道; 在对共享商店进行多次处理时选择 <code>X402_RECONCILE_ON_BOOT=false</code>。</p>
+<p><code>POST /api/admin/payments/sweep-expired</code> 批量付清每笔待付款，其<code>expiresAt</code>是过去的。 幂等每行——可以安全按时间表运行。</p>
+<h3 id="payment-statuses">付款状况</h3>
+<p>付款过渡期间:<code>pending → verified → settling → completed</code>,加终点站:<code>settled</code>、<code>refunding</code>、<code>refunded</code>、<code>refund_failed</code>、<code>expired</code>和<code>failed</code>。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p><strong>调和器 - 所有权的变数。</strong> 一旦将一个 <code>fireblocksTxId</code> 连接到一排，结算路线从不会在瞬时错误上先发制人地进入 <code>failed</code>。 潜在的交易仍然可以着陆，因此该行会保持 <code>settling</code>, 和解者会根据 Fireblocks 本身的真相来决定终点。 没有 <code>fireblocksTxId</code> 的行仍然遵循正常的结算路径。</p>
+</aside>
+<h2 id="cli-reference">CLI 参考</h2>
+<p>协助者在两艘CLI上浮，并进行干净的分割:</p>
+<ol>
+<li><code>x402</code> - 一个用于 <code>/api/admin/*</code> 的远程 HTTP 客户端。 纯 API 客户端，可以安全地使用 <code>X402_ADMIN_TOKEN</code> 设置从任何地方运行。 目标 <code>X402_URL</code> (默认 <code>http://localhost:3000</code> )</li>
+<li><code>npm run setup*</code> - 本地的靴套脚本。 触摸文件系统( scaffold config, 从磁盘上秘密导入的薄荷 JWT, 导入一个遗留的 SQLite 数据库)。 必须和服务器一样运行于同一个主机。</li>
+</ol>
+<h3 id="x402-remote-cli">x402 远程 CLI</h3>
+<p>每个开发者安装一次:</p>
+<pre><code class="language-bash">npm run build &amp;&amp; npm link       # puts `x402` on your PATH
+</code></pre>
+<p>使用配置操作的每个命令都使用 <code>-c, --configuration &lt;id&gt;</code> (或 env <code>CONFIGURATION=&lt;id&gt;</code>); 省略是指服务器默认值。</p>
+<pre><code class="language-bash"># Config (read-only)
+x402 config show
+x402 config validate
+x402 config configurations
+
+# Fireblocks (read-only + operational test)
+x402 fireblocks show
+x402 fireblocks test [--chain-id 8453] [--create-missing]
+
+# API keys
+x402 keys list [--json]
+x402 keys create --scopes process-payments [--label agent]
+x402 keys revoke &lt;keyId&gt;
+
+# Assets
+x402 assets list [--json]
+x402 assets show &lt;assetId&gt;
+x402 assets import &lt;assetId&gt; \
+    --transfer-mechanism eip-3009 \
+    --eip712-name "&lt;domain name&gt;" --eip712-version &lt;n&gt; \
+    [--stable] [--price-symbol &lt;coingecko-id&gt;] [--force]
+x402 assets sync [--apply]
+x402 assets remove &lt;assetId&gt;
+
+# Products
+x402 products list [--json]
+x402 products show &lt;productId&gt;
+x402 products add --name Premium --endpoint /premium --asset USDC_BASE --usd-price 0.10
+x402 products add --name Premium --endpoint /premium --asset USDC_BASE --price 100000
+x402 products remove &lt;productId&gt;
+
+# Payments — read
+x402 payments list [--status failed] [--limit 20] [--json]
+x402 payments get &lt;paymentId&gt;
+
+# Payments — state changes
+x402 payments mark-failed &lt;paymentId&gt; --reason "..."
+x402 payments refund &lt;paymentId&gt;
+x402 payments sync &lt;paymentId&gt;
+x402 payments sync-all
+x402 payments sweep-expired
+</code></pre>
+<p>每个命令都接受 <code>--url &lt;base&gt;</code> 和 <code>--token &lt;jwt&gt;</code> 来取代 env 默认值。</p>
+<h3 id="local-setup-scripts">本地设置脚本</h3>
+<p>这些经过<code>npm run</code>, 从未打过HTTP</p>
+<pre><code class="language-bash">npm run setup                      # scaffold config/facilitator.json + secrets/jwt-hs256.key
+npm run setup -- --force           # rotate both (destructive)
+
+npm run setup:admin-token -- --preset full
+npm run setup:admin-token -- --preset readonly
+npm run setup:admin-token -- --preset payments-ops
+npm run setup:admin-token -- --preset wildcard
+npm run setup:admin-token -- --scopes "payments:read admin:read" --ttl 30m
+
+npm run setup:migrate -- --db ./data/legacy.db [--force]
+</code></pre>
+<p>所有的配置编辑都通过原子 Tmpfile- plus- rename 进行，因此在服务器运行时运行 <code>x402 products add</code> 是安全的( nodemon 重新装入)。</p>
+<h3 id="end-to-end-test-harness">端对端测试工具</h3>
+<pre><code class="language-bash">npm run e2e
+</code></pre>
+<p>假设调解人、 范例商和 EOA 已建立。 火光将每个配置转账机制( S)<code>eip-3009</code>, <code>permit2</code>, <code>erc7710</code>)按照测试客户的顺序，在每一支付行到达之前，对管理员API进行测量。 <code>completed</code>,并打印带区块探索者链接的出入/故障摘要。 <code>0</code> 如果每个机制都通过，幂等——安全地重新运行。</p>
+<h2 id="payment-instruction-integrity">支付说明的完整性</h2>
+<p>可选。 启用配置后，主持人将使用ES256键盘在每份<code>/api/payments/create</code>响应上签名，并将信封附加为两种方式:</p>
+<ol>
+<li>作为<code>integrity</code>在JSON身体上的顶级场地</li>
+<li>以<code>X-402-Integrity</code>回应头(由<code>@x402/express</code>击倒)为名。</li>
+</ol>
+<p>执行<a href="https://x402.org">PII 扩展</a>的钱包将信封所引用的<code>did:web</code>文件取出来，核实签名，并拒绝在协调员与钱包之间的任何付款上签字。</p>
+<h3 id="what-the-facilitator-signs">调解人的标志是什么?</h3>
+<p>信封覆盖402具尸体中一个关键的支付片段，具体来说是<code>{x402Version, accepts}</code>件，加上信封本身的<code>iat</code>件和<code>exp</code>件。 <code>resource.url</code>件、<code>error</code>件和<code>extensions</code>件，被故意排除在外，因为商人SDK件在发放402件之前将<code>resource.url</code>件重写为自己的公共来源;签署该信封将使每件答复无效，钱包件实际承诺的付款数据(资产件、payTo件、网络、计划——全部在<code>accepts[]</code>件中)都签字。</p>
+<p>语义字节:</p>
+<pre><code>SHA-256( JCS({x402Version, accepts}) || "\n" || iat || "\n" || exp )
+</code></pre>
+<p>JCS是RFC 8785 JSON卡门化。</p>
+<h3 id="envelope-shape">信封形状</h3>
+<p>Base64url - 编码JSON:</p>
+<pre><code class="language-json">{
+  "v": 1,
+  "did": "did:web:api.example.com",
+  "kid": "key-1",
+  "alg": "ES256",
+  "iat": 1776521334,
+  "exp": 1776521634,
+  "sig": "&lt;base64url P1363 signature&gt;"
+}
+</code></pre>
+<h3 id="enabling-it">启动它</h3>
+<p><code>npm run setup</code>个脚架 <code>./secrets/integrity-p256.pem</code> (a P-256 键盘) 适合您。 每个配置上的翻转完整性:</p>
+<pre><code class="language-jsonc">{
+  "configuration_id": "default",
+  "public_host": "http://localhost:3000",
+  "integrity": {
+    "enabled": true,
+    "private_key_path": "./secrets/integrity-p256.pem",
+    "did": "did:web:localhost%3A3000",
+    "kid": "key-1",
+    "alg": "ES256",
+    "ttl_seconds": 300,
+    "serve_did_document": true
+  }
+}
+</code></pre>
+<p><code>integrity.serve_did_document: true</code>时，主持人在<code>GET /.well-known/did.json</code>时为DID份文件提供服务(<code>Host</code>页头解决<code>public_host</code>页),如果你宁愿自己主持<code>did.json</code>页，请离开<code>serve_did_document: false</code>页，按URL <code>did:web:&lt;domain&gt;</code>页的决意出版公钥页。</p>
+<h3 id="wallet-side-verification">钱包边校验</h3>
+<p>捆绑的测试客户端有<code>VERIFY_INTEGRITY=true</code>标志，可以解码信封、检查<code>iat</code>和<code>exp</code>,解决<code>did:web:&lt;domain&gt;</code>,核实ES256 签名，如果核查失败则中止流动。</p>
+<pre><code class="language-bash">VERIFY_INTEGRITY=true MECHANISM=eip3009 CHAIN=11155111 npm run dev
+</code></pre>
+<p>添加 <code>REQUIRE_INTEGRITY=true</code> 以同时拒绝完全不携带信封的引号。</p>
+<h3 id="scope-and-limitations">范围和限制</h3>
+<p><code>{x402Version, accepts, iat, exp}</code>。它没有签署:<code>resource.url</code>,<code>error</code>,<code>extensions</code>——这些是商家SDK的变体。</p>
+<p>支持的算法: <code>ES256</code> (P-256 )。 尚未支持: <code>ES256K</code>、 <code>EdDSA</code>、 <code>did:webvh</code>, 每 DID 个注册处有多个密钥，链上个注册点有约束力。</p>
+<p>PII 规格是 <a href="https://x402.org">草案</a>;信封格式遵循，但多接受的语句形式是一个有文件记录的扩展名。</p>
+<h2 id="running-in-production">生产中的运行</h2>
+<h3 id="environment-variables">环境变量</h3>
+<p>除非注明，否则都是可选择的。</p>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>默认</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PORT</code></td>
+<td><code>3000</code></td>
+<td>服务器监听端口</td>
+</tr>
+<tr>
+<td><code>CONFIG_PATH</code></td>
+<td><code>./config/facilitator.json</code></td>
+<td>在哪里装入配置</td>
+</tr>
+<tr>
+<td><code>PAYMENT_STORE</code></td>
+<td><code>sqlite</code></td>
+<td><code>memory</code>, <code>sqlite</code>, 或<code>postgres</code></td>
+</tr>
+<tr>
+<td><code>DB_PATH</code></td>
+<td><code>./data/facilitator.db</code></td>
+<td>仅平方英亩</td>
+</tr>
+<tr>
+<td><code>POSTGRES_URL</code></td>
+<td>—</td>
+<td><code>PAYMENT_STORE=postgres</code> 时需要</td>
+</tr>
+<tr>
+<td><code>ALLOWED_ORIGINS</code></td>
+<td><code>http://localhost:$PORT</code></td>
+<td>以逗号分隔的 CORS 白名单</td>
+</tr>
+<tr>
+<td><code>X402_ADMIN_JWT_SECRET</code></td>
+<td>—</td>
+<td>内含 HS256 密钥; 优先于基于文件的默认值</td>
+</tr>
+<tr>
+<td><code>X402_ADMIN_JWT_SECRET_FILE</code></td>
+<td><code>./secrets/jwt-hs256.key</code></td>
+<td>基于文件的 HS256 秘密; <code>npm run setup</code> 架脚架</td>
+</tr>
+<tr>
+<td><code>X402_ADMIN_JWT_JWKS_URL</code></td>
+<td>—</td>
+<td>用于生产的JWKS 端点(RS256或ES256);在设定时超过HS256</td>
+</tr>
+<tr>
+<td><code>X402_ADMIN_JWT_ISSUER</code></td>
+<td>—</td>
+<td>可选的<code>iss</code>索赔要求每位行政官员JWT</td>
+</tr>
+<tr>
+<td><code>X402_ADMIN_JWT_AUDIENCE</code></td>
+<td>—</td>
+<td>可选的<code>aud</code>索赔要求每位行政官员JWT</td>
+</tr>
+<tr>
+<td><code>X402_URL</code></td>
+<td><code>http://localhost:3000</code></td>
+<td><code>x402</code> CLI读取</td>
+</tr>
+<tr>
+<td><code>X402_ADMIN_TOKEN</code></td>
+<td>—</td>
+<td><code>x402</code> CLI JWT 的贝尔·JWT</td>
+</tr>
+<tr>
+<td><code>X402_ALLOW_MAINNET</code></td>
+<td>—</td>
+<td>必须是<code>true</code>来登记或运行主网资产。</td>
+</tr>
+<tr>
+<td><code>X402_RECONCILE_ON_BOOT</code></td>
+<td><code>true</code></td>
+<td>设置为<code>false</code>, 在共享仓库中运行许多处理事件。</td>
+</tr>
+<tr>
+<td><code>COINGECKO_API_KEY</code></td>
+<td>—</td>
+<td>可选; 启用 CoinGecko Pro. 自由级工作未认证。</td>
+</tr>
+<tr>
+<td><code>NODE_ENV</code></td>
+<td><code>development</code></td>
+<td>标准节点环境</td>
+</tr>
+</tbody>
+</table>
+<p>Fireblocks 凭证没有环境变量——它们属于<code>config/facilitator.json</code>个变量。</p>
+<h3 id="network-policy">网络策略</h3>
+<p>主持人通过<code>is_testnet</code>字段跟踪资产的每个网络(进口时来自Fireblocks' <code>blockchain.onchain.test</code>)。</p>
+<ul>
+<li><strong>启动</strong> - 如果任何配置的资产有 <code>is_testnet: false</code>, 且 <code>X402_ALLOW_MAINNET</code> 不设为 <code>true</code>, 服务器拒绝启动。 错误列出了违规的 <code>(asset_id, chain_id)</code> 配对。</li>
+<li><strong>导入</strong> - <code>POST /api/admin/assets</code> (和<code>x402 assets import</code>) 返回 <strong>403</strong>, 当水分资产是主网和国旗关闭时。</li>
+</ul>
+<p>选择加入:</p>
+<pre><code class="language-bash">X402_ALLOW_MAINNET=true npm start
+</code></pre>
+<p>服务器横幅在启动时打印 <code>network policy: mainnet OK (X402_ALLOW_MAINNET=true)</code> 或 <code>testnet-only (default)</code>, 所以没有模糊之处。</p>
+<h3 id="build-and-run-compiled">构建并运行已编译</h3>
+<pre><code class="language-bash">npm run build
+NODE_ENV=production \
+X402_ROLE=processing \
+X402_ADMIN_JWT_JWKS_URL=https://auth.yourco.example.com/.well-known/jwks.json \
+PAYMENT_STORE=postgres \
+POSTGRES_URL=postgres://&lt;USER&gt;:&lt;PASSWORD&gt;@host:5432/x402 \
+npm start
+</code></pre>
+<p>对于生产中的管理，在您的JWT发行商的公钥中点<code>X402_ADMIN_JWT_JWKS_URL</code>。 HS256 工作，但不对称或 JWKS 是比例上正确的选择。 如果没有两者，管理员API 拒绝一切。</p>
+<h3 id="role-split">角色分割</h3>
+<p>相同的二进制在三个配置中运行，由 <code>X402_ROLE</code> 选择:</p>
+<ul>
+<li><code>processing</code>——处理<code>/api/payments/*</code>和调节器。在负载平衡器后面运行多个这些部件。</li>
+<li><code>management</code> - 处理 <code>/api/admin/*</code>。 更小的表面，单独的缩放。</li>
+<li><code>all</code>(违约)——两者都适用:单程部署和发展部署的权利。</li>
+</ul>
+<p>当你对一家共同付款商店运行许多<code>processing</code>事件时，除一个以外，都设置<code>X402_RECONCILE_ON_BOOT=false</code>,因此只有一个事件导致启动时间对账卡。</p>
+<h2 id="multiple-merchants-on-one-facilitator">一名调解人为多位商人</h2>
+<p>以许多商人的名义经营调解人的付款服务供应商使用每个商人的一种配置:</p>
+<pre><code class="language-jsonc">{
+  "tenant_id": "acme-payments-provider",
+  "default_configuration_id": "merchant-a",
+  "configurations": [
+    {
+      "configuration_id": "merchant-a",
+      "public_host": "https://pay.merchant-a.com",
+      "fireblocks": { /* merchant A's vault */ },
+      "products": [ /* … */ ],
+      "api_keys": [ /* … */ ]
+    },
+    {
+      "configuration_id": "merchant-b",
+      "public_host": "https://pay.merchant-b.com",
+      "fireblocks": { /* merchant B's vault */ },
+      "products": [ /* … */ ],
+      "api_keys": [ /* … */ ]
+    }
+  ]
+}
+</code></pre>
+<p>将请求的<code>Host</code>页头与每个配置的<code>public_host</code>页头匹配到正确的配置中。 API个密钥与发布这些密钥的配置有关——<code>merchant-a</code>个密钥无法结清<code>merchant-b</code>个密钥的付款。</p>
+<p>对于单一机械部署，请保留默认的单组布局。</p>
+<h2 id="operator-responsibilities-and-risk">操作者的责任和风险</h2>
+<p>运行一个 x402 调试器意味着从您控制的 Fireblocks 金库中启动真正的链上值转账。 在部署前，读取完整显示操作符的否认声明:</p>
+<ul>
+<li><a href="https://github.com/fireblocks/x402-facilitator/blob/main/DISCLAIMER.md"><code>DISCLAIMER.md</code></a>——涵盖链上转账的不可逆转性、在出版物上没有第三方安全审计、第三方合同风险(Permit2、MetaMask代表团框架、ERC-20 代币，包括USCC和USDT黑名单和暂停功能)、代码的非咨询性质、管辖和数据保护考虑(包括GDPR和联合王国GDPR)、Fireblocks商标政策、没有任何信托或保管关系以及X402协议规定的独立性。</li>
+</ul>
+<aside class="callout">
+<strong>警告</strong>
+<p>链上转账由促进者启动是不可逆的。 您整合中的错误、 配置错误的定价或目的地地址，或者意想不到的上游合同行为可能导致资金永久损失。 在启用主网之前在测试网上进行彻底测试，并审查每一个配置变化。</p>
+</aside>
+<p>要在调解人中报告可疑的安全问题，请直接发送<a href="mailto:security@fireblocks.com">security@fireblocks.com</a>电子邮件——不要提出公共问题。</p>
+<h2 id="license">许可证</h2>
+<p>Apache牌照2.0。见<a href="https://github.com/fireblocks/x402-facilitator/blob/main/LICENSE"><code>LICENSE</code></a>全文，该许可证不赋予使用Fireblocks名称、标志或其他商标的权利——见<a href="https://github.com/fireblocks/x402-facilitator/blob/main/DISCLAIMER.md"><code>DISCLAIMER.md</code></a>中的商标条款。</p>

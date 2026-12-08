@@ -1,0 +1,46 @@
+
+<blockquote>
+<p>联合签名器标签标出新版本的 API 联合签名器，并给您提供脚本和升级指令。 您在自己的基础设施上运行升级。</p>
+</blockquote>
+<p>Fireblocks 控制台中的联合签名器标签当新版本可用时标记为API 联合签名器。 选择 <strong>升级</strong> 以打开当前版本、 最新版本、 安装脚本和升级说明的对话框。 您在安装联合签名器的机器或云环境中运行升级。</p>
+<h2 id="how-you-know-a-newer-version-is-available">你如何知道新版本是可用的</h2>
+<p>在联合签名器标签中，过期的联合签名器用错误图标以红色显示。 <strong>升级</strong> 链接会在其旁边。 在图标上显示“ 有更新的版本。 升级是高度推荐的 ”</p>
+<p>也可以选择联合签名器的三点菜单，然后选择 <strong>升级</strong>。</p>
+<p>Fireblocks 推荐使用最新版本。 升级给了您最新的功能和改进。</p>
+<h2 id="before-you-start">开始之前</h2>
+<p>该指标只出现在报告其类型和版本的联合签名器上，而老联合签名器则不报告，因此没有显示该指标。</p>
+<p>确认您可以访问联合签名器运行的机器或云环境。</p>
+<h2 id="upgrade-a-co-signer">升级联合签名器</h2>
+<ol>
+<li>在Fireblocks 控制台中，去<strong>开发者中心</strong> ' <strong>联合签名器</strong>。</li>
+<li>找到带有红色版本的联合签名器</li>
+<li>选择 <strong>升级</strong>。 打开一个对话框以显示当前版本和最新版本。</li>
+<li>选择要审查更改的 <strong>发布注释</strong>。</li>
+<li>选择 <strong>安装脚本</strong> 复制安装脚本链接。</li>
+<li>选择 <strong>升级指令</strong> 并跟随联合签名器类型的步骤:<ul>
+<li><a href="https://developers.fireblocks.com/cosigners/sgx/api-cosigner-maintenance-sgx#update-the-co-signer">SGX</a>. Azure、IBM云、Alibaba云和地产使用这些步骤。</li>
+<li><a href="https://developers.fireblocks.com/cosigners/aws/api-cosigner-maintenance-aws-nitro.md#update-the-co-signer">AWS 硝酸盐</a></li>
+<li><a href="https://developers.fireblocks.com/cosigners/google-cloud/api-cosigner-maintenance-gcp-confspace.md#update-the-co-signer">谷歌云密室</a></li>
+</ul>
+</li>
+<li>监视联合签名器日志以确认联合签名器从新版本开始。</li>
+<li>在对话框中，选择 <strong>懂了吗?</strong>。</li>
+</ol>
+<p>升级使用您现有的配置，并保留所有配对的 API 用户。</p>
+<h2 id="things-to-know">需要知道的东西</h2>
+<p>您也可以从 <strong>设置</strong> &gt; <strong>A. 概况</strong> &gt; <strong>API 联合签名器</strong> 下载安装包。</p>
+<p>升级后，联合签名器在联合签名器标签中显示新版本，红色指示器消失了。</p>
+<p>版本历史:</p>
+<ul>
+<li><a href="https://developers.fireblocks.com/cosigners/sgx/api-cosigner-versions-sgx">Azure SGX 版本记录</a></li>
+<li><a href="https://developers.fireblocks.com/cosigners/aws/api-cosigner-versions-aws.md">AWS Nitro 版本记录</a></li>
+<li><a href="https://developers.fireblocks.com/cosigners/google-cloud/api-cosigner-versions-gcp.md">Google Cloud 机密空间 API 联合签名器版本历史</a></li>
+</ul>
+<p>剩下的联合签名器标签，见<a href="https://support.fireblocks.io/hc/en-us/articles/17923671680540-The-Co-signer-management-tab">联合签名器管理标签</a>。</p>
+<h2 id="confirm-the-upgrade">确认升级</h2>
+<p>在联合签名器重新启动新版本后，请在控制台中检查:</p>
+<ol>
+<li>在Fireblocks 控制台中，去<strong>开发者中心</strong> ' <strong>联合签名器</strong>。</li>
+<li>找到您升级的联合签名器，并检查其状态是<strong>在线</strong>。</li>
+<li>请检查 <strong>版本</strong> 显示升级对话框中的最新版本，并且不再使用 <strong>升级</strong> 链接以红色显示。</li>
+</ol>

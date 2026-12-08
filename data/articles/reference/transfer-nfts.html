@@ -1,0 +1,42 @@
+
+<p>Fireblocks 使您能够同时使用 API 和控制台将 NFT 用于转账。 通过控制台到代币，只需单击 NFT视图中的“ 撤回” 按钮即可。</p>
+<p>如需将 NFT 从 Fireblocks 金库账户转出或在金库之间转移，可调用 Fireblocks 创建交易 API： <a href="https://developers.fireblocks.com/api-reference/transactions/create-a-new-transaction.md">POST /V1/交易编号</a>来这样做。</p>
+<h2 id="using-the-api">使用 API</h2>
+<p>这是使用 Fireblocks TSSDK 从您的 Fireblocks 金库传输 NFT 代码示例:</p>
+<aside class="callout">
+<strong>说明</strong>
+<p><strong>常数:</strong></p>
+<p>请注意任何 NFT 转账的 <code>amount</code> 值总是“ 1 ”</p>
+</aside>
+<pre><code class="language-javascript">import { TransferPeerPathType } from "@fireblocks/ts-sdk";
+
+const transferNFT = async (
+  sourceId: string,
+  destType: TransferPeerPathType,
+  destId: string,
+  assetId: string
+) =&gt; {
+  try {
+    const txId = await fireblocks.transactions.createTransaction({
+      transactionRequest: {
+        assetId,
+        source: {
+          type: TransferPeerPathType.VaultAccount,
+          id: sourceId,
+        },
+        destination: {
+          type: destType,
+          id: destId,
+        },
+        amount: "1",
+      },
+    });
+
+    console.log(txId.data);
+  } catch (e) {
+    console.error(e);
+  }
+};
+
+transferNFT("0", TransferPeerPathType.VaultAccount, "1", "NFT-6a94587325e091b15f4a52159a51d4476b5bdc7b");
+</code></pre>

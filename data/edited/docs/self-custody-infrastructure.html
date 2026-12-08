@@ -1,0 +1,29 @@
+<p>使用 Fireblocks 自托管基础设施时，机构可以保有对资金的控制，并通过 API 管理日常操作。</p>
+<h2 id="what-is-self-custody-infrastructure">什么是自托管基础设施？</h2>
+<p>Fireblocks 将 API、MPC、Intel SGX 和其他安全控制结合起来，用于保管和使用数字资产。机构可基于这些组件实现自托管。</p>
+<p><a href="https://www.fireblocks.com/developer-sandbox-sign-up/">申请开发者沙盒</a></p>
+<h2 id="set-up-and-store-your-funds-through-fireblocks-self-custody-infrastructure">通过自托管基础设施管理资金</h2>
+<ul><li><strong>API 联合签名器。</strong> 在保留托管控制权的同时，自动执行交易审批与签名。</li>
+<li><strong>MPC。</strong> 各参与方在隔离环境中生成并加密对应的密钥份额。签名通过多轮协作计算完成，无需把所有份额汇集到一个环境中。这降低了传统完整私钥在生成和使用环节的单点泄露风险。</li>
+<li><strong>硬件安全隔离区。</strong> 使用硬件隔离环境保护签名材料，减少恶意软件或未经授权的用户接触私钥材料的机会。</li>
+<li><strong>密钥备份。</strong> 可备份签名密钥，保留对资金的控制。</li></ul>
+<p><a href="https://www.fireblocks.com/digital-asset-custody/">了解 Fireblocks 托管基础设施</a>。</p>
+<h2 id="guides">开发指南</h2>
+<h3 id="raw-message-signing">原始消息签名</h3>
+<p>应用可以针对更多链和操作构造待签内容，再通过 RAW 签名生成 ECDSA 或 EdDSA 签名。 <a href="/docs/raw-signing">原始签名</a>。</p>
+<h3 id="typed-message-signing">类型化消息签名</h3>
+<p>按指定标准对消息进行编码和签名，签名输入包含该格式规定的前缀。指南涵盖 ETH_MESSAGE 和 EIP712。 <a href="/docs/typed-message-signing-1">类型化消息签名格式</a>。</p>
+<h3 id="custodial-services">托管服务</h3>
+<p>根据客户隔离需求选择独立金库或综合金库结构。两种结构均以 MPC 钱包为基础。 <a href="/docs/create-direct-custody-wallets#types-of-vault-structures">金库结构类型</a>。</p>
+<h3 id="utxo-consolidation">合并 UTXO</h3>
+<p>通过专门的归集交易将多个未花费输出合并为一个新输出。 <a href="/reference/consolidate-utxos">合并 UTXO</a>。</p>
+<h3 id="utxo-manual-selection">手动选择 UTXO</h3>
+<p>通过专用接口挑选指定的未花费输出，作为同一笔归集交易的输入，将资金转往综合金库账户。 <a href="/reference/select-utxos-for-a-transaction">为交易选择 UTXO</a>。</p>
+<h3 id="creating-an-omnibus-vault-structure">创建综合金库结构</h3>
+<p>通过 API 创建中间金库账户，识别入账交易，再把存款归集到综合入金金库账户。 <a href="/reference/create-omnibus-structure">搭建综合金库结构</a>。</p>
+<h3 id="sweep-to-omnibus">归集至综合金库</h3>
+<p>自动将终端用户中间金库账户中收到的存款转入综合金库。 <a href="/reference/sweep-to-omnibus-1">自动归集</a>。</p>
+<h3 id="validating-travel-rule-transactions-with-fireblocks-and-notabene">使用 Fireblocks 和 Notabene 验证旅行规则交易</h3>
+<p>使用 Fireblocks SDK 将交易提交至 Notabene 进行旅行规则验证，同时对个人身份信息（PII）加密。 <a href="/docs/notabene">Notabene 集成</a>。</p>
+<h2 id="developer-community">开发者社区</h2>
+<p>可在 <a href="https://community.fireblocks.com/">Fireblocks 开发者社区</a>与产品专家及其他开发者交流。</p>

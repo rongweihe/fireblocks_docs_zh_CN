@@ -1,0 +1,109 @@
+
+<p>在此指南中，我们将引导您为您的 ERC20F 代币设置角色。 这是必要的，因为 ERC20F 合同将<a href="https://docs.openzeppelin.com/contracts/4.x/access-control#role-based-access-control">角色访问控制(RBAC)</a> 用于安全目的。 RBAC 确保合同中的具体行动，如装饰或暂停代币，只能通过指定特定角色的授权账户来进行。</p>
+<h2 id="what-is-rbac">什么是RBAC? (美国皇家航空局)</h2>
+<p>基于作用的存取控制(RBAC)是一种安全模式，它限制根据给用户指定的角色获取系统的某些功能，在ERC20F 代币中，RBAC确保只有以适当的角色——如<code>DEFAULT_ADMIN_ROLE</code>、<code>MINTER_ROLE</code>、<code>PAUSER_ROLE</code>等——才能处理问题，例如授予角色、拆卸和暂停或暂停代币。</p>
+<h2 id="prerequisites">前置条件</h2>
+<p>在授予您地址之前，您需要具备以下条件:</p>
+<ol>
+<li><strong>ERC20F 合约地址</strong>: 您想要管理的 ERC20F 代币合同的地址。</li>
+<li><strong>金库账户:</strong> <code>vaultAccountId</code> 该账户必须具有<code>DEFAULT_ADMIN_ROLE</code> 确保金库有足够的原生资产支付交易费。可以从控制台所选金库的 URL 查看该 ID，例如 <code>https://console.fireblocks.io/v2/accounts/vault/&lt;vaultAccountId&gt;</code>。关于金库账户的更多详情，请参见 <a href="https://developers.fireblocks.com/reference/create-vault-account.md">创建金库账户指南</a>.</li>
+<li><strong>执行合同ABI:</strong> ERC20F 代币执行合同的<code>ABI</code>。 这需要与代币合同互动。 关于如何检索ABI的更多细节，请参见<a href="https://developers.fireblocks.com/reference/issue-new-erc-20f-tokens.md">发布新的 ERC20F 代币指南</a>。</li>
+<li><strong>基地资产 ID:</strong> 代币部署的区块链的 <code>baseAssetId</code>（例如 Sepolia 的 ETH_TEST5），即目标链手续费代币在 Fireblocks 中的资产 ID。查询基础资产 ID，请参阅<a href="https://support.fireblocks.io/hc/en-us/articles/8993656344092-Supported-blockchain-networks">基数 assetId 列表</a>)</li>
+</ol>
+<p>有了这些，你可以用Fireblocks SDK来设置你的ERC20F 代币的角色。</p>
+<h2 id="example-setting-up-roles-in-erc20f-token">实例:在ERC20F 代币中设置角色</h2>
+<p>如何利用FireblocksSDK在ERC20F 代币中设置角色的例子如下:</p>
+<h3 id="1-initialize-the-fireblocks-sdk">1. 初始化Fireblocks SDK</h3>
+<p>首先，导入Fireblocks SDK 并用您的 Fireblocks API 键和私钥启动SDK:</p>
+<pre><code class="language-javascript">import {
+    Fireblocks,
+    BasePath,
+} from '@fireblocks/ts-sdk';
+
+const privateKey = '...'; // Your Fireblocks API private key
+const apiKey = '...'; // Your Fireblocks API key
+
+const fireblocksSdk = new Fireblocks({
+    apiKey,
+    basePath: BasePath.US, // Use BasePath.EU for the EU region
+    secretKey: privateKey,
+});
+</code></pre>
+<h3 id="2-read-role-hash">2. 阅读角色散列</h3>
+<p>为了指定或管理 ERC20F 代币合同中的角色，您需要给每个角色(如<code>MINTER_ROLE</code>)提供独特的识别符号(hash)。这个识别符号允许合同区分不同的角色。您可以在合同的ABI中找到支持的角色。</p>
+<p>对于这个例子，我们将回收<code>MINTER_ROLE</code>的散列。 一旦您找到ABI中的角色，您可以使用Fireblocks SDK 中的 <code>readCallFunction</code> 方法来回收该角色的散列，在接下来的步骤中，该作用将被用于特定地址。</p>
+<p>以下是一个例子:</p>
+<pre><code class="language-javascript">   let minterRoleBytesRequest: ContractInteractionsApiReadCallFunctionRequest = {
+    readCallFunctionDto: {
+        abiFunction: {
+            "name": "MINTER_ROLE",
+            "type": "function",
+            "inputs": [],
+            "outputs": [
+                {
+                    "name": "",
+                    "type": "bytes32",
+                    "internalType": "bytes32"
+                }
+            ],
+            "stateMutability": "view"
+        },
+    },
+    assetId: 'ETH_TEST5', // Fireblocks asset ID
+    contractAddress: '0x549E73A4aDF85757BD5Aa170cFb51cd6bBBafBb0', // Address of the ERC20F contract
+}
+let response = await fireblocksSdk.contractInteractions.readCallFunction(minterRoleBytesRequest);
+console.log('Response:', response);
+let minterRoleBytes = response.data[0].value;
+console.log('Minter Role Bytes:', minterRoleBytes);
+</code></pre>
+<h3 id="3-grant-role-to-address">3. 给予处理的作用</h3>
+<p>首先，我们需要确定角色授予的变量:</p>
+<ul>
+<li><code>granteeAddress</code>:您想要赋予该角色的地址。</li>
+<li><code>roleBytes</code>: 在前一步骤中回收的角色。</li>
+</ul>
+<p>示例</p>
+<pre><code class="language-javascript">const roleBytes = '0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6'; // MINTER_ROLE bytes
+const granteeAddress = '0x1234567890123456789012345678901234567890'; // Address to receive the role
+</code></pre>
+<p>使用执行合同ABI的 <code>grantRole</code> 功能授予该角色。 现在让我们赋予这个角色地址:</p>
+<pre><code class="language-javascript">let grantRoleRequest: ContractInteractionsApiWriteCallFunctionRequest = {
+    writeCallFunctionDto: {
+        vaultAccountId: '0', // The vault account ID to grant the role
+        abiFunction: {
+            "name": "grantRole",
+            "type": "function",
+            "inputs": [
+                {
+                    "name": "role",
+                    "type": "bytes32",
+                    "internalType": "bytes32",
+                    "value": roleBytes
+                },
+                {
+                    "name": "account",
+                    "type": "address",
+                    "internalType": "address",
+                    "value": granteeAddress
+                }
+            ],
+            "outputs": [],
+            "stateMutability": "nonpayable"
+        },
+    },
+    contractAddress: '0x549E73A4aDF85757BD5Aa170cFb51cd6bBBafBb0', // Address of the ERC20F contract
+    assetId: 'ETH_TEST5', // Fireblocks asset ID
+}
+
+// Grant the role
+const response = await fireblocksSdk.contractInteractions.writeCallFunction(grantRoleRequest);
+console.log('Grant role success:', response);
+</code></pre>
+<h2 id="highlights">亮点:</h2>
+<ul>
+<li>确保<code>vaultAccountId</code>拥有<code>DEFAULT_ADMIN_ROLE</code>,因为只有管理员才有权让其他地址发挥作用。</li>
+</ul>
+<h2 id="further-reading">进一步阅读</h2>
+<p>关于API参数和答复的更详细资料，包括使用普通HTTP请求或其他程序语言的例子，请查看<a href="https://developers.fireblocks.com/reference/readcallfunction.md">Fireblocks API 参考读函数</a>和<a href="https://developers.fireblocks.com/reference/writecallfunction.md">Fireblocks API 写入函数的引用</a>。</p>
+<p>关于ERC20F项合同业务的更具体指导，见<a href="https://support.fireblocks.io/hc/en-us/articles/13926379966876-Operating-the-Upgradeable-ERC-20F-contract">运行可升级的 ERC20F 合同支助中心文章</a>项。</p>

@@ -1,0 +1,51 @@
+
+<h2 id="gasstationpropertiesresponse">GasStationPropertiesResponse</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>balance</code></td>
+<td><code>dictionary</code></td>
+<td>资产字典及其在Gas Station罐中的平衡</td>
+</tr>
+<tr>
+<td><code>configuration</code></td>
+<td><a href="#gasstationconfiguration">GasStationConfiguration</a></td>
+<td>您的 Gas Station 设置</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="gasstationconfiguration">GasStationConfiguration</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gasThreshold</code></td>
+<td><code>string</code></td>
+<td>在ETH个余额下，ETH个单位的地址将一直得到gasCap个价值的资金。</td>
+</tr>
+<tr>
+<td><code>gasCap</code></td>
+<td><code>string</code></td>
+<td>至此，该地址将由ETH和ETH单位供资。</td>
+</tr>
+<tr>
+<td><code>maxGasPrice</code></td>
+<td><code>string</code></td>
+<td>补充资金交易使用不超过此上限的 Gas 价格，单位为 Gwei。</td>
+</tr>
+</tbody>
+</table>

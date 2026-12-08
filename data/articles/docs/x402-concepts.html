@@ -1,0 +1,91 @@
+
+<blockquote>
+<p>关于Fireblocks的X402付款背后的核心想法和词汇:402握手、促进者、计划、转账机制、EIP-712和结算。</p>
+</blockquote>
+<p>此页面解释 x402 付款是如何运作的，并定义了 Fireblocks x402 docs 中所使用的术语。 请阅读它一次，文档的其余部分读得很清楚。 如果您决定从哪里开始，请参见 <a href="https://developers.fireblocks.com/docs/x402-getting-started.md">以 x402 开始</a>。</p>
+<h2 id="the-402-handshake">402握手</h2>
+<p>x402 恢复长期保存的 HTTP <code>402 Payment Required</code> 状态代码并给予它一份工作。 每次一次支付一次相同的四步握手:</p>
+<ol>
+<li>调用方向目标资源发起普通 HTTP 请求。</li>
+<li>服务器用JSON的引号回应<strong><code>402 Payment Required</code></strong>:多少，资产在哪个网络上，和地址。</li>
+<li>调用方签署一次性授权以支付指定金额，然后重试同一请求，同时附上<code>payment-signature</code>份信头。</li>
+<li>服务器验证签名，结算转账B 链上，并返回资源。</li>
+</ol>
+<p>该授权仅覆盖一笔指定金额的转账，无需长期授权、订阅或维护付款账户。调用方在链下签名，签名时无需支付 Gas；链上结算由服务端完成。</p>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant C as Caller (client or agent)
+    participant S as Resource server
+    participant F as Facilitator
+    C-&gt;&gt;S: GET /resource
+    S--&gt;&gt;C: 402 Payment Required (quote)
+    Note over C: Sign authorization
+    C-&gt;&gt;S: GET /resource + payment-signature
+    S-&gt;&gt;F: verify, then settle
+    F--&gt;&gt;S: settled on-chain
+    S--&gt;&gt;C: 200 OK + resource
+</code></pre>
+<h2 id="roles">角色</h2>
+<p><strong>资源服务器(机器)。</strong> 服务器拥有已支付的资源。 它返回 <code>402</code>，然后由服务器调用协调者验证并结算。在 Fireblocks 模式中，商家服务器继续处理自己的业务流量，支付是独立的辅助调用。</p>
+<p><strong>调解人。</strong> 核实付款的服务签名链下和结算转账链上. Fireblocks 调解人通过你的 Fireblocks 金库解决，因此，私钥生永不离开 Fireblocks. 见 <a href="https://developers.fireblocks.com/docs/x402-facilitator-overview.md">主持人概览</a>。</p>
+<p><strong>调用方、客户端或付款方。</strong> 不管要求什么并签名支付。 它可以是浏览器、脚本或AI代理。 <a href="https://developers.fireblocks.com/docs/x402-agent.md">x402 支付智能体</a>是用 Fireblocks 金库签名的付款人。</p>
+<p><strong>买方和卖方。</strong> 市场的两个方面:销售商经营一个促进者并公布产品;买家经营支付这些产品的代理商。 <a href="https://developers.fireblocks.com/docs/x402-facilitator-product-catalog.md">构建面向智能体的商品目录</a> 和 <a href="https://developers.fireblocks.com/docs/x402-agent-spending-controls.md">为智能体注资与设置支出控制</a>.</p>
+<h2 id="payment-terms">付款条件</h2>
+<p><strong>产品。</strong> A 对促进器的付款加价端点，价格是接受的资产和元数据。 这个单位是一个目录。 见 <a href="https://developers.fireblocks.com/docs/x402-facilitator-product-catalog.md">构建面向智能体的商品目录</a>。</p>
+<p><strong><code>PaymentRequired</code> 身体。。。</strong> JSON 服务器以 <code>402</code> 返回。 它携带 <code>accepts[]</code> 数组，每个要支付一个条目。 每个条目都指定了一个方案、 网络、 数量、 资产和收件人地址( <code>payTo</code>)。 见 <a href="https://developers.fireblocks.com/docs/x402-protocol-reference.md">x402 协议参考</a>。</p>
+<p><strong>计划。</strong>. <code>exact</code>项费用与所报数额完全相同。 <code>upto</code>项授权设立上限，并让调解人结清任何符合计量或使用计费要求的数额。</p>
+<p><strong><code>payTo</code>.</strong> 链上地址收到付款出自商人的FireblocksUB 金库</p>
+<p><strong>和解。</strong> 链上步骤得到授权的转账实际上移动了代币。 <code>CONTRACT_CALL</code> 交易通过你的金库。</p>
+<p><strong>泽克萨</strong> 代币过去是用资产本地身份证(例如<code>USDC_BASE</code>)确定为Fireblocks的。像USCC这样的稳定是常见的选择。见<a href="https://developers.fireblocks.com/docs/x402-networks-assets.md">支持的网络与资产</a>。</p>
+<h2 id="transfer-mechanisms">转账机制</h2>
+<p>转账机制是链上方法，一旦批准付款即可移动代币。它决定付款人签署什么以及结算如何执行。 Fireblocks促进器支持四个:</p>
+<table>
+<thead>
+<tr>
+<th>机制</th>
+<th>或妓</th>
+<th>适用时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>eip-3009</code></td>
+<td>代币的本地<code>transferWithAuthorization()</code>, 签署过一次。</td>
+<td>USDC和其他ERC-3009 代币。</td>
+</tr>
+<tr>
+<td><code>permit2</code></td>
+<td>通过Uniswap-部署的许可证2合同结算。</td>
+<td>任何ERC-20,不管它是否执行3009。</td>
+</tr>
+<tr>
+<td><code>upto-permit2</code></td>
+<td>持有签名上限的许可证2;由调解人选择最后数额。</td>
+<td>计量或可变成本计费。</td>
+</tr>
+<tr>
+<td><code>erc7710</code></td>
+<td>通过MetaMask代表团框架派出智能账户代表团。</td>
+<td>使用智能账户或EIP-7702升级的EOA的付款人。</td>
+</tr>
+</tbody>
+</table>
+<p><a href="https://developers.fireblocks.com/docs/x402-agent.md">x402 支付智能体</a> 标记 <code>eip-3009</code> 和 <code>permit2</code>。 它不签署 <code>erc7710</code>, 因为 Fireblocks 不能签署代表团的有效载荷。 对于商人如何选择和提供机制，见 <a href="https://developers.fireblocks.com/docs/x402-facilitator-integration.md#transfer-mechanisms">转账机制</a>。</p>
+<h2 id="cryptography-and-standards">密码学和标准</h2>
+<p><strong>EIP-712.</strong> 签署结构化、可读数据的标准为 Ethereum。 x402 付款授权是 EIP-712 打字的信件，所以付款人签名的是一个定义明确的对象( 数字、 收件人、 截止日期), 而不是不透明的字节。 见 <a href="https://eips.ethereum.org/EIPS/eip-712">EIP-712</a>。</p>
+<p><strong>EIP-3009 (单位:千美元)<code>TransferWithAuthorization</code>).</strong> A 代币标准允许持有者批准带有签名的转账，然后由第三方提交。 USCC 执行它。 这是<code>eip-3009</code>机制所使用的。 见<a href="https://eips.ethereum.org/EIPS/eip-3009">EIP-3009</a>。</p>
+<p><strong>许可证2。</strong> A Uniswap - 部署合约，使签名 - 以转账为基础的任何ERC-20人能够使用 <code>permit2</code> 和 <code>upto-permit2</code> 机制。 <a href="https://github.com/Uniswap/permit2">许可证2</a>.</p>
+<p><strong>诺斯</strong> 每个授权中都包含一个独特的值，这样签名无法重播第二次付款。</p>
+<p><strong>支付说明的完整性(PII)。</strong> 任选扩展名，由促进者在 <code>402</code> 物体(单位:美元) <code>accepts[]</code> 中显示的ES256个密钥。 <code>did:web</code> 地址。钱包或代理获取该密钥，如果指令在过境时被更改，则拒绝签名。 <a href="https://developers.fireblocks.com/docs/x402-facilitator-operations.md#payment-instruction-integrity">支付说明的完整性</a>.</p>
+<h2 id="networks-and-money">网络和资金</h2>
+<p><strong>网络。</strong> 与 EVM 兼容的区块链在CAIP-2表格中的<code>eip155:&lt;chainId&gt;</code>(例如，为基地提供的<code>eip155:8453</code>)中确认的付款结算。 x402支持许多网络;成本和最终性各不相同。</p>
+<p><strong>测试网和主网。。。</strong> 测试网络( Base Sepolia, Ethereum Sepolia) 使用来自水龙头的无价值代币，并且是您评估 x402 的地方。 主网移动真实值。 Fireblocks 调解器只有测试网，除非您明确选择使用。 见 <a href="https://developers.fireblocks.com/docs/x402-networks-assets.md">支持的网络与资产</a>。</p>
+<p><strong>Gas 费。</strong> 用于链上结算的网络手续费。不同网络的成本不同，例如 Base 上通常为几美分，而 Ethereum 主网可能更高。因此，接受哪些网络会影响小额付款的结算成本。参见<a href="https://developers.fireblocks.com/docs/x402-facilitator-integration.md#pricing-modes">定价模式</a>。</p>
+<h2 id="discovery">发现</h2>
+<p><strong>发现API。</strong> 一份公开的目录主持人在 <code>GET /api/discovery/resources</code>,列出可以发现的产品，以便代理商能够找到。 <a href="https://developers.fireblocks.com/docs/x402-facilitator-product-catalog.md#publish-to-the-discovery-catalog">发布到发现目录</a>.</p>
+<p><strong>巴扎尔</strong> 启动服务的 Coinbase - 运行目录。 Fireblocks 的发现响应遵循相同的形状，因此 Bazaar- awar 代理可以读取您的目录。 见 <a href="https://developers.fireblocks.com/docs/x402-ecosystem.md">x402 生态与互操作性</a>。</p>
+<h2 id="what-to-read-next">延伸阅读</h2>
+<ul>
+<li><a href="https://developers.fireblocks.com/docs/x402-getting-started.md">以 x402 开始</a>——选择你的道路:销售、购买或两者兼有。</li>
+<li><a href="https://developers.fireblocks.com/docs/x402-quickstart.md">x402 快速启动</a>-看到握手结束在测试网上。</li>
+<li><a href="https://developers.fireblocks.com/docs/x402-protocol-reference.md">x402 协议参考</a>——准确的<code>402</code>具尸体、请求头和错误代码。</li>
+</ul>

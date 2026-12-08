@@ -1,0 +1,40 @@
+<aside class="callout"><p>Fireblocks 建议先安装<a href="/docs/building-with-ai#fireblocks-documentation-mcp">文档 MCP</a>，以便开发工具直接检索官方资料。手动安装见<a href="/docs/quickstart">快速入门</a>。</p></aside>
+<p><a href="https://github.com/fireblocks/py-sdk">官方 Python SDK</a> 提供按资源划分的客户端及模型。本例演示读取签名材料、建立沙盒客户端和创建金库账户。EVM 应用也可以用 <a href="/reference/evm-local-json-rpc">本地 JSON-RPC 服务</a>对接 web3.py。</p>
+<h2 id="using-the-fireblocks-sdk">使用 Fireblocks SDK</h2>
+<h3 id="install-python-38-or-newer">安装 Python 3.8 或更高版本</h3>
+<p>示例文档要求 Python 3.8 或更高版本。使用 <code>python3 --version</code> 核对解释器，并确认当前 SDK 发行版的 Python 版本要求。</p>
+<h3 id="install-py-sdk">安装 Python SDK</h3>
+<p>维护中的 SDK 在 PyPI 的包名为 <a href="https://pypi.org/project/fireblocks/">fireblocks</a>。建议在项目虚拟环境中用同一个解释器安装。</p>
+<figure class="code-example"><figcaption>Shell</figcaption><pre><code class="language-bash">python3 -m pip install fireblocks</code></pre></figure>
+<h3 id="your-first-fireblocks-python-script">第一个 Python 脚本</h3>
+<p>以下片段依次给出同一脚本所需的导入、凭证读取、客户端和请求模型。</p>
+<table><thead><tr><th scope="col">工作区环境</th><th scope="col">API 基础地址</th></tr></thead><tbody><tr><td>美国沙盒</td><td><code>https://sandbox-api.fireblocks.io/v1</code></td></tr><tr><td>美国主网或测试网</td><td><code>https://api.fireblocks.io/v1</code></td></tr><tr><td>EU 主网或测试网</td><td><code>https://eu-api.fireblocks.io/v1</code></td></tr><tr><td>EU2 主网或测试网</td><td><code>https://eu2-api.fireblocks.io/v1</code></td></tr></tbody></table>
+<p>凭证必须与目标区域及环境匹配。不同 SDK 可使用自己的 <code>BasePath</code> 枚举。详见<a href="/docs/workspace-environments">工作区环境</a>。</p>
+<h4 id="import">导入模块</h4>
+<figure class="code-example"><figcaption>Python</figcaption><pre><code class="language-python">import os
+from pathlib import Path
+from fireblocks.base_path import BasePath
+from fireblocks.client import Fireblocks
+from fireblocks.client_configuration import ClientConfiguration
+from fireblocks.models.create_vault_account_request import CreateVaultAccountRequest</code></pre></figure>
+<h4 id="load-your-api-secret-and-api-key">读取 API 私钥与 API Key</h4>
+<p>应用从受控文件读取 PEM 私钥，保留换行，将 API 用户 ID 单独传给客户端。</p>
+<figure class="code-example"><figcaption>Python</figcaption><pre><code class="language-python">api_key = os.environ["FIREBLOCKS_API_KEY"]
+secret_key = Path(os.environ["FIREBLOCKS_SECRET_KEY_PATH"]).read_text(encoding="utf-8")</code></pre></figure>
+<h4 id="build-the-configuration">构建配置</h4>
+<figure class="code-example"><figcaption>Python</figcaption><pre><code class="language-python">config = ClientConfiguration(
+    api_key=api_key,
+    secret_key=secret_key,
+    base_path=BasePath.Sandbox,
+)</code></pre></figure>
+<h4 id="create-a-new-vault-account">创建金库账户</h4>
+<p>在客户端上下文内传入请求模型，调用者等待 future 完成后从 <code>data</code> 读取结果。建户会改变工作区状态，因此重试同一任务时应复用已有的建户幂等键。</p>
+<figure class="code-example"><figcaption>Python · 创建金库</figcaption><pre><code class="language-python">def create_sandbox_vault(name: str, idempotency_key: str):
+    request = CreateVaultAccountRequest(name=name, hidden_on_ui=False, auto_fuel=False)
+    with Fireblocks(config) as client:
+        future = client.vaults.create_vault_account(
+            create_vault_account_request=request,
+            idempotency_key=idempotency_key,
+        )
+        return future.result().data</code></pre></figure>
+<p>处理异常时记录 HTTP 状态、业务错误码和请求标识，同时避免将私钥或签名请求头写入日志。参见 <a href="/reference/handling-api-errors">API 错误处理</a>。</p>

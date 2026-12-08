@@ -1,0 +1,162 @@
+
+<p>本页涵盖所有钱包起Webhook 通知起事件及其相关的数据对象，用于Webhooks v2项服务。</p>
+<h2 id="wallet-event-types">钱包事件类型</h2>
+<p>接收特定事件，包括Webhook的<strong>eventType</strong> <a href="https://developers.fireblocks.com/reference/webhooks-structures-notificationstructure.md">通知对象</a>。</p>
+<table>
+<thead>
+<tr>
+<th>事件类型</th>
+<th>返回的数据对象</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vault_account.created</code></td>
+<td><a href="https://developers.fireblocks.com/reference/vault-objects.md#vaultaccount">VaultAccount</a></td>
+</tr>
+<tr>
+<td><code>vault_account.asset.added</code></td>
+<td><a href="https://developers.fireblocks.com/reference/vault-objects.md#vaultasset">VaultAsset</a></td>
+</tr>
+<tr>
+<td><code>vault_account.asset.balance_updated</code></td>
+<td><a href="https://developers.fireblocks.com/reference/vault-objects.md#vaultaccountbalanceupdate">VaultAccountBalanceUpdate</a></td>
+</tr>
+<tr>
+<td><code>vault_account.nft.balance_updated</code></td>
+<td><a href="#balanceobject">BalanceObject</a></td>
+</tr>
+<tr>
+<td><code>vault_account.bulk_create_job_started</code></td>
+<td><a href="#bulkjobstarted">BulkJobStarted</a></td>
+</tr>
+<tr>
+<td><code>vault_account.bulk_create_job_ended</code></td>
+<td><a href="#bulkjobended">BulkJobEnded</a></td>
+</tr>
+<tr>
+<td><code>vault_account.asset.bulk_add_job_started</code></td>
+<td><a href="#bulkjobstarted">BulkJobStarted</a></td>
+</tr>
+<tr>
+<td><code>vault_account.asset.bulk_add_job_ended</code></td>
+<td><a href="#bulkjobended">BulkJobEnded</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="bulk-operation-events">散装作业事件</h2>
+<p>这些事件跟踪了非同步散装操作的生命周期: 批量金库账户创建( <code>vault_account.bulk_create_*</code> ) 和批量充值地址创建 ( <code>vault_account.asset.bulk_add_*</code> )。 当任务提交时会发送<code>_job_started</code> 事件，当任务到达终端状态时会发送 <code>_job_ended</code> 事件。 使用 <code>jobId</code> 查询每个项目的结果的工作状态端点。</p>
+<h2 id="data-objects">数据对象</h2>
+<h3 id="bulkjobstarted">BulkJobStarted</h3>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>jobId</code></td>
+<td><code>string</code></td>
+<td>批量操作任务的独特标识符( UUID)。 请使用它查询工作状态端点。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="bulkjobended">BulkJobEnded</h3>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>jobId</code></td>
+<td><code>string</code></td>
+<td>批量操作任务的独特标识符( UUID)。 请使用它查询工作状态端点。</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>string</code></td>
+<td>工作终端状态，<code>COMPLETED</code>或<code>FAILED</code></td>
+</tr>
+<tr>
+<td><code>errorMessage</code></td>
+<td><code>string</code></td>
+<td><strong>[备选]</strong> 错误描述，<code>status</code> 是 <code>FAILED</code> 时显示。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="balanceobject">BalanceObject</h3>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>owner</code></td>
+<td><a href="#ownerobject">OwnerObject</a></td>
+<td>NFT的拥有人，余额有变化。</td>
+</tr>
+<tr>
+<td><code>outgoing</code></td>
+<td>布尔 [可选]</td>
+<td>显示转账是否从金库中流出</td>
+</tr>
+<tr>
+<td><code>amount</code></td>
+<td>字符串 [可选]</td>
+<td>在余额变动中转移的NFT金额。</td>
+</tr>
+<tr>
+<td><code>total</code></td>
+<td><code>string</code></td>
+<td>代币余额。 以小数字符串表示。</td>
+</tr>
+<tr>
+<td><code>blockNumber</code></td>
+<td><code>number</code></td>
+<td>上次询问其代币余额时NFT的区块号。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ownerobject">OwnerObject</h3>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code></td>
+<td><code>PeerType</code></td>
+<td>转账(例如，VAULT_ACCOUNT,INTERNAL_WALLET)的资料来源。</td>
+</tr>
+<tr>
+<td><code>accountId</code></td>
+<td><code>string</code></td>
+<td>金库账户 ID号</td>
+</tr>
+<tr>
+<td><code>walletId</code></td>
+<td>字符串 [可选]</td>
+<td>非托管钱包(NCW) ID。</td>
+</tr>
+<tr>
+<td><code>address</code></td>
+<td><code>string</code></td>
+<td>所有人为钱包地址人(即金库账户 ID人或NCW ID人)。</td>
+</tr>
+</tbody>
+</table>

@@ -1,0 +1,927 @@
+
+<blockquote>
+<p>通过 Fireblocks API 连接 Sumsub, 然后创建、 加密和链接旅行规则信息并解决缺失或不完整的信息。</p>
+</blockquote>
+<p>Sumsub 是旅行规则的提供者。 Fireblocks 支持允许开发者沙盒、 测试网和主网工作区使用额外附加值。 所有的东西，包括连接和创建旅行规则 (TRMs) 信息，都通过 API 发生: 您将 PII 加密在您的侧面，因为 Fireblocks 不持有解密的密钥，没有控制台流。 规则由 Fireblocks Support 设定。</p>
+<h2 id="what-you-can-do-through-the-api">API 支持的操作</h2>
+<p>标记 <code>…</code> 的路径从 <code>/screening/trlink/customers/integration/{customerIntegrationId}</code> 开始。</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>任务</th>
+<th>控制台</th>
+<th>API</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>在你的系统中设置 Fireblocks SDK</td>
+<td>No</td>
+<td>无需调用 API，安装 TypeScript SDK 即可。</td>
+</tr>
+<tr>
+<td>2</td>
+<td>创建旅行规则法律实体</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/create-customer"><code>POST /screening/trlink/customers</code></a></td>
+</tr>
+<tr>
+<td>2</td>
+<td>列出旅行规则伙伴及其标识符</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/list-available-trsupport-partners"><code>GET /screening/trlink/partners</code></a></td>
+</tr>
+<tr>
+<td>2</td>
+<td>创建整合</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/create-customer-integration"><code>POST /screening/trlink/customers/integration</code></a></td>
+</tr>
+<tr>
+<td>2</td>
+<td>测试连接</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/test-connection"><code>POST …/test_connection</code></a></td>
+</tr>
+<tr>
+<td>3</td>
+<td>读取策略</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/get-trlink-policy.md">查询 TRLink 策略</a></td>
+</tr>
+<tr>
+<td>3</td>
+<td>更改策略</td>
+<td>通过 Fireblocks 支持</td>
+<td>No</td>
+</tr>
+<tr>
+<td>4</td>
+<td>获取 Sumsub 的公钥</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/get-public-key-for-pii-encryption"><code>GET …/public_key</code></a></td>
+</tr>
+<tr>
+<td>第5条和第6条</td>
+<td>评估交易是否需要TRM</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/assess-travel-rule-requirement"><code>POST …/trm/assess</code></a></td>
+</tr>
+<tr>
+<td>第5条和第6条</td>
+<td>创建 TRM</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/create-travel-rule-message"><code>POST …/trm</code></a></td>
+</tr>
+<tr>
+<td>5</td>
+<td>创建带有 TRM 的交易</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/transactions/create-a-new-transaction"><code>POST /transactions</code></a>分之<code>travelRuleMessageId</code></td>
+</tr>
+<tr>
+<td>第5条和第6条</td>
+<td>将 TRM 链接到交易</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/set-transaction-travel-rule-message-id"><code>POST /screening/trlink/transaction/{txId}/travel_rule_message_id</code></a></td>
+</tr>
+<tr>
+<td>5</td>
+<td>将一个TRM与一个目的地连接</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/set-destination-travel-rule-message-id"><code>POST /screening/trlink/transaction/{txId}/destination/travel_rule_message_id</code></a></td>
+</tr>
+<tr>
+<td>解析信件</td>
+<td>获取 TRM 所需的行动</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/get-required-actions-for-a-trm.md">查询旅行规则消息所需的操作</a></td>
+</tr>
+<tr>
+<td>解析信件</td>
+<td>确定需要采取的行动</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/resolve-action-for-a-trm.md">处理旅行规则消息所需的操作</a></td>
+</tr>
+<tr>
+<td>解析信件</td>
+<td>决定一个没有TRM的交易</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/manual-decision-for-missing-trm"><code>POST …/transactions/{txId}/manual_decision</code></a></td>
+</tr>
+<tr>
+<td>解析信件</td>
+<td>获取 TRM 的状况和细节</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/get-trm-by-id"><code>GET …/trm/{trmId}</code></a></td>
+</tr>
+<tr>
+<td>解析信件</td>
+<td>取消 TRM 并通知对应方</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/cancel-travel-rule-message"><code>POST …/trm/{trmId}/cancel</code></a></td>
+</tr>
+<tr>
+<td>任何时间</td>
+<td>将一个TRM改为子公司VASP</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/redirect-travel-rule-message"><code>POST …/trm/{trmId}/redirect</code></a></td>
+</tr>
+<tr>
+<td>任何时间</td>
+<td>列出或获取 Sumsub 目录中的 VASP</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/list-vasps"><code>GET …/vasps</code></a>, <a href="https://developers.fireblocks.com/api-reference/trlink/get-vasp-by-id"><code>GET …/vasps/{vaspId}</code></a></td>
+</tr>
+<tr>
+<td>任何时间</td>
+<td>检查 Sumsub 是否支持资产</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/list-supported-assets"><code>GET …/assets</code></a>, <a href="https://developers.fireblocks.com/api-reference/trlink/get-supported-asset-by-id"><code>GET …/assets/{assetId}</code></a></td>
+</tr>
+<tr>
+<td>任何时间</td>
+<td>列出您的旅行规则法律实体</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/get-all-customers"><code>GET /screening/trlink/customers</code></a></td>
+</tr>
+<tr>
+<td>任何时间</td>
+<td>获得旅行规则法律实体</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/get-customer-by-id"><code>GET /screening/trlink/customers/{customerId}</code></a></td>
+</tr>
+<tr>
+<td>任何时间</td>
+<td>更新旅行规则法律实体</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/update-customer"><code>PUT /screening/trlink/customers/{customerId}</code></a></td>
+</tr>
+<tr>
+<td>任何时间</td>
+<td>删除旅行规则法律实体</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/delete-customer"><code>DELETE /screening/trlink/customers/{customerId}</code></a></td>
+</tr>
+<tr>
+<td>任何时间</td>
+<td>列出法律实体的合并</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/get-customer-integrations"><code>GET /screening/trlink/customers/{customerId}/integrations</code></a></td>
+</tr>
+<tr>
+<td>任何时间</td>
+<td>获得整合</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/get-customer-integration-by-id"><code>GET /screening/trlink/customers/{customerId}/integrations/{customerIntegrationId}</code></a></td>
+</tr>
+<tr>
+<td>任何时间</td>
+<td>断开</td>
+<td>通过 Fireblocks 支持</td>
+<td><a href="https://developers.fireblocks.com/api-reference/trlink/disconnect-customer-integration"><code>DELETE /screening/trlink/customers/integration/{customerIntegrationId}</code></a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="step-1-set-up-the-fireblocks-sdk">步骤1:设置Fireblocks SDK</h2>
+<p>在您的系统中安装 Fireblocks SDK; 由代码创建和链接 TRM。 见 <a href="https://developers.fireblocks.com/reference/typescript-sdk.md">TypeScript SDK</a>。</p>
+<p>在你继续之前:</p>
+<ul>
+<li>在您的 Sumsub 账户上启用了Sumsub 旅行规则。 见 <a href="https://docs.sumsub.com/docs/fireblocks-integration">Sumsub 的 Fireblocks 集成指南</a>。</li>
+<li>Fireblocks 支持已启用 Sumsub 连接您的工作区。</li>
+<li>您已经从 Sumsub 下载了您的密钥对。 您会用您的私钥来签名您发送的数据，然后解密您收到的数据。</li>
+</ul>
+<h2 id="step-2-connect-sumsub">第2步:连接总和</h2>
+<p>登机时你做一次</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>您在此创建的旅行规则法律实体与您在 <a href="https://developers.fireblocks.com/reference/legal-entity-setup.md">地址登记处</a> 中注册的法律实体是分开的。 创建一个法律实体不会创建或改变另一个法律实体。</p>
+</aside>
+<ol>
+<li><strong>创建旅行规则法律实体</strong>是受旅行规则约束的企业。 大多数客户需要这种企业;如果在不同的管辖区内运作，则每个管辖区设立一家，并给每个管辖区分配金库账户。让一个实体完全不受金库的限制:它涵盖其他未分配的每一个金库账户公司。</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>shortName</code></td>
+<td>需要的。</td>
+</tr>
+<tr>
+<td><code>fullLegalName</code></td>
+<td>正式登记姓名。</td>
+</tr>
+<tr>
+<td><code>countryOfRegistration</code></td>
+<td>ISO 3166-1 Alpha-2代码，例如<code>US</code>。</td>
+</tr>
+<tr>
+<td><code>nationalIdentification</code></td>
+<td>国家标识符，例如EIN。</td>
+</tr>
+<tr>
+<td><code>dateOfIncorporation</code></td>
+<td>ISO日期，例如<code>2020-01-15</code>。</td>
+</tr>
+<tr>
+<td><code>geographicAddress</code></td>
+<td>注册地址。</td>
+</tr>
+<tr>
+<td><code>vaults</code></td>
+<td>金库账户识别这个实体。</td>
+</tr>
+<tr>
+<td><code>discoverable</code></td>
+<td><code>anonymous</code>(默认):对应方无法看到您的详情，但有Fireblocks人确认地址存在。 <code>hidden</code>人:没有披露任何信息。 <code>discoverable</code>人:共享全部细节。</td>
+</tr>
+</tbody>
+</table>
+<ol start="2">
+<li>
+<p><strong>创建整合</strong>, 法律实体的<code>customerId</code>和Sumsub的<code>partnerIdent</code> 从合伙人名单中。 回复返回 <code>customerIntegrationId</code>, 在此之后的每次呼叫中都使用。</p>
+</li>
+<li>
+<p><strong>共享 <code>customerIntegrationId</code> 与Sumsub.</strong> Sumsub 只支持自动连接: 它直接发送您的 API 凭证到 Fireblocks。</p>
+</li>
+<li>
+<p><strong>测试连接。</strong> <code>success: true</code>表明已成功连接 Sumsub。</p>
+</li>
+</ol>
+<p>为了以后更新您的 Sumsub 凭证，请提交一张 Fireblocks 支持的机票。 有 Fireblocks 工作区可以使用 Sumsuf 账户。</p>
+<h2 id="step-3-set-up-the-policy">步骤3:设置策略</h2>
+<p>Sumsub使用三个策略阶段:触发器(加速策略),丢失旅行规则封信件和结果(加速策略);见<a href="https://developers.fireblocks.com/docs/compliance-policies.md">合规策略</a>。旅行规则封信件的缺失规则取决于交易条等待了多久，例如，在30分钟后接受小交易条，但拒绝大条。</p>
+<p>规则不是自助的:填写策略个模板，通过您的合规批准程序运行，并提交Fireblocks个支持，由他们应用。阅读目前的策略到 API。</p>
+<p>每策略个模板及其指令以 CSV 文件下载:</p>
+<ul>
+<li>筛查策略: <a href="https://developers.fireblocks.com/files/policy-templates/screening-policy-template.csv">模板( CSV)</a>和<a href="https://developers.fireblocks.com/files/policy-templates/screening-policy-instructions.csv">说明( CSV)</a></li>
+<li>失踪旅行规则条信息策略条:<a href="https://developers.fireblocks.com/files/policy-templates/missing-travel-rule-message-policy-template.csv">模板( CSV)</a>和<a href="https://developers.fireblocks.com/files/policy-templates/missing-travel-rule-message-policy-instructions.csv">说明( CSV)</a></li>
+<li>搜索后策略: <a href="https://developers.fireblocks.com/files/policy-templates/post-screening-policy-template.csv">模板( CSV)</a>和<a href="https://developers.fireblocks.com/files/policy-templates/post-screening-policy-instructions.csv">说明( CSV)</a></li>
+</ul>
+<p>Fireblocks 对出账和入账交易实施不可配置的等待时限，分别为 1.5 小时和 7 天。临近时限时，系统会跳过 Wait 规则，使交易不再停留在等待状态。</p>
+<p>交易的筛选状态已完成、等待、通过(未经触发人审查批准)或失败。 在多目的地交易中，对每个目的地进行单独评估，并且最严格的结果是适用于整个交易。</p>
+<h3 id="policy-examples">策略个实例</h3>
+<p>每个阶段都是规则清单。 Fireblocks从上到下评估规则，第一次比赛获胜。 一项规则可以按方向、资产、数量、客户、供应商和来源或目的地类型来界定范围。</p>
+<p>每个阶段的规则形状:</p>
+<pre><code class="language-ts">// Trigger (Screening Policy): which transactions require screening
+interface PreScreeningRule {
+  // Matching criteria
+  customerId?: string;
+  direction?: "inbound" | "outbound";
+  asset?: string;
+  amount?: {
+    range?: {
+      min?: number;
+      max?: number;
+    };
+    currency: "USD" | "NATIVE";
+  };
+  sourceType?: string;
+  destType?: string;
+
+  // Required action
+  action: "SCREEN" | "PASS";
+}
+
+// Missing Travel Rule Message: what to do while no message exists
+interface MissingTRMRule {
+  // Matching criteria: same as the Trigger, plus timing constraints
+  validBefore?: number; // seconds
+  validAfter?: number; // seconds
+
+  // Required action
+  action: "WAIT" | "ACCEPT" | "REJECT";
+}
+
+// Outcome (Post-Screening Policy): how to respond to the screening result
+interface PostScreeningRule {
+  // Matching criteria: same as the Trigger, plus the message status
+  trmStatus?: "ACCEPTED" | "REJECTED" | "PENDING" | "FAILED";
+
+  // Timing constraints
+  validBefore?: number;
+  validAfter?: number;
+
+  // Required action
+  action: "ACCEPT" | "REJECT" | "ALERT" | "WAIT";
+}
+</code></pre>
+<p>当目的地等待时，有两个独立的策略决定会发生什么:</p>
+<table>
+<thead>
+<tr>
+<th>情况</th>
+<th>策略个</th>
+<th>允许的行动</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>信息被筛选，结果仍然是<code>PENDING</code></td>
+<td>结果(升级后策略)</td>
+<td><code>ACCEPT</code>, <code>REJECT</code>, <code>WAIT</code>, <code>ALERT</code></td>
+</tr>
+<tr>
+<td>尚未存在旅行规则信件</td>
+<td>缺少旅行规则消息</td>
+<td><code>WAIT</code>, <code>ACCEPT</code>, <code>REJECT</code></td>
+</tr>
+</tbody>
+</table>
+<p>默认为 <code>WAIT</code>, 然后是 <code>ACCEPT</code>: 按住一个窗口，如果无变化则接受。 在放映步骤开始后几秒钟内用 <code>validAfter</code> 和 <code>validBefore</code> 设置搁置窗口。</p>
+<pre><code class="language-ts">// Wait, then accept (default behavior)
+const waitThenAccept = [
+  { action: "WAIT", validBefore: 3600 }, // hold up to 1 hour
+  { action: "ACCEPT" }, // then accept
+];
+
+// Accept immediately (no hold)
+const acceptImmediately = [{ action: "ACCEPT" }];
+
+// Block on fallthrough instead of accepting
+const waitThenReject = [
+  { action: "WAIT", validBefore: 3600 },
+  { action: "REJECT" },
+];
+</code></pre>
+<p>记录旅行规则个数据，不持有或封锁交易个数据，将策略个数据设定为1个数据。 <code>ACCEPT</code> 规则，无 <code>WAIT</code>:</p>
+<pre><code class="language-ts">const postScreening = [{ action: "ACCEPT" }]; // PENDING: accept
+const missingTrm = [{ action: "ACCEPT" }]; // no message: accept
+</code></pre>
+<h2 id="step-4-encrypt-the-pii">第4步:加密 PII</h2>
+<p>Sumsub 使用JWT的嵌套: JWS 与您的私钥签名，在 JWE 加密的Sumsub 公钥内。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>签名</td>
+<td><code>RS256</code>,与你的私钥</td>
+</tr>
+<tr>
+<td>密钥加密</td>
+<td><code>RSA-OAEP-256</code>,加上Sumsub的公钥</td>
+</tr>
+<tr>
+<td>内容加密</td>
+<td><code>A256GCM</code></td>
+</tr>
+<tr>
+<td>Sumsub 的公钥系统</td>
+<td>以 <code>use: "enc"</code> 的 JWK 身份返回。 因为密钥可以旋转，所以在每次加密前都取回它。</td>
+</tr>
+</tbody>
+</table>
+<p>加密结果出现在 TRM 的 <code>ivms101</code> 对象中。 <code>filledFields</code> 列表，以点符号表示，每IVMS101 个您所居住的字段:</p>
+<pre><code class="language-json">{
+  "version": "IVMS101.2023",
+  "data": "&lt;compact-serialized JWE&gt;",
+  "filledFields": [
+    "Originator.originatorPerson[].naturalPerson.name.nameIdentifier[].primaryIdentifier",
+    "Beneficiary.beneficiaryPerson[].naturalPerson.name.nameIdentifier[].primaryIdentifier"
+  ]
+}
+</code></pre>
+<p>要读取你收到的数据，解密 JWE 与你的私钥并验证内 JWS 与Sumsub的公钥。</p>
+<blockquote>
+<p>参考实施:JWT加密和解密</p>
+<p>以下示例演示如何加解密与 Sumsub 交换的 IVMS 数据。发送方先用自己的私钥为数据签名，再用 Sumsub 的公钥加密。接收时用自己的私钥解密，再用 Sumsub 的公钥验签。所需密钥对由 Sumsub 在其 Marketplace 中生成，可在那里下载。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>正在考虑今后发布自定义的密钥对上传。</p>
+</aside>
+<h4 id="encryption-example">加密示例</h4>
+<p>Sumsub 的公钥回应看起来是这样:</p>
+<pre><code class="language-json">{
+  "issuer": "sumsub.com",
+  "publicKey": {
+    "kty": "RSA",
+    "kid": "test-sender-2025",
+    "e": "AQAB",
+    "n": "q6fmy_rjX2xizMiXoWKRVZSrDXXYLnMk6J_q-5FAD5q7CdqK10XmQZrlzItLpj9qxl0LfcZhZ93PL55abei1F4u6Jdzh9LrfUF5WZ7Cvi25n6aeJoOd7JIERY0hP8s-xdiDrr5fRqdseHymENhvwK5J8_adEOcWHR_7ymb17c3ivFQmprytkJD6BfXaF7qGeE6cx0UiDlD1sHCGcd26I1JNjYQZJie0qlPT8x7jILNA7sW1_Nk8wx9jRDtUv6-K2qnz4MvFe1D6rddcnCsiX7MRPWKm10hy41MTJkQcWUYgtDqfdOXNo8D8BnaVuaLEsByNxMQiL8ePXZpBro0nrnw"
+  }
+}
+</code></pre>
+<p>以下是私钥的例子:</p>
+<pre><code class="language-json">{
+  "kty": "RSA",
+  "kid": "test-recipient-2025",
+  "e": "AQAB",
+  "n": "m58UpcvahBK3-Uma_S4HTGwijmASh_3ATDwkjIb1svp2jnrv6lhjE2Yz28b0oUsEa7Wau6x0NPbaUCrQjjN5iUoumn4Jwq6jKttXFtd4v3583co4sBjGoPqk7GbkeYKzEOs2wmKgKbQjjk1BaHFpTPlAmS2JbNy6VmHNj-62BK1vIeegXheqxkr-b-MvESmL746juz_LlTMPmJqbaNuMeQMktT9lBLPfZermLfUuC7myuQhrsD8zJaNiNDWJQ6dzNi-Cy0uGlDcy9xtSQMW1Tv3Fc7hO_bRD1NI-sJp7nVi6hdc-QMOyrv8tzlhTV7gh3Wnn2kIFFkWy86gYYHw79Q",
+  "d": "&lt;redacted&gt;",
+  "p": "&lt;redacted&gt;",
+  "q": "&lt;redacted&gt;",
+  "dp": "&lt;redacted&gt;",
+  "dq": "&lt;redacted&gt;",
+  "qi": "&lt;redacted&gt;"
+}
+</code></pre>
+<p>以下是来源IVMS数据的例子:</p>
+<pre><code class="language-json">{
+  "Originator": {
+    "originatorPerson": [
+      {
+        "naturalPerson": {
+          "name": {
+            "nameIdentifier": [
+              {
+                "primaryIdentifier": "Doe",
+                "secondaryIdentifier": "John",
+                "nameIdentifierType": "BIRT"
+              }
+            ],
+            "localNameIdentifier": [],
+            "phoneticNameIdentifier": []
+          },
+          "customerIdentification": "e8nvdf2vwa5036ix",
+          "dateAndPlaceOfBirth": {
+            "dateOfBirth": "1992-05-08"
+          }
+        }
+      }
+    ],
+    "accountNumber": []
+  },
+  "Beneficiary": {
+    "beneficiaryPerson": [
+      {
+        "naturalPerson": {
+          "name": {
+            "nameIdentifier": [
+              {
+                "primaryIdentifier": "Doe",
+                "secondaryIdentifier": "Jack",
+                "nameIdentifierType": "BIRT"
+              }
+            ],
+            "localNameIdentifier": [],
+            "phoneticNameIdentifier": []
+          },
+          "customerIdentification": "67b4defbfa5d2e41d8177ab3",
+          "dateAndPlaceOfBirth": {
+            "dateOfBirth": "1991-04-07"
+          }
+        }
+      }
+    ],
+    "accountNumber": []
+  }
+}
+</code></pre>
+<p>此工具可以选择 Sumsub 的公钥路径、 您的私钥路径和 IMS 数据，并生成一个带有填充字段的加密 IVMS 块:</p>
+<pre><code class="language-javascript">const jose = require('node-jose');
+const crypto = require('crypto');
+const path = require('path');
+const fs = require('fs/promises');
+
+const SIGNATURE_ALGORITHM = 'RS256';
+const ENCRYPTION_ALGORITHM = 'RSA-OAEP-256';
+const ENCRYPTION_METHOD = 'A256GCM';
+const DEFAULT_EXPIRY_MS = 300000; // 5 minutes
+const CLOCK_SKEW_SEC = 60; // ±60s skew
+const CLAIM_DATA = 'data'; // The JWT claim holding the payload
+
+/**
+ * Travel Rule JWT Codec for PII Data Encryption
+ *
+ * Implements a nested JWT (JWS signed token encrypted inside a JWE)
+ * for secure PII exchange, compatible with the Java TRJWTCodec implementation.
+ *
+ * Features:
+ * - Object signing and encryption: `prepareIvmsData` / `decryptAndDecode`
+ * - JTI (JWT ID) claim for replay attack protection
+ * - Standard claims validation (iss, iat, exp)
+ */
+class TRJWTCodec {
+  constructor() {
+    this.keyStore = jose.JWK.createKeyStore();
+    this.publicKey = null; // Partner's public key (for encryption)
+    this.privateKey = null; // Our private key (for signing)
+    this.initialized = false;
+  }
+
+  /**
+   * Initialize the codec with RSA key pairs.
+   *
+   * @param {Object} config - Configuration object
+   * @param {string} config.publicKey - PEM-encoded RSA public key (partner's key for encryption)
+   * @param {string} config.privateKey - PEM-encoded RSA private key (our key for signing)
+   */
+  async initialize(config) {
+    this._assert(config.publicKey, 'Public key is required');
+    this._assert(config.privateKey, 'Private key is required');
+
+    try {
+      this.publicKey = await this.keyStore.add(config.publicKey);
+      this.privateKey = await this.keyStore.add(config.privateKey);
+      this.initialized = true;
+    } catch (error) {
+      throw new Error(`Failed to initialize TRJWTCodec with provided keys: ${error.message}`);
+    }
+  }
+
+  /**
+   * Encrypt and sign an object as a nested JWT (JWS inside JWE).
+   * This is the lower-level function that returns only the JWE string.
+   *
+   * @param {Object} data - The JSON-serializable object to encrypt.
+   * @param {string} issuer - The 'iss' claim (our identifier).
+   * @param {number} [expiryMs=DEFAULT_EXPIRY_MS] - Expiry time in milliseconds.
+   * @returns {Promise&lt;string&gt;} - The compact-serialized JWE token string.
+   */
+  async encodeAndEncrypt(data, issuer, expiryMs = DEFAULT_EXPIRY_MS) {
+    this._assertInitialized();
+    this._assert(data, 'Data cannot be null or undefined');
+    this._assert(issuer &amp;&amp; typeof issuer === 'string' &amp;&amp; issuer.trim(), 'Issuer must be a non-empty string');
+
+    // 1. Serialize the object to a JSON string
+    const dataJson = JSON.stringify(data);
+    // 2. Encode the JSON string as base64url
+    const dataB64Url = Buffer.from(dataJson, 'utf8').toString('base64url');
+    // 3. Pass the base64url string to the byte-level encryption method
+    return this.encryptBytes(dataB64Url, issuer, expiryMs);
+  }
+
+  /**
+   * Prepares the full IVMS data object, including the encrypted JWE
+   * and the list of filled fields.
+   *
+   * @param {Object} data - The IVMS data object to encrypt.
+   * @param {string} issuer - The 'iss' claim (our identifier).
+   * @param {number} [expiryMs=DEFAULT_EXPIRY_MS] - Expiry time in milliseconds.
+   * @returns {Promise&lt;{version: string, data: string, filledFields: string[]}&gt;}
+   * An object containing the API version, the encrypted JWE string,
+   * and the dot-notation paths of all non-null fields.
+   */
+  async prepareIvmsData(data, issuer, expiryMs = DEFAULT_EXPIRY_MS) {
+    // 1. Create the encrypted JWE string from the data object.
+    // This handles signing with our private key and encrypting with the partner's public key.
+    const encryptedData = await this.encodeAndEncrypt(data, issuer, expiryMs);
+    // 2. Extract all filled field paths from the original data object.
+    const filledFields = this._extractFilledFields(data);
+
+    return {
+      version: 'IVMS101.2023', // API version
+      data: encryptedData,
+      filledFields: filledFields
+    };
+  }
+
+  /**
+   * Decrypt and decode data from an encrypted JWE token.
+   *
+   * @param {string} encryptedJWT - The compact-serialized JWE token.
+   * @param {string} [expectedIssuer] - (Optional) The expected 'iss' claim for validation.
+   * @returns {Promise&lt;Object&gt;} - The original decrypted and parsed JSON object.
+   */
+  async decryptAndDecode(encryptedJWT, expectedIssuer = null) {
+    this._assertInitialized();
+    this._assert(encryptedJWT, 'Encrypted JWT cannot be null or empty');
+
+    // --- JWE Decryption ---
+    // 1. Decrypt the outer JWE layer using our private key.
+    const jweResult = await jose.JWE.createDecrypt(this.privateKey)
+      .decrypt(encryptedJWT);
+
+    // The payload of the JWE is the inner JWS.
+    const signedJWT = jweResult.payload.toString('utf8');
+
+    // --- JWS Verification ---
+    // 2. Verify the signature of the inner JWS using the partner's public key.
+    const jwsResult = await jose.JWS.createVerify(this.publicKey)
+      .verify(signedJWT);
+
+    // The payload of the JWS is the claims object.
+    const claimsJson = jwsResult.payload.toString('utf8');
+    const claims = JSON.parse(claimsJson);
+
+    // --- Claims Validation ---
+    // 3. Validate standard JWT claims (iat, exp, iss, jti).
+    if (expectedIssuer &amp;&amp; claims.iss !== expectedIssuer) {
+      throw new Error(`Invalid issuer: expected ${expectedIssuer}, got ${claims.iss}`);
+    }
+
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (claims.iat &amp;&amp; claims.iat &gt; nowSec + CLOCK_SKEW_SEC) {
+      throw new Error('Token "iat" (issued at) is in the future');
+    }
+    if (claims.exp &amp;&amp; nowSec - CLOCK_SKEW_SEC &gt; claims.exp) {
+      throw new Error('Token has expired');
+    }
+    if (!claims.jti) {
+      throw new Error('Missing "jti" (JWT ID) claim');
+    }
+
+    // --- Payload Extraction ---
+    // 4. Extract, decode, and parse the custom 'data' claim.
+    const dataB64Url = claims[CLAIM_DATA];
+    if (!dataB64Url) {
+      throw new Error(`Missing required "${CLAIM_DATA}" claim`);
+    }
+
+    const dataBuffer = Buffer.from(dataB64Url, 'base64url');
+    const dataJson = dataBuffer.toString('utf8');
+
+    return JSON.parse(dataJson);
+  }
+
+  /**
+   * Encrypts a base64url-encoded string payload into a nested JWS-in-JWE token.
+   *
+   * @param {string} dataB64Url - The base64url-encoded data string.
+   * @param {string} issuer - The 'iss' claim.
+   * @param {number} expiryMs - Expiry time in milliseconds.
+   * @returns {Promise&lt;string&gt;} - The compact-serialized JWE token string.
+   * @private
+   */
+  async encryptBytes(dataB64Url, issuer, expiryMs) {
+    this._assertInitialized();
+
+    try {
+      // --- JWS Claims Setup ---
+      // 1. Create the claims for the inner JWS token.
+      const nowMs = Date.now();
+      const iat = Math.floor(nowMs / 1000); // Issued at
+      const exp = Math.floor((nowMs + expiryMs) / 1000); // Expiration
+      const jti = crypto.randomUUID(); // Unique token ID
+
+      const claims = {
+        iss: issuer,
+        iat: iat,
+        exp: exp,
+        jti: jti,
+        [CLAIM_DATA]: dataB64Url,
+      };
+      const claimsJson = JSON.stringify(claims);
+
+      // --- JWS Creation (Signing) ---
+      // 2. Sign the claims with our private key.
+      const jwsOptions = {
+        format: 'compact',
+        fields: {
+          alg: SIGNATURE_ALGORITHM,
+          typ: 'JWT',
+          kid: this.privateKey.kid
+        }
+      };
+
+      const signedJWT = await jose.JWS.createSign(jwsOptions, this.privateKey)
+        .update(claimsJson)
+        .final();
+
+      // --- JWE Creation (Encryption) ---
+      // 3. Encrypt the signed JWS with the partner's public key.
+      const jweOptions = {
+        format: 'compact',
+        contentAlg: ENCRYPTION_METHOD,
+        fields: {
+          alg: ENCRYPTION_ALGORITHM,
+          enc: ENCRYPTION_METHOD,
+          kid: this.publicKey.kid,
+          cty: 'JWT' // Content Type: Indicates payload is a JWT
+        }
+      };
+
+      const encryptedJWT = await jose.JWE.createEncrypt(jweOptions, this.publicKey)
+        .update(signedJWT)
+        .final();
+
+      return encryptedJWT;
+
+    } catch (error) {
+      throw new Error(`Nested JWT encryption failed: ${error.message}`);
+    }
+  }
+
+  /**
+   * Recursively extracts all filled (non-null, non-undefined)
+   * leaf node paths from an object in dot-notation.
+   *
+   * @param {Object} obj - The object to traverse.
+   * @returns {string[]} - An array of dot-notation field paths.
+   * @private
+   */
+  _extractFilledFields(obj) {
+    // Start the recursion with the root object and no path prefix
+    return this._recursiveExtract(obj, '');
+  }
+
+  /**
+   * Helper function for _extractFilledFields.
+   * @param {*} current - The current value being inspected.
+   * @param {string} path - The dot-notation path to this value.
+   * @returns {string[]} - A flat array of leaf paths found from this node.
+   * @private
+   */
+  _recursiveExtract(current, path) {
+    // 1. Base Case: Null/Undefined values are "empty" and ignored.
+    if (current === null || current === undefined) {
+      return [];
+    }
+
+    // 2. Array Case: Recurse on each item, marking the path as an array
+    // with a trailing "[]". This "flattens" the array, so
+    // 'person.addresses[0].city' and 'person.addresses[1].city' both
+    // map to 'person.addresses[].city'.
+    if (Array.isArray(current)) {
+      const arrayPath = path ? `${path}[]` : path;
+      // Use flatMap to collect and flatten results from all items.
+      return current.flatMap(item =&gt; this._recursiveExtract(item, arrayPath));
+    }
+
+    // 3. Object Case: Recurse on each key/value pair, *extending* the path.
+    if (typeof current === 'object') {
+      return Object.entries(current).flatMap(([key, value]) =&gt; {
+        const newPath = path ? `${path}.${key}` : key;
+        return this._recursiveExtract(value, newPath);
+      });
+    }
+
+    // 4. Primitive Case: This is a leaf node (string, number, boolean).
+    // Return its path, as long as it's not an empty path (i.e., a root primitive).
+    return path ? [path] : [];
+  }
+
+  /**
+   * Throws an error if the codec is not initialized.
+   * @private
+   */
+  _assertInitialized() {
+    if (!this.initialized || !this.privateKey || !this.publicKey) {
+      throw new Error('TRJWTCodec is not initialized. Call initialize() with keys first.');
+    }
+  }
+
+  /**
+   * Simple assertion helper.
+   * @private
+   */
+  _assert(condition, message) {
+    if (!condition) {
+      throw new Error(message);
+    }
+  }
+}
+
+// --- Command-line usage: encrypt ---
+
+async function readJsonFile(filePath) {
+  const content = await fs.readFile(path.resolve(filePath), 'utf8');
+  return JSON.parse(content);
+}
+
+async function main() {
+  const [,, publicKeyFile, privateKeyFile, ivmsDataFile] = process.argv;
+
+  const publicKeyData = await readJsonFile(publicKeyFile);
+  const privateKey = await readJsonFile(privateKeyFile);
+  const ivmsData = await readJsonFile(ivmsDataFile);
+  const { issuer, publicKey } = publicKeyData;
+
+  const codec = new TRJWTCodec();
+  await codec.initialize({ publicKey, privateKey });
+
+  // Signs with your private key and encrypts with Sumsub's public key.
+  const ivmsRequest = await codec.prepareIvmsData(ivmsData, issuer);
+  console.log(JSON.stringify(ivmsRequest, null, 2));
+}
+
+main();
+</code></pre>
+<p>运行中( <code>node encrypt.js public-key.json private-key.json ivms.json</code>) 产生:</p>
+<pre><code class="language-json">{
+  "version": "IVMS101.2023",
+  "data": "eyJhbGciOiJSU0EtT0FFUC0yNTYiLCJlbmMiOiJBMjU2R0NNIiwia2lkIjoidGVzdC1zZW5kZXItMjAyNSIsImN0eSI6IkpXVCJ9...&lt;truncated JWE&gt;",
+  "filledFields": [
+    "Originator.originatorPerson[].naturalPerson.name.nameIdentifier[].primaryIdentifier",
+    "Originator.originatorPerson[].naturalPerson.name.nameIdentifier[].secondaryIdentifier",
+    "Originator.originatorPerson[].naturalPerson.name.nameIdentifier[].nameIdentifierType",
+    "Originator.originatorPerson[].naturalPerson.customerIdentification",
+    "Originator.originatorPerson[].naturalPerson.dateAndPlaceOfBirth.dateOfBirth",
+    "Beneficiary.beneficiaryPerson[].naturalPerson.name.nameIdentifier[].primaryIdentifier",
+    "Beneficiary.beneficiaryPerson[].naturalPerson.name.nameIdentifier[].secondaryIdentifier",
+    "Beneficiary.beneficiaryPerson[].naturalPerson.name.nameIdentifier[].nameIdentifierType",
+    "Beneficiary.beneficiaryPerson[].naturalPerson.customerIdentification",
+    "Beneficiary.beneficiaryPerson[].naturalPerson.dateAndPlaceOfBirth.dateOfBirth"
+  ]
+}
+</code></pre>
+<h4 id="decryption-example">解密示例</h4>
+<p>要解密，请使用相同的 <code>TRJWTCodec</code> 类及其 <code>decryptAndDecode</code> 方法。 下面的示例输入仅用于插图 —— 无法与上面的密钥解密，因为它是已经过期的样本数据; 使用 Sumsub 来测试您实际上发送的数据，作为创建或读取 TRM 的一部分。</p>
+<pre><code class="language-javascript">const codec = new TRJWTCodec();
+await codec.initialize({
+  publicKey,  // Sumsub's public key (for signature verification)
+  privateKey, // Your private key (for decryption)
+});
+
+// Decrypts with your private key and verifies the signature with Sumsub's public key.
+const decryptedIvms = await codec.decryptAndDecode(encryptedIvms.data, issuer);
+console.log(JSON.stringify(decryptedIvms, null, 2));
+</code></pre>
+</blockquote>
+<h2 id="step-5-send-an-outgoing-transaction">步骤5:发送输出的交易</h2>
+<p>先建立TRM 然后是交易</p>
+<ol>
+<li><strong>评估所需经费</strong>,通过数量，资产，来源，目的地， <code>beneficiaryVaspId</code>. <code>decision</code> is <code>REQUIRED</code>, <code>NOT_REQUIRED</code>,或: <code>NEED_MORE_INFO</code>; 时 <code>REQUIRED</code>, <code>requiredFields</code> 列出要收集的 IVMS101 字段。</li>
+<li><strong>加密 PII</strong>(第4步)。</li>
+<li>带有相同交易细节的<strong>创建 TRM</strong>和<code>ivms101</code>对象。</li>
+<li><strong>创建交易</strong> 和 <code>travelRuleMessageId</code> 设置为 TRM 的 <code>id</code>, 例如 <code>trm_1234567890abcdef</code>。 如果交易已经存在，则将 TRM 连接到它。 在多目的地交易中，将 TRM 链接到每个目的地，匹配到 <code>amount</code> 和 <code>destination</code>; 端点不接受 <code>destinationScreeningId</code>。</li>
+</ol>
+<pre><code class="language-ts">const { data: assessment } = await fireblocks.trLink.assessTRLinkTravelRuleRequirement({
+  customerIntegrationId,
+  tRLinkAssessTravelRuleRequest: {
+    amount: "1500",
+    assetId: "ETH",
+    direction: "OUTBOUND",
+    source: { type: "VAULT_ACCOUNT", id: "0" },
+    destination: { type: "ONE_TIME_ADDRESS", oneTimeAddress: { address: "0xabcd..." } },
+    beneficiaryVaspId: "vasp-456",
+  },
+});
+
+if (assessment.decision === "REQUIRED") {
+  const { data: trm } = await fireblocks.trLink.createTRLinkTrm({
+    customerIntegrationId,
+    tRLinkCreateTrmRequest: {
+      amount: "1500",
+      assetId: "ETH",
+      direction: "OUTBOUND",
+      source: { type: "VAULT_ACCOUNT", id: "0" },
+      destination: { type: "ONE_TIME_ADDRESS", oneTimeAddress: { address: "0xabcd..." } },
+      beneficiaryVaspId: "vasp-456",
+      ivms101: ivms, // encrypted IVMS101 object
+    },
+  });
+
+  await fireblocks.transactions.createTransaction({
+    transactionRequest: {
+      assetId: "ETH",
+      amount: "1500",
+      source: { type: "VAULT_ACCOUNT", id: "0" },
+      destination: { type: "ONE_TIME_ADDRESS", oneTimeAddress: { address: "0xabcd..." } },
+      travelRuleMessageId: trm.id,
+    },
+  });
+}
+</code></pre>
+<h2 id="step-6-receive-an-incoming-transaction">步骤6:接收收到的交易</h2>
+<p>在Fireblocks检测到交易后创建 TRM。</p>
+<ol>
+<li><strong>评估所需经费</strong>,通过<code>txId</code>和<code>originatorVaspId</code>。交易的细节由<code>txId</code>填写。</li>
+<li>您持有的<strong>加密 PII</strong>您的受益人。</li>
+<li><strong>创建 TRM</strong>与<code>txId</code>、<code>originatorVaspId</code>和<code>ivms101</code>对象。</li>
+<li><strong>链接 TRM</strong>呼叫交易号</li>
+</ol>
+<h2 id="resolve-pending-and-missing-messages">解决待发和缺失的信息</h2>
+<p>Fireblocks将遵约Webhook类别的两种情况通知你;有效载荷见<a href="https://developers.fireblocks.com/docs/compliance-events-webhooks.md">合规事件与 Webhook</a>。</p>
+<p><strong>A TRM需要更多数据</strong>(<code>TRLink.RequiredActions</code>,每个目的地一次) TRM是<code>PENDING</code>。 阅读所需的行动并一次性解决; 每个呼叫都返回更新的TRM, 一旦最后的行动得到解决，<code>PENDING</code>就会离开。</p>
+<table>
+<thead>
+<tr>
+<th>动作类型</th>
+<th>怎么办?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>UPLOAD_BENEFICIARY_PII</code></td>
+<td>加密<code>data.beneficiaryRequiredFields</code>中列出的受益字段并提交它们。</td>
+</tr>
+<tr>
+<td><code>MANUAL_REVIEW</code></td>
+<td>需要在Sumsub进行遵守情况审查。</td>
+</tr>
+</tbody>
+</table>
+<p><strong>交易没有TRM</strong> (<code>TRLink.NoTRMessage</code>)。 它会等待失踪的旅行规则信件阶段，直到 TRM 到达或规则时间结束。 要在不等待的情况下做出决定，例如从您自己的 KYC 数据中做出手动决定，使用 <code>action</code> <code>ACCEPT</code> 或 <code>REJECT</code>, 并提交最多500个字符的可选 <code>reason</code>, 没有 PII。</p>
+<ul>
+<li>该决定适用于目前处于该阶段的每一个目的地;如果没有错误，则返回错误。</li>
+<li>重复同样的行动没有效果;不同的行动取代了早先的行动。</li>
+<li>一旦目的地越过了这一阶段，其决定就不能改变。</li>
+<li>手工决定以<code>source: "MANUAL"</code>记录。</li>
+</ul>
+<p>TRM个状态为<code>PENDING</code>个、<code>ACCEPTED</code>个、<code>REJECTED</code>个和<code>FAILED</code>个。 取消的TRM个状态无法再使用; 如果继续使用交易个状态，将创建一个新的状态。</p>
+<h2 id="testing-and-monitoring">测试和监测</h2>
+<p>以 <code>BTC_TEST</code>、 <code>ETH_TEST5</code> 和 <code>XRP_TEST</code> 来测试真实值。 在控制台中，<strong>交易历史</strong> 显示了适用于每个交易、 Sumsub 的答复以及附有解释的最后判决的政策和规则。</p>
+<h2 id="troubleshooting">故障排查</h2>
+<p>交易未筛选: 检查金库账户是否指定给一个法律实体，以及触发规则是否匹配。 意外的判断: 请检查规则的顺序，并在窗口之前有效。 401 或 404 等整合错误来自 Sumsub; 当您连接并返回错误时，Fireblocks 不确认凭证。 请检查 ap 代币和 secret 是否与此整合相同。</p>
+<h2 id="limitations">限制</h2>
+<ul>
+<li><strong>规则不是自我服务;</strong> Fireblocks 支持应用它们。</li>
+<li><strong>组合提供者:</strong> Sumsub可以与GTR和TRUST运行，但不是 Notabene。</li>
+<li><strong>断开中</strong> 永久删除存储的凭证个和整合，等待TRM 失败。 删除旅行规则个法律实体也删除其整合、 TRM 和配置。 也不能撤销。</li>
+<li><strong>密钥对:</strong> Sumsub 生成您的密钥对; 您不能上传自己的。</li>
+</ul>
+<h2 id="on-the-help-center">帮助中心</h2>
+<p>关于在控制台的Sumsub设置和监测，见<a href="https://support.fireblocks.io/hc/en-us/articles/30614346908828-Sumsub">Sumsub 集成</a>。</p>

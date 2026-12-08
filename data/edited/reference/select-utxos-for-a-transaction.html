@@ -1,0 +1,47 @@
+<p>在 BTC、LTC、DOGE、BCH 等本指南列出的资产上，可以按标签、金额或地址约束可使用的 UTXO，也可以指定确切输出。此功能可帮助汇总金库从合适的资金来源付款。</p>
+<h2 id="how-utxo-selection-works">选择机制</h2>
+<ul><li><strong>标签。</strong> 为输出附加字符串，用来标记客户、对手方或资金用途。</li><li><strong>过滤条件。</strong> 将候选范围限定为匹配标签、地址或金额条件的输出。</li><li><strong>显式输入。</strong> 通过链上交易哈希 <code>txHash</code> 和输出序号 <code>index</code> 唯一指定某个输出。</li></ul>
+<p>显式选择与过滤可以同时使用。设置 <code>fillFeeForSelectedInputs: true</code> 时，先使用显式选定的输入，手续费不足的部分才从符合过滤条件的其他 UTXO 中补足。</p>
+<h2 id="api-reference">涉及的接口</h2>
+<table><thead><tr><th>操作</th><th>接口</th></tr></thead><tbody>
+<tr><td>标记或取消标记 UTXO</td><td><a href="/api-reference/utxo-management/attach-or-detach-labels-tofrom-utxos"><code>PATCH /utxo_management/{vaultAccountId}/{assetId}/labels</code></a></td></tr>
+<tr><td>分页读取未花费输出</td><td><a href="/api-reference/utxo-management/list-unspent-outputs-utxos"><code>GET /utxo_management/{vaultAccountId}/{assetId}/unspent_outputs</code></a></td></tr>
+<tr><td>按输入条件估费</td><td><a href="/api-reference/transactions/estimate-transaction-fee"><code>POST /transactions/estimate_fee</code></a></td></tr>
+<tr><td>提交交易</td><td><a href="/api-reference/transactions/create-a-new-transaction"><code>POST /transactions</code></a></td></tr></tbody></table>
+<h2 id="label-utxos">标记 UTXO</h2>
+<p>标记请求的 <code>utxoIdentifiers</code> 使用 <code>{txHash, index}</code>，也支持规定的 <code>{txId}</code> 标识形式。通过 <code>labelsToAttach</code> 或 <code>labelsToDetach</code> 说明变更。<code>txId</code> 是 Fireblocks 交易标识，显式花费时则使用链上输出坐标。</p>
+<h2 id="list-utxos">查询未花费输出</h2>
+<p>限定金库与资产后，按地址、标签、可用状态及金额范围查询。默认每页 50 条，每页最多 250 条。有下一页时须继续使用返回的游标，不能把第一页余额当作全部可花费额。分析找零或 coinbase 输出时还要核对响应中的实际属性和链上可花费状态。</p>
+<h2 id="select-utxos-in-a-transaction">创建交易时约束输入</h2>
+<p><code>utxoSelectionParams.filters</code> 描述筛选条件，<code>utxoSelectionParams.inputSelection</code> 描述显式选择。新字段与旧的 <code>extraParameters.inputsSelection</code> 不能同时出现，否则请求会失败。估费与提交尽量使用相同参数。</p>
+<h3 id="example-send-from-labeled-utxos-above-a-minimum-amount">筛选某客户且达到最低金额的输出</h3>
+<p>以下为 BTC 交易的输入选择片段。<code>minAmount</code> 按资产单位表示，<code>"0.1"</code> 表示单个 UTXO 至少为 0.1 BTC。它不是以 sat 表示的最小值，也不是整笔交易金额。</p>
+<pre><code class="language-json">{
+  "utxoSelectionParams": {
+    "filters": {
+      "includeAllLabels": ["client-a"],
+      "minAmount": "0.1"
+    }
+  }
+}</code></pre>
+<h3 id="example-drain-a-specific-address-and-pay-fees-from-another-address-same-vault">转出一个地址的全部选定余额，并由同金库其他输入补费</h3>
+<ol><li>在同一金库与资产中，按客户地址读取所有符合条件的 UTXO。逐页收集输出坐标，按资产精度使用整数最小单位或精确十进制求和。</li><li>将总和作为转账金额，并将选定的 <code>{txHash,index}</code> 写入 <code>inputsToSpend</code>。确认这些输出仍可花费。</li><li>将 <code>fillFeeForSelectedInputs</code> 设为 <code>true</code>，允许系统挑选同金库的额外 UTXO 支付手续费。可用 <code>filters</code> 将候选限制为专门承担手续费的标签。</li></ol>
+<pre><code class="language-json">{
+  "utxoSelectionParams": {
+    "inputSelection": {
+      "inputsToSpend": [{ "txHash": "&lt;链上交易哈希&gt;", "index": 0 }],
+      "fillFeeForSelectedInputs": true
+    },
+    "filters": { "includeAllLabels": ["fee-reserve"] }
+  }
+}</code></pre>
+<p>示例展示两个选择条件的配合。只有在业务确实允许该资金账户承担费用时才采用此安排。若未启用补费且选定输入不能覆盖金额和费用，交易会失败。</p>
+<h2 id="field-reference">字段速查</h2>
+<table><thead><tr><th>字段</th><th>匹配或选择含义</th></tr></thead><tbody>
+<tr><td><code>includeAllLabels</code></td><td>需同时具有列表中的全部标签。</td></tr>
+<tr><td><code>includeAnyLabels</code></td><td>具有任一列出标签即可。</td></tr>
+<tr><td><code>excludeAnyLabels</code></td><td>具有任一列出标签即排除。</td></tr>
+<tr><td><code>address</code></td><td>限定来源地址。</td></tr>
+<tr><td><code>minAmount</code> / <code>maxAmount</code></td><td>限制单个 UTXO 的资产单位金额。</td></tr>
+<tr><td><code>inputsToSpend</code></td><td>优先花费的明确输出坐标列表。</td></tr>
+<tr><td><code>fillFeeForSelectedInputs</code></td><td>允许为手续费增加合格输入，要求 <code>inputsToSpend</code> 至少有一项。</td></tr></tbody></table>

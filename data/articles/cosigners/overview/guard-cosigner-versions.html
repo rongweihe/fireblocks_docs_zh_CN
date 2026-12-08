@@ -1,0 +1,66 @@
+
+<p>联合签名器警卫在您的环境中运行 MPC 密钥分片。 Fireblocks 更新了警卫联合签名器软件，包含新的功能、 安全改进和修正。 总是运行最新版本。</p>
+<p>每个版本在下一个版本取代后6个月得到支持。</p>
+<h2 id="latest-guard-co-signer-version">最新卫兵联合签名器版本</h2>
+<h3 id="version-20261104-november-2026"><strong>版本 2026.11.04</strong></h3>
+<p><strong>版本 hash:</strong> <code>7f5c201c</code>
+<strong>安装脚本:</strong> <code>guard-v2026.11.04.sh</code></p>
+<ul>
+<li>快速 MPC 用于 EdDSA 和 Schnor 键( FROST)。 快速 MC 密钥分片包含在备份中。 要启用您的主机 MPC 工作区，请联系 Fireblocks 支持。</li>
+<li>将用户添加到快速 MPC 密钥( ECDSA 和 EdDSA) 并重新分配</li>
+<li>基础图像和根 CA 更新</li>
+<li>回调处理程序:除RS256外，还接受ES256(ECDSA)所签署的答复;有效载荷包括交易的来源标记，对于UTXO 资产，变化输出的数量</li>
+<li>对业务连续性模式的支持(BCM)</li>
+<li>在长期签署活动期间解决记忆增长问题</li>
+<li>安全情况改善</li>
+</ul>
+<hr/>
+<h2 id="guard-co-signer-version-history">Guard 联合签名器版本记录</h2>
+<h3 id="version-20260624-june-2026"><strong>版本 2026.06.24</strong></h3>
+<p><strong>版本 hash:</strong> <code>081fdc99</code>
+<strong>安装脚本:</strong> <code>guard-v2026.06.24.sh</code></p>
+<ul>
+<li>安全情况改善</li>
+</ul>
+<h3 id="version-20260527-may-2026"><strong>版本 2026.05.27</strong></h3>
+<p><strong>版本 hash:</strong> <code>1b31e6b7</code>
+<strong>安装脚本:</strong> <code>guard-v2026.05.27.sh</code></p>
+<ul>
+<li>ECDSA 密钥( BAM) 快速 MPC。 要在您的主机 MPC 工作区中启用快捷 MPC, 请联系 Fireblocks 支持。</li>
+<li>联合签名器检查其飞地是否与安装的版本相匹配，并自动下载匹配飞地，所以升级图像也会提升飞地</li>
+<li>新建 <code>--check-attestation</code> 个命令，无需启动联合签名器个远程检查证明个</li>
+<li>支持 Intel PCCS v4 证明</li>
+<li>安全情况改善</li>
+</ul>
+<h3 id="version-20250724-july-2025"><strong>版本 2025.07.24</strong></h3>
+<p><strong>安装脚本:</strong> <code>guard-v1.1.0.sh</code></p>
+<hr/>
+<h2 id="upgrade-a-guard-co-signer">提升一名警卫联合签名器</h2>
+<p>运行每个守卫联合签名器上的这些步骤，一次一个。 替换 <code>&lt;version&gt;</code>, 代之以您正在升级到的版本，例如 <code>2026.11.04</code>。</p>
+<ol>
+<li>将新版本( <code>guard-v&lt;version&gt;.sh</code>) 的安装脚本下载到当前脚本的文件夹，并使其可执行:</li>
+</ol>
+<pre><code class="language-bash">chmod +x guard-v&lt;version&gt;.sh
+</code></pre>
+<ol start="2">
+<li>用当前脚本停止守卫联合签名器:</li>
+</ol>
+<pre><code class="language-bash">sudo ./&lt;current-script&gt;.sh stop
+</code></pre>
+<ol start="3">
+<li>将当前飞地文件移到一边，因此新版本会下载它自己的文件:</li>
+</ol>
+<pre><code class="language-bash">sudo mv /databases/guard_cosigner/enclave/enclave.signed.so /databases/guard_cosigner/enclave/enclave.signed.so.bkp
+sudo mv /databases/guard_cosigner/zenclave/zenclave.signed.so /databases/guard_cosigner/zenclave/zenclave.signed.so.bkp
+sudo mv /databases/guard_cosigner/zenclave_preproc/zenclave.signed.so /databases/guard_cosigner/zenclave_preproc/zenclave.signed.so.bkp
+</code></pre>
+<ol start="4">
+<li>拉动并启动新版本，明确通过版本。 脚本会记住它运行的最后一个版本，而 <code>restart</code> 不切换版本:</li>
+</ol>
+<pre><code class="language-bash">sudo ./guard-v&lt;version&gt;.sh pull &lt;version&gt;
+sudo ./guard-v&lt;version&gt;.sh start &lt;version&gt;
+</code></pre>
+<p>首次开始下载飞地的新版本，所以需要更长的时间。 主机必须能够到达 Fireblocks, 正如安装时一样。</p>
+<ol start="5">
+<li>验证升级: 运行 <code>docker ps</code>。 每个守卫容器的图像都必须以新版本结束，所有容器都必须运行。</li>
+</ol>

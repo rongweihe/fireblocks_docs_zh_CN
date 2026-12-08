@@ -1,0 +1,21 @@
+
+<p>大部分以Ethereum虚拟机器为基地的区块链公司需要一笔称为<em>Gas个</em>的网络费用，转移基础资产和其他代币均需支付。从发起交易的账户扣除 Gas 费。</p>
+<p>Fireblocks Gas Station 自动燃料为金库账户，且在启动汽车燃料时使用所需的基数资产。 使用 Gas Station可以帮助Fireblocks客户选择使用汇总账户金库结构或类似结构。</p>
+<p>Gas号来自你的<em>Gas Station 坦克</em>号: 金库账户或<a href="https://developers.fireblocks.com/docs/wallet-pools.md#use-cases">钱包池个</a>号来自你在<strong>设置</strong> &gt; <strong>Gas Station 坦克</strong>中指定。你持有并管理该账户中的基础资产，Gas Station 将其转给已启用自动补充 Gas 的金库账户。详见<a href="https://developers.fireblocks.com/docs/enabling-the-gas-station-1.md">启用 Gas Station</a>。</p>
+<p>包括金库账户人在内，Fireblocks人的所有转账人，都发生在区块链人身上。因此，在将充值人账户的资金转入金库账户人账户时，你必须支付Gas 费人。</p>
+<p>检测到金库账户发生充值或提现时会触发自动补充。Fireblocks 根据<a href="https://developers.fireblocks.com/docs/configure-gas-station-values.md">Gas Station 参数</a>检查金库余额，并从资金账户转入手续费资产。</p>
+<p>Gas Station取消了监测每个金库账户的资产基本水平的需要，并手工向它们支付转账资金，以便在资金被冲入您中央的金库(总括)账户时支付未来的交易费用，这些资金可以投资。</p>
+<aside class="callout">
+<strong>提示</strong>
+<p><strong>不希望金库账户持有手续费资产？</strong> 以 <a href="https://developers.fireblocks.com/docs/gasless-transactions.md">免 Gas 交易个</a>中继器支付代币转账的费用。 <a href="https://developers.fireblocks.com/docs/gas-management.md">Gas 管理</a> 将免 Gas 交易与Gas Station相比较。</p>
+</aside>
+<h2 id="supported-networks">支持的网络</h2>
+<p>Ethereum,所有EVM个网络都在你的Fireblocks,工作区和TRON得到支持。</p>
+<p><a href="https://support.fireblocks.io/hc/en-us/articles/360016557960-Fireblocks-Gas-Station">参见Fireblocks Gas Station支持的网络完整清单，并附有补充资料</a>.</p>
+<h2 id="common-use-cases-for-gas-station">Gas Station 的常用案例</h2>
+<p>许多零售企业采用综合结构，使Gas Station成为有用的特征，而许多金库账户需要从终端客户那里直接接收个人充值。</p>
+<ol>
+<li>在这种情况下，你会<a href="https://developers.fireblocks.com/reference/monitoring-transaction-status.md">使用 Webhooks 监视交易状态</a>。</li>
+<li>然后，在收到<code>COMPLETED</code> 交易状态后，<a href="https://developers.fireblocks.com/docs/sweep-funds.md">触发从终端客户金库账户到您的总括充值金库账户</a>。</li>
+</ol>
+<p>使用Gas Station的其他商业类型包括交易所、贷款服务台、新银行以及商业和投资银行。</p>

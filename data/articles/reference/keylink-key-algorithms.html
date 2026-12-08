@@ -1,0 +1,60 @@
+
+<blockquote>
+<p>用于验证密钥和签名密钥的关键算法和公钥格式 Fireblocks 密钥链接所接受的，以及这两种关键类型是如何合作的。</p>
+</blockquote>
+<p>Fireblocks 密钥链接使用两种在工作区中注册的外部密钥:验证密钥和签名密钥。每个密钥类型都支持不同的算法。验证密钥接受范围更广的算法，因为它们只认证签名密钥，从不签署交易。</p>
+<table>
+<thead>
+<tr>
+<th>密钥类型</th>
+<th>支持的算法</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>验证密钥</td>
+<td>RSA(2048比特以上)、ECDSA P-256、ECDSA 秒256k1、EdDSA Ed25519</td>
+<td>签名您注册的每个签名密钥的证书，证明您控制了它</td>
+</tr>
+<tr>
+<td>签名密钥</td>
+<td>ECDSA sepp256k1, EdDSA Ed25519 紧急救援队</td>
+<td>分配给它的金库账户的交易符号</td>
+</tr>
+</tbody>
+</table>
+<h2 id="validation-keys">验证密钥</h2>
+<p>验证密钥是公钥，您向 Fireblocks 注册以认证您的签名密钥。 如果您添加了一个新的签名密钥，您将为此提交由您一个验证密钥签名的证书。 Fireblocks 只有该证书对在您的工作区中注册的验证密钥进行验证时才接受签名密钥。</p>
+<h3 id="supported-validation-key-algorithms">支持验证密钥算法</h3>
+<p>您可以注册一个验证密钥使用任何这些算法:</p>
+<ul>
+<li>RSA, 按键大小为 2048 比特或更大</li>
+<li>P256曲线上的 Elliptic Curve 数字签名算法(ECDSA)</li>
+<li>ECDSA 在秒256k1曲线上</li>
+<li>Ed25519曲线上的Edwards-curve Digital 签名算法(EdDSA)</li>
+</ul>
+<p>任何支持的验证密钥算法都可以为任一支持类型的签名密钥签署证书。 例如，RSA 验证密钥可以认证ECDSA sepp256k1 和 EdDSA Ed25519 签名密钥。</p>
+<h3 id="public-key-format">公钥格式</h3>
+<p>以 PEM - encoded SubjectPublicKeyInfo 结构提交验证密钥公钥。 此格式以以下页眉开始:</p>
+<pre><code class="language-text">-----BEGIN PUBLIC KEY-----
+</code></pre>
+<p>控制台以 PKCS#1 格式拒绝RSA 公钥，该格式从<code>-----BEGIN RSA PUBLIC KEY-----</code>开头。如果 HSM 以 PKCS#1 格式导出 RSA 公钥，请在注册前转换密钥格式。例如，使用 OpenSSL：</p>
+<pre><code class="language-bash">openssl rsa -RSAPublicKey_in -in validation-key-pkcs1.pem -pubout -out validation-key.pem
+</code></pre>
+<h3 id="expiration">过期</h3>
+<p>每个验证密钥都有一个过期期，添加密钥时与<code>daysTillExpired</code>参数设置。 最小值为 1 日。 验证密钥过期后，您不能再使用它来认证新的签名密钥。 在当前密钥到期前注册一个新的验证密钥，这样您就可以继续添加签名密钥。</p>
+<p>新的验证密钥在激活前需要您工作区的管理员法定人数批准。 关于请求和响应字段，请参见<a href="https://developers.fireblocks.com/api-reference/key-link/add-a-new-validation-key.md">添加验证密钥</a>。</p>
+<h2 id="signing-keys">签名密钥</h2>
+<p>签名密钥是您 HSM 或密钥管理系统中交易的金库账户UT的密钥。 签名密鑰必须使用其中一种算法:</p>
+<ul>
+<li>ECDSA 在秒256k1曲线上(<code>ECDSA_SECP256K1</code>)</li>
+<li>Ed25519曲线EdDSA(<code>EDDSA_ED25519</code>)</li>
+</ul>
+<p>算法决定了区块链可以签名的密钥。请求字段，包括签名证书(<code>signedCertPem</code>),见 <a href="https://developers.fireblocks.com/api-reference/key-link/add-a-new-signing-key.md">添加签名密钥</a>。</p>
+<h2 id="related-pages">相关网页</h2>
+<ul>
+<li><a href="https://developers.fireblocks.com/reference/keylink-transaction-metadata.md">Key Link 交易元数据</a></li>
+<li><a href="https://developers.fireblocks.com/api-reference/key-link/get-list-of-registered-validation-keys.md">列出已注册的验证密钥</a></li>
+<li><a href="https://developers.fireblocks.com/api-reference/key-link/get-list-of-signing-keys.md">列出签名密钥</a></li>
+</ul>

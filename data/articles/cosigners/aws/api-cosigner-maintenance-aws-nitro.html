@@ -1,0 +1,162 @@
+
+<aside class="callout">
+<strong>说明</strong>
+<p>维护操作需要联合签名器主机上的 root 权限。以 root 用户登录，或使用 <code>sudo</code> 执行命令。</p>
+</aside>
+<h2 id="view-the-logs">查看日志</h2>
+<p>您可以通过运行以下命令将日志导出到本地目录中的文件，标记为当前日期和时间:</p>
+<pre><code class="language-bash">./fireblocks/cosigner logs
+</code></pre>
+<p>在命令中添加一个数字以获取指定的最新行数。</p>
+<p>联合签名器的日志保存在 EC2 实例上，在以下文件位置: <code>/var/log/customer_cosigner.log</code></p>
+<p>日志策略如下:</p>
+<pre><code class="language-xml"> &lt;appender name="log_file" class="org.apache.log4j.RollingFileAppender"&gt;
+   &lt;rollingPolicy class="org.apache.log4j.rolling.TimeBasedRollingPolicy"&gt;
+     &lt;param name="FileNamePattern"
+     value="log/customer_cosigner-%d{dd-MM-yyyy}.log"/&gt;
+     &lt;param name="activeFileName" value="log/customer_cosigner.log"/&gt;
+   `&lt;/rollingPolicy&gt;`
+   &lt;param name="File" value="log/customer_cosigner.log"/&gt;
+   &lt;param name="Fppend" value="true"/&gt;
+   &lt;param name="MaxFileSize" value="4MB"/&gt;
+   &lt;param name="MaxBackupIndex" value="2"/&gt;
+   &lt;layout class="org.apache.log4j.PatternLayout"&gt;
+   &lt;param name="ConversionPattern" value="%X{proc}:%X{tid} %p
+   %d{dd/MM/yyyy HH:mm:ss,SSS} %l %C::%M- %m Context=%X{context}%n" /&gt;
+   `&lt;/layout&gt;`
+ `&lt;/appender&gt;`
+</code></pre>
+<hr/>
+<h2 id="observe-the-status">观察状态</h2>
+<p>您可以从 EC2 实例运行以下命令来观察联合签名器状态:</p>
+<pre><code class="language-bash">./fireblocks/cosigner get-status
+</code></pre>
+<p>它应返回类似下列产出:</p>
+<pre><code class="language-json">[root@ip-x-x-x-x ~]# ./fireblocks/cosigner get-status
+ ========= Cosigner Status =========
+ Enclave Name: cosigner
+ Enclave ID: i-0b11aeabc7d3bee3d-enc190641e6f0ce80a
+ Process ID: 377331
+ Enclave State: RUNNING
+ Service State: ACTIVE
+ ===================================
+ Latest Service Messages:------------------------
+ Jun 29 13:10:41 ip-x-x-x-x.us-east-2.compute.internal start_service.sh[377329]:
+ Jun 29 13:10:41 ip-x-x-x-x.us-east-2.compute.internal start_service.sh[377329]:
+ 1,
+ 3
+ Jun 29 13:10:41 ip-x-x-x-x.us-east-2.compute.internal start_service.sh[377329]: ],
+ Jun 29 13:10:41 ip-x-x-x-x.us-east-2.compute.internal start_service.sh[377329]:
+ "MemoryMiB": 4096
+ Jun 29 13:10:41 ip-x-x-x-x.us-east-2.compute.internal start_service.sh[377329]: }
+ ===================================
+</code></pre>
+<p>如果在“服务国”领域除了<code>ACTIVE</code>之外还能得到其他东西，就会有问题。联系Fireblocks的支持和 <strong>附上联合签名器的日志，以便我们进行调查</strong>。</p>
+<hr/>
+<h2 id="list-the-paired-api-users">列出已配对的 API 用户</h2>
+<p>要列出各已连接工作空间中与联合签名器配对的所有 API 用户，请执行以下命令：</p>
+<pre><code class="language-bash">./fireblocks/cosigner list-users
+</code></pre>
+<p>输出列出已配对的 API 用户，以及各自所在的工作空间、API 用户 ID（API Key）和关联的回调处理程序服务 URL（如已配置）。</p>
+<hr/>
+<h2 id="retrieve-the-public-key">获取公钥</h2>
+<p>可通过以下命令获取联合签名器公钥。配置回调处理程序时，回调服务器可用此公钥验证请求来自该联合签名器：</p>
+<pre><code class="language-bash">./fireblocks/cosigner print-public-key
+</code></pre>
+<hr/>
+<h2 id="stop-the-co-signer">停止联合签名器</h2>
+<p>您可以通过运行命令来停止联合签名器:</p>
+<pre><code class="language-bash">./fireblocks/cosigner stop
+</code></pre>
+<hr/>
+<h2 id="start-the-co-signer">启动联合签名器</h2>
+<p>您可以通过运行命令启动联合签名器:</p>
+<pre><code class="language-bash">./fireblocks/cosigner start
+</code></pre>
+<hr/>
+<h2 id="restart-the-co-signer">重启联合签名器</h2>
+<p>您可以通过运行命令重新启动联合签名器:</p>
+<pre><code class="language-bash">./fireblocks/cosigner restart
+</code></pre>
+<hr/>
+<h2 id="update-the-co-signer">更新联合签名器</h2>
+<aside class="callout">
+<strong>说明</strong>
+<p><strong>在升级期间保持签名:</strong> 此升级停止了您的联合签名器服务，所以联合签名器无法在更新完成之前签名。 为避免中断签名，请见 <a href="https://developers.fireblocks.com/cosigners/operations/upgrade-api-cosigner-without-downtime.md">保持签名服务可用的升级流程</a>。</p>
+</aside>
+<p>在 Fireblocks 控制台中，转到 <a href="https://console.fireblocks.io/v3/settings/general/api-co-signer"><strong>设置</strong> &gt; <strong>A. 概况</strong> &gt; <strong>API 联合签名器</strong></a> 并复制 AWS Nitro 安装包的下载链接。 该链接有效期为七天。</p>
+<p>使用 <code>wget</code> 命令将软件包直接下载到 EC2 机中。 将复制的 URL 粘贴到以下命令中:</p>
+<pre><code class="language-bash">wget -O nitro-cosigner.tar.gz "URL"
+</code></pre>
+<aside class="callout">
+<strong>说明</strong>
+<p>如果您发现安装软件包 URL 有问题，请联系 <a href="https://support.fireblocks.io/hc/en-us/requests/new?ticket_form_id=360003372200&amp;tf_360023089139=global_settings&amp;tf_360023089159=get_api_co-signer_installation_script">Fireblocks 支持</a>。</p>
+</aside>
+<p>通过运行以下命令解包:</p>
+<pre><code class="language-bash">tar -xzf nitro-cosigner.tar.gz
+</code></pre>
+<p>现在运行以下命令来停止联合签名器服务并更新它:</p>
+<pre><code class="language-bash">systemctl stop cosigner
+./install.sh --update
+</code></pre>
+<blockquote>
+<p>运行联合签名器版本早于2026.05.27?</p>
+<p>运行以下命令以停止联合签名器服务并通过强制安装更新它:</p>
+<pre><code class="language-shellscript">systemctl stop cosigner
+./install.sh --force
+</code></pre>
+<p>脚本将提示以下参数:</p>
+<ul>
+<li>对齐代币</li>
+<li>S3桶</li>
+<li>CMK 的ARN 步枪</li>
+</ul>
+<p>使用安装现有运行版本所用的相同设置。 这些设置可以在文件 <code>/opt/fireblocks/env.txt</code> 中找到，标签如下:</p>
+<ul>
+<li>PAIRING_TOKEN</li>
+<li>BUCKET_NAME</li>
+<li>KEY_ARN</li>
+</ul>
+<p>重新安装需要大约一分钟，然后联合签名器将使用新版本装载。</p>
+</blockquote>
+<hr/>
+<h2 id="migrate-to-a-new-machine">迁移到新主机</h2>
+<aside class="callout">
+<strong>说明</strong>
+<p>由于日志被保存到 EC2 实例，您可能想要在机器关闭前保存它们。</p>
+</aside>
+<p>在整个移民过程中，都提到<a href="https://developers.fireblocks.com/cosigners/aws/install-api-cosigner-aws.md">AWS Nitro 联合签名器安装指南</a>,因为有些操作是相同的。</p>
+<p>按照这些步骤将联合签名器迁移到新的EC2机器:</p>
+<ol>
+<li>设置一个新的 EC2 Nitro - 有能力的例子。</li>
+<li>将安装软件包下载到新实例。</li>
+<li>创建用于连接新联合签名器实例的新 API 用户。</li>
+<li>停止运行联合签名器操作，执行现有的 EC2 命令 <code>systemctl stop cosigner</code>。</li>
+<li>运行安装脚本，在安装过程中被提示输入参数时提供相同的 S3桶和 CMK 值。</li>
+</ol>
+<hr/>
+<h2 id="configure-a-proxy-server">配置代理服务器</h2>
+<p>默认情况下，联合签名器将配置为直接与 Fireblocks SaaS 进行通信，而不使用代理服务器。 由于联合签名器使用Fireblocks SaaS 和 <strong>只能使用透明代理文件</strong> 在联合签名器和 Fireblocks SaaS. 之间设定安全通信的证书</p>
+<p>要配置代理服务器，请将<code>HTTPS_PROXY="URL"</code>作为环境变量添加到以下文件:</p>
+<p><code>/opt/fireblocks/env.txt</code></p>
+<pre><code class="language-bash"> HTTPS_PROXY="URL" # Replace URL with your transparent proxy server
+</code></pre>
+<p>更改代理服务器设置需要重新启动联合签名器。 运行此命令以重新启动它:</p>
+<pre><code class="language-bash">systemctl restart cosigner
+</code></pre>
+<hr/>
+<h2 id="configure-the-communication-protocol">配置通信协议</h2>
+<p>默认情况下，联合签名器将被配置为使用 WebSocket 与 Fireblocks SaaS. 进行通信。 您可以关闭 WebSocket, 切换到 HTTPS 长投票。</p>
+<p>要关闭 WebSocket, 请将<code>WEBSOCKET=0</code>作为环境变量添加到以下文件:</p>
+<p><code>/opt/fireblocks/env.txt</code></p>
+<pre><code class="language-bash"> WEBSOCKET=1 # Use WebSocket
+ WEBSOCKET=0 # Use HTTPS Long Polling
+</code></pre>
+<p>在通信模式之间切换需要重新启动联合签名器。 运行此命令以重新启动它:</p>
+<pre><code class="language-bash">systemctl restart cosigner
+</code></pre>
+<p>在版本 2026.04.27 或以后，您也可以在安装联合签名器时选择协议，在安装配置文件中设置 <code>websocket</code>。在版本 2026.10.21 或以后的版本，您可以设置 <code>callback_retry_mechanism</code>。见 <a href="https://developers.fireblocks.com/cosigners/aws/install-api-cosigner-aws.md#install-without-prompts-using-a-configuration-file">使用配置文件安装不提示</a>。</p>
+<h3 id="when-to-use-https-long-polling">何时使用 HTTPS 长投</h3>
+<p>回调处理程序返回 <code>RETRY</code> 回复时使用 HTTPS Long Polling。 Fireblocks 在 <code>RETRY</code> 响应 HTTPS 长投票后只重复请求。 WebSocket 以上请求没有重新审理，交易个请求保留到 <code>PENDING_SIGNATURE</code> 个，直到到期个。</p>
+<p>配置代理服务器还选择 HTTPS Long Polling, 因为联合签名器的 WebSocket 客户端无法可靠地穿行 HTPS 代理服务器。</p>
+<p>WebSocket更快，所以保持它除非其中之一应用。</p>

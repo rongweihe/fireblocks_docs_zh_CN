@@ -1,0 +1,133 @@
+
+<blockquote>
+<p>注册您的 LEI,让对应方查看您地址的经核实的数据，并通过 Fireblocks API 将金库账户地图发送给法律实体。</p>
+</blockquote>
+<p>法律实体标识符( LEI) 是 20 个字符的 GLEIF 代码，它识别了跨法域的法律实体。 如果您在 <a href="https://developers.fireblocks.com/reference/address-registry.md">地址登记处</a> 中只查找其它实体，并且需要返回经核实的数据并使用 <a href="https://developers.fireblocks.com/docs/address-registry-screening.md">地址登记簿筛查概览</a>, 则注册为可选。 如果您没有 LEI, Fireblocks 可以帮助您在控制台设置时从合作伙伴处获取一个。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>这个法律实体与您为 <a href="https://developers.fireblocks.com/docs/sumsub.md">Sumsub 集成</a> 或 <a href="https://developers.fireblocks.com/docs/gtr.md">GTR</a> 创建的旅行规则法律实体是分开的。 创建一个实体不会创造或改变另一个实体。</p>
+</aside>
+<h2 id="what-you-can-do-through-the-api">API 支持的操作</h2>
+<table>
+<thead>
+<tr>
+<th>任务</th>
+<th>控制台</th>
+<th>API</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>注册法律实体</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/register-a-new-legal-entity"><code>POST /legal_entities</code></a></td>
+</tr>
+<tr>
+<td>列出您的法律实体</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/list-legal-entities-paginated.md">法律实体名单</a></td>
+</tr>
+<tr>
+<td>获得一个法律实体</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/get-a-legal-entity.md">查询法律实体</a></td>
+</tr>
+<tr>
+<td>更新法律实体</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/update-legal-entity.md">更新法律实体</a></td>
+</tr>
+<tr>
+<td>删除法律实体</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/delete-a-legal-entity"><code>DELETE /legal_entities/{legalEntityId}</code></a></td>
+</tr>
+<tr>
+<td>列出一个实体的金库账户映射</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/list-vault-accounts-for-a-legal-entity-paginated.md">法律实体金库账户名单</a></td>
+</tr>
+<tr>
+<td>将金库账户指派给实体</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/assign-vault-accounts-to-a-legal-entity.md">将金库账户分配给法律实体</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="step-1-register-your-legal-entity">步骤1:登记贵国的法律实体</h2>
+<p>需要管理或非签名管理角色。接受可选的 <code>Idempotency-Key</code> 页眉。</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lei</code></td>
+<td>需要。 GLEIF 登记册中有效的20个字符 LEI。</td>
+</tr>
+<tr>
+<td><code>travelRuleProviders</code></td>
+<td>旅行规则供应商使用简短的供应商代码(例如<code>NOTABENE</code>、<code>MY_OWN</code>)显示对应方。</td>
+</tr>
+<tr>
+<td><code>travelRuleContactEmail</code></td>
+<td>旅行规则通讯的联系电子邮件。</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-json">{
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "lei": "529900HNOAA1KXQJUQ27",
+  "status": "PENDING",
+  "isDefault": false,
+  "travelRuleProviders": ["MY_OWN"],
+  "travelRuleContactEmail": "compliance@example.com",
+  "gleifData": {
+    "lei": "529900HNOAA1KXQJUQ27",
+    "legalName": "Example Corporation Ltd.",
+    "legalAddressCountry": "US",
+    "legalAddressRegion": "NY",
+    "nextRenewalDate": "2025-12-31T00:00:00Z"
+  }
+}
+</code></pre>
+<p>Fireblocks对GLEIF进行LEI验证，并审查注册情况。</p>
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PENDING</code></td>
+<td>在Fireblocks审查下，你的地址看起来没有被核实</td>
+</tr>
+<tr>
+<td><code>APPROVED</code></td>
+<td>已经核实，查查你的地址退回实体名称、管辖范围和LEI</td>
+</tr>
+<tr>
+<td><code>DENIED</code></td>
+<td>拒绝，你可以看到原因并重新提交。</td>
+</tr>
+<tr>
+<td><code>REVOKED</code></td>
+<td>此前已获得批准，但因LEI过期或失效而被撤销。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="step-2-map-vault-accounts">步骤2:地图金库账户</h2>
+<p>当 Fireblocks 批准您的第一个 LEI 时，默认情况下每个金库账户ot 都向该实体绘制地图。 如果您注册了更多的实体，请指定特定的金库账户给它们。 明确的任务优先于默认任务。</p>
+<h2 id="limitations">限制</h2>
+<ul>
+<li><strong>每个金库账户最多属于一个法律实体。</strong></li>
+<li><strong>拒绝或撤销 LEIs:</strong> 你的地址似乎与之前一样未经核实直到你重新提交和Fireblocks批准</li>
+<li>地址登记限制适用于:欧洲或瑞士托管的工作区或开发商沙盒工作区。</li>
+</ul>
+<h2 id="on-the-help-center">帮助中心</h2>
+<p>要在控制台注册你的法律实体，见<a href="https://support.fireblocks.io/hc/en-us/articles/30614363410844-Legal-Entity-Setup">设置法律实体</a>。</p>

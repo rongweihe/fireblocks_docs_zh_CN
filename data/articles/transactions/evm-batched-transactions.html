@@ -1,0 +1,218 @@
+
+<blockquote>
+<p>发送ERC-20 代币至400个接收者一次原子 EVM 交易 Gas 由EVM 免 Gas个中继器支付金库账户个接收者留守发送者</p>
+</blockquote>
+<p>EVM批次的交易分送ERC-20 代币分送金库账户至400个接收者，一次原子链上交易分送转账分。要么每批转账人结账，要么全部交易分解，没有资金流动。金库账户分送<a href="https://developers.fireblocks.com/docs/evm-gasless.md">EVM 免 Gas 交易</a>支付 Gas 费。源金库账户仍为链上发送方，因此交易所和分析工具仍会将这笔资金归属于该地址。</p>
+<p>新到 EVM 批量的交易? 产品介绍请见帮助中心的<a href="https://support.fireblocks.io/hc/en-us/articles/29031503127196">EVM 批量交易</a>。 在其它链条上的批量请见 <a href="https://developers.fireblocks.com/transactions/batched-transactions.md">批量交易概览</a>。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>EVM批的交易份已提前释放，只支助ERC-20 代币份，需要EVM 免 Gas份。 原生资产份，如ETH份，而金库账户份，即自己支付Gas份，尚未获得支持。</p>
+</aside>
+<h2 id="requirements">要求</h2>
+<ul>
+<li><strong>EVM 免 Gas 已经配置。</strong> 工作空间已启用 EVM Gasless（Universal Gasless），且中继金库已持有对应链的原生资产。请参见<a href="https://developers.fireblocks.com/docs/evm-gasless.md#step-1-configure-evm-gasless-in-the-console">配置控制台中的 EVM 免 Gas</a></li>
+<li><strong>免 Gas 交易的策略规则。</strong> 策略允许源金库账户发起出账转账，并已配置 EVM Gasless 所需的规则。详见 <a href="https://developers.fireblocks.com/docs/evm-gasless.md#step-2-add-policy-rules">增加策略条规则</a>。</li>
+<li><strong>支撑链。</strong> Batchching对每个<a href="https://support.fireblocks.io/hc/en-us/articles/21285504712988">通用免 Gas集成链</a>都有作用</li>
+<li><strong>代币的平衡。</strong> 来文方金库账户持有的ERC-20 代币笔资金足以支付所有<code>destinations</code>笔资金，不需要原生资产笔资金。</li>
+</ul>
+<h2 id="send-a-batched-transaction">发送批发的交易</h2>
+<p>以 <code>destinations</code> 矩阵向 <a href="https://developers.fireblocks.com/api-reference/transactions/create-a-new-transaction.md">创建交易</a> 提交转账。此示例将 USDC 发送到 2 金库账户和一个外部地址。 用您自己的值替换占位符。</p>
+<details open="">
+<summary>SDK</summary>
+<pre><code class="language-typescript">import { TransferPeerPathType } from "@fireblocks/ts-sdk";
+
+await fireblocks.transactions.createTransaction({
+  transactionRequest: {
+    assetId: "&lt;ERC20_ASSET_ID&gt;", // For example, USDC
+    source: { type: TransferPeerPathType.VaultAccount, id: "&lt;SOURCE_VAULT_ACCOUNT_ID&gt;" },
+    destinations: [
+      {
+        amount: "10",
+        destination: { type: TransferPeerPathType.VaultAccount, id: "&lt;VAULT_ACCOUNT_ID_1&gt;" },
+      },
+      {
+        amount: "10",
+        destination: { type: TransferPeerPathType.VaultAccount, id: "&lt;VAULT_ACCOUNT_ID_2&gt;" },
+      },
+      {
+        amount: "25",
+        destination: {
+          type: TransferPeerPathType.OneTimeAddress,
+          oneTimeAddress: { address: "&lt;DESTINATION_ADDRESS&gt;" },
+        },
+      },
+    ],
+    useGasless: true, // Optional - Needed only when the workspace gasless mode is Off by default
+    externalTxId: "&lt;YOUR_UNIQUE_ID&gt;", // Optional - Rejects duplicate batches
+  },
+});
+</code></pre>
+<pre><code class="language-python">from fireblocks.models.transaction_request import TransactionRequest
+from fireblocks.models.transaction_request_destination import TransactionRequestDestination
+from fireblocks.models.source_transfer_peer_path import SourceTransferPeerPath
+from fireblocks.models.destination_transfer_peer_path import DestinationTransferPeerPath
+from fireblocks.models.transfer_peer_path_type import TransferPeerPathType
+from fireblocks.models.one_time_address import OneTimeAddress
+
+transaction_request = TransactionRequest(
+    asset_id="&lt;ERC20_ASSET_ID&gt;",  # For example, USDC
+    source=SourceTransferPeerPath(
+        type=TransferPeerPathType.VAULT_ACCOUNT,
+        id="&lt;SOURCE_VAULT_ACCOUNT_ID&gt;",
+    ),
+    destinations=[
+        TransactionRequestDestination(
+            amount="10",
+            destination=DestinationTransferPeerPath(
+                type=TransferPeerPathType.VAULT_ACCOUNT, id="&lt;VAULT_ACCOUNT_ID_1&gt;")),
+        TransactionRequestDestination(
+            amount="10",
+            destination=DestinationTransferPeerPath(
+                type=TransferPeerPathType.VAULT_ACCOUNT, id="&lt;VAULT_ACCOUNT_ID_2&gt;")),
+        TransactionRequestDestination(
+            amount="25",
+            destination=DestinationTransferPeerPath(
+                type=TransferPeerPathType.ONE_TIME_ADDRESS,
+                one_time_address=OneTimeAddress(address="&lt;DESTINATION_ADDRESS&gt;"))),
+    ],
+    use_gasless=True,  # Optional - Needed only when the workspace gasless mode is Off by default
+    external_tx_id="&lt;YOUR_UNIQUE_ID&gt;",  # Optional - Rejects duplicate batches
+)
+fireblocks.transactions.create_transaction(transaction_request=transaction_request).result()
+</code></pre>
+<pre><code class="language-java">import com.fireblocks.sdk.model.*;
+
+TransactionRequest transactionRequest = new TransactionRequest()
+    .assetId("&lt;ERC20_ASSET_ID&gt;") // For example, USDC
+    .source(new SourceTransferPeerPath()
+        .type(TransferPeerPathType.VAULT_ACCOUNT)
+        .id("&lt;SOURCE_VAULT_ACCOUNT_ID&gt;"))
+    .addDestinationsItem(new TransactionRequestDestination()
+        .amount("10")
+        .destination(new DestinationTransferPeerPath()
+            .type(TransferPeerPathType.VAULT_ACCOUNT)
+            .id("&lt;VAULT_ACCOUNT_ID_1&gt;")))
+    .addDestinationsItem(new TransactionRequestDestination()
+        .amount("10")
+        .destination(new DestinationTransferPeerPath()
+            .type(TransferPeerPathType.VAULT_ACCOUNT)
+            .id("&lt;VAULT_ACCOUNT_ID_2&gt;")))
+    .addDestinationsItem(new TransactionRequestDestination()
+        .amount("25")
+        .destination(new DestinationTransferPeerPath()
+            .type(TransferPeerPathType.ONE_TIME_ADDRESS)
+            .oneTimeAddress(new OneTimeAddress().address("&lt;DESTINATION_ADDRESS&gt;"))))
+    .useGasless(true) // Optional - Needed only when the workspace gasless mode is Off by default
+    .externalTxId("&lt;YOUR_UNIQUE_ID&gt;"); // Optional - Rejects duplicate batches
+
+fireblocks.transactions().createTransaction(transactionRequest, null, null).get();
+</code></pre>
+</details>
+<details open="">
+<summary>API</summary>
+<pre><code class="language-http">POST /v1/transactions
+</code></pre>
+<pre><code class="language-jsonc">{
+  "assetId": "&lt;ERC20_ASSET_ID&gt;",
+  "source": { "type": "VAULT_ACCOUNT", "id": "&lt;SOURCE_VAULT_ACCOUNT_ID&gt;" },
+  "destinations": [
+    { "amount": "10", "destination": { "type": "VAULT_ACCOUNT", "id": "&lt;VAULT_ACCOUNT_ID_1&gt;" } },
+    { "amount": "10", "destination": { "type": "VAULT_ACCOUNT", "id": "&lt;VAULT_ACCOUNT_ID_2&gt;" } },
+    {
+      "amount": "25",
+      "destination": { "type": "ONE_TIME_ADDRESS", "oneTimeAddress": { "address": "&lt;DESTINATION_ADDRESS&gt;" } }
+    }
+  ],
+  "useGasless": true, // Optional - Needed only when the workspace gasless mode is Off by default
+  "externalTxId": "&lt;YOUR_UNIQUE_ID&gt;" // Optional - Rejects duplicate batches
+}
+</code></pre>
+<p>如<a href="https://developers.fireblocks.com/reference/signing-a-request-jwt-structure.md">签署请求</a>所述，以JWT签署请求。</p>
+</details>
+<details open="">
+<summary>CLI</summary>
+<pre><code class="language-bash">fireblocks transactions create-transaction \
+  --data '{"assetId":"&lt;ERC20_ASSET_ID&gt;","source":{"type":"VAULT_ACCOUNT","id":"&lt;SOURCE_VAULT_ACCOUNT_ID&gt;"},"destinations":[{"amount":"10","destination":{"type":"VAULT_ACCOUNT","id":"&lt;VAULT_ACCOUNT_ID_1&gt;"}},{"amount":"10","destination":{"type":"VAULT_ACCOUNT","id":"&lt;VAULT_ACCOUNT_ID_2&gt;"}},{"amount":"25","destination":{"type":"ONE_TIME_ADDRESS","oneTimeAddress":{"address":"&lt;DESTINATION_ADDRESS&gt;"}}}],"useGasless":true,"externalTxId":"&lt;YOUR_UNIQUE_ID&gt;"}' \
+  --dry-run
+</code></pre>
+</details>
+<p><strong>实地说明:</strong></p>
+<ul>
+<li><code>assetId</code>:环球免 Gas集成链上的ERC-20 代币，每个接受者都得到资产，原生资产，如ETH。</li>
+<li><code>destinations</code>:最多400个条目，每个条目都有自己的 <code>amount</code> 和 <code>destination</code>。退出顶级 <code>amount</code> 和 <code>destination</code>.</li>
+<li><code>useGasless</code>: 批量必须转发。 工作区免 Gas 模式为 <strong>默认关闭</strong> 时设定 <code>true</code>。 模式为 <strong>默认时</strong> 时保留它。 不要设置 <code>false</code>, 因为源金库账户不能为批量支付 Gas。</li>
+<li><code>externalTxId</code>: 独一无二的 ID。 Fireblocks拒绝任何后来的交易，其价值相同，所以被再审的批次不能支付两次。</li>
+</ul>
+<h2 id="confirm-the-result">确认结果</h2>
+<p><a href="https://developers.fireblocks.com/api-reference/transactions/get-a-specific-transaction-by-fireblocks-transaction-id.md">获取交易</a>或读<a href="https://developers.fireblocks.com/reference/monitoring-transaction-status.md">交易 Webhook</a>. 答复包含<code>destinations</code>、<code>destination.type</code>为<code>MULTI_DESTINATION</code>和<code>destinationAddress</code>为空的每个接收者一个条目。 <code>gaslessInfo</code>和<code>feeInfo</code>报告所支付的中继器，如<a href="https://developers.fireblocks.com/docs/evm-gasless.md#step-4-confirm-the-relay-paid">确认已支付中继费</a>所述。</p>
+<h2 id="gas-savings">Gas 节余</h2>
+<p>该批次支付交易个基本费用，而不是每个收款人支付一次。每个收款人代币转账个仍消费Gas个，因此随着批次规模的增加，总储蓄量会增加。2个网络的储蓄量更大，其中每交易个固定费用占费用的比例更大。在发送之前，请使用 <a href="https://developers.fireblocks.com/reference/estimate-transaction-fee.md">估计交易费用</a>。</p>
+<h2 id="limitations">限制</h2>
+<table>
+<thead>
+<tr>
+<th>限制</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>资产</td>
+<td>仅ERC-20 代币人。 原生资产人没有获得支持。</td>
+</tr>
+<tr>
+<td>每批资产</td>
+<td>一，每代币提交一批货</td>
+</tr>
+<tr>
+<td>每批接收者</td>
+<td>最多400个更大的批次被拒收所以分成两部分</td>
+</tr>
+<tr>
+<td>收费支付</td>
+<td>仅支持由中继金库账户代付 Gas 费。</td>
+</tr>
+<tr>
+<td>链条</td>
+<td><a href="https://support.fireblocks.io/hc/en-us/articles/21285504712988">通用免 Gas综合链</a></td>
+</tr>
+<tr>
+<td>控制台</td>
+<td>控制台显示交易历史中的批次，标注为<strong>多目的地</strong>。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="troubleshooting">故障排查</h2>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+<th>修复方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>创建时拒绝批次</td>
+<td>超过400人、原生资产人或混合资产人</td>
+<td>分成400个或更少的批次，各一个ERC-20 代币。</td>
+</tr>
+<tr>
+<td>批量未转发</td>
+<td>EVM 免 Gas关闭，模式为 <strong>无</strong>, 或请求设置 <code>useGasless: false</code></td>
+<td>开启EVM 免 Gas,删除<code>useGasless: false</code>,见<a href="https://developers.fireblocks.com/docs/evm-gasless.md#step-1-configure-evm-gasless-in-the-console">配置 EVM 免 Gas</a></td>
+</tr>
+<tr>
+<td>整批都还原了</td>
+<td>批量中有一个转账无法完成</td>
+<td>校正失败的条目，然后用新的 <code>externalTxId</code> 重新提交批次。 未移动资金。</td>
+</tr>
+</tbody>
+</table>
+<p>对于影响所有免 Gas 交易的中继资金和策略问题，参见<a href="https://developers.fireblocks.com/docs/evm-gasless.md#troubleshooting">EVM 免 Gas 排除故障</a>。</p>
+<h2 id="what-to-read-next">延伸阅读</h2>
+<ul>
+<li><a href="https://developers.fireblocks.com/transactions/batched-transactions.md">批量交易概览</a>:对链条上的批量进行比较。</li>
+<li><a href="https://developers.fireblocks.com/docs/evm-gasless.md">EVM 通用 Gas 费代付</a>: 中继装置、策略条规则和<code>gaslessInfo</code>。</li>
+<li><a href="https://developers.fireblocks.com/docs/manage-withdrawals-at-scale.md#transaction-batching">大规模处理提现</a>:何时批发客户提现。</li>
+</ul>

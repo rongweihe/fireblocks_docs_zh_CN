@@ -1,0 +1,93 @@
+
+<blockquote>
+<p>Fireblocks用户可通过网络控制台或API添加:</p>
+</blockquote>
+<ul>
+<li>如果通过控制台添加用户，请参见 <a href="https://support.fireblocks.io/hc/en-us/articles/360012832959-User-roles">本指南</a></li>
+<li>关于通过 API 添加用户，请参见以下<a href="https://developers.fireblocks.com/reference/createconsoleuser.md">API 端点</a>。一般而言，可以指定给特定用户的不同用户角色，请见下面的用户角色表:</li>
+</ul>
+<p>有不同的 API 密钥类型。 除交易权限外，每类都包含其他能力。</p>
+<table>
+<thead>
+<tr>
+<th>API 密钥类型</th>
+<th>作用</th>
+<th>交易权限</th>
+<th>环境</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>行政</strong></td>
+<td>签名</td>
+<td>能够签署交易。</td>
+<td>生产</td>
+</tr>
+<tr>
+<td><strong>非签名管理员</strong></td>
+<td>不签名</td>
+<td>不能签署交易。</td>
+<td>生产+沙盒</td>
+</tr>
+<tr>
+<td><strong>签名者</strong></td>
+<td>签名</td>
+<td>能够签署交易。</td>
+<td>生产</td>
+</tr>
+<tr>
+<td><strong>核准者</strong></td>
+<td>不签名</td>
+<td>不能签署交易。</td>
+<td>生产</td>
+</tr>
+<tr>
+<td><strong>编辑器</strong></td>
+<td>不签名</td>
+<td>不能签署交易。</td>
+<td>生产+沙盒</td>
+</tr>
+<tr>
+<td><strong>查看器</strong></td>
+<td>仅查看</td>
+<td>只能查看交易历史。</td>
+<td>生产+沙盒</td>
+</tr>
+<tr>
+<td><strong>安全审计员</strong></td>
+<td>仅查看</td>
+<td>只能查看交易历史和工作区元素。</td>
+<td>生产+沙盒</td>
+</tr>
+<tr>
+<td><strong>NCW_ADMIN</strong></td>
+<td>不签名</td>
+<td>只能管理非监禁钱包。</td>
+<td>生产+沙盒</td>
+</tr>
+<tr>
+<td><strong>NCW_SIGNER</strong></td>
+<td>签名</td>
+<td>只能从非监禁钱包上签交易</td>
+<td>生产+沙盒</td>
+</tr>
+</tbody>
+</table>
+<aside class="callout">
+<strong>说明</strong>
+<p><strong>启动对战签署交易。</strong> “ 不能签署交易” 指签名步骤。 不签名的管理员和编辑仍然可以通过 Fireblocks 控制台或 API 启动交易。 例如，调用 <code>POST /transactions</code>。Approver 只能审批交易。Non-Signing Admin 或 Editor 发起交易时，负责签名的是工作空间 <a href="https://developers.fireblocks.com/docs/set-transaction-authorization-policy.md">交易授权策略 (TAP )</a> 指定的单独的签名者 (Admin、 签名者或NCW_Signer)。 这样您就可以将发起人、 核准人和签名者在不同的 API用户之间隔离开立。 常见角色分割请见 <a href="https://developers.fireblocks.com/docs/segregate-duties.md">职责分离</a>。</p>
+</aside>
+<p>在您的工作区中给用户下定义似乎很简单，但需要小心配合支持的角色。</p>
+<p>无论你的目标是最大安全还是最佳工作效率，正确的做法取决于你具体的商业使用案例。</p>
+<p>在开始之前，请先熟悉<a href="https://support.fireblocks.io/hc/en-us/articles/29184024915356-User-group-management">用户组</a>和<a href="https://support.fireblocks.io/hc/en-us/articles/29184265622556-Approval-groups">批准组</a>。这两个特点对于确定Fireblocks 工作区中的用户作用和行动至关重要，可以大大提高业务效率和安全性。</p>
+<ul>
+<li>将用户分为两类:管理决定和变化的责任人，以及处理日常业务的人。 区分能够对工作区进行修改的用户和只能启动或签署交易的用户将加强安全性。 关于更多细节，请参见<a href="https://developers.fireblocks.com/docs/segregate-duties.md">本指南</a>。</li>
+<li>总是会考虑行政法定人数批准。 工作区更改所需的批准越多，执行过程就越长和复杂。</li>
+<li>以定义组及其任务为起点。 基于这些任务，确定相应匹配和添加单个用户的角色。 用正确的分组设置来管理您的操作将会提高常规操作的性能并促进普通工作区变化。</li>
+</ul>
+<p>在选择所概述<a href="https://support.fireblocks.io/hc/en-us/articles/5254222799900-Best-practices-for-choosing-user-roles">这里</a>用户和作用时遵循一般最佳做法。</p>
+<h2 id="api-users-use-cases">API 用户使用案例</h2>
+<p>API用户既可用于访问Fireblocks API,也可与联合签名器相配(一个可以同时使用，但这不是最佳做法)。</p>
+<p>API个用户使用API个密钥，身份验证个用户需要API个密钥和API个密钥。</p>
+<p>如果API用户与联合签名器配对，它有MPC 密钥分片UT, 如果是签名者或管理员，一次性配对令牌，以及设备，如果是API用户配对一个设备。</p>
+<p>对于用于 KeyLink 的 API 用户来说，它没有 MPC 密钥，但有配对令牌、 访问令牌和该设备。</p>

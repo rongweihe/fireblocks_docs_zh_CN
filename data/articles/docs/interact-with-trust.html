@@ -1,0 +1,435 @@
+
+<blockquote>
+<p>证明您在 TRUST 网络上控制了一个金库账户地址: 创建地址证明，检索签名地址，并提交到 TRUST。</p>
+</blockquote>
+<p>TRUST (旅行规则 Universal Solution Technology) 是一个旅行规则个网络。 在 TRUST 接受旅行规则个地址的数据之前，您可以证明您已经控制了它; Fireblocks 个符号是输入信件签名的证明，确切显示签名内容而不是不透明的有效载荷。 TRUST 个符号为免费，每工作区个信号为每 810 个，与其他旅行规则个提供方一起工作。 它仅通过 API 个信号设置，没有筛选策略。</p>
+<h2 id="what-you-can-do-through-the-api">API 支持的操作</h2>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>任务</th>
+<th>控制台</th>
+<th>API</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>在你的系统中设置 Fireblocks SDK</td>
+<td>No</td>
+<td>无需调用 API，安装 TypeScript SDK 即可。</td>
+</tr>
+<tr>
+<td>2</td>
+<td>从TRUST(<code>CreateAddressOwnership</code>)拿UUID</td>
+<td>No</td>
+<td>拨打Fireblocks API;在TRUST中提出请求</td>
+</tr>
+<tr>
+<td>3</td>
+<td>列出资产钱包的地址，以证明衍生的<code>BTC</code>或<code>BTC_TEST</code>地址</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/vaults/get-addresses-paginated.md">分页查询地址</a></td>
+</tr>
+<tr>
+<td>3</td>
+<td>创建地址证明</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/travel-rule/create-trust-network-proof-of-address"><code>POST /screening/travel_rule/providers/trust/proof_of_address</code></a></td>
+</tr>
+<tr>
+<td>4</td>
+<td>获取签名的编码提交到TRUST</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/travel-rule/retrieve-trust-network-proof-of-address-signature"><code>GET /screening/travel_rule/providers/trust/proof_of_address/{transactionId}</code></a></td>
+</tr>
+<tr>
+<td>4</td>
+<td>提交签名至TRUST</td>
+<td>No</td>
+<td>无需调用 Fireblocks API，直接在 TRUST 中提交。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="step-1-set-up-the-fireblocks-sdk">步骤1:设置Fireblocks SDK</h2>
+<p>在您的系统中安装 Fireblocks SDK; 将从代码中创建和检索证据。 见<a href="https://developers.fireblocks.com/reference/typescript-sdk.md">TypeScript SDK</a>。</p>
+<h2 id="step-2-get-a-uuid-from-trust">步骤2:从TRUST得到UUID</h2>
+<p>TRUST (<code>CreateAddressOwnership</code> ) 中的地址。 TRUST 返回一个 UUID, 将证据与您的请求联系起来。</p>
+<h2 id="step-3-create-the-proof-of-address">第3步:创建地址证明</h2>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vaultAccountId</code></td>
+<td><code>string</code></td>
+<td>需要的持有地址的金库账户</td>
+</tr>
+<tr>
+<td><code>asset</code></td>
+<td><code>string</code></td>
+<td>需要。Fireblocks 资产ID, 您正在证明的地址，例如<code>ETH</code>; 见 <a href="#supported-blockchains">支持区块链</a>。</td>
+</tr>
+<tr>
+<td><code>prefix</code></td>
+<td><code>string</code></td>
+<td>需要。 您在签名信件时使用的 TRUST 前缀。 1 - 255 个字符。</td>
+</tr>
+<tr>
+<td><code>trustUuid</code></td>
+<td>字符串( UUID)</td>
+<td>需要。 从步骤2的 UUID。</td>
+</tr>
+<tr>
+<td><code>address</code></td>
+<td><code>string</code></td>
+<td>可选的 255 个字符。 金库账户的导出地址为: 默认地址以外的充值地址。 以 UTXO 为基础的资产仅: <code>BTC</code> 和 <code>BTC_TEST</code>。 这个资产必须存在金库账户，与所列完全相同。 如果您不使用，Fireblocks 则证明默认地址。 见 <a href="#prove-a-derived-address-utxo-based-assets">证明导出地址</a>。</td>
+</tr>
+</tbody>
+</table>
+<p>接受可选的 <code>Idempotency-Key</code> 信头，有效期为24小时。</p>
+<p>请求返回 <code>400</code>, 前提是您为 <code>BTC</code> 或 <code>BTC_TEST</code> 以外的资产发送 <code>address</code>, 或者如果地址不属于此资产的金库账户。</p>
+<pre><code class="language-ts">const { data } = await fireblocks.travelRule.createTrustProofOfAddress({
+  trustProofOfAddressRequest: {
+    vaultAccountId: "0",
+    asset: "ETH",
+    prefix: "trust_verification",
+    trustUuid: "550e8400-e29b-41d4-a716-446655440000",
+  },
+});
+console.log(data.transactionId, data.status); // e.g. PENDING_SIGNATURE
+</code></pre>
+<p>证据是打印信件签名交易。 它遵循标准 <a href="https://developers.fireblocks.com/reference/primary-transaction-statuses.md">交易状态</a> 和您的工作区的策略进行批准和签名。</p>
+<h3 id="prove-a-derived-address-utxo-based-assets">证明来源地址(以UTXO为基点的资产)</h3>
+<p>默认情况下，Fireblocks 证明资产钱包的默认地址。 对于以 UTXO 为基础的资产 (<code>BTC</code>和<code>BTC_TEST</code>), 资产钱包可以有数个充值地址。 要证明其他地址之一，一个衍生的地址，把它作为 <code>address</code> 传递。</p>
+<ol>
+<li>将资产钱包的地址与 <a href="https://developers.fireblocks.com/api-reference/vaults/get-addresses-paginated.md">分页查询地址</a> 列出。 复制您想要证明的地址，和所列地址完全一样。</li>
+<li>创建该地址的证明:</li>
+</ol>
+<pre><code class="language-ts">const { data } = await fireblocks.travelRule.createTrustProofOfAddress({
+  trustProofOfAddressRequest: {
+    vaultAccountId: "0",
+    asset: "BTC",
+    prefix: "trust_verification",
+    trustUuid: "550e8400-e29b-41d4-a716-446655440000",
+    address: "&lt;address from your vault account&gt;",
+  },
+});
+</code></pre>
+<p>Fireblocks 在没有分隔符的情况下，使用该地址的密钥签名<code>prefix</code> + <code>address</code> +<code>trustUuid</code>。 接受SegWit和地址的遗留形式。 您无法选择自己的引出路径: 只有金库账户中已经存在的地址才能被验证。</p>
+<h2 id="step-4-retrieve-the-signature-and-submit-it-to-trust">步骤4:获取签名并将其提交TRUST</h2>
+<p>从第3步到交易签名，用<code>transactionId</code>投放 Get 端点。它总是返回<code>transactionId</code>、<code>status</code>和<code>signature</code>的<code>200</code>。在交易签署之前，<code>signature</code>是空字符串，而<code>publicKey</code>不包括在内。</p>
+<table>
+<thead>
+<tr>
+<th><code>status</code></th>
+<th>反应包括:</th>
+<th>怎么办?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>QUEUED</code>, <code>PENDING_AUTHORIZATION</code>, <code>PENDING_SIGNATURE</code></td>
+<td><code>transactionId</code>、<code>status</code>、空<code>signature</code></td>
+<td>继续投票</td>
+</tr>
+<tr>
+<td><code>SIGNED</code>, <code>COMPLETED</code></td>
+<td><code>transactionId</code>, <code>status</code>, <code>signature</code>, <code>publicKey</code></td>
+<td>发送签名到TRUST。</td>
+</tr>
+<tr>
+<td><code>REJECTED</code>, <code>CANCELLED</code>, <code>FAILED</code></td>
+<td><code>transactionId</code>、<code>status</code>、空<code>signature</code></td>
+<td>创建新地址证明。</td>
+</tr>
+</tbody>
+</table>
+<p>TRUST 要求 <code>publicKey</code> SUI、TON和XTZ。 <code>BTC</code> 和 <code>BTC_TEST</code>, 签名是 Base64 的文本 <code>v</code>, <code>r</code>,并 <code>s</code> (65字节),其中 <code>v</code> 是回收值加31。</p>
+<p>TRUST回应<code>VALID</code>时，证据即告完成。</p>
+<table>
+<thead>
+<tr>
+<th>错误</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>400</code></td>
+<td><code>transactionId</code> 不是有效的 UUID v4。</td>
+</tr>
+<tr>
+<td><code>404</code></td>
+<td>此 <code>transactionId</code> 不存在交易。</td>
+</tr>
+<tr>
+<td><code>503</code></td>
+<td>交易的搜索暂时不能进行，再试一次</td>
+</tr>
+<tr>
+<td><code>500</code></td>
+<td>状态是 <code>SIGNED</code> 或 <code>COMPLETED</code>, 但不存在签名信件。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="supported-blockchains">支持区块链</h2>
+<blockquote>
+<p>[约区块链支持 TRUST 地址证明</p>
+<table>
+<thead>
+<tr>
+<th>链条</th>
+<th>TRUST ID</th>
+<th>Fireblocks 资产 ID (单位:千美元)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bitcoin</td>
+<td><code>BITCOIN</code></td>
+<td><code>BTC</code></td>
+</tr>
+<tr>
+<td>Ethereum</td>
+<td><code>ETHEREUM</code></td>
+<td><code>ETH</code></td>
+</tr>
+<tr>
+<td>Solana</td>
+<td><code>SOLANA</code></td>
+<td><code>SOL</code></td>
+</tr>
+<tr>
+<td>Tron</td>
+<td><code>TRON</code></td>
+<td><code>TRX</code></td>
+</tr>
+<tr>
+<td>Stellar</td>
+<td><code>STELLAR</code></td>
+<td><code>XLM</code></td>
+</tr>
+<tr>
+<td>接近</td>
+<td><code>NEAR</code></td>
+<td><code>NEAR</code></td>
+</tr>
+<tr>
+<td>Cosmos</td>
+<td><code>COSMOS</code></td>
+<td><code>ATOM_COS</code></td>
+</tr>
+<tr>
+<td>Algorand个</td>
+<td><code>ALGORAND</code></td>
+<td><code>ALGO</code></td>
+</tr>
+<tr>
+<td>Tezos个</td>
+<td><code>TEZOS</code></td>
+<td><code>XTZ</code></td>
+</tr>
+<tr>
+<td>TON</td>
+<td><code>TON</code></td>
+<td><code>TON</code></td>
+</tr>
+<tr>
+<td>Ethereum 经典</td>
+<td><code>ETHEREUMCLASSIC</code></td>
+<td><code>ETC</code></td>
+</tr>
+<tr>
+<td>苏依</td>
+<td><code>SUI</code></td>
+<td><code>SUI</code></td>
+</tr>
+<tr>
+<td>Avalanche C-Chain(加拿大)</td>
+<td><code>AVALANCHE_C_CHAIN</code></td>
+<td><code>AVAX</code></td>
+</tr>
+<tr>
+<td>Arbitrum</td>
+<td><code>ARBITRUM</code></td>
+<td><code>ETH-AETH</code></td>
+</tr>
+<tr>
+<td>Base</td>
+<td><code>BASE</code></td>
+<td><code>BASECHAIN_ETH</code></td>
+</tr>
+<tr>
+<td>BSC</td>
+<td><code>BSC</code></td>
+<td><code>BNB_BSC</code></td>
+</tr>
+<tr>
+<td>塞罗</td>
+<td><code>CELO</code></td>
+<td><code>CELO</code></td>
+</tr>
+<tr>
+<td>克罗诺斯</td>
+<td><code>CRONOS</code></td>
+<td><code>CRONOS</code></td>
+</tr>
+<tr>
+<td>超液态( HyperEVM)</td>
+<td><code>HYPERLIQUID</code></td>
+<td><code>HYPE_ETH</code></td>
+</tr>
+<tr>
+<td>乐观主义</td>
+<td><code>OPTIMISM</code></td>
+<td><code>ETH-OPT</code></td>
+</tr>
+<tr>
+<td>多边形波斯</td>
+<td><code>POLYGON_POS</code></td>
+<td><code>MATIC_POLYGON</code></td>
+</tr>
+<tr>
+<td>谢哥</td>
+<td><code>SEI</code></td>
+<td><code>SEI</code></td>
+</tr>
+</tbody>
+</table>
+<p>这些链条的测试网变体也得到支持，例如<code>ETH_TEST5</code>和<code>BTC_TEST</code>。</p>
+<p>这EVM个链条也只支持主网个链条，它们使用与Ethereum个链条相同的信息格式。</p>
+<table>
+<thead>
+<tr>
+<th>链条</th>
+<th>Fireblocks 资产 ID (单位:千美元)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>摘要</td>
+<td><code>ABSTRACT_ETH</code></td>
+</tr>
+<tr>
+<td>白拉链</td>
+<td><code>BERACHAIN</code></td>
+</tr>
+<tr>
+<td>爆炸</td>
+<td><code>BLAST</code></td>
+</tr>
+<tr>
+<td>Codex</td>
+<td><code>CODEX</code></td>
+</tr>
+<tr>
+<td>核心DAO</td>
+<td><code>CORE_COREDAO</code></td>
+</tr>
+<tr>
+<td>EthereumPoW</td>
+<td><code>ETHW</code></td>
+</tr>
+<tr>
+<td>方图姆</td>
+<td><code>FTM_FANTOM</code></td>
+</tr>
+<tr>
+<td>点火</td>
+<td><code>FLR</code></td>
+</tr>
+<tr>
+<td>神经衰竭</td>
+<td><code>XDAI</code></td>
+</tr>
+<tr>
+<td>墨水( I)</td>
+<td><code>INK_ETH</code></td>
+</tr>
+<tr>
+<td>卡瓦 EVM 游戏</td>
+<td><code>KAVA_KAVA</code></td>
+</tr>
+<tr>
+<td>线条a</td>
+<td><code>LINEA</code></td>
+</tr>
+<tr>
+<td>马铃薯</td>
+<td><code>MANTLE</code></td>
+</tr>
+<tr>
+<td>MegaETH</td>
+<td><code>MEGAETH_MAINNET</code></td>
+</tr>
+<tr>
+<td>修饰</td>
+<td><code>MONAD</code></td>
+</tr>
+<tr>
+<td>墨菲( 墨菲)</td>
+<td><code>MORPH</code></td>
+</tr>
+<tr>
+<td>法罗斯</td>
+<td><code>PHAROS</code></td>
+</tr>
+<tr>
+<td>等离子体</td>
+<td><code>PLASMA</code></td>
+</tr>
+<tr>
+<td>罗宾汉连锁店</td>
+<td><code>ROBINHOOD</code></td>
+</tr>
+<tr>
+<td>罗宁</td>
+<td><code>RON</code></td>
+</tr>
+<tr>
+<td>声波</td>
+<td><code>SONIC</code></td>
+</tr>
+<tr>
+<td>稳定</td>
+<td><code>GUSDT_STABLE</code></td>
+</tr>
+<tr>
+<td>Tempo</td>
+<td><code>TEMPO</code></td>
+</tr>
+<tr>
+<td>单链</td>
+<td><code>UNICHAIN_ETH</code></td>
+</tr>
+<tr>
+<td>世界链</td>
+<td><code>WORLDCHAIN</code></td>
+</tr>
+<tr>
+<td>XDC 网络</td>
+<td><code>XDC</code></td>
+</tr>
+<tr>
+<td>zkSync 时代</td>
+<td><code>ETH_ZKSYNC_ERA</code></td>
+</tr>
+</tbody>
+</table>
+</blockquote>
+<h2 id="limitations">限制</h2>
+<ul>
+<li>地址证明使用金库账户的默认地址。对于 <code>BTC</code> 和 <code>BTC_TEST</code>, 您可以用 <code>address</code> 来证明金库账户的衍生地址。 对于其他资产，其它充值地址无法验证。</li>
+<li>只有在金库账户中已经存在的地址才能被证明。 您无法设置自定义导出路径。</li>
+<li>TRUST没有筛选策略;仅包括地址证明。</li>
+<li>TRUST是一个外部网络，不是由Fireblocks人运营。</li>
+</ul>
+<h2 id="on-the-help-center">帮助中心</h2>
+<p>关于TRUST份地址证明是如何工作的，见<a href="https://support.fireblocks.io/hc/en-us/articles/30614328693788-TRUST">TRUST</a>。</p>

@@ -1,0 +1,217 @@
+
+<h2 id="networkconnectionresponse">NetworkConnectionResponse</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td><code>string</code></td>
+<td>网络连接的 ID</td>
+</tr>
+<tr>
+<td><code>localNetworkId</code></td>
+<td><a href="#networkid">NetworkId</a></td>
+<td>本地网络ID</td>
+</tr>
+<tr>
+<td><code>remoteNetworkId</code></td>
+<td><a href="#networkid">NetworkId</a></td>
+<td>远程网络ID</td>
+</tr>
+<tr>
+<td><code>routingPolicy</code></td>
+<td><a href="#networkconnectionroutingpolicy">NetworkConnectionRoutingPolicy</a></td>
+<td>连接网络的路线策略</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="networkconnectionroutingpolicy">NetworkConnectionRoutingPolicy</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>crypto</code></td>
+<td><a href="#customcryptoroutingdest">CustomCryptoRoutingDest</a>, <a href="#defaultnetworkroutingdest">DefaultNetworkRoutingDest</a>, 或<a href="#nonenetworkroutingdest">NoneNetworkRoutingDest</a></td>
+<td>密码路由策略</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="customcryptoroutingdest">CustomCryptoRoutingDest</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>scheme</code></td>
+<td><code>string</code></td>
+<td>网络路径逻辑。 有效值: <code>CUSTOM</code></td>
+</tr>
+<tr>
+<td><code>dstType</code></td>
+<td><code>string</code></td>
+<td>资金发送到的账户类型。 有效值: <code>VAULT</code>, <code>EXCHANGE</code></td>
+</tr>
+<tr>
+<td><code>dstId</code></td>
+<td><code>string</code></td>
+<td>资金汇往的ID户。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="customfiatroutingdest">CustomFiatRoutingDest</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>scheme</code></td>
+<td><code>string</code></td>
+<td>网络路径逻辑。 有效值: <code>CUSTOM</code></td>
+</tr>
+<tr>
+<td><code>dstType</code></td>
+<td><code>string</code></td>
+<td>资金发送到的账户类型。 有效值: <code>FIAT_ACCOUNT</code></td>
+</tr>
+<tr>
+<td><code>dstId</code></td>
+<td><code>string</code></td>
+<td>资金汇往的ID户。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="defaultnetworkroutingdest">DefaultNetworkRoutingDest</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>scheme</code></td>
+<td><code>string</code></td>
+<td>默认网络路由逻辑。 有效值: <code>DEFAULT</code></td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="nonenetworkroutingdest">NoneNetworkRoutingDest</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>scheme</code></td>
+<td><code>string</code></td>
+<td>没有网络路由逻辑。 有效值: <code>NONE</code></td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="networkid">NetworkId</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td><code>string</code></td>
+<td>网络的 8 个字符 ID</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td><code>string</code></td>
+<td>网络名称</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="networkidresponse">NetworkIdResponse</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td><code>string</code></td>
+<td>网络的 8 个字符 ID</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td><code>string</code></td>
+<td>网络名称</td>
+</tr>
+<tr>
+<td><code>routingPolicy</code></td>
+<td><a href="#networkconnectionroutingpolicy">NetworkIdRoutingPolicy</a></td>
+<td>连接网络的路线策略</td>
+</tr>
+<tr>
+<td><code>isDiscoverable</code></td>
+<td><code>boolean</code></td>
+<td>特定网络是否可被发现。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="networkidroutingpolicy">NetworkIdRoutingPolicy</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>crypto</code></td>
+<td><a href="#customcryptoroutingdest">CustomCryptoRoutingDest</a>或<a href="#nonenetworkroutingdest">NoneNetworkRoutingDest</a></td>
+<td>与<a href="#networkconnectionroutingpolicy">NetworkConnectionRoutingPolicy</a>不同，网络识别路径政策不能使用<a href="#defaultnetworkroutingdest">DefaultNetworkRoutingDest</a>。</td>
+</tr>
+</tbody>
+</table>

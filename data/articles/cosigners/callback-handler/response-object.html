@@ -1,0 +1,57 @@
+
+<aside class="callout">
+<strong>说明</strong>
+<p><strong>新建回调处理程序参数</strong></p>
+<p>从SGX API 联合签名器图像版本3.5.0以及AWS Nitro和GCP机密空间联合签名器的所有版本开始，采用了以下改进措施:</p>
+<ul>
+<li>回调处理程序的有效载荷包括<strong>signerId</strong>,它代表处理该请求的API用户的<strong>API个用户 ID</strong>(API)键，对于多个API 联合签名器的高可用性配置特别有用，因为它使回调处理程序能够确定启动该请求的具体联合签名器。</li>
+</ul>
+</aside>
+<p>以下是回调处理程序对任何请求的预期答复。</p>
+<h2 id="timeouts-and-connection-retries">超时和连接重试</h2>
+<p>每次试图在30秒后到达回调处理程序。 如果回调处理程序无法到达或没有及时响应，联合签名器总共要完成5次尝试，相隔2秒钟，这样大概需要160秒。 HTTP <code>5xx</code> 回应也会重新尝试，最多有5次尝试。 其他HTTP 错误，如 <code>404 Not Found</code>, 没有被重试。</p>
+<p>如果联合签名器仍然没有有效答复(在所有尝试、 HTTP 错误或无效答复后没有答复),它按以下方式处理请求:</p>
+<ul>
+<li><strong>批准请求(交易或配置变化):</strong>的要求被拒绝，似乎回调处理程序退回了<code>REJECT</code>。</li>
+<li><strong>签名请求:</strong> 交易与子地位 <code>AUTHORIZATION_FAILED</code> 失败。</li>
+</ul>
+<p>一次超时尝试可能已经到达您的回调处理程序，所以要确保它处理重复的请求用同样的<code>requestId</code>能力。</p>
+<h2 id="response-parameters">反应参数</h2>
+<table>
+<thead>
+<tr>
+<th><strong>参数</strong></th>
+<th><strong>类型</strong></th>
+<th><strong>说明</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>action</code></td>
+<td><code>string</code></td>
+<td><code>APPROVE</code>:核准请求。对于某些配置，可能需要获得批准法定人数。 <code>REJECT</code>:拒绝请求。即使预期批准达到法定人数，但一个否决请求。 <em>交易签名</em> 请求， <code>REJECT</code> 永久失败交易: <em>没有</em> 仅供控制台用户使用(human 签名者),不要求其他签名者。 <code>REJECT</code> 交易号到签名者号车 <code>RETRY</code>:重试请求，直到它达到最大重试次数或回调处理程序返回 <code>APPROVE</code> or <code>REJECT</code>. Fireblocks 只有在联合签名器人使用HTTPS次长投票与Fireblocks人进行通信时，才重复请求。超过 WebSocket人，请求没有重新提交。 <a href="https://developers.fireblocks.com/cosigners/aws/api-cosigner-maintenance-aws-nitro.md#configure-the-communication-protocol">配置通信协议</a>。默认超时设置是每3分钟20次，总共60分钟。如有必要，Fireblocks支持可将重试间隔至少调整为30秒或最多1小时，总重试时间最长为48小时。此外，重试使用相同的参数进行，以防止重复，确保您的回调处理程序能够适当配置以应对调用的非同步性质。 <code>IGNORE</code>:仅支持交易和配置批准，而不是交易签名。在不拒绝的情况下驳回请求，允许处理下列批准请求。如果需要法定人数才能批准请求，其他批准者可以独立批准该请求。</td>
+</tr>
+<tr>
+<td><code>requestId</code></td>
+<td><code>string</code></td>
+<td>此次调用的唯一标识，来自收到的审批请求。</td>
+</tr>
+<tr>
+<td><code>rejectionReason</code></td>
+<td><code>string</code></td>
+<td>拒绝理由的免费文本。 Fireblocks 不保存此值，如果您需要记录，请登录在您的回调处理程序中。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="where-to-see-the-callback-handlers-response">哪里看回调处理程序的反应</h2>
+<ul>
+<li><strong>交易亚状态:</strong>. 如果回调处理程序返回<code>REJECT</code>, 交易是<code>CANCELLED</code>, 具有<code>REJECTED_BY_USER</code>以下地位。如果联合签名器没有获得对签署请求的有效答复，交易是<code>FAILED</code>, 具有<code>AUTHORIZATION_FAILED</code>以下地位。见<a href="#timeouts-and-connection-retries">超时和连接重试</a>。见<a href="https://developers.fireblocks.com/reference/sub-statuses.md">子状态</a>。</li>
+<li><strong>你的回调处理程序日志:</strong> Fireblocks没有存储 <code>rejectionReason</code>。为了保存每个请求的记录，你返回的 <code>action</code> 和原因，记录在您的回调处理程序中。</li>
+</ul>
+<aside class="callout">
+<strong>说明</strong>
+<p><strong>将交易运行到控制台用户而不是联合签名器</strong></p>
+<p>回调处理程序无法向控制台个用户提交交易签名个请求。 如果策略条指定 API 个用户为签名者个用户，或者签名者个包括 API 个用户的组，联合签名器个用户在交易个用户中签名，但不将控制台个用户发送。</p>
+<p><strong>建议采取的办法:</strong> 将有一个控制台个用户符号，配置策略条规则，这样指定的签名者或签名者组不包括 API 个用户。 这是策略个配置，不是回调处理程序个响应。</p>
+<p><strong>批准与签署不同。</strong> <code>IGNORE</code>只对交易项请求有效，配置 <em>核准</em>项请求从未签署过，在申请批准后退回<code>IGNORE</code>项，不予以拒绝，因此控制台个用户(人类批准者)可以独立批准。如果被指定为签名者项，则联合签名器项请求一旦获得批准，仍将履行签名。</p>
+</aside>

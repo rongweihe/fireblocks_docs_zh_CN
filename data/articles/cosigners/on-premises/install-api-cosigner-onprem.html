@@ -1,0 +1,343 @@
+
+<h2 id="overview">概览</h2>
+<p>安装 SGX 联合签名器在空间上连接到您的工作区，请遵循这些步骤:</p>
+<ol>
+<li><strong>设置和配置您的在线环境:</strong> 通过创建和配置所需资源来准备您的预设环境。 确保它符合必要的规格和安全设置。</li>
+<li><strong>使用 API 用户在工作区中添加联合签名器:</strong> 使用 Fireblocks 控制台或 API, 创建 API 用户，并将其用于在工作区中添加联合签名器。</li>
+<li><strong>安装并连接联合签名器到工作区:</strong> 将安装脚本下载到 SGX 可操作的机器，然后运行以安装联合签名器。 一旦安装完成，工作区所有人通过 Fireblocks 移动应用程序为 API 用户批准新的 MPC 密钥分片。</li>
+</ol>
+<p>现在可以在 Fireblocks 控制台中查看联合签名器及其配对的 API 用户，也可通过联合签名器 API 查询这些信息。</p>
+<h2 id="step-1-set-up-and-configure-your-on-prem-environment-and-sgx-server">第1步:设置和配置您的在线环境及 SGX 服务器</h2>
+<h3 id="step-11-allowlist-domains">步骤1.1:白名单域</h3>
+<p>为确保联合签名器能够成功安装和运行，在您的白名单中添加以下域名:</p>
+<table>
+<thead>
+<tr>
+<th>域</th>
+<th>拥有者</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mobile-api.fireblocks.io</code></td>
+<td>Fireblocks</td>
+</tr>
+<tr>
+<td><code>signurl.fireblocks.io</code></td>
+<td>Fireblocks</td>
+</tr>
+<tr>
+<td><code>s3signurl.fireblocks.io</code></td>
+<td>Fireblocks</td>
+</tr>
+<tr>
+<td><code>fb-certs.s3.amazonaws.com</code></td>
+<td>AWS</td>
+</tr>
+<tr>
+<td><code>fb-cosigner-images.s3.amazonaws.com</code></td>
+<td>AWS</td>
+</tr>
+<tr>
+<td><code>fb-prod-us-customers.s3.amazonaws.com</code></td>
+<td>AWS</td>
+</tr>
+<tr>
+<td><code>fb-prod-us-customers.s3.amazonaws.com/uploads</code></td>
+<td>AWS</td>
+</tr>
+<tr>
+<td><code>download.docker.com</code></td>
+<td>Docker个</td>
+</tr>
+<tr>
+<td><code>github.com</code></td>
+<td>GitHub</td>
+</tr>
+<tr>
+<td><code>cdn.registry.gitlab-static.net</code></td>
+<td>GitLab</td>
+</tr>
+<tr>
+<td><code>gitlab.com</code></td>
+<td>GitLab</td>
+</tr>
+<tr>
+<td><code>registry.gitlab.com</code></td>
+<td>GitLab</td>
+</tr>
+<tr>
+<td><code>download.01.org</code></td>
+<td>intel SGX 驱动程序</td>
+</tr>
+<tr>
+<td><code>bootstrap.pypa.io</code></td>
+<td>Python 软件基金会</td>
+</tr>
+<tr>
+<td><code>files.pythonhosted.org</code></td>
+<td>Python 软件基金会</td>
+</tr>
+<tr>
+<td><code>pypi.org</code></td>
+<td>Python 软件基金会</td>
+</tr>
+<tr>
+<td><code>pypi.python.org</code></td>
+<td>Python 软件基金会</td>
+</tr>
+</tbody>
+</table>
+<p>Fireblocks 拥有的域名和客户桶根据您连接到的 Fireblocks SaaS 环境而有所不同。 如果您与欧洲或瑞士的域名有关，请按照下表所列域名更新您的白名单:</p>
+<table>
+<thead>
+<tr>
+<th>Fireblocks SaaS</th>
+<th>允许的域</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全球</td>
+<td><code>mobile-api.fireblocks.io</code> <code>signurl.fireblocks.io</code> <code>s3signurl.fireblocks.io</code> <code>fb-prod-us-customers.s3.amazonaws.com</code> <code>fb-prod-us-customers.s3.amazonaws.com/uploads</code></td>
+</tr>
+<tr>
+<td>欧洲</td>
+<td><code>eu2-mobile-api.fireblocks.io</code> <code>eu2-signurl.fireblocks.io</code> <code>eu2-s3signurl.fireblocks.io</code> <code>fb-eu2-prod-customers.s3.amazonaws.com</code> <code>fb-eu2-prod-customers.s3.amazonaws.com/uploads</code></td>
+</tr>
+<tr>
+<td>瑞士语</td>
+<td><code>eu-mobile-api.fireblocks.io</code> <code>eu-signurl.fireblocks.io</code> <code>eu-s3signurl.fireblocks.io</code> <code>fb-eu-prod-customers.s3.amazonaws.com</code> <code>fb-eu-prod-customers.s3.amazonaws.com/uploads</code></td>
+</tr>
+</tbody>
+</table>
+<p>此外，确保为以下服务配置端口访问:</p>
+<table>
+<thead>
+<tr>
+<th>端口</th>
+<th>服务 URL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>443</td>
+<td><code>https://mobile-api.fireblocks.io</code></td>
+</tr>
+<tr>
+<td>443</td>
+<td><code>https://s3signurl.fireblocks.io</code></td>
+</tr>
+<tr>
+<td>443</td>
+<td><code>https://fb-certs.s3.amazonaws.com</code></td>
+</tr>
+<tr>
+<td>443</td>
+<td><code>https://fb-prod-us-customers.s3.amazonaws.com/uploads/</code></td>
+</tr>
+<tr>
+<td>443</td>
+<td><code>https://bootstrap.pypa.io/get-pip.py</code></td>
+</tr>
+<tr>
+<td>443</td>
+<td><code>https://download.docker.com/linux</code></td>
+</tr>
+<tr>
+<td>443</td>
+<td><code>https://download.01.org/intel-sgx/</code></td>
+</tr>
+<tr>
+<td>5000</td>
+<td><code>https://registry.gitlab.com/customer-cosigner</code></td>
+</tr>
+</tbody>
+</table>
+<aside class="callout">
+<strong>说明</strong>
+<p>如果高级防火墙或云环境无法按 DNS 域名设置出站白名单，则必须允许通过 443 端口向任意目的地址发起出站连接。</p>
+</aside>
+<h3 id="step-12-set-up-and-configure-an-on-prem-sgx-server">第1.2步:设置和配置一个在预设的 SGX 服务器</h3>
+<p>您的在线 SGX 服务器应该满足以下硬件要求:</p>
+<ul>
+<li><strong>CPU 处理器:</strong> 只有以下<a href="https://www.intel.com/content/www/us/en/architecture-and-technology/software-guard-extensions-processors.html">英特尔处理器</a>项中的1项</li>
+<li><strong>CPU 核心:</strong> 最小值 4</li>
+<li><strong>OS:</strong> Ubuntu 22.04 LTS, 24.04 LTs, 或26.04 LT(卡尼西亚)<ul>
+<li>最新的 Linux 内核版本</li>
+<li>最新英特尔微代码( BIOS 更新)</li>
+<li>Ubuntu 26.04 LTS 需要 API 联合签名器版本 2026.10.21 或以后</li>
+</ul>
+</li>
+<li><strong>RAM:</strong> 最小 16GB</li>
+<li><strong>存储:</strong> 最小值 128GB</li>
+<li><strong>SGX 内存:</strong> 最小 2GB EPC</li>
+</ul>
+<aside class="callout">
+<strong>说明</strong>
+<p>Fireblocks还支持在OVHcloud供应商上安装的实时SGX服务器。</p>
+</aside>
+<p>此外，配置您的 SGX 服务器 BIOS 以匹配以下设置:</p>
+<ul>
+<li>启用 Intel SGX( 软件保护扩展)</li>
+<li>启用 DCAP (FLC)</li>
+<li>禁用超链接</li>
+<li>禁用 Intel SpeedStep技术</li>
+<li>禁用在VGA上</li>
+</ul>
+<h3 id="step-13-verify-sgx-is-enabled-on-your-sgx-server">第1.3步:在您的SGX服务器上启用SGX</h3>
+<p>在安装您的 SGX 在线服务器后，请确认 SGX 已启用。 SGX 联合签名器需要一个带有 SGx 功能并应用最新补丁的服务器。 此验证可以确保操作顺畅，避免潜在问题。</p>
+<p>要验证 SGX 在 VM 上启用，请使用 root 权限运行以下命令:</p>
+<pre><code class="language-bash"> apt update
+ apt upgrade
+ apt install cpuid
+ cpuid -1 | grep -i sgx
+</code></pre>
+<p>校验以下内容:</p>
+<ol>
+<li><code>SGX</code>:支持软件保护扩展为 <strong>真实</strong></li>
+<li><code>SGX_LC</code>:SGX发射配置为<strong>真实</strong></li>
+</ol>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/c3cf5f0b5cf330b2.png"/></p>
+<h3 id="step-14-install-the-sgx-drivers">第1.4步:安装SGX驱动程序</h3>
+<ol>
+<li>
+<p><a href="https://api.portal.trustedservices.intel.com/provisioning-certification">订阅ECDSA证明的 Intel PCS 并获取所需的 API 密钥</a>.</p>
+</li>
+<li>
+<p>建立 Intel 的参考缓存服务，提供认证缓存服务(PCCS):</p>
+<ol>
+<li><strong>Redhat/Debian:</strong> <a href="https://download.01.org/intel-sgx/latest/dcap-latest/linux/docs/Intel_SGX_SW_Installation_Guide_for_Linux.pdf?#page=39">《安装指南》,第39页</a></li>
+<li><strong>另一种德比安方式:</strong>遵循上述文件中的步骤(intel-dcap.pdf),但跳过<em>校验空缓存</em>步骤。</li>
+<li><strong>缓存填充模式:</strong> <a href="https://download.01.org/intel-sgx/latest/dcap-latest/linux/docs/SGX_DCAP_Caching_Service_Design_Guide.pdf#page=38">英特尔SGX DCAP Cashing服务设计指南，第38页</a></li>
+</ol>
+</li>
+<li>
+<p>提供英特尔 SGX - 启动平台，用于英特尔 SGX 工作量。 目标是运行 PCKIDRetrievalTool. <em>确保 pckid_retrieval.csv 创建。</em>。 此文件将用英特尔登记 CPU 个数据。 没有此登记，远程证明将失败。</p>
+<ol>
+<li><strong>Debian 资源:</strong> <a href="https://drive.google.com/file/d/1lZWM4_dTSdOID9PdKGFDenkyi4DA9OR8/view">英特尔 SGX DCAP 快速安装指南，第4页</a></li>
+<li><strong>Redhat 资源:</strong> 从这些位置之一下载二进制文件:<ol>
+<li><a href="https://download.01.org/intel-sgx/sgx-dcap/1.18/linux/distro/rhel8.6-server/">https://download.01.org/intel-sgx/sgx-dcap/1.18/linux/distro/rhel8.6-server/</a></li>
+<li><a href="https://github.com/intel/SGXDataCenterAttestationPrimitives/tree/main/tools/PCKRetrievalTool">https://github.com/intel/SGXDataCenterAttestationPrimitives/tree/main/tools/PCKRetrievalTool</a></li>
+</ol>
+</li>
+</ol>
+</li>
+<li>
+<p>使用此 Python 脚本将 pckid_retrieval.csv 文件转换为 JSON 格式，并将其提交 Intel 注册。 您可以查看 JSON <a href="https://drive.google.com/file/d/1x9NCvFHYMR8-MaauEWspZZAsZjU6qjdS/view">这里</a> 样本。</p>
+<pre><code class="language-python">import json
+import sys
+
+if len(sys.argv) != 2 and len(sys.argv) != 3:
+    print("usage: pckid2json &lt;pckid file path&gt; &lt;outputfile&gt;")
+    exit(0)
+
+f = open(sys.argv[1], 'r')
+data = f.read().split(',')
+f.close()
+
+if len(data) == 5:
+    print("WARNING: platform metadata is missing from pckid file")
+elif len(data) != 6:
+    print("ERROR: pckid file has invalid format")
+    exit(-1)
+
+obj = {}
+obj['enc_ppid'] = data[0]
+obj['pce_id'] = data[1]
+obj['cpu_svn'] = data[2]
+obj['pce_svn'] = data[3]
+obj['qe_id'] = data[4]
+if len(data) == 6:
+    obj['platform_manifest'] = data[5]
+
+if len(sys.argv) == 3:
+    f = open(sys.argv[2], 'w')
+    json.dump(obj, f)
+    f.close()
+else:
+    print(json.dumps(obj))
+</code></pre>
+<ol>
+<li>关于登记过程的更多信息，请访问以下参考资料:<ol>
+<li><a href="https://download.01.org/intel-sgx/latest/dcap-latest/linux/docs/SGX_DCAP_Caching_Service_Design_Guide.pdf#page=20&amp;zoom=100,92,200">英特尔SGXPCCS设计指南，第20页</a></li>
+<li><a href="https://api.portal.trustedservices.intel.com/content/documentation.html#pcs-certificates-v4">获取 PPCK 证书，V4</a></li>
+</ol>
+</li>
+</ol>
+</li>
+<li>
+<p>当被提示验证提供数据时，请跳过此步骤。</p>
+</li>
+<li>
+<p>修复英特尔启动的SGX平台</p>
+</li>
+<li>
+<p>将 Intel SGX 运行时间堆栈装入重新模拟系统:</p>
+<ol>
+<li><strong>德比安:</strong>指<a href="https://drive.google.com/file/d/1lZWM4_dTSdOID9PdKGFDenkyi4DA9OR8/view">英特尔 SGX DCAP 快速安装指南，第5页</a>。请注意，第5和第6步在“运行配置”部分中大排整。</li>
+<li><strong>雷达特:</strong>指<a href="https://cc-enabling.trustedservices.intel.com/intel-sgx-sw-installation-guide-linux/01/introduction/">英特尔机密计算文档</a>。</li>
+</ol>
+</li>
+</ol>
+<h3 id="step-15-registration-with-intel">步骤1.5:向英特尔登记</h3>
+<ol>
+<li>
+<p>遵循位于 <a href="https://api.portal.trustedservices.intel.com/content/documentation.html#pcs-tcb-info-v4">这里</a> 的注册指令。 请注意，您需要 pckid_retrieval.csv 文件的 JSON 格式。</p>
+</li>
+<li>
+<p>验证您的 CSV 是否通过 Fireblocks 在 Intel 注册:</p>
+<pre><code class="language-bash">curl -L
+"https://mobile-api.fireblocks.io/sgx/certification/v3/pckcert?qeid=FC88E54A32E9BE6455A01CE78A55B85C&amp;encrypted_ppid=635DBA646F13077DC75291B12ABE96D4D69A956D7FF5524D8090290EEB8ACC6450F72CD7539D1578E636911321D96E0CEC15E04FACBC7652DE1775F76DF460D472A7F5C8118B22C37F4590789F46161D99F2758D120C5BD4CD8FD302C444F56E620A98DFAFD156887B73DAEEB04EA6C9007C2EEB9B00DF49FBBD4B9535B8DB61445A28F73CADDADB36B27E35DACE6A4287621D2FF6E01B31C579FC9D73512B631558427370020DAB10DF315D740400ED73D64AACBFC76A0B88975A52086CD656809A58821A9B8516A4571BF33CBA042B76EC4409745635ADF2DE5F62FA8C0F6E4970712209F3D2EF83E5850646105B841F1905CB3E7F5AE21BF8759250C9981F8DEA229265CC619D9990842AC71739BCF155FCBA6AD262EDF04AA8A9E668E2F87A3FA822E7F6F330CA955C9B6244E5C35BFA71DA08655C1244156E598F97B97BAF1DF6CF79B624E5129AF190A24930436BDCC2371BEA322EEF2D733769372D5F763763B937BF680D4245441F234623051FAFCF0DA8FA79D744E3F261FD352275&amp;cpusvn=0C0C0F0EFFFF01000000000000000000&amp;pcesvn=0C00&amp;pceid=0000"
+</code></pre>
+</li>
+<li>
+<p>如果注册成功，将在回复中显示证书:</p>
+<pre><code class="language-yaml">-----BEGIN CERTIFICATE-----
+MIIE8jCCBJigAwIBAgIUUWcKdCIgJwOmz/lT0UrRd9zVUU8wCgYIKoZIzj0EAwIw
+cDEiMCAGA1UEAwwZSW50ZWwgU0dYIFBDSyBQbGF0Zm9ybSBDQTEaMBgGA1UECgwR
+SW50ZWwgQ29ycG9yYXRpb24xFDASBgNVBAcMC1NhbnRhIENsYXJhMQswCQYDVQQI
+DAJDQTELMAkGA1UEBhMCVVMwHhcNMjQxMjAzMDg1MzA2WhcNMzExMjAzMDg1MzA2
+…….
+…….
+…….
+-----END CERTIFICATE-----
+</code></pre>
+</li>
+</ol>
+<h2 id="step-2-add-a-co-signer-to-the-workspace-using-an-api-user">步骤2:使用 API 用户在工作区中添加一个联合签名器</h2>
+<p>遵循 <a href="https://developers.fireblocks.com/cosigners/overview/api-cosigner-installation-flow.md#get-the-pairing-token">得到配对令牌</a> 中的说明操作。安装时会用到以下信息，请复制到剪贴板：</p>
+<ul>
+<li>API 用户的配对令牌</li>
+<li>联合签名器安装脚本的下载链接</li>
+</ul>
+<h2 id="step-3-install-and-connect-the-co-signer-to-the-workspace">步骤 3：安装联合签名器并连接到工作空间</h2>
+<aside class="callout">
+<strong>说明</strong>
+<p>您在联合签名器服务器上必须拥有根权限才能安装联合签名器。</p>
+<p>确保您以 root 用户身份登录或使用 <code>sudo</code> 执行命令。</p>
+</aside>
+<h3 id="step-31-download-the-installation-script">第3.1步:下载安装脚本</h3>
+<p>使用从控制台复制的 SGX 联合签名器安装脚本下载链接，执行 <code>curl</code> 命令将软件包下载至主机。可在控制台的 <a href="https://console.fireblocks.io/v3/settings/general/api-co-signer"><strong>设置</strong> &gt; <strong>A. 概况</strong> &gt; <strong>API 联合签名器</strong></a> 中找到下载链接。</p>
+<p>将相应的 URL 粘贴到以下命令中:</p>
+<pre><code class="language-bash">curl -o cosigner "URL"
+</code></pre>
+<h3 id="step-32-run-the-installation-script">第3.2步:运行安装脚本</h3>
+<p>下载安装脚本后，进入脚本所在目录并授予执行权限：</p>
+<pre><code class="language-bash">chmod +x cosigner
+</code></pre>
+<p>要安装联合签名器，请运行:</p>
+<pre><code class="language-bash">./cosigner setup
+</code></pre>
+<p>输入 API 用户的 <strong>对齐代币</strong>。该令牌可从 Fireblocks 控制台取得，用于将 API 用户与联合签名器配对。</p>
+<p>此时可为连接联合签名器与工作空间的 API 用户配置回调处理程序。此步骤可选，也可以 <a href="https://developers.fireblocks.com/cosigners/operations/api-cosigner-operate.md">稍后通过控制台、API 或联合签名器主机上的本地配置完成</a>。</p>
+<p>有关建立回调处理程序与联合签名器接口以及实施其逻辑和代码的详细指示，请参阅<a href="https://developers.fireblocks.com/reference/api-cosigner-setup-callback-handler">配置联合签名器回调</a>部分。</p>
+<p>设置程序验证了机器的硬件，并安装了支持 SGX 适当版本和 SGX 联合签名器可执行图像的必要驱动程序。 它包含一个证明流程以确保 SGX ZaX 的可执行文件在 Intel SGX飞地内安全运行。 此外，脚本还安装了其他所需的组件。</p>
+<p>安装完成后，联合签名器会自动启动，并生成可用于后续更新的 JSON 配置文件。</p>
+<h3 id="step-33-approve-mpc-key-shares-for-the-api-user">第3.3步:为 API 用户核准 MPC 密钥分片</h3>
+<p>如果 API 用户过去与联合签名器配对并连接到您的工作区有管理或签名者角色，工作区所有人将收到通知。 该通知会促使他们批准在 Fireblocks 移动应用程序中为该 ATI 用户提出的新的 MPC 密钥分片请求。</p>
+<p>在控制台 Developer Center 的 Co-signers 页签中，可查看已安装的联合签名器、在线状态及配对的 API 用户。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>关于查看联合签名器状态和日志的方法，请参阅 SGX 联合签名器维护文档。</p>
+</aside>

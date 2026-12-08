@@ -1,0 +1,129 @@
+
+<blockquote>
+<p>测试网的亲身经历将Fireblocks x402协调员，一名商人，和一个测试客户连接到一个真正的结算付款。</p>
+</blockquote>
+<p>此教程将您从一个新的克隆人带到一个真实的链上结算了 x402 在测试网上支付。 您运行了三块: <strong>调解人</strong> ( 验证和结算 )、 <strong>商家示例</strong> ( 开了一个已付的端点 ) 和 <strong>测试客户端</strong> ( 付款 )。 到最后，向端点提出的付款请求通过您的 Fireblocks 金库解决了USCC 转账并返回资源。</p>
+<p>留出大约30分钟这里的一切都使用测试网基金没有真正的价值</p>
+<h2 id="before-you-start">开始之前</h2>
+<p>首先完成 <a href="https://developers.fireblocks.com/docs/x402-prerequisites.md">准备环境与测试网资金</a>。 您需要:</p>
+<ul>
+<li>20号或者以后还有Git</li>
+<li>Fireblocks API 密钥和 PEM 秘密来自范围 API用户，加上金库账户 ID。</li>
+<li>付款人测试网 USDC美元，付款人测试网 ETH美元(非<code>eip-3009</code>次)和促销人金库美元。</li>
+</ul>
+<p>例如，商家和测试客户在<a href="https://github.com/fireblocks/x402-facilitator">x402- 调解人</a>的回购单上使用<code>examples/</code>, 所以一个克隆人覆盖了所有三个片段。</p>
+<h2 id="step-1-start-the-facilitator">步骤1:启动促进者</h2>
+<pre><code class="language-bash">git clone https://github.com/fireblocks/x402-facilitator
+cd x402-facilitator
+npm install
+
+# Scaffold config/facilitator.json + secrets/jwt-hs256.key
+npm run setup
+</code></pre>
+<p>打开<code>config/facilitator.json</code>,填写Fireblocks 凭证:</p>
+<pre><code class="language-jsonc">"fireblocks": {
+  "api_key": "&lt;your-fireblocks-api-key&gt;",       // the API user UUID
+  "api_secret_path": "./secrets/fireblocks.pem", // path to your PEM secret
+  "receiver_vault": "0"                          // your vault account ID
+}
+</code></pre>
+<p>启动主持人:</p>
+<pre><code class="language-bash">npm run dev      # facilitator on http://localhost:3000
+</code></pre>
+<p>证实是:</p>
+<pre><code class="language-bash">curl http://localhost:3000/api/health
+# {"status":"ok","role":"all","mechanisms":[...], …}
+</code></pre>
+<aside class="callout">
+<strong>警告</strong>
+<p>永远不要以凭证或 PEM 个真实的秘密来承诺 <code>config/facilitator.json</code>。 存储处的 <code>.gitignore</code> 将两者默认排除在外。 在任何非开发性部署中，请将其保留在秘密管理器中，并在运行时将其注射。</p>
+</aside>
+<h2 id="step-2-install-the-cli-and-mint-an-admin-token">步骤2:安装 CLI 和薄荷管理员代币</h2>
+<p>在第二个终端，建立<code>x402</code> CLI 并把它放在您的 PATH:</p>
+<pre><code class="language-bash">npm run build &amp;&amp; npm link        # puts `x402` on your PATH (one-time)
+</code></pre>
+<p>Mint 本地管理员代币并导出它，因此 CLI 认证:</p>
+<pre><code class="language-bash">npm run setup:admin-token -- --preset full --ttl 2h
+export X402_ADMIN_TOKEN=&lt;paste the token&gt;
+</code></pre>
+<h2 id="step-3-activate-the-vault-and-import-usdc">步骤3:激活金库并进口USDC</h2>
+<p>激活金库钱包调试器需要并缓存接收器地址:</p>
+<pre><code class="language-bash">x402 fireblocks test --create-missing
+</code></pre>
+<p>进口测试网 USDC作为应付款资产:</p>
+<pre><code class="language-bash">x402 assets import USDC_BASECHAIN_ETH_TEST5_8SH8 \
+    --transfer-mechanism eip-3009 \
+    --eip712-name "USDC" --eip712-version 2 \
+    --stable
+</code></pre>
+<h2 id="step-4-declare-a-product-and-mint-a-merchant-key">第4步:宣布产品和商品钥匙</h2>
+<p>申报端点美元作为产品，价格为US%:</p>
+<pre><code class="language-bash">x402 products add --name "Premium" --endpoint /premium \
+    --usd-price 0.01 --asset USDC_BASECHAIN_ETH_TEST5_8SH8
+</code></pre>
+<p>复制它打印的 <code>product_id</code> (<code>prod_…</code>)。 然后将商业服务器使用的 API 密钥刻入:</p>
+<pre><code class="language-bash">x402 keys create --scopes process-payments --label merchant
+#   → prints the key once; copy it now
+</code></pre>
+<aside class="callout">
+<strong>警告</strong>
+<p>商家 API 密钥纯文本只显示一次，只存储一个散列。 现在复制它，把它当作秘密处理，并且永远不实施或暴露它。 如果您丢失了它，请撤销它并重新刻录它。</p>
+</aside>
+<h2 id="step-5-allow-the-facilitator-to-settle">步骤5:允许调解人解决</h2>
+<p>调解人通过提交 <code>CONTRACT_CALL</code> 交易来自你的金库。 对于这个交易每次没有手动批准，添加一个 Fireblocks 政策规则，自动批准 a <code>CONTRACT_CALL</code> 使用网络的手续费资产（例如 <code>ETH_TEST5</code> (见Sepolia)。 <a href="https://developers.fireblocks.com/docs/set-transaction-authorization-policy.md">制定交易授权策略</a>.</p>
+<p>没有自动批准策略条规则，交易号定居点将等待Fireblocks 控制台号定居点的人工批准，快速启动程序似乎将停留在定居点。</p>
+<h2 id="step-6-run-the-example-merchant">步骤6:运行示例商</h2>
+<p>在第三个终端中，配置并启动用钥匙和产品ID的示例商，从第4步开始:</p>
+<pre><code class="language-bash">cd examples/merchant
+npm install
+cp .env.example .env
+</code></pre>
+<p>在 <code>examples/merchant/.env</code> 中设置这些:</p>
+<pre><code class="language-bash">FACILITATOR_URL=http://localhost:3000
+FACILITATOR_API_KEY=&lt;the merchant key from step 4&gt;
+PREMIUM_PRODUCT_ID=&lt;the prod_… id from step 4&gt;
+SETTLEMENT_MODE=optimistic            # Optional - 'optimistic' or 'settle-first'
+</code></pre>
+<pre><code class="language-bash">npm run dev      # example merchant on http://localhost:3010
+</code></pre>
+<p>商业大门<code>/premium</code>免费离开<code>/hello</code>。向<code>/premium</code>提出不付款的要求，现在返回<code>402</code>。</p>
+<p><code>SETTLEMENT_MODE</code>控制着商人在提供答复之前的同步结算(<code>settle-first</code>)或首先服务并在背景中结算(<code>optimistic</code>),这是一个重要的生产选择，具有长期风险-风险-权衡;见<a href="https://developers.fireblocks.com/docs/x402-facilitator-integration.md#when-to-settle">何时解决</a>。</p>
+<h2 id="step-7-pay-for-the-resource">步骤7:为资源付费</h2>
+<p>在第四个终端中，设置测试客户端。 它用本地开发钱包来标记付款，所以您不需要第二个 Fireblocks 金库支付。</p>
+<pre><code class="language-bash">cd examples/test-client
+npm install
+
+# Generate a dev key (or use one you already have)
+export PRIVATE_KEY=$(node -e "console.log(require('ethers').Wallet.createRandom().privateKey)")
+
+# Print the address to fund, then fund it with testnet USDC (see Prerequisites)
+npm run whoami
+</code></pre>
+<p>将<a href="https://faucet.circle.com">faucet.circle.com</a>的测试网 USDC个印刷地址存入资金。</p>
+<pre><code class="language-bash">MECHANISM=eip3009 CHAIN=84532 npm run dev
+</code></pre>
+<p>客户要求提供<code>/premium</code>份，收到<code>402</code>份，签署EIP-3009份授权书，重试份有<code>payment-signature</code>份信头，并从<code>PAYMENT-RESPONSE</code>份信头印出商人的答复加上交易哈希份结算单。</p>
+<h2 id="step-8-confirm-settlement">步骤8:确认和解</h2>
+<p>查一下CLI终端上的付款情况:</p>
+<pre><code class="language-bash">x402 payments list --limit 5
+x402 payments get &lt;paymentId&gt;      # full record, with the on-chain tx hash
+</code></pre>
+<p>A <code>completed</code> 状态为交易哈希表示 USDC 移动链上进入您的金库接收器地址。 您已经全额支付了 x402。</p>
+<h2 id="run-every-mechanism-at-once">立即运行每个机制</h2>
+<p>换船船载着端到端的船，按顺序运行<code>eip-3009</code>、<code>permit2</code>和<code>erc7710</code>, 直至每笔付款达到<code>completed</code>:</p>
+<pre><code class="language-bash">npm run e2e
+</code></pre>
+<p>它假定调解人和商人正在运行，第5步的策略条自动批准规则已经到位，支付者EOA的资金为测试网 USDC美元和略为ETH美元(Permit2和ERC-7710每人需要一次性链上个装置交易)。</p>
+<h2 id="troubleshooting">故障排查</h2>
+<ul>
+<li><strong>和解被搁置了</strong> 你可能错过了第5步的策略条自动批准规则所以<code>CONTRACT_CALL</code>条正在等待控制台号的人工批准</li>
+<li><strong><code>insufficient_funds</code> 或一个基金-我块。</strong> 付款人的地址短于USDC, 或短于Gas ETH, 许可证2 或ERC-7710 第一次运行，从水龙头上加上。</li>
+<li><strong>服务器拒绝启动引用主网。</strong> 你导入了主网资产。协调者默认仅支持测试网。请改用测试网资产，或参见 <a href="https://developers.fireblocks.com/docs/x402-facilitator-operations.md#network-policy">网络策略</a>。</li>
+</ul>
+<p>更多，见<a href="https://developers.fireblocks.com/docs/x402-troubleshooting.md">x402 故障排查与常见问题</a>。</p>
+<h2 id="what-to-read-next">延伸阅读</h2>
+<ul>
+<li><a href="https://developers.fireblocks.com/docs/x402-facilitator-integration.md">集成支付协调器</a> - 用你自己的服务器替换示例商人。</li>
+<li><a href="https://developers.fireblocks.com/docs/x402-facilitator-product-catalog.md">构建面向智能体的商品目录</a>——增加产品并将其公布给代理商。</li>
+<li><a href="https://developers.fireblocks.com/docs/x402-agent.md">x402 支付智能体</a>——支付来自Fireblocks 金库而不是当地钱包的资源。</li>
+</ul>

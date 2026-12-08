@@ -1,0 +1,197 @@
+
+<blockquote>
+<p>参见Fireblocks年的 x402 v2: 402 PaymentRequired个机构、付款信头、促进者请求和响应形状以及错误代码。</p>
+</blockquote>
+<p>此页面是 x402 v2 消息的字段引用，Fireblocks 调频器发出并接受: <code>402</code> 体、 HTTP 请求头、 校验和结算有效载荷，以及标准误差代码。 有关这些代码的组合，见 <a href="https://developers.fireblocks.com/docs/x402-concepts.md">x402 概念与术语</a>。 调用端点时，见 <a href="https://developers.fireblocks.com/docs/x402-facilitator-integration.md">集成支付协调器</a>。</p>
+<h2 id="http-headers">HTTP 请求头个</h2>
+<table>
+<thead>
+<tr>
+<th>页眉</th>
+<th>方向</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>payment-signature</code></td>
+<td>请求</td>
+<td>Base64 -encoded 签名付款有效载荷，由呼叫者在<code>402</code>后发送至重试。</td>
+</tr>
+<tr>
+<td><code>PAYMENT-RESPONSE</code></td>
+<td>回应</td>
+<td>结账后与<code>200</code>一起返回，取得结算结果(交易哈希、网络、付款人)。</td>
+</tr>
+<tr>
+<td><code>X-402-Integrity</code></td>
+<td>回应</td>
+<td>可选。 付款指示完整性信封，与<code>402</code>机身的 <code>integrity</code> 字段类似。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-402-body-paymentrequired"><code>402</code>机构(<code>PaymentRequired</code>)</h2>
+<p>服务器以 <code>402</code> 状态返回此 JSON。 <code>accepts[]</code> 数组每支付一个条目; 调用者选择一个条目。</p>
+<pre><code class="language-jsonc">{
+  "x402Version": 2,
+  "error": "string",                 // Optional - present when describing why payment is required
+  "resource": {
+    "url": "https://pay.example.com/premium",
+    "description": "string",         // Optional
+    "mimeType": "application/json"   // Optional
+  },
+  "accepts": [ /* PaymentRequirements, one per option */ ],
+  "extensions": { },                 // Optional - extension data
+  "integrity": "base64url…"          // Optional - Payment Instruction Integrity envelope
+}
+</code></pre>
+<h3 id="paymentrequirements">PaymentRequirements</h3>
+<p><code>accepts[]</code>的每一条目都充分描述了一种付款选择。</p>
+<pre><code class="language-jsonc">{
+  "scheme": "exact",                 // 'exact' or 'upto'
+  "network": "eip155:8453",          // CAIP-2 network id
+  "amount": "10000",                 // base units of the asset (string)
+  "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",  // token contract
+  "payTo": "0x…",                    // recipient address
+  "maxTimeoutSeconds": 300,          // how long the quote is valid to pay
+  "extra": {
+    "assetTransferMethod": "eip-3009",  // Optional - the transfer mechanism
+    "name": "USD Coin",                 // EIP-712 domain name
+    "version": "2"                      // EIP-712 domain version
+  }
+}
+</code></pre>
+<h2 id="the-signed-payment-payload">签字的付款有效载荷</h2>
+<p>调用者签署授权书，并发送<code>payment-signature</code>信头中的有效载荷基数64。内部授权的形状取决于转账机制。</p>
+<pre><code class="language-jsonc">{
+  "x402Version": 2,
+  "accepted": { /* the PaymentRequirements entry the caller chose */ },
+  "payload": {
+    "signature": "0x…",
+    "authorization": { },          // eip-3009: from, to, value, validAfter, validBefore, nonce
+    "permit2Authorization": { },   // permit2 / upto-permit2: permitted, from, spender, nonce, deadline, witness
+    "delegation": { }              // erc7710: delegationManager, permissionContext, delegator
+  }
+}
+</code></pre>
+<p>正是<code>authorization</code>、<code>permit2Authorization</code>或<code>delegation</code>中的一个存在，与所选择的机制相匹配。调解人解决了所有四个机制，但Fireblocks <a href="https://developers.fireblocks.com/docs/x402-agent.md">x402 支付智能体</a>只标出<code>eip-3009</code>和<code>permit2</code>;它不生产<code>erc7710</code> <code>delegation</code>有效载荷，因为Fireblocks不能签署代表团。见<a href="https://developers.fireblocks.com/docs/x402-facilitator-integration.md#transfer-mechanisms">转账机制</a>。</p>
+<h2 id="facilitator-request-and-response-shapes">主持人的请求和回应方式</h2>
+<p>商家服务器用相同的体形调用促进器进行验证和结算:签名的<code>paymentPayload</code>加上它所公布的<code>paymentRequirements</code>。</p>
+<pre><code class="language-jsonc">// POST /api/payments/verify  and  POST /api/payments/settle
+{
+  "x402Version": 2,
+  "paymentPayload": { /* the signed payload above */ },
+  "paymentRequirements": { /* the accepts[] entry */ }
+}
+</code></pre>
+<p><strong>校验响应</strong>验证签名链下而不移动资金:</p>
+<pre><code class="language-json">{ "isValid": true, "payer": "0x…", "invalidReason": null }
+</code></pre>
+<p><strong>解决反应</strong>报告链上的结果:</p>
+<pre><code class="language-json">{
+  "success": true,
+  "transaction": "0x…",
+  "network": "eip155:8453",
+  "payer": "0x…",
+  "amount": "10000"
+}
+</code></pre>
+<p>在失败时，<code>success</code>是<code>false</code>,<code>errorReason</code>有以下错误代码之一。</p>
+<h2 id="supported-capabilities">支助能力</h2>
+<p><code>GET /api/payments/supported</code>是公开的，报告调解人接受的内容:</p>
+<pre><code class="language-json">{
+  "kinds": [ { "x402Version": 2, "scheme": "exact", "network": "eip155:8453" } ],
+  "extensions": ["…"],
+  "signers": { "…": ["…"] }
+}
+</code></pre>
+<h2 id="discovery-resource-shape">发现资源形状</h2>
+<p><code>GET /api/discovery/resources</code> 列出可发现的产品。 每个项目都是资源，一个代理可以对下列事项采取行动:</p>
+<pre><code class="language-jsonc">{
+  "resource": "https://pay.example.com/premium",
+  "type": "http",
+  "x402Version": 2,
+  "accepts": [ { "scheme": "exact", "network": "eip155:8453", "amount": "10000", "asset": "0x…" } ],
+  "lastUpdated": 1776521334,
+  "metadata": { "category": "data", "description": "…", "mimeType": "application/json" }
+}
+</code></pre>
+<p>仅显示固定价格( 本地淡化) 行; 省略 USD - 转换的行。 见 <a href="https://developers.fireblocks.com/docs/x402-facilitator-product-catalog.md#publish-to-the-discovery-catalog">发布到发现目录</a>。</p>
+<h2 id="error-codes">错误代码</h2>
+<p>调试器返回 <code>invalidReason</code> (核查) 或 <code>errorReason</code> (储存) 中的这些标准化的 x402 错误代码。</p>
+<table>
+<thead>
+<tr>
+<th>代码</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>insufficient_funds</code></td>
+<td>付款人的余额不能支付核准的数额。</td>
+</tr>
+<tr>
+<td><code>invalid_exact_evm_payload_signature</code></td>
+<td>EIP-712 签名没有核实。</td>
+</tr>
+<tr>
+<td><code>invalid_exact_evm_payload_authorization_valid_before</code></td>
+<td>授权的<code>validBefore</code>已经通过(引用到期)。</td>
+</tr>
+<tr>
+<td><code>invalid_exact_evm_payload_authorization_valid_after</code></td>
+<td>授权的<code>validAfter</code>是未来的。</td>
+</tr>
+<tr>
+<td><code>invalid_exact_evm_payload_authorization_value_mismatch</code></td>
+<td>签名值与广告金额不符。</td>
+</tr>
+<tr>
+<td><code>invalid_exact_evm_payload_recipient_mismatch</code></td>
+<td>签名收件人与 <code>payTo</code> 不符。</td>
+</tr>
+<tr>
+<td><code>invalid_payload</code></td>
+<td>付款的有效载荷是错的。</td>
+</tr>
+<tr>
+<td><code>invalid_payment_requirements</code></td>
+<td>提供的 <code>paymentRequirements</code> 无效。</td>
+</tr>
+<tr>
+<td><code>invalid_network</code></td>
+<td>网络不支持或不匹配。</td>
+</tr>
+<tr>
+<td><code>invalid_scheme</code></td>
+<td>此方案不支持或不匹配。</td>
+</tr>
+<tr>
+<td><code>invalid_transaction_state</code></td>
+<td>付款状态不允许这样做。</td>
+</tr>
+<tr>
+<td><code>unexpected_settle_error</code></td>
+<td>和解失败的原因出乎意料。</td>
+</tr>
+<tr>
+<td><code>unexpected_verify_error</code></td>
+<td>核查失败的原因出乎意料。</td>
+</tr>
+<tr>
+<td><code>unsupported_scheme</code></td>
+<td>没有为这一产品提供解决机制。</td>
+</tr>
+<tr>
+<td><code>permit2_allowance_required</code></td>
+<td>支付人必须先发放许可证2津贴。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-to-read-next">延伸阅读</h2>
+<ul>
+<li><a href="https://developers.fireblocks.com/docs/x402-facilitator-integration.md">集成支付协调器</a>——消费和释放这些形状的端点。</li>
+<li><a href="https://developers.fireblocks.com/docs/x402-troubleshooting.md">x402 故障排查与常见问题</a>——这些错误在实践中意味着什么，以及如何解决这些问题。</li>
+<li><a href="https://developers.fireblocks.com/docs/x402-facilitator-operations.md#payment-instruction-integrity">支付说明的完整性</a>——<code>integrity</code>信封和<code>X-402-Integrity</code>信头。</li>
+</ul>

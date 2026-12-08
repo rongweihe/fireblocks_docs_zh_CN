@@ -1,0 +1,29 @@
+
+<blockquote>
+<p>附上32 - 字节链上的编号，如ID号发票，加上Tempo号发票的TIP-20 转账号，以便收款人能够在无单独电文的情况下匹配付款。</p>
+</blockquote>
+<aside class="callout">
+<strong>说明</strong>
+<p>本节每Tempo个功能都在测试阶段个中，只有API个功能可用。要访问，请联系您的客户成功经理(CSM )。</p>
+</aside>
+<p>备忘录是使用 TIP-20 转账T 进行链上旅行的简短参考文件。 当您设置一个时，Fireblocks 调用代币 <code>transferWithMemo</code> 函数而不是 <code>transfer</code>。 代币然后发布一个 <code>TransferWithMemo</code> 事件，与发送者、 收件人和数量一起携带备忘录。 收件人或任何阅读链的系统可以将付款匹配到一张发票、 订单或客户，而没有单独的信息。</p>
+<h2 id="add-a-memo">添加备忘</h2>
+<p>将 <code>memo</code> 添加到 <code>POST /v1/operations/tempo/transfer</code> 请求的目的地。 备忘录必须是 UTF-8 中的32 字节。 Fireblocks 以400 个错误拒绝任何其他长度。 您不能使用带有多个目的地的转账上的备忘。</p>
+<pre><code class="language-json">{
+  "assetId": "PATHUSD_TEMPO_MODERATO_TEST_O46L",
+  "amount": "100",
+  "source": { "type": "VAULT_ACCOUNT", "id": "5" },
+  "destination": {
+    "type": "VAULT_ACCOUNT",
+    "id": "8",
+    "memo": "INV-2026-000123-PAYOUT-BATCH-007"
+  },
+  "externalTxId": "e1f2a3b4-c5d6-4e7f-9a0b-1c2d3e4f5a6b"
+}
+</code></pre>
+<h2 id="rules">规则</h2>
+<ul>
+<li><strong>这是公开的。</strong> 任何人都可以读到关于街区探险者的备忘录。 不要在其中输入个人数据、账号或秘密。</li>
+<li><strong>它作为原始字节存储( )<code>bytes32</code>).</strong> Explorers and contracts 显示为十六进制。 解码为 UTF-8 以读回文本。</li>
+<li><strong>仅限TIP-20 代币。</strong> Fireblocks拒绝关于ERC-20 转账事件的备忘录，其中误差为400:“Memo只支持TIP-20 代币”。</li>
+</ul>

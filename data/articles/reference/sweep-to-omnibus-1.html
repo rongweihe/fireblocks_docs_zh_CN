@@ -1,0 +1,326 @@
+
+<p>Fireblocks支持适合不同市场部分的两个金库结构:<strong>分隔账户</strong>和<strong>汇总账户</strong>。</p>
+<ul>
+<li><strong>中间金库账户</strong>:充值的终端客户指定。使用 Fireblocks API 生成所需的数量。</li>
+<li><strong>总括充值</strong>:最后客户资金被清理和储存的中心金库。</li>
+<li><strong>提现游泳池</strong>:金库账户含有分配给终端客户提现的资金。由于区块链的限制，可能需要一个以上资金。</li>
+</ul>
+<p><a href="https://support.fireblocks.io/hc/en-us/articles/5253421857564">更多了解构建Fireblocks 金库的最佳做法。</a></p>
+<h2 id="sweeping">归集</h2>
+<p>归集资金从中间金库账户通过链上转账移动到你的汇总账户。由于这是链上转账，费用适用。</p>
+<p>设定归集运行时的触发点，以您的业务需求为基础，例如:</p>
+<ul>
+<li>当中间金库账户的余额达到阈值时</li>
+<li>定期(每日，每周)</li>
+<li>当网络收费有利的时候</li>
+</ul>
+<p>另见:<a href="https://support.fireblocks.io/hc/en-us/articles/5431957627548-Best-practices-for-transaction-reconciliation-and-crediting">核对和入帐</a>和<a href="https://support.fireblocks.io/hc/en-us/articles/29217252948892-Deposit-Control-and-Confirmation-Policy">充值控制与确认策略</a>。</p>
+<h2 id="fueling">燃料</h2>
+<p>当归集个非基地资产，如ERC-20 代币时，交易项费用必须在基准资产中支付，例如，Ethereum的归集 USDC项需要ETH项费用。</p>
+<p>Fireblocks提供两种自动管理办法，用于管理金库账户个中间体的Gas 费个:</p>
+<p><strong>Gas Station</strong>将ETH直接推入每间金库账户次排查之前，所以金库人自己持有并花费了Gas次。 如果您在金库源代码中持有 ETH 并且想要自动每金库燃料，这是合适的。 见 <a href="https://developers.fireblocks.com/docs/enabling-the-gas-station-1.md">Gas Station 设置和使用</a> 指南。</p>
+<p><strong>EVM 免 Gas 交易</strong> (免 Gas Universal) 采取不同的做法:在交易期间，指定的接力赞助人代表你的中间金库账户 Gas 费，所以这金库永远不需要持有 ETH。它支持归集全部 Ethereum - 以代币为基础的代币 (ERC-20, ERC-721, ERC-1155),但并不转发原生ETH 转账。 Gas Station仍然是归集 ETH本身的正确选择。</p>
+<ul>
+<li><strong>这个工作区</strong>:在工作区中，一个专用的金库持有ETH,并覆盖Gas 费所有其他金库账户——你仍然拥有ETH,但只有一个地方。</li>
+<li><strong>外部工作区</strong>:一个单独的Fireblocks 工作区充当中继器，适合多工作区设置或遵守禁止将ETH存放在归集工作区B的要求。</li>
+<li><strong>Fireblocks 中继</strong>：由 Fireblocks 直接代付 Gas 费，工作空间内无需持有 ETH。</li>
+</ul>
+<p>建立EVM 免 Gas号机，通过API号机发送免 Gas 交易号机，见<a href="https://developers.fireblocks.com/docs/evm-gasless.md">EVM 通用 Gas 费代付</a>。</p>
+<h2 id="example">示例</h2>
+<h3 id="step-1-create-the-vault-accounts-in-batch">步骤1:分批创建金库账户</h3>
+<p>本指南假定您使用后端“ 内部分类账” 来将您的内部客户 ref ID 与 Fireblocks 金库账户 ID 联系起来。</p>
+<p>举例如下:</p>
+<ol>
+<li>使用您定义的命名常规为终端用户创建金库账户。</li>
+<li>在每个金库账户下创建一个ETH 充值地址。</li>
+<li>创建您的总括金库账户作为财政部。</li>
+</ol>
+<p>它拨打<code>createVaultAccounts</code>(TypeScript / JavaScript)或<code>create_vault_accounts</code>(Python),转拨要开立的账户号码、资产 ID、名称前缀和金库账户。</p>
+<pre><code class="language-typescript">const createVaultAccounts = async (
+  amountOfVaultAccounts: number,
+  assetId: string,
+  vaultAccountNamePrefix: string
+): Promise&lt;Array&lt;{}&gt; | undefined&gt; =&gt; {
+  const result: Array&lt;{}&gt; = [];
+  try {
+    for (let i = 1; i &lt;= amountOfVaultAccounts; i++) {
+      const vaultAccountResponse = await fireblocks.vaults.createVaultAccount(
+        {
+          createVaultAccountRequest:
+          {
+            name: vaultAccountNamePrefix.toString() + i.toString()
+          }
+        }
+      );
+      let vaultWalletAddress = await fireblocks.vaults.createVaultAccountAsset(
+        {
+          vaultAccountId: vaultAccountResponse.data.id as string,
+          assetId
+        }
+      );
+      result.push({
+        "Vault Account Name": vaultAccountResponse.data.name,
+        "Vault Account ID": vaultAccountResponse.data.id,
+        "Asset ID": assetId,
+        "Address": vaultWalletAddress.data.address
+      })
+      console.log("Vault Account Details: ", result);
+    }
+
+    return result;
+  }
+  catch (error) {
+    console.error(error);
+  }
+}
+
+createVaultAccounts(2, "ETH_TEST6", "END-USER#22223");
+</code></pre>
+<pre><code class="language-javascript">async function createVaultAccounts(amountOfVaultAccounts, assetId, vaultAccountNamePrefix){
+    for (let i = 1; i &lt;= amountOfVaultAccounts; i++){
+            const vaultRes = await fireblocks.vaults.createVaultAccount({
+                createVaultAccountRequest: {
+                    name: vaultAccountNamePrefix.toString()+i.toString()
+                }
+            });
+            const vaultWallet = await fireblocks.vaults.createVaultAccountAsset({
+                vaultAccountId: vaultRes.data.id,
+                assetId
+            });
+            console.log("Created vault account", vaultRes.data.name,":", "with wallet address:", vaultWallet.data.address);
+    };
+ }
+ createVaultAccounts(2, "ETH","END-USER-#");
+</code></pre>
+<pre><code class="language-python">from fireblocks.models.create_vault_account_request import CreateVaultAccountRequest
+
+ASSET = "ETH_TEST"
+def create_vault_accounts(amount: int) -&gt; dict:
+   """
+   :param amount: Amount of vault accounts to create (one, per end user).
+   :return: A dictionary where keys are the vault names and IDs are the co-responding values.
+   """
+   vault_dict = {}
+   counter = 1
+
+   while counter &lt;= amount:
+       vault_name = f"End-User {counter} Vault"
+       vault_id = fireblocks.vaults.create_vault_account(
+           create_vault_account_request=CreateVaultAccountRequest(name=vault_name, hidden_on_ui=True)
+       ).result().data.id
+       fireblocks.vaults.create_vault_account_asset(vault_id, ASSET).result()
+       vault_dict[vault_name] = vault_id
+       counter += 1
+   else:
+       vault_name = "Treasury"
+       vault_id = fireblocks.vaults.create_vault_account(
+           create_vault_account_request=CreateVaultAccountRequest(name=vault_name)
+       ).result().data.id
+       fireblocks.vaults.create_vault_account_asset(vault_id, ASSET).result()
+       vault_dict[vault_name] = vault_id
+
+   return vault_dict
+</code></pre>
+<h3 id="step-2-create-the-sweeping-logic">步骤2:创建归集逻辑</h3>
+<p>本指南假定您的内部分类账可以生成金库账户清单，供归集使用。关于基本的内部分类账描述，请参见本文章底部的章节。</p>
+<p>定义哪个金库账户要清除和最小余额阈值。 在归集下方的任何符合门槛值的中间金库账户示例。</p>
+<ul>
+<li>过滤中间的金库账户名称前缀和最小平衡。</li>
+<li>为每个符合条件的账户启动创建交易循环。</li>
+</ul>
+<p>金库列表来自 <code>getPagedVaultAccounts</code> ( TypeScript / JavaScript ) 或 <code>get_paged_vault_accounts</code> ( Python ), 该列表一次返回一页结果，因此示例将<code>paging.after</code> 光标从每个响应转到下一个请求中，直到响应没有回复返回账户或光标。 每个创建交易请求时都包含 <code>externalTxId</code> 个，由您生成的扫描运行 ID 和源数金库账户 ID。 Fireblocks 拒绝任何后来再使用交易的 <code>externalTxId</code>, 所以重试扫描不能发送同样的转账两次。 见 <a href="https://developers.fireblocks.com/reference/api-idempotency.md#transaction-idempotency">交易幂等性</a>。</p>
+<h3 id="testing">测试</h3>
+<p>将此代码添加到第1步的金库创建代码中。</p>
+<pre><code class="language-typescript">const createTagWithdrawalVaultAccounts = async (
+  assetId: string,
+  name: string,
+): Promise&lt;Array&lt;{}&gt; | undefined&gt; =&gt; {
+  const result: Array&lt;{}&gt; = [];
+
+  try {
+    const vaultAccount = await fireblocks.vaults.createVaultAccount({
+      createVaultAccountRequest: {
+        name,
+      },
+    });
+
+    if (vaultAccount.data) {
+      const vaultWallet = await fireblocks.vaults.createVaultAccountAsset({
+        vaultAccountId: vaultAccount.data.id as string,
+        assetId,
+      });
+
+      result.push({
+        "Vault Account Name": vaultAccount.data.name,
+        "Vault Account ID": vaultAccount.data.id,
+        "Asset ID": assetId,
+        Address: vaultWallet.data.address,
+      });
+
+      console.log(JSON.stringify(result, null, 2));
+    }
+
+    return result;
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+const sweepToOmnibus = async (
+  vaNamePrefix: string,
+  minAmount: number,
+  assetId: string,
+  omnibusVaId: string,
+  sweepRunId: string,
+): Promise&lt;
+  Array&lt;{
+    fromVaName: string;
+    fromVaId: string;
+    txId: string;
+    grossAmount: string;
+  }&gt;
+&gt; =&gt; {
+  let sweepingInfo: any[] = [];
+
+  const vaultsToSweepFrom: VaultAccount[] = [];
+  let after: string | undefined;
+
+  do {
+    const page = await fireblocks.vaults.getPagedVaultAccounts({
+      namePrefix: vaNamePrefix,
+      assetId,
+      minAmountThreshold: minAmount,
+      after,
+    });
+    const accounts = page.data.accounts ?? [];
+    vaultsToSweepFrom.push(...accounts);
+    after = accounts.length &gt; 0 ? page.data.paging?.after : undefined;
+  } while (after);
+
+  await Promise.all(
+    vaultsToSweepFrom.map(async (vaultAccount: VaultAccount) =&gt; {
+      if (vaultAccount.assets &amp;&amp; vaultAccount.assets.length &gt; 0) {
+        const createTxResponse =
+          await fireblocks.transactions.createTransaction({
+            transactionRequest: {
+              assetId,
+              source: {
+                type: TransferPeerPathType.VaultAccount,
+                id: vaultAccount.id,
+              },
+              destination: {
+                type: TransferPeerPathType.VaultAccount,
+                id: omnibusVaId,
+              },
+              amount: vaultAccount.assets[0].available,
+              externalTxId: `${sweepRunId}-${vaultAccount.id}`,
+            },
+          });
+
+        sweepingInfo.push({
+          fromVaName: vaultAccount.name,
+          fromVaId: vaultAccount.id,
+          txId: createTxResponse.data.id,
+          grossAmount: vaultAccount.assets[0].available,
+        });
+      }
+    }),
+  );
+
+  console.log(
+    "Initiated sweeping transactions:\n" +
+      JSON.stringify(sweepingInfo, null, 2),
+  );
+  return sweepingInfo;
+};
+
+sweepToOmnibus("END-USER-#", 0.1, "ETH_TEST5", "0", "sweep-2026-11-26");
+</code></pre>
+<pre><code class="language-javascript">async function sweep(vaultAccountNamePrefixtoSweep, sweepAmount, assetId, treasuryVaultAccountId, sweepRunId){
+    const vaultListToSweep = [];
+    let after;
+    do {
+        const page = await fireblocks.vaults.getPagedVaultAccounts({
+            namePrefix: vaultAccountNamePrefixtoSweep,
+            assetId: assetId,
+            minAmountThreshold: sweepAmount,
+            after
+        });
+        const accounts = page.data.accounts ?? [];
+        vaultListToSweep.push(...accounts);
+        after = accounts.length &gt; 0 ? page.data.paging?.after : undefined;
+    } while (after);
+
+    for (const vaultAccount of vaultListToSweep) {
+        const asset = vaultAccount.assets?.find((a) =&gt; a.id === assetId);
+        if (!asset) {
+            continue;
+        }
+        await fireblocks.transactions.createTransaction({
+            transactionRequest: {
+                assetId: assetId,
+                source: {
+                    type: TransferPeerPathType.VaultAccount,
+                    id: vaultAccount.id
+                },
+                destination: {
+                    type: TransferPeerPathType.VaultAccount,
+                    id: String(treasuryVaultAccountId)
+                },
+                amount: asset.available,
+                externalTxId: `${sweepRunId}-${vaultAccount.id}`
+            }
+        });
+        console.log("Swept", "Vault id:", vaultAccount.id, ", Vault name:", vaultAccount.name);
+    }
+}
+sweep("END-USER-#", 1, "ETH", "0", "sweep-2026-11-26");
+</code></pre>
+<pre><code class="language-python">from fireblocks.models.destination_transfer_peer_path import DestinationTransferPeerPath
+from fireblocks.models.source_transfer_peer_path import SourceTransferPeerPath
+from fireblocks.models.transaction_request import TransactionRequest
+from fireblocks.models.transaction_request_amount import TransactionRequestAmount
+from fireblocks.models.transfer_peer_path_type import TransferPeerPathType
+
+ASSET = "ETH_TEST"
+def sweep_accounts(treasury_vault_id: str, sweep_run_id: str) -&gt; dict:
+   """
+   :param treasury_vault_id: The vault that will receive all the funds.
+   :param sweep_run_id: An ID you generate once for each sweep run, used to build a unique externalTxId.
+   :return: A dictionary of accounts swept with the values being the amount transferred.
+   """
+   vault_dict = {}
+   after = None
+   while True:
+       page = fireblocks.vaults.get_paged_vault_accounts(
+           name_prefix="End-User",
+           asset_id=ASSET,
+           min_amount_threshold=1,
+           after=after
+       ).result().data
+       accounts = page.accounts or []
+       for vault in accounts:
+           for asset in vault.assets or []:
+               if asset.id == ASSET and float(asset.available) &gt;= 1:
+                   fireblocks.transactions.create_transaction(
+                       transaction_request=TransactionRequest(
+                           asset_id=ASSET,
+                           amount=TransactionRequestAmount(asset.available),
+                           source=SourceTransferPeerPath(
+                               type=TransferPeerPathType.VAULT_ACCOUNT,
+                               id=vault.id
+                           ),
+                           destination=DestinationTransferPeerPath(
+                               type=TransferPeerPathType.VAULT_ACCOUNT,
+                               id=treasury_vault_id
+                           ),
+                           external_tx_id=f"{sweep_run_id}-{vault.id}"
+                       )
+                   ).result()
+                   vault_dict[vault.name] = asset.available
+       after = page.paging.after if accounts and page.paging else None
+       if not after:
+           break
+
+   return vault_dict
+</code></pre>

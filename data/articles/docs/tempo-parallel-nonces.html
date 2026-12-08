@@ -1,0 +1,66 @@
+
+<blockquote>
+<p>从一个金库账户中发送几个Tempo 交易，同时发送非Cece车道或过期交易，并了解每个车道的收费影响。</p>
+</blockquote>
+<aside class="callout">
+<strong>说明</strong>
+<p>本节每Tempo个功能都在测试阶段个中，只有API个功能可用。要访问，请联系您的客户成功经理(CSM )。</p>
+</aside>
+<p>在标准 EVM 链上，每个地址有一个 nonce 个计数器，所以金库账户位数一次只能有一个交易个。 Tempo 的 2D 元加一个第二个维度，nonce 密钥或“ 挂号 ”。 每个车道都是自己的计数器，所以不同车道上的交易个不会互相等待。 设置 <code>nonceStrategy</code> 个可选择转账如何得到 nonce。</p>
+<table>
+<thead>
+<tr>
+<th><code>nonceStrategy</code></th>
+<th>行为</th>
+<th>订购</th>
+<th>额外费用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SEQUENTIAL</code>(默认)</td>
+<td>第0条，标准 EVM nonce</td>
+<td>严格来说，所有金库账户的交易</td>
+<td>无</td>
+</tr>
+<tr>
+<td><code>USER_DEFINED_LANE</code></td>
+<td>你设置在<code>nonceLane</code>,从<code>1</code>到<code>16</code></td>
+<td>严格在一条小道内，没有横跨一条小道</td>
+<td>第一次使用车道一次性费用</td>
+</tr>
+<tr>
+<td><code>EXPIRING</code></td>
+<td>第nonce号程序，交易号有效，最长为5分钟。</td>
+<td>无</td>
+<td>无</td>
+</tr>
+</tbody>
+</table>
+<h2 id="set-the-strategy">设定策略</h2>
+<p>在<code>POST /v1/operations/tempo/transfer</code>方面，<code>nonceStrategy</code>和<code>nonceLane</code>是顶级领域:</p>
+<pre><code class="language-json">{
+  "assetId": "PATHUSD_TEMPO_MODERATO_TEST_O46L",
+  "amount": "40",
+  "source": { "type": "VAULT_ACCOUNT", "id": "5" },
+  "destination": { "type": "VAULT_ACCOUNT", "id": "8" },
+  "nonceStrategy": "USER_DEFINED_LANE",
+  "nonceLane": 3,
+  "externalTxId": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d"
+}
+</code></pre>
+<p><code>nonceLane</code>是一个从1到16的整数，Fireblocks只接受<code>USER_DEFINED_LANE</code>。</p>
+<h2 id="choose-a-strategy">选择策略</h2>
+<ul>
+<li><strong>使用 <code>USER_DEFINED_LANE</code></strong> 部分交易必须按顺序执行，其他交易则可独立执行时，可选择 USER_DEFINED_LANE。例如，付款使用通道 1，资金再平衡使用通道 2。同一通道内按顺序排队，一笔卡住的交易只会阻塞自己的通道。</li>
+<li><strong>使用 <code>EXPIRING</code></strong> 用于在无关紧要的情况下进行最大量的输送。交易过期不需要 nonce, 所以任何数字都可以同时飞行。</li>
+<li><strong>巷子属于金库账户的Tempo地址而不是资产</strong> 来自同一金库账户的 PathUSD 和 OpenUSD 转账若都使用通道 3，将按顺序排队。</li>
+</ul>
+<h2 id="fee-implications">所涉费用问题</h2>
+<ul>
+<li><strong>开启一条新的 nonce 通道会产生一次性的额外 Gas 开销。</strong> 在新车道上的第一个交易车道创建了永久状态链上。对于这交易车道，Fireblocks车道又增加了250,000 Gas车道。在测试中，新车道的第一个转账车道费用为0.00045 USD,而相继的0.00005 USD车道费用则为转账。随后，该车道的费用为交易车道费用与相继车道费用大致相同。</li>
+<li><strong>巷子是永久性的</strong>一旦打开，该地址的车道会一直开着。重新使用几条车道，而不是将车载分散到所有16个车道上。</li>
+<li><strong>交易过期后没有附加状态，所以它们不需额外费用。</strong> 如果在到期之前没有包含，它就会失败，无法恢复，因为有效期是交易签名的一部分。 创建新的交易。 策略批准发生在有效期窗口开始之前，所以等待批准不会使用它。</li>
+<li><strong>没有加速或替换。</strong> 替换费用不能用于 <code>USER_DEFINED_LANE</code> 或 <code>EXPIRING</code> 交易。 当您创建交易时，请设置合适的 <code>feeLevel</code>。</li>
+</ul>
+<p>协议规则见Tempo的<a href="https://tempo.xyz/developers/docs/protocol/transactions/spec-tempo-transaction">交易规格</a>。</p>

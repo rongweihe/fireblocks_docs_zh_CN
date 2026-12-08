@@ -1,0 +1,2215 @@
+
+<h2 id="http-status-code-summary">HTTP 状态代码摘要</h2>
+<table>
+<thead>
+<tr>
+<th>HTTP 状态代码摘要</th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>OK</td>
+<td>请求已按预期得到处理。</td>
+</tr>
+<tr>
+<td>400</td>
+<td>错误的要求</td>
+<td>请求内容不完善，违反计划，或有错误的字段。</td>
+</tr>
+<tr>
+<td>401</td>
+<td>未经授权</td>
+<td>API 密钥与签名不匹配，或者有执行请求的必要权限。</td>
+</tr>
+<tr>
+<td>403</td>
+<td>禁止</td>
+<td>API的密钥没有完成请求的必要权限。</td>
+</tr>
+<tr>
+<td>404</td>
+<td>未找到</td>
+<td>请求的资源不存在。</td>
+</tr>
+<tr>
+<td>429</td>
+<td>请求太多</td>
+<td>太多的要求太快地击中了API。 由于利率限制而被封锁。 我们建议以指数方式回击您的请求。</td>
+</tr>
+<tr>
+<td>5XX</td>
+<td>服务器错误</td>
+<td>Fireblocks那边出事了</td>
+</tr>
+</tbody>
+</table>
+<h2 id="api-error-codes">API 错误代码</h2>
+<p>下表载有Fireblocks API的所有错误代码(及其相应的 HTTP 状态代码)。我们建议审查与您想要为您的工作区和客户执行的特性相关的代码。</p>
+<h2 id="4xx-error-codes">4XX 错误代码</h2>
+<table>
+<thead>
+<tr>
+<th>错误码</th>
+<th>HTTP 状态代码</th>
+<th>相关特点</th>
+<th>问题和补救</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>-1</td>
+<td>401</td>
+<td>全部数</td>
+<td><strong>无效的签名</strong> 如果您收到此错误消息，请确保您使用的私钥正确。</td>
+</tr>
+<tr>
+<td>-2</td>
+<td>401</td>
+<td>全部数</td>
+<td><strong>在 JWT 中丢失 API 密钥</strong> 校验您指定 API 密钥</td>
+</tr>
+<tr>
+<td>-3</td>
+<td>401</td>
+<td>全部数</td>
+<td><strong>整个JWT都不见了</strong> - 不常见 - - 潜在的代码变化，或传递给 Fireblocks SDK 构建器的错误参数</td>
+</tr>
+<tr>
+<td>-4</td>
+<td>401</td>
+<td>全部数</td>
+<td><strong>JWT 错误的 URL</strong> - 不常见 - 设备上Fireblocks SDK源代码的潜在代码更改</td>
+</tr>
+<tr>
+<td>-5</td>
+<td>401</td>
+<td>全部数</td>
+<td><strong>未授权: 无效的代币格式</strong> 此错误码通常表示发起调用的 API 用户所关联的证书已过期。</td>
+</tr>
+<tr>
+<td>-6</td>
+<td>401</td>
+<td>全部数</td>
+<td><strong>JWT 中错误的用户</strong> 请求中使用的用户不正确。 验证是否使用正确的用户</td>
+</tr>
+<tr>
+<td>-7</td>
+<td>401</td>
+<td>全部数</td>
+<td><strong>未经批准:代币未被接受</strong> 此错误代码通常表示，JSON Web 代币 (JWT) 提供 API 用户请求的JSON Web 代币 (810 ) 未被接受。 API 请求到 Fireblocks 请求被使用 JWT 提供。 如果 JWT 请求无效，您将会收到错误代码。 错误的原因可能是使用错误的 API 密钥或使用错误的 baseURL。 对于 SDK 用户来说，这通常意味着使用错误的API 密钥来创建客户。 对于有 API 客户端执行的用户，这通常表示错误，您的 JWT 创建逻辑。</td>
+</tr>
+<tr>
+<td>-8</td>
+<td>401</td>
+<td>全部数</td>
+<td><strong>权限不足</strong> 此错误代码通常表示，启动此请求的 API 用户根据其用户作用无法访问请求的操作</td>
+</tr>
+<tr>
+<td>-10</td>
+<td>401</td>
+<td>全部数</td>
+<td><strong>请求已过期</strong> 这一错误通常表明，JSON Web 代币 (JWT) 与 API 用户的请求一同提供的数据已经超时。 请注意: - 对于 Fireblocks SDK 用户来说，JWT 的过期时间是根据系统时间定义的。 - 对于有自身API 客户端执行功能的用户，JWD 数据由用户的操作决定。</td>
+</tr>
+<tr>
+<td>-12</td>
+<td>401</td>
+<td>全部数</td>
+<td><strong>请求附有今后印发的时间戳(iat)</strong> 此错误代码通常表示，JSON Web 代币 (JWT) 用户在 API 用户请求下提供的 JSON Web 代币(JWT ) 尚未有效处理。 - 对 SDK 用户来说，JWT “ 启动时” 的时间是根据系统时间定义的。</td>
+</tr>
+<tr>
+<td>900</td>
+<td>400</td>
+<td>全部，贸易</td>
+<td><strong>校验错误</strong> 请求含有无效的数据或参数。</td>
+</tr>
+<tr>
+<td>1000</td>
+<td>400</td>
+<td>金库</td>
+<td><strong>GetVaultAccounts 请求的值无效</strong> 请检查您是否通过了有效的 <code>minAmountThreshold</code> (如果通过了), 是否通过了 <code>namePrefix</code> 和 <code>nameSuffix</code></td>
+</tr>
+<tr>
+<td>1002</td>
+<td>400</td>
+<td>金库</td>
+<td><strong>创建金库账户失败</strong> 校验为创建金库账户请求提供的值是否有效并符合 API Docs 中指定的类型</td>
+</tr>
+<tr>
+<td>1004</td>
+<td>404</td>
+<td>金库</td>
+<td><strong>找不到金库账户 ID</strong> 校验您想要查询的金库账户是否有效并存在</td>
+</tr>
+<tr>
+<td>1006</td>
+<td>404</td>
+<td>资产，余额</td>
+<td><strong>资产不存在</strong> 给金库账户的资产请求不存在。 请确认金库账户包含您要求的资产。</td>
+</tr>
+<tr>
+<td>1008</td>
+<td>400</td>
+<td>钱包、资产(EOS个特定)</td>
+<td><strong>EOS 钱包创建失败</strong> eosAccountName 参数无效</td>
+</tr>
+<tr>
+<td>1010</td>
+<td>400</td>
+<td>钱包</td>
+<td><strong>重命名充值地址失败</strong> 您试图在区块链上添加一个地址，不支持超过 1 个地址( 如ETH)</td>
+</tr>
+<tr>
+<td>1013</td>
+<td>400</td>
+<td>金库</td>
+<td><strong>金库账户重命名失败</strong> 校验传给金库账户重命名操作的参数是否有效</td>
+</tr>
+<tr>
+<td>1015</td>
+<td>400</td>
+<td>钱包</td>
+<td><strong>重命名充值地址失败</strong> 校验传递的参数是否有效，您正在尝试重命名的资产存在</td>
+</tr>
+<tr>
+<td>1016</td>
+<td>400</td>
+<td>钱包</td>
+<td><strong>重命名充值地址失败</strong> 重命名操作由于后端问题失败 - 打开支持的票</td>
+</tr>
+<tr>
+<td>1017</td>
+<td>400</td>
+<td>金库</td>
+<td><strong>隐藏金库账户失败</strong> 您请求隐藏的金库账户不存在。 请确认您使用正确的金库账户 ID</td>
+</tr>
+<tr>
+<td>1019</td>
+<td>400</td>
+<td>金库</td>
+<td><strong>隐藏在隐藏的金库账户请求中</strong> 您请求隐藏一个已经隐藏的金库账户。 请确认您使用正确的金库账户 ID</td>
+</tr>
+<tr>
+<td>1020</td>
+<td>400</td>
+<td>金库</td>
+<td><strong>解除金库账户失败</strong> 您要求解密的金库账户不存在。 请确认您使用正确的金库账户 ID。</td>
+</tr>
+<tr>
+<td>1022</td>
+<td>400</td>
+<td>金库</td>
+<td><strong>根据可见的金库账户请求解开</strong> 您请求解密一个未隐藏的金库账户。 请确认您使用正确的金库账户 ID</td>
+</tr>
+<tr>
+<td>1023</td>
+<td>400, 404</td>
+<td>钱包</td>
+<td><strong>获取遗留地址失败</strong> 没有用于此特定资产的遗留地址</td>
+</tr>
+<tr>
+<td>1024</td>
+<td>400, 404</td>
+<td>钱包</td>
+<td><strong>为没有资产的资产获取遗留地址</strong> 资产你试图获得遗留地址因为没有(例如ETH)</td>
+</tr>
+<tr>
+<td>1025</td>
+<td>400</td>
+<td>第资产、金库、钱包条</td>
+<td><strong>未支持的资产用法</strong> 您在请求中指定的资产无效。 请对照支持的资产表检查它</td>
+</tr>
+<tr>
+<td>1026</td>
+<td>400</td>
+<td>第资产、金库、钱包条</td>
+<td><strong>创建已经存在的钱包</strong> 您要求为金库账户中已经有钱包的钱包创建钱包。 请检查您是否使用正确的金库账户和正确的资产</td>
+</tr>
+<tr>
+<td>1027</td>
+<td>400</td>
+<td>资产，余额</td>
+<td><strong>请求为资产提供最高可支出金额，但并不支持此请求</strong> 您要求知道一个资产的最大可支出金额，这不支持此请求。 根据 API docs 来验证您正在使用资产</td>
+</tr>
+<tr>
+<td>1028</td>
+<td>400</td>
+<td>资产，余额</td>
+<td><strong>最大可支出金额无效值</strong> 您为请求提供的参数无效。 请确认您提供了正确的值类型，以及有效的资产和金库账户 ID</td>
+</tr>
+<tr>
+<td>1031</td>
+<td>400</td>
+<td>资产，余额</td>
+<td><strong>由资产取得平衡</strong> 将资产的余额全部定为金库账户的请求无效，只可提供<code>accountNamePrefix</code>和<code>accountNameSuffix</code>中的一个请求</td>
+</tr>
+<tr>
+<td>1032</td>
+<td>400, 404</td>
+<td>资产，余额</td>
+<td><strong>获取资产的余额或为资产已失败获得余额</strong> 请求的资产号不存在于金库账户号</td>
+</tr>
+<tr>
+<td>1034</td>
+<td>400</td>
+<td>钱包</td>
+<td><strong>创建测试网资产失败</strong> 您被要求在工作区上创建测试网资产，但没有测试网支持</td>
+</tr>
+<tr>
+<td>1035</td>
+<td>400</td>
+<td>资产</td>
+<td><strong>激活钱包失败</strong> 启动钱包请求失败。 请打开支持的票</td>
+</tr>
+<tr>
+<td>1037</td>
+<td>400</td>
+<td>金库</td>
+<td>2022年5月后创建的 <strong>获取金库账户端点已禁用</strong> 工作区不支持获取金库账户端点; 使用已打印的请求</td>
+</tr>
+<tr>
+<td>1038</td>
+<td>400</td>
+<td>钱包、资产</td>
+<td><strong>添加无基资产的代币</strong> 在向金库账户增加代币之前，请先建立资产钱包基地</td>
+</tr>
+<tr>
+<td>1039</td>
+<td>400</td>
+<td>钱包、资产</td>
+<td><strong>代币钱包基数资产不足</strong> 在创建代币资产之前，确保您有足够的资产基础覆盖代币交易</td>
+</tr>
+<tr>
+<td>1040</td>
+<td>401</td>
+<td>金库</td>
+<td><strong>未授权创建金库账户的用户</strong> 正在试图添加金库账户的用户没有创建金库账户所需的适当权限。 请确定您使用正确的用户</td>
+</tr>
+<tr>
+<td>1048</td>
+<td>400</td>
+<td>金库</td>
+<td><strong>金库账户类型没有工作区的支持</strong> 您试图创建/ 使用一个对于您的租户来说不启用或无法识别的金库账户类型( 计划/ 地标/ 环境)。 使用支持的类型( 或者省略它来使用默认值), 或者联系 Fireblocks 来启用此特性。</td>
+</tr>
+<tr>
+<td>1103</td>
+<td>400</td>
+<td>交换，Fiat</td>
+<td><strong>没有这种交换/fiat账户 ID</strong> 交换或faat 账户ID不存在。 请确认您使用正确的</td>
+</tr>
+<tr>
+<td>1105</td>
+<td>400</td>
+<td>交换</td>
+<td><strong>交易所账户的资产B ID 不存在</strong> 交易所账户的交易所账户不存在指定的交易所账户ID。 请确认您使用了正确的交易所账户 I和资产</td>
+</tr>
+<tr>
+<td>1106</td>
+<td>400</td>
+<td>交换转账</td>
+<td><strong>没有这样的交易所账户 ID</strong> 指定的交易所账户 ID 不存在</td>
+</tr>
+<tr>
+<td>1108</td>
+<td>408</td>
+<td>交换</td>
+<td><strong>添加账户时交换超时</strong> 当我们试图添加交易所账户时，我们遇到了一个内部超时</td>
+</tr>
+<tr>
+<td>1111</td>
+<td>400</td>
+<td>交换转账</td>
+<td><strong>交换转换失败</strong> 执行转换操作失败。 请检查信件回复以了解问题</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>1202</td>
+<td>400</td>
+<td>内部钱包</td>
+<td><strong>创建内部钱包失败</strong> 内部钱包名称必须指定，而不是空的，并且不存在于不同的钱包</td>
+</tr>
+<tr>
+<td>1204</td>
+<td>400</td>
+<td>内部钱包</td>
+<td><strong>获取内部钱包 ID 失败</strong> 指定的内部钱包不存在。 请确定您正在查询正确的内部钱包 ID</td>
+</tr>
+<tr>
+<td>1206</td>
+<td>400</td>
+<td>内部钱包</td>
+<td><strong>删除内部钱包失败</strong> 删除内部的钱包失败。 请确定您指定了正确的内部钱包参数</td>
+</tr>
+<tr>
+<td>1208</td>
+<td>400</td>
+<td>内部钱包</td>
+<td><strong>创建内部钱包失败</strong> 创建内部钱包失败。 请确认您已经按照 API 文档提供了正确的创建参数</td>
+</tr>
+<tr>
+<td>1209</td>
+<td>400</td>
+<td>内部钱包</td>
+<td><strong>获取钱包的资产失败</strong> 基于所指定的 ID 和资产的内部钱包不存在。 请确认您使用的是正确的资产和钱包 I</td>
+</tr>
+<tr>
+<td>1212</td>
+<td>400</td>
+<td>内部钱包</td>
+<td><strong>从钱包中删除特定的资产失败</strong> 请证实您指定了删除的正确数字钱包 ID和资产 ID</td>
+</tr>
+<tr>
+<td>1213</td>
+<td>400</td>
+<td>内部钱包</td>
+<td><strong>在钱包中创建不支持的资产地址</strong> 资产你试图添加到钱包不支持。 校验您想要使用的资产</td>
+</tr>
+<tr>
+<td>1214</td>
+<td>400</td>
+<td>内部钱包</td>
+<td>您想要添加到钱包的 <strong>在钱包中创建不同网络的资产</strong> 是一个不同的网络( 主网或测试网 ), 而您的工作区不支持这个网络。 请验证资产的网络，并证实您工作区与此相关</td>
+</tr>
+<tr>
+<td>1215</td>
+<td>400</td>
+<td>内部钱包</td>
+<td><strong>在钱包里加上一个资产已经拿到了</strong> 你试图在内部钱包中添加资产，但是它已经有资产了。 请确认您正在添加一个新的资产而不是已经存在的资产</td>
+</tr>
+<tr>
+<td>1216</td>
+<td>400</td>
+<td>内部钱包</td>
+<td><strong>在钱包中添加一个无效地址的资产</strong> 您试图在钱包内部添加资产，但地址与资产的常规不符。 请检查您想要添加的地址</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>1302</td>
+<td>400</td>
+<td>外部钱包</td>
+<td><strong>创建外部钱包失败</strong> 外部钱包名称必须指定，而不是空的，并且不存在于不同的钱包</td>
+</tr>
+<tr>
+<td>1304</td>
+<td>400</td>
+<td>外部钱包</td>
+<td><strong>通过 Id 获取外部钱包失败</strong> 请求的外部钱包不存在。 请确认您使用正确的钱包 ID。</td>
+</tr>
+<tr>
+<td>1306</td>
+<td>400</td>
+<td>外部钱包</td>
+<td><strong>删除外部钱包失败</strong> 删除外部钱包失败。 请确定您指定了正确的外部钱包参数</td>
+</tr>
+<tr>
+<td>1308</td>
+<td>400</td>
+<td>外部钱包</td>
+<td><strong>创建外部钱包失败</strong> 创建外部钱包失败。 请确认您已经按照 API 文档为创建提供了正确的参数</td>
+</tr>
+<tr>
+<td>1309</td>
+<td>400</td>
+<td>外部钱包</td>
+<td><strong>获取钱包的资产失败</strong> 基于 ID 和资产定义的外部钱包不存在。 请确定您使用正确的资产和钱包 ID。</td>
+</tr>
+<tr>
+<td>1312</td>
+<td>400</td>
+<td>外部钱包</td>
+<td><strong>从钱包中删除特定的资产失败</strong> 请证实您指定了删除的正确数字钱包 ID和资产 ID</td>
+</tr>
+<tr>
+<td>1313</td>
+<td>400</td>
+<td>外部钱包</td>
+<td><strong>在钱包中创建不支持的资产地址</strong> 资产你试图添加到钱包不支持。 校验您想要使用的资产</td>
+</tr>
+<tr>
+<td>1314</td>
+<td>400</td>
+<td>外部钱包</td>
+<td>您想要添加到钱包的 <strong>在钱包中创建不同网络的资产</strong> 是一个不同的网络( 主网或测试网 ), 而您的工作区不支持这个网络。 请验证资产的网络，并证实您工作区与此相关</td>
+</tr>
+<tr>
+<td>1315</td>
+<td>400</td>
+<td>外部钱包</td>
+<td><strong>在钱包里加上一个资产已经拿到了</strong> 您正在尝试在外部钱包中添加资产，但是它已经有这个资产。 请确定您正在添加一个新的资产而不是已经存在的</td>
+</tr>
+<tr>
+<td>1316</td>
+<td>400</td>
+<td>外部钱包</td>
+<td><strong>在钱包中添加一个无效地址的资产</strong> 您正在尝试在外部钱包中添加资产，但地址与资产的常规不符。 请检查您想要添加的地址</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>1351</td>
+<td>400</td>
+<td>合约钱包</td>
+<td><strong>创建钱包合同失败</strong> 合约钱包名称必须指定，而不是空的，且在不同的钱包中不存在</td>
+</tr>
+<tr>
+<td>1354</td>
+<td>400</td>
+<td>合约钱包</td>
+<td><strong>以 Id 获得钱包合同失败</strong> 请求的钱包合同不存在。 请确认您使用了正确的钱包 ID</td>
+</tr>
+<tr>
+<td>1356</td>
+<td>400</td>
+<td>合约钱包</td>
+<td><strong>删除合约钱包失败</strong> 删除合约钱包失败。 请确定您指定的钱包参数是正确的</td>
+</tr>
+<tr>
+<td>1358</td>
+<td>400</td>
+<td>合约钱包</td>
+<td><strong>创建钱包合同失败</strong> 创建合约钱包失败。 请确认您已经按照 API docs 为创建提供了正确的参数</td>
+</tr>
+<tr>
+<td>1359</td>
+<td>400</td>
+<td>合约钱包</td>
+<td><strong>获取钱包的资产失败</strong> 合约钱包基于指定的 ID 和资产不存在。 请确认您使用了正确的资产和钱包 ID</td>
+</tr>
+<tr>
+<td>1362</td>
+<td>400</td>
+<td>合约钱包</td>
+<td><strong>从钱包中删除特定的资产失败</strong> 请证实您指定了删除的正确数字钱包 ID和资产 ID</td>
+</tr>
+<tr>
+<td>1363</td>
+<td>400</td>
+<td>合约钱包</td>
+<td><strong>在钱包中创建不支持的资产地址</strong> 资产你试图添加到钱包不支持。 校验您想要使用的资产</td>
+</tr>
+<tr>
+<td>1364</td>
+<td>400</td>
+<td>合约钱包</td>
+<td>您想要添加到钱包的 <strong>在钱包中创建不同网络的资产</strong> 是一个不同的网络( 主网或测试网 ), 而您的工作区不支持这个网络。 请验证资产的网络，并证实您工作区与此相关</td>
+</tr>
+<tr>
+<td>1365</td>
+<td>400</td>
+<td>合约钱包</td>
+<td><strong>在钱包里加上一个资产已经拿到了</strong> 你试图在合约钱包中增加资产，但它已经有资产。 请确认您正在添加一个新的资产，而不是已经存在的</td>
+</tr>
+<tr>
+<td>1366</td>
+<td>400</td>
+<td>合约钱包</td>
+<td><strong>在钱包中添加一个无效地址的资产</strong> 您试图在合同中添加资产钱包，但地址与资产的常规不符。 请检查您想要添加的地址</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>1401</td>
+<td>400</td>
+<td>交易</td>
+<td><strong>请求的操作不支持</strong> 您在创建交易中提供的操作参数不支持。 请确认它正确</td>
+</tr>
+<tr>
+<td>1402</td>
+<td>400</td>
+<td>交易</td>
+<td><strong>来源余额不足</strong> 源账户没有足够的错误信息中命名的资产来覆盖交易金额和网络费用。 资产可以是一个基点资产或者代币</td>
+</tr>
+<tr>
+<td>1403</td>
+<td>400</td>
+<td>交易</td>
+<td><strong>目的地余额不足</strong> 一些区块链 (如 NEAR) 需要最小数量的资产才能激活。 您试图将小于最低数量的金库账户转到没有这种钱包的金库账户，因此钱包无法创建。 请确认您正在转移足够数量，或者让目的地创建一个钱包和充值足够数量的基点资产</td>
+</tr>
+<tr>
+<td>1404</td>
+<td>400</td>
+<td>交易</td>
+<td><strong>无效的对等方类型</strong> 创建交易时，验证源的类型和目的地是否有效，以及 API docs 中定义的柱子之一</td>
+</tr>
+<tr>
+<td>1405</td>
+<td>404</td>
+<td>交易</td>
+<td><strong>没有这样的交易</strong> 您用来获取交易对象的交易 ID 无效，系统里找不到。 请确认您使用了正确的交易 ID</td>
+</tr>
+<tr>
+<td>1406</td>
+<td>400</td>
+<td>交易</td>
+<td><strong>取消交易失败</strong> 取消交易因某种原因失败。 请打开支持票</td>
+</tr>
+<tr>
+<td>1407</td>
+<td>400</td>
+<td>交易</td>
+<td><strong>用户无法创建交易</strong> 试图创建交易的用户没有足够的权限这样做。 请验证用户的权限级别，您正在使用正确的用户</td>
+</tr>
+<tr>
+<td>1408</td>
+<td>400</td>
+<td>交易</td>
+<td><strong>呼唤者试图改变方向</strong> 以传呼方式获取交易时，您只能朝一个方向前进( 前向或后向), 不能改变中位执行方向。 请确认您只向一个方向查询信息</td>
+</tr>
+<tr>
+<td>1409</td>
+<td>400</td>
+<td>交易</td>
+<td><strong>交易创建参数无效</strong> 需要检查的项目列表: 1。 资产类型是有效的，并被支持 2。 您只能指定 <code>destination</code> 或 <code>destinations</code>, 而不是全部 3。 对于 OTA, 您必须指定地址 4。 输入的信件仅支持 BTC、 LTC、 DASH 和 ETH 5。 AML 客户引用 ID 只能使用 <code>-_:</code> 和 Alpha 数字 6。 您在 <code>destinations</code> 参数 7 中不能拥有超过 650 个目的地。 无效的 <code>nodeControls</code> 参数。</td>
+</tr>
+<tr>
+<td>1410</td>
+<td>400</td>
+<td>交易</td>
+<td><strong>交易目的地钱包不存在</strong> 目标正在用ID将交易发送到外部/ 内部/ 合约钱包，但指定的 ID 不存在。 请检查您使用的 ID 是正确</td>
+</tr>
+<tr>
+<td>1411</td>
+<td>400</td>
+<td>交易</td>
+<td><strong>交易目的地钱包不存在资产</strong> 目的地是用ID将交易发送到外部/内部/合约钱包，但是在交易中使用的资产不存在。 请检查资产在钱包 ID 中有一个地址</td>
+</tr>
+<tr>
+<td>1412</td>
+<td>400</td>
+<td>交易</td>
+<td><strong>交易目的地钱包地址暂停</strong> 目的地是尚未批准的外部/内部/合约钱包。 批准并再次尝试</td>
+</tr>
+<tr>
+<td>1421</td>
+<td>400</td>
+<td>交易</td>
+<td><strong>确认数字更改失败</strong> 更改交易确认次数失败。 请确认交易存在; 否则，打开支持票</td>
+</tr>
+<tr>
+<td>1422</td>
+<td>400</td>
+<td>交易</td>
+<td><strong>确认数字更改失败</strong> 用交易哈希更改交易确认次数失败。 请确认您使用了正确的交易哈希; 否则，打开支持票</td>
+</tr>
+<tr>
+<td>1423</td>
+<td>400, 404</td>
+<td>交易</td>
+<td><strong>获取交易由交易哈希失败</strong> 找不到交易与指定的交易哈希。 请核实交易哈希再试一次</td>
+</tr>
+<tr>
+<td>1424</td>
+<td>400</td>
+<td>交易，网络连接</td>
+<td><strong>目标地址无效</strong> 这是要检查的参数列表: 1. 您使用的资产地址无效。 2. 目标( 如果是网络转账) 不包含指定的资产 3. 您使用内部/ 外部/ 合约钱包进行不同的工作区而不是您在4 上执行的交易。 您正在试图发送一个交易到一个您没有的网络连接。 5. 您正在使用 <code>destinations</code>, 其中的目标之一是网络连接 - 这不支持</td>
+</tr>
+<tr>
+<td>1425</td>
+<td>400</td>
+<td>交易</td>
+<td><strong>缺少标签</strong> 您正在试图发送交易地址需要标签。 请确认您提供了标签</td>
+</tr>
+<tr>
+<td>1426</td>
+<td>400</td>
+<td>交易</td>
+<td><strong>解冻失败</strong> 您试图解冻交易，但它既没有被拒绝，也没有失败 AML; 因此，它不能解冻</td>
+</tr>
+<tr>
+<td>1427</td>
+<td>400</td>
+<td>交易</td>
+<td><strong>交易源类型无效</strong> 您试图发送一个交易且源代码无效。 验证源代码是: <code>VAULT_ACCOUNT</code>、 <code>EXCHANGE_ACCOUNT</code>、 <code>GAS_STATION</code> 或 <code>FIAT_ACCOUNT</code>。</td>
+</tr>
+<tr>
+<td>1428</td>
+<td>400</td>
+<td>交易</td>
+<td><strong>交易的目标无效</strong> 其中一个目的地的目的地类型不是 API 文档中定义的内容之一。 请确认它是否正确并重试</td>
+</tr>
+<tr>
+<td>1429</td>
+<td>400</td>
+<td>资产、交易</td>
+<td><strong>验证地址失败</strong> 您试图用于 <code>validate_address</code> 端点的资产不支持</td>
+</tr>
+<tr>
+<td>1431</td>
+<td>400</td>
+<td>资产、交易</td>
+<td><strong>校验地址没有找到地址</strong> 向<code>validate_address</code> 端点提供的地址无效。</td>
+</tr>
+<tr>
+<td>1432</td>
+<td>400</td>
+<td>交易</td>
+<td><strong>指定无效的金额</strong> 数量必须是数字或数字字符串; 验证是这样的</td>
+</tr>
+<tr>
+<td>1433</td>
+<td>400</td>
+<td>交易</td>
+<td><strong>指定无效标签</strong> 指定的标记/ 演示不符合区块链的规则。 验证标签/ 演示有效</td>
+</tr>
+<tr>
+<td>1434</td>
+<td>400</td>
+<td>交易</td>
+<td><strong>冻结失败</strong>或<strong>无法冻结</strong> 取决于错误代码的上下文，您可以看到上述响应之一。通常，冻结失败的原因如下: - 交易既不处于<strong>确认</strong> 状态，也不处于 <strong>已完成数</strong> 状态。 - 没有输入。 - 冻结的平衡不足。 - 交易方向或资产类型不支持冻结。</td>
+</tr>
+<tr>
+<td>1435</td>
+<td>400</td>
+<td>交易</td>
+<td><strong>未使用的未知资产列表</strong> 您试图获得一个资产的未使用输入( UTXO), 该UTXO 没有这样的值，或者不存在 UTXO</td>
+</tr>
+<tr>
+<td>1437</td>
+<td>400</td>
+<td>交易交换</td>
+<td><strong>不支持的转账</strong> 直接转账 (向 OTA 转换) 不支持克拉肯交换</td>
+</tr>
+<tr>
+<td>1438</td>
+<td>400</td>
+<td>交易</td>
+<td><strong>外部 Tx ID 复制</strong> 交易中指定的 <code>externalTxId</code> 已经过去使用过。 请使用不同的</td>
+</tr>
+<tr>
+<td>1439</td>
+<td>404</td>
+<td>交易</td>
+<td><strong>没有此外部 Tx ID</strong> 使用的外部 Tx ID 不存在。 请验证您正在使用的外部 TX ID</td>
+</tr>
+<tr>
+<td>1440</td>
+<td>400</td>
+<td>交易</td>
+<td><strong>不支持的区块链降位</strong> 你试图运行一个下降交易请求的区块链不是<code>ETC</code>或<code>ETH</code></td>
+</tr>
+<tr>
+<td>1441</td>
+<td>400</td>
+<td>交易</td>
+<td><strong>改为收费太低</strong> 您试图执行 RBF 交易，但您指定的 Gas 价格太低。 请检查并提交 Gas 价格。</td>
+</tr>
+<tr>
+<td>1443</td>
+<td>400</td>
+<td>交易</td>
+<td><strong>来不及了</strong> 你试图用收费代替但交易已经埋设了地雷</td>
+</tr>
+<tr>
+<td>1445</td>
+<td>403</td>
+<td>交易</td>
+<td><strong>用户无法冻结</strong> 正在尝试执行冻结的用户没有权限进行此操作。 请检查用户的权限，您正在使用正确的用户</td>
+</tr>
+<tr>
+<td>1446</td>
+<td>403</td>
+<td>交易</td>
+<td><strong>用户不能解冻</strong> 试图执行解冻的用户没有执行此操作的权限。 请检查用户的权限，您正在使用正确的用户</td>
+</tr>
+<tr>
+<td>1448</td>
+<td>400</td>
+<td>交易</td>
+<td><strong>手续费支付方不允许资产</strong> 您试图定义手续费支付方的资产不支持它。 请检查您使用的资产是否允许手续费支付方配置</td>
+</tr>
+<tr>
+<td>1449</td>
+<td>400</td>
+<td>交易</td>
+<td><strong>手续费支付方人付不起钱</strong> 定义的手续费支付方没有钱包和资产基数来支付费用。 校验您是否指定了手续费支付方正确的底数，并检查它是否包含资产钱包基数，且金额足以支付交易。</td>
+</tr>
+<tr>
+<td>1450</td>
+<td>400</td>
+<td>交易</td>
+<td><strong>交易因为这个区块链被封锁了</strong> 我们暂时禁用了交易用于指定的区块链。 请检查 <a href="https://status.fireblocks.com">状态页面</a> 以了解更多细节</td>
+</tr>
+<tr>
+<td>1451</td>
+<td>400</td>
+<td>交易</td>
+<td><strong>交易的确认不符合Fireblocks的限制</strong> Fireblocks 要求某些区块链需要特定数目或最低数目的确认。 手动设定交易的确认必须符合这些要求。 更多见<a href="https://support.fireblocks.io/hc/en-us/articles/29217252948892-Deposit-Control-and-Confirmation-Policy">充值控制与确认策略</a>。</td>
+</tr>
+<tr>
+<td>1454</td>
+<td>400</td>
+<td>交易</td>
+<td><strong>创建受MEV保护的交易的许可证丢失</strong> 此特性在您的工作区中无法启用，您应该联系您的客户成功管理器或 Fireblocks 支持团队</td>
+</tr>
+<tr>
+<td>1455</td>
+<td>400</td>
+<td>交易、免 Gas(元-吨)</td>
+<td><strong>缺少免 Gas 配置</strong> 此工作空间或资产尚未配置 Gas 费代付。配置中继账户或手续费支付方，或改为提交标准交易。</td>
+</tr>
+<tr>
+<td>1459</td>
+<td>400</td>
+<td>交易</td>
+<td><strong>合约调用操作需要基础资产</strong> 您试图创建一个名为交易的合同，作为 <code>assetId</code> 的交易。 合同只呼吁支持一个基点资产 (例如 <code>ETH</code>)。 将 <code>assetId</code> 设为资产的基点并重试</td>
+</tr>
+<tr>
+<td>1502</td>
+<td>400</td>
+<td>资产、交易</td>
+<td><strong>试图使用破旧的资产</strong> 交易中指定的资产已折旧，无法使用。 请检查资产并使用不同的</td>
+</tr>
+<tr>
+<td>1503</td>
+<td>400</td>
+<td>资产、平衡、交易</td>
+<td><strong>不支持的资产</strong> 不支持指定的资产。 请检查您指定的资产</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>1603</td>
+<td>400</td>
+<td>网络连接</td>
+<td><strong>删除网络连接，但未指定 ID</strong> 删除网络连接请求没有指定 <code>connectionId</code> 参数，请确认一个参数已经提供并存在</td>
+</tr>
+<tr>
+<td>1604</td>
+<td>400</td>
+<td>网络连接</td>
+<td><strong>创建网络连接失败</strong> 网络连接创建失败。 请检查错误信息以获取更多信息，如果数据不足则打开支持票</td>
+</tr>
+<tr>
+<td>1605</td>
+<td>404</td>
+<td>网络连接</td>
+<td><strong>获取未知身份的网络连接</strong> 无法找到提供的网络连接 ID。 请确认您使用正确的 ID。</td>
+</tr>
+<tr>
+<td>1607</td>
+<td>400</td>
+<td>网络连接</td>
+<td><strong>为网络连接设定路径策略失败</strong> 校验您使用合适的参数进行调用</td>
+</tr>
+<tr>
+<td>1608</td>
+<td>404</td>
+<td>网络连接</td>
+<td><strong>您的工作区没有与指定的 ID 连接的网络</strong> 被所有接受 <code>connectionId</code> 的端点人送回: 获得网络连接，删除网络连接，设置路由策略，并验证第三方路由。 ID 人可能不存在，可能属于其他工作区人，或可能已经禁用。 校验 ID 人是正确的，属于您的工作区人。</td>
+</tr>
+<tr>
+<td>1609</td>
+<td>400</td>
+<td>网络连接</td>
+<td><strong>校验路径策略失败</strong> 尝试验证网络连接路径是否会导致给定资产的第三方。 请确认您通过了正确的参数，必要时打开支持票</td>
+</tr>
+<tr>
+<td>1611</td>
+<td>403</td>
+<td>网络连接</td>
+<td><strong>没有多个网络配置</strong> 工作区不支持多个网络配置。 请联系我们请求支持</td>
+</tr>
+<tr>
+<td>1612</td>
+<td>422</td>
+<td>网络连接</td>
+<td><strong>对方拒绝了连接请求</strong> 对应方必须发出连接请求。</td>
+</tr>
+<tr>
+<td>1613</td>
+<td>422</td>
+<td>网络连接</td>
+<td><strong>对手已经是一个主动连接</strong> 网络连接已存在</td>
+</tr>
+<tr>
+<td>1614</td>
+<td>422</td>
+<td>网络连接</td>
+<td><strong>连接正在等待批准</strong> 您可以请求工作区管理员批准</td>
+</tr>
+<tr>
+<td>1615</td>
+<td>422</td>
+<td>网络连接</td>
+<td><strong>连接正在等待批准</strong> 您可以向对手申请批准</td>
+</tr>
+<tr>
+<td>1616</td>
+<td>403</td>
+<td>网络连接</td>
+<td><strong>无法删除网络连接</strong> 有一张带有连接的可用的智能转账票，在删除网络连接前必须关闭此票</td>
+</tr>
+<tr>
+<td>9007</td>
+<td>404</td>
+<td>网络连接</td>
+<td><strong>Fireblocks网络没有在工作区中启动</strong> 向Fireblocks人提供支助，以解决这一问题</td>
+</tr>
+<tr>
+<td>9011</td>
+<td>403</td>
+<td>网络连接</td>
+<td><strong>无法删除网络ID</strong> 使另一个ID成为默认之前无法删除默认 ID</td>
+</tr>
+<tr>
+<td>9012</td>
+<td>403</td>
+<td>网络连接</td>
+<td><strong>无法删除网络配置</strong> 这是最后剩下的ID。 每个租户必须至少有一个网络配置文件</td>
+</tr>
+<tr>
+<td>9013</td>
+<td>403</td>
+<td>网络连接</td>
+<td><strong>无法删除网络配置</strong> 有一张带有网络配置文件的可用的智能转账罚单，在删除网络配置文件之前必须关闭它</td>
+</tr>
+<tr>
+<td>9014</td>
+<td>422</td>
+<td>网络连接</td>
+<td><strong>无效的网络名称</strong> 名称不能包含 <code>&lt;</code> 和 <code>&gt;</code> 字符</td>
+</tr>
+<tr>
+<td>9015</td>
+<td>403</td>
+<td>网络连接</td>
+<td><strong>无法添加额外的网络ID</strong> 联系人 Fireblocks 支持激活该特性</td>
+</tr>
+<tr>
+<td>9016</td>
+<td>422</td>
+<td>网络连接</td>
+<td><strong>Fireblocks 网络不支持选中的资产</strong> 向Fireblocks人提供支助，以解决这一问题</td>
+</tr>
+<tr>
+<td>9017</td>
+<td>422</td>
+<td>网络连接</td>
+<td><strong>无效的路由策略 &gt; 非客户方案</strong> 需要一个路径目标类型或ID</td>
+</tr>
+<tr>
+<td>9018</td>
+<td>422</td>
+<td>网络连接</td>
+<td><strong>无效的路由策略 &gt; 目的地ID 与选中的资产不兼容。</strong> 确保您正在发送支持的资产</td>
+</tr>
+<tr>
+<td>9019</td>
+<td>422</td>
+<td>网络连接</td>
+<td><strong>不允许有无效的路由策略 &gt; 选中的路由策略</strong> 选择一个有效的 <a href="https://support.fireblocks.io/hc/en-us/articles/5671826748316-Flexible-Network-Routing">路线策略</a></td>
+</tr>
+<tr>
+<td>9020</td>
+<td>422</td>
+<td>网络连接</td>
+<td><strong>不支持无效的路由策略 &gt; 选中的路由目的地</strong> 选择一个 <a href="https://support.fireblocks.io/hc/en-us/articles/5671826748316-Flexible-Network-Routing">支持的目的地</a></td>
+</tr>
+<tr>
+<td>9021</td>
+<td>422</td>
+<td>网络连接</td>
+<td><strong>不支持无效的路由策略 &gt; 选中的加密目标</strong> 选择金库或连接的交易所账户。</td>
+</tr>
+<tr>
+<td>9022</td>
+<td>422</td>
+<td>网络连接</td>
+<td><strong>提供无效的策略 &gt; 第三方账户</strong> 确保您正在添加一个支持的第三方目的地</td>
+</tr>
+<tr>
+<td>1706</td>
+<td>400</td>
+<td>FIAT 账户</td>
+<td>找不到您提供的 <strong>FIAT 账户代号不详</strong> 交易所账户 ID。 请确认您使用正确的账户 ID</td>
+</tr>
+<tr>
+<td>1708</td>
+<td>400</td>
+<td>FIAT 账户</td>
+<td>找不到您提供的 <strong>FIAT 账户代号不详</strong> 交易所账户 ID。 请确认您使用正确的账户 ID</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>1901</td>
+<td>400</td>
+<td>资产、交易</td>
+<td><strong>未知资产的估计费用</strong> 估算费用时指定的资产无法识别。请检查是否填写已知且受支持的资产。</td>
+</tr>
+<tr>
+<td>1902</td>
+<td>400</td>
+<td>资产、交易</td>
+<td><strong>无效资产的估算费用</strong> 指定的资产不支持费用估算。请确认资产受支持且可用于此操作。</td>
+</tr>
+<tr>
+<td>1904</td>
+<td>400</td>
+<td>资产、交易</td>
+<td><strong>具有无效参数的估算费用</strong> 当调用估计费用端点时，请确定您没有 <code>destination</code> 和 <code>destinations</code> 参数，而且 <code>source</code> 参数是金库账户</td>
+</tr>
+<tr>
+<td>1905</td>
+<td>400</td>
+<td>资产、交易</td>
+<td><strong>由于资金不足，估计费用没有实现</strong> 您在源代码金库中拥有的资金并不充足，因此估算费通知失败。 请确认您在源代码金库中有足够的基础资产并重试</td>
+</tr>
+<tr>
+<td>1907</td>
+<td>400</td>
+<td>资产、交易</td>
+<td><strong>由于智能合约错误，估算费用失败。</strong> 在模拟期间作为估计Gas 上限的一部分，交易号返回。有三种正确处理错误的方法:1。在使用不同参数时再次启动交易号。2。尝试使用不同的金库号来进行交易.3。阅读合同源代码以更好地了解错误。</td>
+</tr>
+<tr>
+<td>1908</td>
+<td>400</td>
+<td>资产、交易</td>
+<td><strong>由于您发送的金额太小，估算费失败</strong> 交易失败，因为您试图发送的金额不足以通过我们的余额验证和内部 tx 检查。 确认转账数额高于该区块链所需的最低数量或超过重新提交交易之前所需的交易费用。 最小转账金额每区块链. 已知的最低数量: Bitcoin (BTC) - 546 Satoshi Cardano (ADA) - 1 ADA+适用交易费用</td>
+</tr>
+<tr>
+<td>1909</td>
+<td>400</td>
+<td>资产、交易</td>
+<td><strong>由于Gas 费不足，估计失败</strong> 由于手续费资产余额不足，交易未能完成。请核对可用于支付 Gas 的余额后再试。</td>
+</tr>
+<tr>
+<td>2002</td>
+<td>400</td>
+<td>公钥</td>
+<td><strong>找不到公钥</strong> 确保您向公钥查询提供的信息有效，且指定金库账户中存在钱包个此资产的信息。</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>2101</td>
+<td>400</td>
+<td>Gas Station</td>
+<td><strong>无效的 Gas Station 参数</strong> 在编辑 Gas Station 配置时，确保您同时提供 <code>gasCap</code> 和 <code>gasThreshold</code></td>
+</tr>
+<tr>
+<td>2110</td>
+<td>400</td>
+<td>Gas Station</td>
+<td><strong>资产对 Gas Station 无效</strong> 编辑 Gas Station 配置时，您指定的资产不支持此操作。 请确认您正在使用一个支持且有效的资产</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>2201</td>
+<td>400</td>
+<td>余额，私人账簿</td>
+<td><strong>无支持资产的锁定/释放分配</strong> 您在锁定或发布分配调用中指定的资产不支持。 请确定它是有效和支持的资产</td>
+</tr>
+<tr>
+<td>2202</td>
+<td>400</td>
+<td>余额，私人账簿</td>
+<td><strong>未知账户的锁定/释放分配</strong> 您指定的虚拟账户不存在。 请确定您正在使用一个有效的虚拟账户</td>
+</tr>
+<tr>
+<td>2204</td>
+<td>400</td>
+<td>私人账簿，非交换</td>
+<td><strong>不允许分配</strong> 您指定的金库账户没有设置交换; 因此，不允许锁定分配。 请确认您已经设置了交换，然后再次尝试</td>
+</tr>
+<tr>
+<td>2205</td>
+<td>400</td>
+<td>私人账簿，余额</td>
+<td><strong>分配费不足</strong> 该调用要求向手续费资金账户划拨足够金额。当前分配金额不足，请增加分配金额。</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>2501</td>
+<td>400</td>
+<td>Webhooks</td>
+<td><strong>为特定的 tx id 重新发送 Webhook 失败</strong> 确保一个参数 <code>resendCreated</code> 和 <code>resendUpdated</code> 标记为真实，再试一次</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>2602</td>
+<td>404</td>
+<td>非交换</td>
+<td><strong>未知虚拟账户id</strong> 指定的虚拟账户 ID 不存在。 请确认您正在使用一个存在虚拟账户的 ID</td>
+</tr>
+<tr>
+<td>2604</td>
+<td>404</td>
+<td>非交换</td>
+<td><strong>未知虚拟账户id</strong> 指定的虚拟账户 ID 不存在。 请确认您正在使用一个存在虚拟账户的 ID</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>2702</td>
+<td>403</td>
+<td>用户</td>
+<td><strong>操作权限不足</strong> 试图执行此呼叫的用户没有足够的权限。 请确认您正在使用正确的用户，并且他们拥有查看用户列表的适当权限</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>2814</td>
+<td>400</td>
+<td>手续费支付方个</td>
+<td><strong>手续费支付方未配置</strong> No 手续费支付方为此工作区配置。 配置 1 并重试</td>
+</tr>
+<tr>
+<td>2816</td>
+<td>400</td>
+<td>手续费支付方个</td>
+<td><strong>资产钱包不存在</strong> 您通过指定金库账户和资产来尝试设置手续费支付方; 但是，指定的资产在指定的金库账户中没有钱包。 请在指定的金库账户中创建钱包并提供资金，然后再次尝试</td>
+</tr>
+<tr>
+<td>2817</td>
+<td>400</td>
+<td>手续费支付方个</td>
+<td><strong>非基地资产</strong> 您指定了一个手续费支付方资产不是资产的底部。 不允许这样做。 请指定资产底部并重试</td>
+</tr>
+<tr>
+<td>2818</td>
+<td>400</td>
+<td>手续费支付方个</td>
+<td><strong>不支持的资产</strong> 您试图设置一个手续费支付方的资产不支持。 请确认您正在使用支持资产并重试</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>2902</td>
+<td>403</td>
+<td>审计</td>
+<td><strong>不允许进行审计</strong> 由于权限问题，试图获取审计的用户无法这样做。 请确认用户有适当的权限，您正在使用正确的用户</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>3001</td>
+<td>404</td>
+<td>智能转账</td>
+<td><strong>找不到车票</strong> Fireblocks找不到智能转账的票</td>
+</tr>
+<tr>
+<td>3002</td>
+<td>403</td>
+<td>智能转账</td>
+<td><strong>车票应该打开</strong> 企图采取的行动只能凭转账张公开的智能票进行。</td>
+</tr>
+<tr>
+<td>3003</td>
+<td>403</td>
+<td>智能转账</td>
+<td><strong>车票应为草稿</strong> 企图采取的行动只能凭智能转账票草稿进行。</td>
+</tr>
+<tr>
+<td>3004</td>
+<td>403</td>
+<td>智能转账</td>
+<td><strong>罚单应为草稿或打开</strong> 企图采取的行动只能以公开的Smart 转账票或智能转账票草稿进行。</td>
+</tr>
+<tr>
+<td>3005</td>
+<td>403</td>
+<td>智能转账</td>
+<td><strong>允许所有者使用的车票动作</strong> 只有聪明的转账票制片人才能执行未遂行动。</td>
+</tr>
+<tr>
+<td>3006</td>
+<td>403</td>
+<td>智能转账</td>
+<td><strong>帐单可以由付款人取消</strong> 您无法关闭智能转账票因为连接已经为它提供资金了。</td>
+</tr>
+<tr>
+<td>3007</td>
+<td>403</td>
+<td>智能转账</td>
+<td><strong>缺少票单条件</strong> 您必须定义所有所需的条件才能打开智能转账票。</td>
+</tr>
+<tr>
+<td>3008</td>
+<td>403</td>
+<td>智能转账</td>
+<td><strong>过期日期已过</strong> 智能转账的票已经过期。</td>
+</tr>
+<tr>
+<td>3009</td>
+<td>400</td>
+<td>智能转账</td>
+<td><strong>未找到术语</strong> 没有智能转账票项符合您的搜索条件。</td>
+</tr>
+<tr>
+<td>3010</td>
+<td>403</td>
+<td>智能转账</td>
+<td><strong>任期应创建状态</strong> 提交或更新的智能转账入场券条件不正确。</td>
+</tr>
+<tr>
+<td>3011</td>
+<td>403</td>
+<td>智能转账</td>
+<td><strong>任期应为供资地位</strong> 只有智能转账的票才能关闭</td>
+</tr>
+<tr>
+<td>3012</td>
+<td>403</td>
+<td>智能转账</td>
+<td><strong>任期应为注资失败状态</strong> 资助Smart 转账票的尝试失败。</td>
+</tr>
+<tr>
+<td>3013</td>
+<td>403</td>
+<td>智能转账</td>
+<td><strong>所需定期数额</strong> 在打开智能转账罚单之前，您必须输入一个条件金额。</td>
+</tr>
+<tr>
+<td>3014</td>
+<td>403</td>
+<td>智能转账</td>
+<td><strong>所需资产期数</strong> 您必须先选择资产才能打开智能转账票。</td>
+</tr>
+<tr>
+<td>3015</td>
+<td>403</td>
+<td>智能转账</td>
+<td><strong>不支持的术语资产</strong> Fireblocks 不支持选中的智能转账罚单资产。</td>
+</tr>
+<tr>
+<td>3016</td>
+<td>403</td>
+<td>智能转账</td>
+<td><strong>任期应该不同</strong> 智能转账的票必须包含两个不同的连接。</td>
+</tr>
+<tr>
+<td>3017</td>
+<td>403</td>
+<td>智能转账</td>
+<td><strong>定期数额与基金数额不同</strong> 输入的资金数额与Smart 转账票上的数额不符。</td>
+</tr>
+<tr>
+<td>3018</td>
+<td>403</td>
+<td>智能转账</td>
+<td><strong>定期资产与基金资产不同</strong> 注资所选的资产与Smart 转账罚单上的资产不相符。</td>
+</tr>
+<tr>
+<td>3019</td>
+<td>403</td>
+<td>智能转账</td>
+<td><strong>找不到对应方</strong> Fireblocks 找不到对应方连接。</td>
+</tr>
+<tr>
+<td>3020</td>
+<td>403</td>
+<td>智能转账</td>
+<td><strong>网络不属于租户</strong> 您只能使用属于您的 Fireblocks 网络配置打开智能转账票。</td>
+</tr>
+<tr>
+<td>3021</td>
+<td>403</td>
+<td>智能转账</td>
+<td><strong>未连接的网络</strong> 选中的对手不是一个 Fireblocks 网络连接。</td>
+</tr>
+<tr>
+<td>3022</td>
+<td>403</td>
+<td>智能转账</td>
+<td><strong>应创建任期或注资个失败状态</strong> " 智能转账票 " 已经或正在获得资金。</td>
+</tr>
+<tr>
+<td>3023</td>
+<td>403</td>
+<td>智能转账</td>
+<td><strong>任期交易可由应付款的对应方确定。</strong> 您的 Fireblocks 网络配置无法为智能转账票提供资金。</td>
+</tr>
+<tr>
+<td>3024</td>
+<td>403</td>
+<td>智能转账</td>
+<td><strong>网络连接不属于对等点</strong> 网络连接Fireblocks 注资 Smart 转账票与该术语中列出的连接不符。</td>
+</tr>
+<tr>
+<td>3025</td>
+<td>403</td>
+<td>智能转账</td>
+<td><strong>规定的交易收费和收费水平</strong> 无法同时设定收费水平( 低、 中、 高), 并指定自订收费。</td>
+</tr>
+<tr>
+<td>3027</td>
+<td>403</td>
+<td>智能转账</td>
+<td><strong>罚单最多可以有两个条件</strong>智能转账票只能有两个转账条件。</td>
+</tr>
+<tr>
+<td>3029</td>
+<td>403</td>
+<td>智能转账</td>
+<td><strong>网络没有启用 FF</strong> Fireblocks 网络连接不使用智能转账功能。</td>
+</tr>
+<tr>
+<td>3030</td>
+<td>400</td>
+<td>智能转账</td>
+<td><strong>过期日期</strong> 您必须设定过期日期才能打开智能转账罚单。</td>
+</tr>
+<tr>
+<td>3031</td>
+<td>403</td>
+<td>智能转账</td>
+<td><strong>名片创建者必须接收资产</strong> 你只能开张聪明的转账票才能拿到资产</td>
+</tr>
+<tr>
+<td>3101</td>
+<td>404</td>
+<td>贸易</td>
+<td>找不到 <strong>找不到提供者</strong> 提供者。</td>
+</tr>
+<tr>
+<td>3102</td>
+<td>400</td>
+<td>贸易</td>
+<td><strong>批准条件不支持</strong> 该供应商不支持批准服务条款。</td>
+</tr>
+<tr>
+<td>3103</td>
+<td>400</td>
+<td>贸易</td>
+<td><strong>需要相同的链条</strong> 输入和输出资产必须在同一链条上。</td>
+</tr>
+<tr>
+<td>3104</td>
+<td>400</td>
+<td>贸易</td>
+<td><strong>需要跨链</strong> 输入和输出资产必须在不同的链条上。</td>
+</tr>
+<tr>
+<td>3105</td>
+<td>400</td>
+<td>贸易</td>
+<td><strong>不支持的输入链</strong> 输入区块链不为此提供者支持。</td>
+</tr>
+<tr>
+<td>3106</td>
+<td>400</td>
+<td>贸易</td>
+<td><strong>不支持的输出链</strong> 此提供者不支持输出区块链。</td>
+</tr>
+<tr>
+<td>3107</td>
+<td>400</td>
+<td>贸易</td>
+<td><strong>不支持的资产对</strong> 这种交易配对没有得到供应商的支持。</td>
+</tr>
+<tr>
+<td>3108</td>
+<td>400</td>
+<td>贸易</td>
+<td><strong>需要的解决方案</strong> 这种贸易需要提供定居点信息。</td>
+</tr>
+<tr>
+<td>3109</td>
+<td>400</td>
+<td>贸易</td>
+<td><strong>不支持的 DVP 定居来源/目的地</strong> 只有金库账户可用于DVP定居点类型。</td>
+</tr>
+<tr>
+<td>3110</td>
+<td>400</td>
+<td>贸易</td>
+<td><strong>无支持的定居对等</strong>来源和目的地必须是同一金库账户。</td>
+</tr>
+<tr>
+<td>3111</td>
+<td>400</td>
+<td>贸易</td>
+<td><strong>引用 DeFi 时不支持的侧面</strong> DeFi目前只进行辅助销售(而非购买)。</td>
+</tr>
+<tr>
+<td>3112</td>
+<td>400</td>
+<td>贸易</td>
+<td><strong>不支持的执行类型</strong> 这类贸易执行不予以支持。</td>
+</tr>
+<tr>
+<td>3113</td>
+<td>400</td>
+<td>贸易</td>
+<td><strong>不支持的资产提供者</strong> 此资产不为此提供者支持。</td>
+</tr>
+<tr>
+<td>3114</td>
+<td>400</td>
+<td>贸易</td>
+<td><strong>引号不详</strong> 目前无法对这一交易进行定价。</td>
+</tr>
+<tr>
+<td>3115</td>
+<td>404</td>
+<td>贸易</td>
+<td><strong>引用未找到</strong> 报价已经过期或不再有效。</td>
+</tr>
+<tr>
+<td>3116</td>
+<td>404</td>
+<td>贸易</td>
+<td><strong>未找到顺序</strong> 你要求的交易订单不存在。</td>
+</tr>
+<tr>
+<td>3117</td>
+<td>404</td>
+<td>贸易</td>
+<td><strong>找不到源账户</strong> 源账户，用于提取未找到的给定资产的资金。</td>
+</tr>
+<tr>
+<td>3118</td>
+<td>404</td>
+<td>贸易</td>
+<td><strong>找不到提供者账户</strong> 找不到指定的提供商账户。</td>
+</tr>
+<tr>
+<td>3119</td>
+<td>400</td>
+<td>贸易</td>
+<td><strong>未激活的提供者账户</strong> 指定的提供者账户不活动。</td>
+</tr>
+<tr>
+<td>3120</td>
+<td>403</td>
+<td>贸易</td>
+<td><strong>需核准的服务条款</strong> 您在与此服务商进行交易之前必须先批准服务条款。</td>
+</tr>
+<tr>
+<td>3121</td>
+<td>400</td>
+<td>贸易</td>
+<td><strong>引用不支持</strong> 提供商不支持引号操作。</td>
+</tr>
+<tr>
+<td>3122</td>
+<td>403</td>
+<td>贸易</td>
+<td><strong>未管理的钱包未核准</strong> 请在发送命令前批准未管理的钱包请求。</td>
+</tr>
+<tr>
+<td>3123</td>
+<td>400</td>
+<td>贸易</td>
+<td><strong>不支持的速率</strong> 供应商不支持费率操作。</td>
+</tr>
+<tr>
+<td>3124</td>
+<td>400</td>
+<td>贸易</td>
+<td><strong>资金不足</strong> 余额不足。</td>
+</tr>
+<tr>
+<td>3125</td>
+<td>404</td>
+<td>贸易</td>
+<td><strong>目的地资产钱包未找到</strong>目的地账户为充值资金，未找到给定资产。</td>
+</tr>
+<tr>
+<td>3126</td>
+<td>400</td>
+<td>贸易</td>
+<td><strong>未激活账户</strong> 交换/ 连接账户未激活。</td>
+</tr>
+<tr>
+<td>3127</td>
+<td>400</td>
+<td>贸易</td>
+<td><strong>区块链铁路不支持 Fiat</strong> A 区块链铁路不能与一个固定的资产使用。</td>
+</tr>
+<tr>
+<td>3300</td>
+<td>500</td>
+<td>质押</td>
+<td><strong>内部错误</strong> 发生了意外的内部错误。 请重试请求; 如果问题依然存在，则支持联系。</td>
+</tr>
+<tr>
+<td>3310</td>
+<td>404</td>
+<td>质押</td>
+<td><strong>位置未找到</strong> 您要求的质押位置不存在。 验证位置 ID 正确。</td>
+</tr>
+<tr>
+<td>3311</td>
+<td>404</td>
+<td>质押</td>
+<td><strong>找不到校验地址</strong> 找不到指定供应商和链条的有效地址。 验证供应商 ID 和链条描述符。</td>
+</tr>
+<tr>
+<td>3312</td>
+<td>404</td>
+<td>质押</td>
+<td><strong>找不到提供者</strong> 您指定的质押提供者不存在或无效。 请验证此提供者的 ID。</td>
+</tr>
+<tr>
+<td>3313</td>
+<td>404</td>
+<td>质押</td>
+<td><strong>找不到钱包</strong> 找不到指定的钱包。 验证钱包地址或金库账户。</td>
+</tr>
+<tr>
+<td>3320</td>
+<td>409</td>
+<td>质押</td>
+<td><strong>状态无效</strong> 质押位置对请求的行动不有效( 如源位或目的地位置不活跃)。 在重试前等待任何未完成的操作完成。</td>
+</tr>
+<tr>
+<td>3321</td>
+<td>403</td>
+<td>质押</td>
+<td><strong>需核准的服务条款</strong> 供应商的服务条件未获核准。 在进行质押业务之前，先批准供应商的服务条件。</td>
+</tr>
+<tr>
+<td>3322</td>
+<td>409</td>
+<td>质押</td>
+<td><strong>位置已存在</strong> A 质押职位已经存在，用于这一金库和提供商组合(例如，每个提供商只能对MATIC进行一次投资)。使用现有职位或选择不同的金库/提供商。</td>
+</tr>
+<tr>
+<td>3330</td>
+<td>400</td>
+<td>质押</td>
+<td><strong>不支持链条</strong> 质押不支持指定的区块链。 使用支持的链条描述符。</td>
+</tr>
+<tr>
+<td>3332</td>
+<td>400</td>
+<td>质押</td>
+<td><strong>动作不可用</strong> 要求采取的行动(例如取消、撤回、addToStake和合并)无法用于目前状态下的该职位。</td>
+</tr>
+<tr>
+<td>3333</td>
+<td>403</td>
+<td>质押</td>
+<td><strong>工作区无法使用</strong> 请求的质押特性或链因您的工作区 (通过功能标记控制) 被禁用。 请联系您的账户管理器以启用它。</td>
+</tr>
+<tr>
+<td>3341</td>
+<td>400</td>
+<td>质押</td>
+<td><strong>无效数额</strong> 股权数额是无效的——必须是正数，非零数，并符合具体链条的要求(例如，ETH必须至少为32个，可除以32;MATIC必须至少为1个;Lido必须大于100个)。</td>
+</tr>
+<tr>
+<td>3381</td>
+<td>409</td>
+<td>质押</td>
+<td><strong>已经在运行中</strong> 另有质押个行动正在其中一个有关职位上进行，等待现有行动完成后再启动新的行动。</td>
+</tr>
+<tr>
+<td>9001</td>
+<td>400</td>
+<td>钱包</td>
+<td><strong>无效的客户引用 ID</strong> 指定的客户参考 ID 无效。 请确定它只包含 <code>\-\_:a-zA-Z0-9</code>。</td>
+</tr>
+<tr>
+<td>9003</td>
+<td>400</td>
+<td>交易</td>
+<td><strong>无效的幂等性密钥长度</strong> 幂等性密钥必须不长于 40 个字符。 请确认您是否指定了该密钥，是否有适当的长度 <strong>用于内部错误请求的幂等性密钥，返回错误请求</strong> 此操作不支持在内部出错后使用相同的幂等性按键</td>
+</tr>
+<tr>
+<td>9004</td>
+<td>400</td>
+<td>金库</td>
+<td><strong>已经存在以相同名称存在的金库账户</strong> 请尝试使用不同的名称创建不同的金库账户。</td>
+</tr>
+<tr>
+<td>9005</td>
+<td>400</td>
+<td>交易</td>
+<td><strong>同一幂等性键的交易正在运行中</strong> 请等待上一个交易此幂等性密钥完成后再发布新密钥</td>
+</tr>
+<tr>
+<td>9006</td>
+<td>400</td>
+<td>网络连接</td>
+<td><strong>请求体中缺少所需的参数</strong> 您发送的请求丢失了身体中的 <code>isDiscoverable</code> 参数，请确认它存在并且是布尔，然后再试一次</td>
+</tr>
+<tr>
+<td>9007</td>
+<td>404</td>
+<td>网络连接</td>
+<td><strong>未知网络id</strong> 无法找到指定的网络 ID。 请确认它存在并重试</td>
+</tr>
+<tr>
+<td>9009</td>
+<td>400</td>
+<td>网络连接</td>
+<td><strong>传递的参数无效</strong> 传递到 <code>set_routing_policy</code> 调用中的参数无效，请确认它们正确且符合 API 文档，然后重试</td>
+</tr>
+<tr>
+<td>11001</td>
+<td>400</td>
+<td>全部数</td>
+<td><strong>指定的金库账户无效</strong> 请确保您指定的金库账户正确、有效且存在</td>
+</tr>
+<tr>
+<td>12000</td>
+<td>400</td>
+<td>全部数</td>
+<td><strong>云源问题</strong> 与我们的云提供商有问题。 请检查 <a href="https://status.fireblocks.com">状态页面</a> 是否有更多细节</td>
+</tr>
+</tbody>
+</table>
+<h2 id="reports-api-error-codes">报告 API 错误代码</h2>
+<p>报告 API 返回下列信封中的错误:</p>
+<pre><code class="language-json">{ "errorCode": &lt;number&gt;, "name": "&lt;CODE&gt;", "message": "&lt;text&gt;" }
+</code></pre>
+<p>校验响应(<code>400</code> <code>12001</code>T) 中还包括一个 <code>details</code> 阵列。 <code>5XX</code> 响应没有 <code>errorCode</code>。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>这<code>errorCode</code>个数值已划入《API号报告》的范围，与上表中的全球代码不同，例如，<code>12000</code>个数值是<code>INVALID_REPORT_TYPE</code>个，而不是全球<strong>云源问题</strong>个误差。</p>
+</aside>
+<table>
+<thead>
+<tr>
+<th>错误码</th>
+<th>HTTP 状态代码</th>
+<th>名称</th>
+<th>端点(s)</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12000</td>
+<td>400</td>
+<td><code>INVALID_REPORT_TYPE</code></td>
+<td><code>POST /v1/reports</code></td>
+<td><code>reportType</code> 不是支持值。</td>
+</tr>
+<tr>
+<td>12001</td>
+<td>400</td>
+<td><code>INVALID_FILTERS</code></td>
+<td><code>POST /v1/reports</code></td>
+<td><code>filters</code> 与所选 <code>reportType</code> 的公式不匹配( 包括过大过滤器阵列和不在 schema 上的密钥)。</td>
+</tr>
+<tr>
+<td>12002</td>
+<td>400</td>
+<td><code>INVALID_OUTPUT_FORMAT</code></td>
+<td><code>POST /v1/reports</code></td>
+<td><code>outputFormat</code>不是一个支持值(只有<code>CSV</code>得到支持)。</td>
+</tr>
+<tr>
+<td>12005</td>
+<td>409</td>
+<td><code>REPORT_ALREADY_IN_FLIGHT</code></td>
+<td><code>POST /v1/reports</code></td>
+<td>一个相同的报告( 相同过滤器) 已经运行; 响应体返回已有的 <code>id</code>。</td>
+</tr>
+<tr>
+<td>12006</td>
+<td>401</td>
+<td><code>UNAUTHORIZED</code></td>
+<td>全部数</td>
+<td>身份验证代币 (JWT) 失踪或无效。</td>
+</tr>
+<tr>
+<td>12007</td>
+<td>403</td>
+<td><code>FORBIDDEN</code></td>
+<td>全部数</td>
+<td>租户无法报告。</td>
+</tr>
+<tr>
+<td>12008</td>
+<td>404</td>
+<td><code>REPORT_NOT_FOUND</code></td>
+<td><code>GET /v1/reports/{id}</code></td>
+<td>没有关于该身份的报告(另一租户拥有的报告也报告未找到)。</td>
+</tr>
+<tr>
+<td>12009</td>
+<td>429</td>
+<td><code>RATE_LIMIT_EXCEEDED</code></td>
+<td><code>POST /v1/reports</code></td>
+<td>费率上限超过;包含<code>Retry-After</code>页眉。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5xx-error-codes">5XX 错误代码</h2>
+<h3 id="10xx-codes">10XX代码</h3>
+<table>
+<thead>
+<tr>
+<th>错误码</th>
+<th>功能</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1001</td>
+<td>金库</td>
+<td>获取金库账户页面失败</td>
+</tr>
+<tr>
+<td>1003</td>
+<td>金库</td>
+<td>创建金库账户失败</td>
+</tr>
+<tr>
+<td>1005</td>
+<td>金库</td>
+<td>获取金库账户失败</td>
+</tr>
+<tr>
+<td>1007</td>
+<td>资产，余额</td>
+<td>为金库账户和资产取得平衡失败</td>
+</tr>
+<tr>
+<td>1009</td>
+<td>钱包、资产</td>
+<td>为资产创建钱包失败</td>
+</tr>
+<tr>
+<td>1011</td>
+<td>钱包</td>
+<td>添加新地址失败</td>
+</tr>
+<tr>
+<td>1012</td>
+<td>钱包</td>
+<td>获取给定资产的地址失败</td>
+</tr>
+<tr>
+<td>1014</td>
+<td>金库</td>
+<td>重命名金库账户失败</td>
+</tr>
+<tr>
+<td>1018</td>
+<td>金库</td>
+<td>隐藏金库账户失败</td>
+</tr>
+<tr>
+<td>1021</td>
+<td>金库</td>
+<td>解除金库账户失败</td>
+</tr>
+<tr>
+<td>1029, 1030</td>
+<td>资产，余额</td>
+<td>获取最大可支出金额失败</td>
+</tr>
+<tr>
+<td>1033</td>
+<td>资产</td>
+<td>为资产或特定的资产获得平衡失败</td>
+</tr>
+<tr>
+<td>1036</td>
+<td>资产</td>
+<td>获取所使用的最大 BIP44 索引失败</td>
+</tr>
+</tbody>
+</table>
+<h3 id="11xx-codes">11XX代码</h3>
+<table>
+<thead>
+<tr>
+<th>错误码</th>
+<th>功能</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1101</td>
+<td>交换，Fiat</td>
+<td>获取交换/ fiat 账户失败</td>
+</tr>
+<tr>
+<td>1102</td>
+<td>交换</td>
+<td>通过 ID 获得交易所账户失败</td>
+</tr>
+<tr>
+<td>1104</td>
+<td>交换</td>
+<td>通过 ID 和资产获得交易所账户失败</td>
+</tr>
+<tr>
+<td>1107</td>
+<td>交换转账</td>
+<td>执行交易所账户转账(内部转账) 失败</td>
+</tr>
+<tr>
+<td>1110</td>
+<td>交换转账</td>
+<td>转换操作失败</td>
+</tr>
+</tbody>
+</table>
+<h3 id="12xx-codes">12XX代码</h3>
+<table>
+<thead>
+<tr>
+<th>错误码</th>
+<th>功能</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1201</td>
+<td>内部钱包</td>
+<td>获取内部钱包失败</td>
+</tr>
+<tr>
+<td>1202</td>
+<td>内部钱包</td>
+<td>创建内部钱包失败</td>
+</tr>
+<tr>
+<td>1203</td>
+<td>内部钱包</td>
+<td>通过 ID 获取内部钱包失败</td>
+</tr>
+<tr>
+<td>1205</td>
+<td>内部钱包</td>
+<td>删除内部钱包失败</td>
+</tr>
+<tr>
+<td>1207</td>
+<td>内部钱包</td>
+<td>资产创建内部钱包失败</td>
+</tr>
+<tr>
+<td>1210</td>
+<td>内部钱包</td>
+<td>由资产和钱包 ID 获得钱包是失败的</td>
+</tr>
+<tr>
+<td>1211</td>
+<td>内部钱包</td>
+<td>从钱包中删除特定的资产失败</td>
+</tr>
+</tbody>
+</table>
+<h3 id="13xx-codes">13XX代码</h3>
+<table>
+<thead>
+<tr>
+<th>错误码</th>
+<th>功能</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1301</td>
+<td>外部钱包</td>
+<td>获取外部钱包失败</td>
+</tr>
+<tr>
+<td>1302</td>
+<td>外部钱包</td>
+<td>创建外部钱包失败</td>
+</tr>
+<tr>
+<td>1303</td>
+<td>外部钱包</td>
+<td>通过 ID 获取外部钱包失败</td>
+</tr>
+<tr>
+<td>1305</td>
+<td>外部钱包</td>
+<td>删除外部钱包失败</td>
+</tr>
+<tr>
+<td>1307</td>
+<td>外部钱包</td>
+<td>资产创建外部钱包失败</td>
+</tr>
+<tr>
+<td>1310</td>
+<td>外部钱包</td>
+<td>由资产和钱包 ID 获得钱包是失败的</td>
+</tr>
+<tr>
+<td>1311</td>
+<td>外部钱包</td>
+<td>从钱包中删除特定的资产失败</td>
+</tr>
+<tr>
+<td>1350</td>
+<td>外部钱包</td>
+<td>获取外部钱包失败</td>
+</tr>
+<tr>
+<td>1352</td>
+<td>外部钱包</td>
+<td>创建外部钱包失败</td>
+</tr>
+<tr>
+<td>1353</td>
+<td>外部钱包</td>
+<td>通过 ID 获取外部钱包失败</td>
+</tr>
+<tr>
+<td>1355</td>
+<td>外部钱包</td>
+<td>删除外部钱包失败</td>
+</tr>
+<tr>
+<td>1357</td>
+<td>外部钱包</td>
+<td>资产创建外部钱包失败</td>
+</tr>
+<tr>
+<td>1360</td>
+<td>外部钱包</td>
+<td>由资产和钱包 ID 获得钱包是失败的</td>
+</tr>
+<tr>
+<td>1361</td>
+<td>外部钱包</td>
+<td>未能从钱包中删除特定的资产</td>
+</tr>
+</tbody>
+</table>
+<h3 id="14xx-codes">14XX代码</h3>
+<table>
+<thead>
+<tr>
+<th>错误码</th>
+<th>功能</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1404</td>
+<td>交易</td>
+<td>交易创建失败或获取失败</td>
+</tr>
+<tr>
+<td>1430</td>
+<td>资产、交易</td>
+<td>验证目标地址端点失败</td>
+</tr>
+<tr>
+<td>1436</td>
+<td>交易</td>
+<td>列出未使用的输入( UTXO) 失败</td>
+</tr>
+<tr>
+<td>1444</td>
+<td>交易</td>
+<td>获取交易列表失败</td>
+</tr>
+<tr>
+<td>1447</td>
+<td>交易</td>
+<td>通过外部 Tx ID 获取交易失败</td>
+</tr>
+</tbody>
+</table>
+<h3 id="15xx-codes">15XX代码</h3>
+<table>
+<thead>
+<tr>
+<th>错误码</th>
+<th>功能</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1501</td>
+<td>资产</td>
+<td>获得支持资产失败</td>
+</tr>
+</tbody>
+</table>
+<h3 id="17xx-codes">17XX代码</h3>
+<table>
+<thead>
+<tr>
+<th>错误码</th>
+<th>功能</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1702</td>
+<td>Fiat 账户</td>
+<td>通过 ID 获取 faiat 账户失败</td>
+</tr>
+<tr>
+<td>1707</td>
+<td>Fiat 账户</td>
+<td>向DDA退还资金失败</td>
+</tr>
+<tr>
+<td>1709</td>
+<td>Fiat 账户</td>
+<td>DDA的充值资金失败</td>
+</tr>
+</tbody>
+</table>
+<h3 id="19xx-codes">19XX代码</h3>
+<table>
+<thead>
+<tr>
+<th>错误码</th>
+<th>功能</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1903</td>
+<td>资产、交易</td>
+<td>估算费用计算失败</td>
+</tr>
+</tbody>
+</table>
+<h3 id="20xx-codes">20XX代码</h3>
+<table>
+<thead>
+<tr>
+<th>错误码</th>
+<th>功能</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2001</td>
+<td>公钥</td>
+<td>获取公钥信息失败</td>
+</tr>
+</tbody>
+</table>
+<h3 id="21xx-codes">21XX代码</h3>
+<table>
+<thead>
+<tr>
+<th>错误码</th>
+<th>功能</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2102</td>
+<td>Fireblocks Gas Station</td>
+<td>设置 Gas Station 信息失败</td>
+</tr>
+</tbody>
+</table>
+<h3 id="22xx-codes">22XX代码</h3>
+<table>
+<thead>
+<tr>
+<th>错误码</th>
+<th>功能</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2203</td>
+<td>余额，私人账簿</td>
+<td>锁定分配呼叫失败</td>
+</tr>
+</tbody>
+</table>
+<h3 id="25xx-codes">25XX代码</h3>
+<table>
+<thead>
+<tr>
+<th>错误码</th>
+<th>功能</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2501</td>
+<td>Webhook</td>
+<td>恢复 Webhook 失败</td>
+</tr>
+</tbody>
+</table>
+<h3 id="26xx-codes">26XX代码</h3>
+<table>
+<thead>
+<tr>
+<th>错误码</th>
+<th>功能</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2601</td>
+<td>非交换</td>
+<td>关闭交换失败</td>
+</tr>
+<tr>
+<td>2603</td>
+<td>非交换</td>
+<td>无法用虚拟账户ID结算交换</td>
+</tr>
+<tr>
+<td>2605</td>
+<td>非交换</td>
+<td>无法与指定的 ID 进行交换</td>
+</tr>
+</tbody>
+</table>
+<h3 id="27xx-codes">27XX代码</h3>
+<table>
+<thead>
+<tr>
+<th>错误码</th>
+<th>功能</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2701</td>
+<td>用户</td>
+<td>获取工作区用户失败</td>
+</tr>
+</tbody>
+</table>
+<h3 id="28xx-codes">28XX代码</h3>
+<table>
+<thead>
+<tr>
+<th>错误码</th>
+<th>功能</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2813</td>
+<td>手续费支付方个</td>
+<td>买不到手续费支付方</td>
+</tr>
+<tr>
+<td>2815</td>
+<td>手续费支付方个</td>
+<td>设置手续费支付方失败</td>
+</tr>
+<tr>
+<td>2819</td>
+<td>手续费支付方个</td>
+<td>删除手续费支付方配置失败</td>
+</tr>
+</tbody>
+</table>
+<h3 id="29xx-codes">29XX代码</h3>
+<table>
+<thead>
+<tr>
+<th>错误码</th>
+<th>功能</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2901</td>
+<td>审计</td>
+<td>审计失败</td>
+</tr>
+</tbody>
+</table>
+<h3 id="31xx-codes">31XX代码</h3>
+<table>
+<thead>
+<tr>
+<th>错误码</th>
+<th>功能</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3180</td>
+<td>贸易</td>
+<td>发生了意外错误。 请重试。</td>
+</tr>
+<tr>
+<td>3181</td>
+<td>贸易</td>
+<td>创建引用失败。 请重试。</td>
+</tr>
+</tbody>
+</table>

@@ -1,0 +1,114 @@
+
+<p>Fireblocks 中的所有交易必须有一个来源和目的地。 此文章根据交易的类型和状态描述可用的选项。</p>
+<hr/>
+<h2 id="available-sources-and-destinations">现有来源和目的地</h2>
+<h2 id="contract">CONTRACT</h2>
+<p>如果你有白名单内的的智能合约地址并且会和智能合约或一次性地址互动</p>
+<ul>
+<li><strong>创建新的交易:</strong> 作为目的地可用。</li>
+<li><strong>获取已有的交易:</strong> 作为目的地可用。</li>
+</ul>
+<h2 id="end_user_wallet">END_USER_WALLET</h2>
+<p>代表最终用户嵌入式钱包。</p>
+<ul>
+<li><strong>创建新的交易:</strong> 作为源头和目的地可用。</li>
+<li><strong>获取已有的交易:</strong> 作为源头和目的地可用。</li>
+</ul>
+<h2 id="exchange_account">EXCHANGE_ACCOUNT</h2>
+<p>与您工作区连接的第三方交易所账户。 Fireblocks 交换整合支持启动交易个连接账户和您工作区中的其他地址，使您能够使用策略个和交易所账户个统一界面。</p>
+<ul>
+<li><strong>创建新的交易:</strong> 作为源头和目的地可用。</li>
+<li><strong>获取已有的交易:</strong> 作为源头和目的地可用。</li>
+</ul>
+<aside class="callout">
+<strong>说明</strong>
+<p>Fireblocks只确认一个新来的交易的源头是交易所账户，如果交易是在你的Fireblocks 工作区内启动的话。 否则，该源头显示为<code>UNKNOWN</code>。 这包括使用交易所账户门户启动的交易。</p>
+</aside>
+<h2 id="external_wallet">EXTERNAL_WALLET</h2>
+<p>指定为外部的白名单内的钱包通常用于客户和对应方管理的地址。</p>
+<ul>
+<li><strong>创建新的交易:</strong> 作为目的地可用。</li>
+<li><strong>获取已有的交易:</strong> 作为源头和目的地可用。</li>
+</ul>
+<h2 id="fiat_account">FIAT_ACCOUNT</h2>
+<p>与你的工作区相连的第三方交易账户</p>
+<ul>
+<li><strong>创建新的交易:</strong> 作为源头和目的地可用。</li>
+<li><strong>获取已有的交易:</strong> 作为源头和目的地可用。</li>
+</ul>
+<aside class="callout">
+<strong>说明</strong>
+<p>Fireblocks只确认一个新来的交易的源头，如果交易是在你的Fireblocks 工作区内启动的，则该源头将显示为<code>UNKNOWN</code>。</p>
+</aside>
+<h2 id="internal_wallet">INTERNAL_WALLET</h2>
+<p>A 白名单内的钱包指定为内部的地址通常用于您在 Fireblocks 工作区以外控制的地址。内部地址显示其当前余额，并包含在您工作区的可账单地址总数中。</p>
+<ul>
+<li><strong>创建新的交易:</strong> 作为目的地可用。</li>
+<li><strong>获取已有的交易:</strong> 作为源头和目的地可用。</li>
+</ul>
+<h2 id="multi_destination">MULTI_DESTINATION</h2>
+<p>查询过去多目的地( <a href="https://developers.fireblocks.com/transactions/batched-transactions.md">批量</a>) 交易时可能的目标值。</p>
+<ul>
+<li><strong>创建新的交易:</strong> <code>NONE</code> or <code>MULTI_DESTINATION</code>,取决于 Fireblocks 账户。 <a href="https://support.fireblocks.io/hc/en-us/articles/360018447980-Multi-destination-UTXO-transactions#h_01KB0PP172XD02XT0GV8NZQ9VY">这里</a>.</li>
+<li><strong>获取已有的交易:</strong> 作为目的地可用。</li>
+</ul>
+<h2 id="network_connection">NETWORK_CONNECTION</h2>
+<p>Fireblocks网络是一个同行、机构流动资金和转账网络，由1,500+流动资金提供者、贷款服务台和贸易对口方组成。 在连接请求得到双方批准后，您可以从任何来源获得转账资产个与您工作区网络连接的信息。</p>
+<ul>
+<li><strong>创建新的交易:</strong> 作为目的地可用。</li>
+<li><strong>获取已有的交易:</strong> 作为源头和目的地可用。</li>
+</ul>
+<h2 id="oec_partner">OEC_PARTNER</h2>
+<p>当资金在结算期间被送到交易所时，目的地将显示为<code>OEC_PARTNER</code>。</p>
+<ul>
+<li><strong>创建新的交易:</strong> 作为目的地可用。</li>
+<li><strong>获取已有的交易:</strong> 作为目的地可用。</li>
+</ul>
+<h2 id="one_time_address">ONE_TIME_ADDRESS</h2>
+<p>此选项用于将您的 Fireblocks 工作区地址中的资产地址转到非白名单内的地址。</p>
+<aside class="callout">
+<strong>警告</strong>
+<p>此特性因安全风险而默认禁用。 我们建议在启用前配置一个严格的策略。</p>
+</aside>
+<ul>
+<li><strong>创建新的交易:</strong> 作为目的地可用。</li>
+<li><strong>获取已有的交易:</strong> 作为目的地可用。</li>
+</ul>
+<h2 id="program_call">PROGRAM_CALL</h2>
+<p>与 Solana 网络上的程序交互，作用类似合约调用。</p>
+<ul>
+<li><strong>创建新的交易:</strong> 作为目的地可用。</li>
+<li><strong>获取已有的交易:</strong> 不可用。</li>
+</ul>
+<h2 id="unknown">UNKNOWN</h2>
+<p>如果 Fireblocks 无法将源地址与您工作区中的其他已知来源匹配，则默认的交易源代码。</p>
+<ul>
+<li><strong>创建新的交易:</strong> 不可用。</li>
+<li><strong>获取已有的交易:</strong> 作为源头可用。</li>
+</ul>
+<h2 id="vault_account">VAULT_ACCOUNT</h2>
+<p>你的Fireblocks 金库的账户</p>
+<ul>
+<li><strong>创建新的交易:</strong> 作为源头和目的地可用。</li>
+<li><strong>获取已有的交易:</strong> 作为源头和目的地可用。</li>
+</ul>
+<hr/>
+<h2 id="wallet_pool">WALLET_POOL</h2>
+<p><a href="https://developers.fireblocks.com/docs/wallet-pools.md">钱包池个</a>:金库账户集团从每个交易中挑选一名成员，将<code>id</code>设为人才库编号。</p>
+<ul>
+<li><strong>创建新的交易:</strong> 仅作为源代码可用。</li>
+<li><strong>获取已有的交易:</strong> 未返回。 来源显示被选中的成员为<code>VAULT_ACCOUNT</code>人，<code>extraParameters.walletPoolId</code>人持有ID个人才库。</li>
+</ul>
+<hr/>
+<h2 id="deprecated">折旧</h2>
+<h2 id="compound">COMPOUND</h2>
+<aside class="callout">
+<strong>警告</strong>
+<p><strong>折旧</strong></p>
+<p>截至<strong>2023年4月1号</strong>,与Fireblocks的复合集成已经失效。</p>
+</aside>
+<p>与Fireblocks的化合物合并在<strong>2023年4月1号</strong>上被折旧。 如果工作区将Fireblocks和化合物DeFi协议直接合并，老交易可能以此为来源或目的地。</p>
+<ul>
+<li><strong>创建新的交易:</strong> 不可用。</li>
+<li><strong>获取已有的交易:</strong> 作为源头和目的地可用。</li>
+</ul>

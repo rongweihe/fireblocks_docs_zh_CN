@@ -1,0 +1,26 @@
+
+<p>本页涵盖所有可能触发Webhook 通知的集中金融事件(CeFi)及其相关的数据对象，用于Webhooks v2的服务。</p>
+<h2 id="cefi-event-types">CeFi 事件类型</h2>
+<p>接收特定事件，包括Webhook的<strong>eventType</strong> <a href="https://developers.fireblocks.com/reference/webhooks-structures-notificationstructure.md">通知对象</a>。</p>
+<table>
+<thead>
+<tr>
+<th>事件类型</th>
+<th>返回的数据对象</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>exchange_account.connected</code></td>
+<td>ThirdPartyWebhook(来自你的交易所账户个供应商)</td>
+</tr>
+<tr>
+<td><code>fiat_account.connected</code></td>
+<td>ThirdPartyWebhook(来自您的 Fiat 账户提供者)</td>
+</tr>
+<tr>
+<td><code>connected_account.connected</code></td>
+<td>ThirdPartyWebhook(来自您的连接账户提供者)</td>
+</tr>
+</tbody>
+</table>

@@ -1,0 +1,57 @@
+
+<p>您可以使用 <a href="https://hardhat.org/hardhat-runner/docs/guides/deploying">Fireblocks Hardhat 插件集成</a> 来部署智能合约</p>
+<h2 id="create-your-erc-721-collection">创建您的 ERC-721 收藏</h2>
+<p>您可以使用 ERC-721 标准创建自己的 NFT 收藏。</p>
+<p>例如，我们将将我们的收藏命名为“太空兔子”。</p>
+<p>这个例子是使用 <a href="https://docs.openzeppelin.com/contracts/5.x/wizard">OpenZeppelin 的合同向导</a> 预先生成的。</p>
+<pre><code class="language-solidity">pragma solidity ^0.8.4;
+
+import "@openzeppelin/contracts/token/ERC721/ERC721.sol";
+import "@openzeppelin/contracts/token/ERC721/extensions/ERC721URIStorage.sol";
+import "@openzeppelin/contracts/access/Ownable.sol";
+import "@openzeppelin/contracts/utils/Counters.sol";
+
+contract SpaceBunnies is ERC721, ERC721URIStorage, Ownable {
+    using Counters for Counters.Counter;
+
+    Counters.Counter private _tokenIdCounter;
+
+    constructor() ERC721("Space Bunnies", "SPCB") {}
+
+    function safeMint(address to, string memory uri) public onlyOwner {
+        uint256 tokenId = _tokenIdCounter.current();
+        _tokenIdCounter.increment();
+        _safeMint(to, tokenId);
+        _setTokenURI(tokenId, uri);
+    }
+
+    // The following functions are overrides required by Solidity.
+
+    function _burn(uint256 tokenId) internal override(ERC721, ERC721URIStorage) {
+        super._burn(tokenId);
+    }
+
+    function tokenURI(uint256 tokenId)
+        public
+        view
+        override(ERC721, ERC721URIStorage)
+        returns (string memory)
+    {
+        return super.tokenURI(tokenId);
+    }
+}
+</code></pre>
+<aside class="callout">
+<strong>说明</strong>
+<p><strong>需要OpenZeppelin个</strong></p>
+<p>要运行生成的代码，您还需要安装 NPM 的 OpenZeppelin 份合同包。</p>
+<p>在您的工程目录中，运行:<code>npm install @openzeppelin/contracts</code>。</p>
+</aside>
+<p>你准备好了!</p>
+<p>检查<a href="https://developers.fireblocks.com/reference/hardhat-plugin.md">Fireblocks Hardhat 插件文档</a>,<a href="https://developers.fireblocks.com/reference/evm-local-json-rpc.md">Fireblocks 本地 JSON RPC</a>和<a href="https://developers.fireblocks.com/reference/evm-web3-provider.md">Fireblocks Web3 服务商</a>。</p>
+<p>确保您通过这些并使用上面解释的上述合同，使用您对可用选项的选择。</p>
+<aside class="callout">
+<strong>提示</strong>
+<p><strong>Hardhat 部署</strong></p>
+<p>Hardhat 是容易部署合约的市场解决方案。 我们强烈建议您选择此选项，如果您对完成配置过程感到自在的话。</p>
+</aside>

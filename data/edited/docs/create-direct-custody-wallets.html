@@ -1,0 +1,35 @@
+<p>同一客户域（Customer Domain）可以包含多个热工作区或冷工作区。工作区下建立金库账户，金库账户再按资产组织钱包，钱包提供一个或多个充值标识。单个金库账户对一种基础资产只建立一个对应钱包。</p>
+<figure><img src="/assets/media/ad76ea522d75f64b.png" alt="客户域、工作区、金库账户、资产钱包与充值地址的层级关系" loading="lazy"></figure>
+<p>UTXO 钱包可以产生多个不同地址。以 ETH 为例，普通账户型钱包只有一个地址。支持 tag 或 memo 的账户型链可以让多位客户共享地址，按各自的标签识别充值。</p>
+<figure><img src="/assets/media/6b7df06badd5dc90.png" alt="不同区块链账户模型对应的充值地址结构" loading="lazy"></figure>
+<h2 id="automatically-generated-asset-wallets">自动创建的资产钱包</h2>
+<h3 id="evm">EVM</h3>
+<p>同一金库账户下的 EVM 资产钱包共用充值地址，包括不同 EVM 网络及其代币。在金库收到尚未创建钱包的全局支持 EVM 资产时，平台可自动建立对应资产钱包。非全局支持的资产需先通过<a href="/reference/add-your-tokens">注册资产</a>加入工作区。识别入账时必须同时核对链和资产，同一地址不代表同一资产。</p>
+<h3 id="solana">Solana</h3>
+<p>对外展示基础 Solana 地址，每种 SPL 代币还需要自己的链上代币账户。在控制台或 API 中新建代币钱包只创建平台内部记录。首次转入时，发送方可以创建对应代币账户并承担租金。当资产钱包因转入而自动创建时，其链上账户已经存在。自动创建适用于全局支持资产，其他代币应先注册。</p>
+<h3 id="hedera">Hedera</h3>
+<p>对外使用基础 HBAR 地址，在接收某种 HTS 代币之前还需要链上关联。默认创建平台内的钱包记录时可以暂不发起链上关联。新账户可由首次转入方负担关联费用，也可以在创建钱包后立即使用金库 HBAR 余额支付。部分发送方无法向尚未关联的地址发起此类转入。</p>
+<p>2026 年 7 月之前创建的 HBAR 钱包必须先用金库 HBAR 为每种代币建立关联。既未关联、发送方也未支付关联费用时，转入会以 <code>TOKEN_NOT_ASSOCIATED_TO_ACCOUNT</code> 在链上失败。参见<a href="/reference/create-vault-wallet#hedera-hts-tokens">HTS 钱包参数</a>。</p>
+<h2 id="types-of-vault-structures">金库结构的选择</h2>
+<p>汇总结构与独立结构决定资金按何种边界存放，冷热工作区则描述签名环境。两类概念可以独立组合，同一工作区内也可同时使用两种账户结构。</p>
+<figure><img src="/assets/media/15b05b2e0b3c1bbd.png" alt="独立金库账户与汇总金库账户的组织方式对照" loading="lazy"></figure>
+<h3 id="omnibus-structure">汇总结构</h3>
+<p>通常使用中心资金管理金库、专门接收 UTXO 或标签型资产的充值金库，以及按需为客户分配的账户型资产中间金库。后者收到的资金可归集到中心账户。用户权益长期由业务账簿记录。</p>
+<h3 id="address-creation-flows">汇总结构下的地址分配</h3>
+<p>根据资产是否支持多个地址或唯一标签，选择下面的收款路径。先建立地址与客户的可靠映射，再向用户展示充值资料。</p>
+<h4 id="omnibus-address-creation-utxo">UTXO 型资产</h4>
+<figure><img src="/assets/media/e669eba2663ae9fc.png" alt="在共享金库的 UTXO 钱包下创建并分配独立地址" loading="lazy"></figure>
+<p>客户申请比特币等充值地址时，在充值金库的该资产钱包下生成新地址，写入客户映射，然后展示实际地址。后续按接收输出识别客户。</p>
+<h4 id="omnibus-address-creation-account-based-with-tag/memo-support">支持标签或备注的账户型资产</h4>
+<figure><img src="/assets/media/b62e7fbf577b93be.png" alt="将同一地址与客户专属标签一起分配给充值用户" loading="lazy"></figure>
+<p>以 XRP 为例，在共享金库下生成新的充值标识，将链上地址和客户专属标签同时登记并返回。到账通知必须匹配对应地址与标签。</p>
+<h4 id="omnibus-address-creation-account-based">其他账户型资产</h4>
+<figure><img src="/assets/media/1b0466dc5990b5cb.png" alt="为客户分配独立中间金库和账户型资产钱包" loading="lazy"></figure>
+<p>客户需要 ETH 等独立充值地址时，使用专属中间金库，在其中创建目标资产钱包并登记地址。客户充值后可从中间账户<a href="/docs/sweep-funds">归集资金</a>。</p>
+<h3 id="segregated-structure">独立结构</h3>
+<p>为每位终端客户使用专属金库，资产保存在各自账户，后续操作也从该账户进行。</p>
+<h3 id="address-creation-flows-2">独立结构下的地址分配</h3>
+<figure><img src="/assets/media/f4b5d39a32083cfb.png" alt="在专属客户金库下创建资产钱包并交付充值地址" loading="lazy"></figure>
+<p>客户请求充值时，查找或创建其专属金库。至少创建相应钱包并取得地址，记录映射后再交付。支持自动识别的资产按上文所述网络条件，在实际收到资产时生成平台记录。</p>
+<h2 id="hiding-vault-accounts">隐藏大量中间金库</h2>
+<p>中间金库数量很大时，控制台列表和近期活动可能难以阅读。创建时显式设置 <code>hiddenOnUI: true</code>，或对现有账户调用<a href="/api-reference/vaults/hide-a-vault-account-in-the-console">隐藏金库</a>。金库的资产、历史与交易仍可从 API 访问。</p>

@@ -1,0 +1,67 @@
+
+<blockquote>
+<p>以Fireblocks的一部分建立非托管钱包经验与MPC的安全嵌入式钱包。</p>
+</blockquote>
+<p><a href="https://www.dynamic.xyz/">动态</a>是一家Fireblocks公司，是一个开发商平台，在网络、iOS和Android之间为数百万链上用户账户提供电力。动态的嵌入式钱包让客户持有资产(资产),赚取收益，从卡片上支出，直接进入应用程序中的DeFi协议，不需要浏览器扩展或种子短语。</p>
+<p>尝试 <a href="https://demo.dynamic.xyz/">现场演示</a> 看到它的行动，或者访问 <a href="https://www.dynamic.xyz/docs/overview/introduction/welcome">动态文档</a> 为SDK 指南，平台 docs 和配方。</p>
+<h2 id="start-building">开始建造</h2>
+<p><strong>1. 创造环境</strong></p>
+<p>注册并在 <a href="https://app.dynamic.xyz/">动态仪表板</a> 中创建环境。</p>
+<p><strong>2. 安装动态 MCP</strong></p>
+<p>将您的 AI 编码代理连接到 Directive 的文件，这样它就可以帮助执行。</p>
+<details open="">
+<summary>Cursor</summary>
+<p><a href="https://cursor.com/en/install-mcp?name=dynamic&amp;config=eyJ1cmwiOiJodHRwczovL3d3dy5keW5hbWljLnh5ei9kb2NzL21jcCJ9">添加动态 MCP 到 Cursor。</a></p>
+</details>
+<details open="">
+<summary>Claude Code</summary>
+<pre><code class="language-bash">claude mcp add --transport http dynamic https://www.dynamic.xyz/docs/mcp
+</code></pre>
+</details>
+<details open="">
+<summary>Codex</summary>
+<pre><code class="language-bash">codex mcp add dynamic --url https://www.dynamic.xyz/docs/mcp
+</code></pre>
+</details>
+<details open="">
+<summary>其他</summary>
+<p>如果您的编辑器或代理器支持远程 HTTP MCP, 请在 <code>https://www.dynamic.xyz/docs/mcp</code> 上添加一个服务器。 请查看您工具的 MCP 文档中的设置细节。</p>
+</details>
+<p><strong>3. 问你的经纪人</strong></p>
+<p>您的代理现在可以读取 Directive 的全部文档，帮助您执行嵌入式钱包，配置身份验证，并整合链上个功能。</p>
+<h2 id="key-capabilities">主要能力</h2>
+<ul>
+<li><strong>MPC的保安人员</strong> 动态钱包使用门槛值签名方案(TSS-MPC). 全部私钥从未存在于一个地方，甚至在签署期间也排除了单一的失败点。</li>
+<li><strong>副签名。</strong> 优化的MPC协议在一秒钟内签署交易。</li>
+<li><strong>跨链支持。</strong> 土著支助EVM人、Solana人、Bitcoin人、苏伊人和TON人。 签名者支助Cosmos人、Aptos人、Algorand人、Tron人、Starknet人，以及使用cep256k1、Ed25519或BIP-340的任何链条。</li>
+<li><strong>非拘禁。</strong> 钱包总是由您的客户拥有和控制，无论是个人、团队还是企业。 客户可以随时将钱包出口到另一个供应商。</li>
+<li><strong>没有种子的短语。</strong> 多功能回收和备份选项取代传统的种子短语流。</li>
+<li><strong>聪明的账户。</strong> 把嵌入式钱包变成聪明的账户赞助Gas 费，添加批准逻辑和批量交易。</li>
+<li><strong>多平台的SDKs。</strong>船在网上(JavaScript, React)、移动(反应原生、Swift、Flutter、Kotlin)和服务器(Node、Python)。</li>
+</ul>
+<h2 id="how-it-works">工作原理</h2>
+<p>动态嵌入式钱包使用 2 - 2 的 TSS- MPC 结构。 一个密钥分片保存在客户的设备上; 另一个在信任的执行环境中参与签名操作。 任何共享都不是可用的密钥，而完整的私钥也从未构建。 为了添加安全性，您可以通过添加客户存于云中或作为导出文件的第二个共享来移动到 2 - 3 配置。</p>
+<p>更深入地审视MPC个架构、主要共享模式和复苏流，见<a href="https://www.dynamic.xyz/docs/overview/wallets/embedded-wallets/mpc/overview">动态嵌入式钱包概览</a>。</p>
+<h2 id="explore-the-docs">探索医生</h2>
+<blockquote>
+<p> <a href="https://www.dynamic.xyz/docs/javascript/reference/react-quickstart">快速启动</a></p>
+<p>在一个反应应用程序中与动态一起站起来运行。</p>
+</blockquote>
+<blockquote>
+<p> <a href="https://www.dynamic.xyz/docs/overview/agents/overview">代理人概况</a></p>
+<p>服务器钱包，代理钱包和授权AI代理的存取模式。</p>
+</blockquote>
+<blockquote>
+<p> <a href="https://demo.dynamic.xyz/">现场演示</a></p>
+<p>尝试嵌入式钱包，交易，收益和支付在活环境中。</p>
+</blockquote>
+<blockquote>
+<p> <a href="https://www.dynamic.xyz/docs/api-reference">API 参考</a></p>
+<p>探索用于服务器端钱包和用户管理的 REST API。</p>
+</blockquote>
+<p><a href="https://fireblocks.com/dynamic">联系我们</a> 用于详细走过或讨论您的使用案例。</p>
+<h2 id="existing-fireblocks-embedded-wallet-users">现有Fireblocks 嵌入式钱包用户</h2>
+<aside class="callout">
+<strong>说明</strong>
+<p>关于从以前的Fireblocks 嵌入式钱包 APIs和SDKs转向动态的指导，见<a href="https://www.dynamic.xyz/docs/overview/wallets/embedded-wallets/mpc/migrate-from-fireblocks">动态迁移指南</a>。</p>
+</aside>

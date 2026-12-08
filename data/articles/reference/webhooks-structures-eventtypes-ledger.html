@@ -1,0 +1,193 @@
+
+<p>本页涵盖所有触发 Webhook 通知的Ledger 事件，及其相关的数据对象，用于 Webhooks v2 服务。</p>
+<p>账簿记录时，账簿上的事件会连同相关的Fireblocks 金库账户和资产，一起将账簿上的活动转发给您。 为这些事件创建了 Fireblocks 交易号。</p>
+<h2 id="ledger-event-types">线索事件类型</h2>
+<p>接收特定事件，包括Webhook的<strong>eventType</strong> <a href="https://developers.fireblocks.com/reference/webhooks-structures-notificationstructure.md">通知对象</a>。</p>
+<table>
+<thead>
+<tr>
+<th>事件类型</th>
+<th>返回的数据对象</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ledger.canton.development_fund_coupon_received</code></td>
+<td><a href="https://developers.fireblocks.com/reference/webhooks-structures-eventtypes-ledger.md#ledgereventdata">LedgerEventData</a></td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="ledgercantondevelopment_fund_coupon_received">ledger.canton.development_fund_coupon_received</h2>
+<p>Fireblocks 发送此事件时，您金库账户中的 Canton 个政党收到 Canton 个网络开发基金优惠券。 开发基金优惠票是您可以转换为 Canton 库恩( CC ) 的权利。 这不是持有权，所以接收它不会改变您金库账户的余额。 要将优惠券转换为 CC, 见 <a href="https://developers.fireblocks.com/docs/using-canton-calls-example.md">使用 Canton 调用</a>。</p>
+<p>通知中的<code>resourceId</code>项是交易项创建优惠券中的Canton项更新ID项，其中Canton 交易项可以创建不止一项优惠券，因此使用<code>rawData</code>项中的<code>contract_id</code>项来确定每项优惠券。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>同样的优惠券可以不止一次交付。 在 <code>rawData</code> 内部对 <code>contract_id</code> 复制。</p>
+</aside>
+<hr/>
+<h2 id="data-objects">数据对象</h2>
+<h3 id="ledgereventdata">LedgerEventData</h3>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rawData</code></td>
+<td><code>string</code></td>
+<td>以 JSON 字符串为分类账事件，包含分类账本身的字段名称、 外壳和值。 用 <code>JSON.parse</code> 分析它。 对于开发基金优惠券来说，它会用 <a href="https://developers.fireblocks.com/reference/webhooks-structures-eventtypes-ledger.md#cantondevelopmentfundcouponevent">CantonDevelopmentFundCouponEvent</a> 表示。</td>
+</tr>
+<tr>
+<td><code>fbMetadata</code></td>
+<td><a href="https://developers.fireblocks.com/reference/webhooks-structures-eventtypes-ledger.md#ledgereventfbmetadata">LedgerEventFbMetadata</a></td>
+<td>事件的 Fireblocks 背景。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ledgereventfbmetadata">LedgerEventFbMetadata</h3>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vaultAccountId</code></td>
+<td><code>string</code></td>
+<td>金库账户名接收方中的ID名。</td>
+</tr>
+<tr>
+<td><code>assetId</code></td>
+<td><code>string</code></td>
+<td>活动货币的Fireblocks 资产 ID。对于Canton Coin,这等于<code>baseAssetId</code>。</td>
+</tr>
+<tr>
+<td><code>baseAssetId</code></td>
+<td><code>string</code></td>
+<td>网络的Fireblocks 资产ID,例如<code>CANTON</code>或<code>CANTON_TEST</code>。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="cantondevelopmentfundcouponevent">CantonDevelopmentFundCouponEvent</h3>
+<p>开发基金优惠券的解析内容为 <code>rawData</code>。 字段使用分类账的命名，因此顶级字段在 snake_case, <code>payload</code> 内字段在 camelCase. 忽略字段中，因为分类账事件可以包含其他字段。</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>contract_id</code></td>
+<td><code>string</code></td>
+<td>优惠券的Canton份合同ID份，用来鉴定和分解优惠券。</td>
+</tr>
+<tr>
+<td><code>transaction_id</code></td>
+<td><code>string</code></td>
+<td>交易年的Canton年更新了ID年的优惠券</td>
+</tr>
+<tr>
+<td><code>effective_at</code></td>
+<td><code>string</code></td>
+<td>交易的有效时间，以ISO 8601 UTC 格式，精确度为毫秒。</td>
+</tr>
+<tr>
+<td><code>payload</code></td>
+<td><a href="https://developers.fireblocks.com/reference/webhooks-structures-eventtypes-ledger.md#cantondevelopmentfundcouponpayload">CantonDevelopmentFundCouponPayload</a></td>
+<td>优惠券合同的论据。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="cantondevelopmentfundcouponpayload">CantonDevelopmentFundCouponPayload</h3>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>amount</code></td>
+<td><code>string</code></td>
+<td>折价券以小数字符串计为 Canton Coin。</td>
+</tr>
+<tr>
+<td><code>beneficiary</code></td>
+<td><code>string</code></td>
+<td>优惠券受益人的政党ID(你的政党)。</td>
+</tr>
+<tr>
+<td><code>fundManager</code></td>
+<td><code>string</code></td>
+<td>发放优惠券的发展基金经理的政党ID。</td>
+</tr>
+<tr>
+<td><code>dso</code></td>
+<td><code>string</code></td>
+<td>Canton个分散式网络同步操作员(DSO个)中的第ID个政党。</td>
+</tr>
+<tr>
+<td><code>expiresAt</code></td>
+<td><code>string</code></td>
+<td>优惠券是有效期次，ISO 8601 UTC格式。</td>
+</tr>
+<tr>
+<td><code>mintAfter</code></td>
+<td>字符串  ⁇  无</td>
+<td>受益人可以最早以ISO 8601 UTC种形式发放优惠券，或 <code>null</code> 当优惠券没有拆期的时候，请看 <a href="https://docs.canton.network/global-synchronizer/release-notes/splice">组合发布便条</a>.</td>
+</tr>
+<tr>
+<td><code>reason</code></td>
+<td><code>string</code></td>
+<td>由基金管理器设置的免费文本。 将其视为不可信的输入。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="example-notification">示例通知</h2>
+<pre><code class="language-json">{
+  "id": "........-....-....-....-............",
+  "resourceId": "1220a6c3...4d3e",
+  "webhookId": "........-....-....-....-............",
+  "workspaceId": "........-....-....-....-............",
+  "eventType": "ledger.canton.development_fund_coupon_received",
+  "createdAt": 1792758120113,
+  "data": {
+    "rawData": "{\"contract_id\":\"0041da0d...cafe\",\"transaction_id\":\"1220a6c3...4d3e\",\"effective_at\":\"2026-10-23T12:21:59.502Z\",\"payload\":{\"amount\":\"1.0000000000\",\"beneficiary\":\"1220233a5f1c::1220b52b7c6d\",\"dso\":\"DSO::1220b143c2d1\",\"expiresAt\":\"2026-10-26T04:00:00Z\",\"fundManager\":\"DevelopmentFundManager::12209629a1b2\",\"mintAfter\":null,\"reason\":\"Development grant\"}}",
+    "fbMetadata": {
+      "vaultAccountId": "1",
+      "assetId": "CANTON",
+      "baseAssetId": "CANTON"
+    }
+  }
+}
+</code></pre>
+<p>在此示例中的 <code>rawData</code> 字符串可解析:</p>
+<pre><code class="language-json">{
+  "contract_id": "0041da0d...cafe",
+  "transaction_id": "1220a6c3...4d3e",
+  "effective_at": "2026-10-23T12:21:59.502Z",
+  "payload": {
+    "amount": "1.0000000000",
+    "beneficiary": "1220233a5f1c::1220b52b7c6d",
+    "dso": "DSO::1220b143c2d1",
+    "expiresAt": "2026-10-26T04:00:00Z",
+    "fundManager": "DevelopmentFundManager::12209629a1b2",
+    "mintAfter": null,
+    "reason": "Development grant"
+  }
+}
+</code></pre>

@@ -1,0 +1,65 @@
+
+<blockquote>
+<p>为Fireblocks 金库名代理提供AI笔资金，并控制他们在公司规模上的开支:预算、每个代理商的隔离、策略个强制限制和完整的审计线索。</p>
+</blockquote>
+<p>当AI代理支付X402-受保护的资源时，它会从Fireblocks 金库中花费真正的链上值。 本文涵盖了控制公司规模的开支:如何资助代理、确定每个代理、允许支出多少、安全管理多少以及核对每笔付款。 它以<a href="https://developers.fireblocks.com/docs/x402-agent.md">x402 支付智能体</a>及其<a href="https://developers.fireblocks.com/docs/x402-agent.md#secure-deployment">安全部署</a>控制为基础，并且为需要跨船队监督的财务和安全团队设置了框架。 要公布代理支付的服务，请参阅<a href="https://developers.fireblocks.com/docs/x402-facilitator-product-catalog.md">构建面向智能体的商品目录</a>。</p>
+<p>其基础是代理商从不持有私钥。 它要求Fireblocks签署每笔付款授权书，所以每次支出都通过你在Fireblocks中设置的控制措施，而不是控制代理商自行执行。 这给予一家公司对自主代理商开支的同样监督权，即单购限额、预算、经核准的供应商名单和大笔金额的批准步骤。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p><strong>代理公司不执行自己的支出限额。</strong> x402 代理商在其代码中没有每次呼叫的上限和每期速度的上限，当金库余额过低时，它将随意拒绝付款，但每个实际支出限额都由Fireblocks 策略条规则执行，将策略条规则视为真相来源，而不是代理人。</p>
+</aside>
+<h2 id="the-control-plane">控制飞机</h2>
+<p>控制剂在公司一级的开支取决于你在Fireblocks做出的两项决定，加上该代理人自己的护栏:</p>
+<ul>
+<li><strong>每个特工的资金都有多少</strong> A 金库的平衡是一个硬天花板代理可以花费。</li>
+<li>在Fireblocks强制实施<strong>策略条规则允许的</strong> Per-交易上限、速度限制、目的地白名单和人批准阈值，因此即使代理人的主机失密也持有这些阈值。</li>
+<li>经纪人的<strong>应用程序层的护栏。</strong>防御深度设置:商人白名单、确认门和廉正检查。</li>
+</ul>
+<p>每个代理机构(范围为API个用户、秘密储存、策略条规则以及护栏)在<a href="https://developers.fireblocks.com/docs/x402-agent.md#secure-deployment">安全部署</a>年中逐步记录。本页重点介绍公司上层的情况:筹资、管理车队和审计支出。</p>
+<h2 id="fund-an-agent">资助代理人</h2>
+<p>向代理商提供资金意味着将资产(通常为USDC)的支出转入专用的金库账户，该代理商的API用户在Fireblocks 控制台中或通过API, 正如你将为任何金库供资一样。</p>
+<ul>
+<li><strong>保持小的平衡。</strong> 为代理商的工作预算提供金库美元，而不是你的金库，因为余额是硬性上限，如果代理商或其东道商受到损害，如果该代理人或其东道方不遵循任何策略条规则，则以小额余额为最坏的损失上限。</li>
+<li><strong>顶上一个时间表。</strong> 定期再填补工作预算，而不是预先装载大量资金。 加上策略个速度上限，这甚至将支出率限制在顶部之间。</li>
+</ul>
+<p>代理商通过签署链下 EIP-712 授权付款，因此在签署时花费了Gas美元。 链上和解和Gas由商人的调解人处理，而不是买方的金库。代理商的金库只需花资产美元本身。</p>
+<h3 id="how-the-balance-check-bounds-a-single-payment">余额核对如何约束单笔付款</h3>
+<p>在支付之前，代理可以确认金库持有的资产足够。 <code>x402_get_and_pay</code> 工具和 CLI 接受 <code>check_balance</code> 标记( 默认 <code>true</code>):</p>
+<ul>
+<li>当 <code>true</code> 时，代理人会询问每个候选人资产的金库余额，并且只选择一个资金到位的选项。 如果一无所获，它不会签名。</li>
+<li>当 <code>false</code> (乐观模式) 时，代理商跳过查询并尝试最佳匹配选项。</li>
+</ul>
+<p>余额检查是一种便利，它避免签署金库不能支付的款项。 它不是一个支出限额:金库美元的资金支付任何商人报价，除非策略条规则另有规定。 支出限额属于<a href="https://developers.fireblocks.com/docs/x402-agent.md#enforce-human-in-the-loop-signing-via-the-policy-engine">策略条规则</a>条。</p>
+<h2 id="set-what-an-agent-can-spend">设定代理商可以花费什么</h2>
+<p>两个设置将一个获得资助的金库变成一个预算内的Fireblocks而不是代理代码:</p>
+<ul>
+<li><strong>单交易数量上限。</strong> 匹配单 x402 微额付款，例如 1 USDC 或更少。 超过上限的任何签名请求均被拒绝。</li>
+<li><strong>每期速度上限。</strong> 使用每小时或每日限额约束智能体的自主支出。即使多次调用，总支出也受预算限制。</li>
+</ul>
+<p>使用<strong>目的地白名单</strong>(仅预期资产个地址和收件人地址)和<strong>超过门槛值的手工批准程序</strong>(高价值行动)对等。Fireblocks个移动应用程序的审批被推到Fireblocks个，并按策略条规则而不是按对代理代码的信任进行加密。全套规则和配置步骤为 <a href="https://developers.fireblocks.com/docs/x402-agent.md#enforce-human-in-the-loop-signing-via-the-policy-engine">强制实施人工参与的签名审批</a>。</p>
+<p>对于无法信任目标 URL 或模型上下文的自动流动，也可启用该代理商的 <a href="https://developers.fireblocks.com/docs/x402-agent.md#constrain-the-agent-at-the-application-layer">应用程序层护栏</a>: 一个商业主机白名单 (<code>ALLOWED_MERCHANT_HOSTS</code>)、 一个确认门 (<code>REQUIRE_CONFIRM</code>)、 完整性执法 (<code>REQUIRE_INTEGRITY</code>), 以及比 <code>upto</code> 更偏好允许2 <code>exact</code> 计划。</p>
+<aside class="callout">
+<strong>警告</strong>
+<p>智能体授权的链上转账不可撤销。策略配置错误、金库存入过多资金或目标白名单过宽，都可能造成永久资金损失。先在测试网验证，控制金库资金规模，并在智能体连接主网前复核策略规则。</p>
+</aside>
+<h2 id="run-a-fleet-of-agents">管理一支特工队</h2>
+<p>每个代理商的模型直接组成整个公司的设置。 给每个代理商或每个团队的代理商船队，他们自己专门设计了金库账户和<a href="https://developers.fireblocks.com/docs/x402-agent.md#provision-a-scoped-fireblocks-api-user">API 用户</a>个，然后在它们之间适用一套统一的策略条规则:</p>
+<ul>
+<li><strong>探员隔离</strong>个单独的金库个用户和API个用户意味着一个受损害的代理人不能碰另一个代理人的资金，你可以撤销或轮换一个代理人的凭证个用户，而不影响其余的用户。</li>
+<li><strong>预算为注资加速度上限。</strong> 代理商的有效预算是将其金库美元和策略条规则中的每期速度上限结合起来。 故意设定两者，即使判断错误，两者加在一起支出。</li>
+<li><strong>中央策略治理。</strong> 集中管理策略条规则，要求两名核准者修改为策略条规则，因此每个代理机构的支出权力都集中在一个地方管理，不能默默地扩大。</li>
+</ul>
+<p>这种结构使财务团队对车队的推理如同对一套公司卡的推理一样:每个代理人都有自己的限额和自己的分类账，其管理规则都在双重控制下改变。</p>
+<h2 id="monitor-and-audit-spending">监测和审计支出</h2>
+<p>每个代理付款留下两个记录你可以对账:</p>
+<ul>
+<li><strong>泽克萨</strong> 每一个结算都是网络上的代币转账个，提供了永久的、可独立核查的审计线索。 Fireblocks 控制台中也可以看到金库项活动。</li>
+<li><strong>调解人。</strong> 商人的协助者坚持支付每笔款项，数额、资产和交易哈希。 <code>x402 payments list</code> 财务报告和已审计财务报表 <a href="https://developers.fireblocks.com/docs/x402-facilitator-operations.md#inspecting-payments">API 管理</a>.</li>
+</ul>
+<p>核对后确认，代理商签名的内容与链上的结算内容相符，并给每个代理商从权威来源而不是从代理商自己的报告中提取的支出分类账提供资金。</p>
+<h2 id="what-to-read-next">延伸阅读</h2>
+<ul>
+<li><a href="https://developers.fireblocks.com/docs/x402-agent.md">x402 支付智能体</a>——代理库、其 MCP 服务器和 CLI、环境变量以及完整的 <a href="https://developers.fireblocks.com/docs/x402-agent.md#secure-deployment">安全部署</a> 控制组。</li>
+<li><a href="https://developers.fireblocks.com/docs/x402-facilitator-product-catalog.md">构建面向智能体的商品目录</a>——申报和公布服务代理支付的费用。</li>
+<li><a href="https://developers.fireblocks.com/docs/set-transaction-authorization-policy.md">制定交易授权策略</a>——执行代理支出限额的Fireblocks 策略引擎。</li>
+</ul>

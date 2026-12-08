@@ -1,0 +1,49 @@
+<p>汇总结构有三种常见角色：中间金库负责接收特定客户的充值，充值汇总账户集中保管资金，提现账户预留日常支出所需的余额。多个提现账户可以组成<a href="/docs/wallet-pools">钱包池</a>。同一账户是否承担多个角色，应根据业务的资产边界、网络与运营安排决定。</p>
+<h2 id="understanding-asset-types">先识别资产模型</h2>
+<p>在共享金库下，UTXO 链可通过不同收款地址识别客户，标签型资产可通过地址与标签的组合识别客户。ETH 等普通账户型资产需要为每位需要独立充值地址的客户准备中间账户。整体结构见<a href="/docs/create-direct-custody-wallets">金库结构与钱包创建</a>。</p>
+<h2 id="utxo-based">UTXO 型资产</h2>
+<h3 id="structure">账户结构</h3>
+<p>在汇总充值金库中创建对应的资产钱包，再为每位客户调用<a href="/api-reference/vaults/create-new-asset-deposit-address">创建充值地址</a>。<code>createAddressRequest.description</code> 可记录该地址的匿名客户标识。如需与 AML 筛查服务关联，另行正确填写 <code>customerRefId</code>。</p>
+<h3 id="deposit">充值处理</h3>
+<ol><li>将未与其他客户关联的地址分配给该客户，并先持久化映射。</li><li>客户向地址转入后，Webhook 会报告交易状态。按收款地址归属识别客户，记录交易 ID 与链上输出。</li><li>向客户反馈进度，待交易与余额核对通过后更新内部账簿。可在控制台交易历史中查找对应记录。</li></ol>
+<h3 id="example">为一位客户生成地址</h3>
+<p>准备一个充值金库和一个提现金库，在充值金库的对应资产钱包中进行以下调用。业务代码应保存返回的地址及客户 ID。</p>
+<pre><code class="language-typescript">const { data: address } = await fireblocks.vaults.createVaultAccountAssetAddress({
+  vaultAccountId: depositVaultId,
+  assetId: utxoAssetId,
+  createAddressRequest: {
+    description: customerToken,
+    customerRefId: customerToken
+  }
+});</code></pre>
+<h2 id="account-based">无标签的账户型资产</h2>
+<h3 id="structure-2">账户结构</h3>
+<p>每个客户有一个或多个中间金库，另外设置充值汇总账户和提现账户。可在金库名称前缀或后缀写入匿名业务编号。批量创建中间账户时可通过 <code>tagIds</code> 在创建时添加标签，再按标签筛选。参见<a href="/docs/tags">金库标签</a>。</p>
+<p>每笔转出使用某个具体来源账户的资金。规划客户中间账户到资金管理账户的转账时，要计入链上费用、账户并发及 Gas 供给。</p>
+<h3 id="deposit-2">充值与归集</h3>
+<p>为客户分配专属金库地址，收到交易通知后匹配账户并核对入账。将可归集余额转入汇总账户时，另行保留归集交易记录，客户所有权仍按内部账簿维护。参见<a href="/docs/sweep-funds">归集资金</a>。</p>
+<h3 id="example-2">划分充值、汇总与提现金库</h3>
+<p>原文的容量示例为 5 个客户中间账户、1 个资金管理账户和 3 个提现账户。数量用于展示命名和分工，不是网络或平台限制。创建客户中间金库时可明确设置可见性，随后按返回 ID 创建资产钱包。</p>
+<pre><code class="language-typescript">const { data: vault } = await fireblocks.vaults.createVaultAccount({
+  createVaultAccountRequest: {
+    name: "deposit-" + customerToken,
+    customerRefId: customerToken,
+    hiddenOnUI: true
+  }
+});</code></pre>
+<p>金库 ID 要与客户映射持久化后，再执行下一步。若创建钱包时失败，可用已记录的金库继续处理，避免重复分配客户账户。</p>
+<h2 id="tag-/-memo-based">带 tag 或 memo 的资产</h2>
+<h3 id="structure-3">账户结构</h3>
+<p>在汇总钱包下为每位客户创建独立钱包标识。不同客户使用同一链上充值地址，用各自的 tag 或 memo 区分。登记地址描述与 AML 客户参考 ID 时，分别核对它们的用途。</p>
+<h3 id="deposit-3">充值与客户归属</h3>
+<p>展示充值信息时同时展示地址和标签，并明确两者均须提交。收到充值后，在同一网络与资产内匹配这个组合。资金由汇总账户持有，各客户余额要在业务系统中分别记账。漏填或无法匹配标签的充值需要核查归属。</p>
+<h3 id="example-3">保存地址与标签</h3>
+<p>调用与 UTXO 示例相同的创建地址方法，传入当前标签型资产 ID。返回值包含共享链上地址和客户标签，分配记录可使用如下结构。</p>
+<pre><code class="language-json">{
+  "customerRefId": "client-042",
+  "vaultAccountId": "&lt;充值汇总金库 ID&gt;",
+  "assetId": "&lt;工作区的标签型资产 ID&gt;",
+  "address": "&lt;服务端返回的共享地址&gt;",
+  "tag": "&lt;服务端返回的客户标签&gt;"
+}</code></pre>
+<p>实际分配给客户的地址与标签应来自服务端返回值。将标签保留为原始字符串，以免丢失标识中的格式信息。</p>

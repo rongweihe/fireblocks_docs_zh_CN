@@ -1,0 +1,53 @@
+<h2 id="withdrawal-flow">提现流程</h2>
+<p>零售提现要在不同网络的确认速度、资金可用量和签名能力之间取得平衡。处理一次提现时，业务系统应能从客户申请追踪到实际付款的金库、Fireblocks 交易 ID 和链上结果。</p>
+<h2 id="automate-the-withdrawal-flow">自动执行提现</h2>
+<h3 id="setup">配置签名</h3>
+<p>需要全天候处理提现时，可部署<a href="/cosigners/overview/cosigner-architecture-overview">API 联合签名器</a>，将符合策略的签名操作交给已配对的用户。工作区策略和独立的回调校验应约束实际付款。</p>
+<h3 id="highly-available-setup">高可用设置</h3>
+<p>采用双活方式部署多个联合签名器，并为其配置对应策略。应确认一台停机后，其余实例仍可处理本组提现。参见<a href="/cosigners/operations/multiple-cosigners-high-availability">联合签名器高可用</a>。</p>
+<h3 id="co-signer-logging-and-monitoring">签名日志与监控</h3>
+<p>监控排队时间、签名器状态、回调处理时延及异常行为。交易卡住时，先判断瓶颈属于签名、广播还是链上确认，再采取相应行动。参见<a href="/cosigners/operations/api-cosigner-maintenance">签名器维护</a>。</p>
+<h2 id="implementing-multiple-withdrawal-wallets">使用多个提现钱包</h2>
+<h3 id="withdrawal-pool">提现钱包池</h3>
+<p>将多个提现金库加入<a href="/docs/wallet-pools">钱包池</a>，创建交易时使用 <code>source.type = WALLET_POOL</code>。EVM 上会优先选择较少拥堵的成员并轮换，从而减少一个账户的 nonce 队列影响全部提现的情况。</p>
+<ul>
+<li>每笔提现由一个成员独立支付，必须监控<strong>每个账户</strong>的可用余额。池内余额不能跨成员合并以满足一笔请求。</li>
+<li>业务系统负责按需要补充资金，钱包池本身不在成员之间迁移资产。</li>
+<li>在比特币等非 EVM 链上，成员选择按余额进行。若需固定轮换，由业务系统直接在提现金库之间分发。</li>
+</ul>
+<p>比特币连续使用未确认找零会产生依赖链。在前序交易未确认时，后续交易也可能停滞。CPFP 等费用操作是补救手段，容量设计还应考虑已确认输入和钱包分布。</p>
+<h3 id="number-of-withdrawal-wallets">提现钱包数量</h3>
+<p>原文给出持续吞吐量的容量估算，而实际数量取决于签名、回调、网络和队列。文中参考时延为 ECDSA 交易从发起到广播约 6–7 秒，EdDSA 通常约快 1 秒，节点观察到广播结果还可能约需 2 秒。策略评估可并行，部分链的交易签名则需等待前一笔交易被观察到。</p>
+<table><thead><tr><th>链或模型</th><th>每持续 1 TPS 的参考钱包数</th><th>配套条件</th></tr></thead><tbody>
+<tr><td>EVM / ECDSA</td><td>5–6</td><td>轮换成员，监控 nonce 积压</td></tr>
+<tr><td>Bitcoin</td><td>2–3</td><td>示例按 30 秒窗口批量支付</td></tr>
+<tr><td>Solana / TRON</td><td>2</td><td>启用适用的并行处理能力</td></tr>
+<tr><td>Stellar</td><td>约 10</td><td>考虑每账户在同一账本周期的限制</td></tr>
+</tbody></table>
+<aside class="callout"><strong>队列与超时。</strong> 队列持续增长可能来自回调缓慢、计算资源不足或联合签名器数量不够。源指南列出的默认超时是两小时，工作区、签名方或单笔交易可配置不同值。处理待重提业务前先确认原交易的实际状态和取消结果。支持 ATC 时可通过 <code>transaction.alert.stuck</code> 接收停滞告警。</aside>
+<h2 id="blockchain-specific-guidance">各链的处理要点</h2>
+<h3 id="evms">EVM</h3>
+<p>同一地址的交易按 nonce 排序。低费用前序交易长时间未打包，后续交易会一起积压。若失败交易没有上链，平台可在条件满足时重用 nonce。检查交易与节点状态后，才决定加速或替换哪一笔。费用突涨时部分节点还会限制同一地址挂起的交易数量。</p>
+<h3 id="utxos">UTXO</h3>
+<p>单个钱包依次构造支出，复用未确认找零时可能形成依赖链。源指南以比特币节点常见的 25 笔未确认祖先限制说明问题。节点策略与链状态应以现场为准。</p>
+<ul>
+<li>使用多目的地交易批量付款。每 30 秒发一批，对应 10 分钟约 20 笔，这是控制依赖链增长的调度示例。</li>
+<li>向提现账户补充已确认 UTXO，减少对未确认找零的依赖。兼顾输入数量和面额分布。</li>
+<li>确认适用时，在达到依赖限制前使用 CPFP 提高交易包费率。关于平台当前支持的费用操作，查看<a href="/docs/boost-transactions">交易加速</a>。</li>
+<li>通过多个金库分散新增提现。需要控制输入时，参见<a href="/reference/select-utxos-for-a-transaction">选择 UTXO</a>。</li>
+</ul>
+<h3 id="solana-and-tron">Solana 和 TRON</h3>
+<p>按本指南描述，Solana 使用 durable nonce 支持同一钱包并行处理，处于未最终确定状态的交易数可达 1,000 笔。TRON 可并行序列化至多 5 笔，同一钱包未最终确定交易数可达 600 笔。并行序列化数量、未最终确定总数与业务 TPS 是不同指标。高吞吐场景还需要具有相应处理能力的多个签名器。</p>
+<h3 id="stellar">Stellar</h3>
+<p>Stellar 按账户序列号处理，一个账户在一个账本周期内只能纳入一笔交易。源指南以约 5 秒的账本周期为例，因此并发提现需要分散到账户。</p>
+<h2 id="confirmation-policy">确认策略</h2>
+<p>确认阈值影响平台何时将交易标记完成以及资金何时可再次使用。以配置 <code>0</code> 为例，比特币类链与 EVM 可在交易进入 mempool 时判为完成，其他链则在首次纳入区块后判为完成。比特币类链上，新输出还可能随即被用于后续交易。</p>
+<p>根据链和操作目的分别设计<a href="/docs/define-confirmation-policy">确认策略</a>。内部归集的低等待配置不能直接用作客户提现最终结算的凭据。</p>
+<h2 id="transaction-batching">批量交易</h2>
+<p>同一时间窗口内的提现可以组合为一笔多目的地交易，以减少单笔开销，代价是等待同批其他请求。UTXO、Solana 和部分 EVM 操作可使用 <code>destinations</code> 数组，逐项指定收款方与金额，各链支持的资产和人数上限不同。</p>
+<p>EVM 批量 ERC-20 转账通过 Gasless 中继支付 Gas，源金库仍是链上发送者，整批要么全部成功，要么全部回滚。参见<a href="/transactions/batched-transactions">批量交易</a>和<a href="/transactions/evm-batched-transactions">EVM 批量交易</a>。</p>
+<h2 id="working-with-one-time-addresses">一次性地址</h2>
+<p>默认提现到预先登记并获审批的地址。启用一次性地址（OTA）后，可向没有预先加入白名单的地址发起转账。应相应核对收款地址、目标链和允许使用 OTA 的发起者及策略。</p>
+<h2 id="idempotent-transactions">提现幂等</h2>
+<p>为同一笔业务提现保存一个稳定的 <code>externalTxId</code>，所有创建交易重试都沿用它。同一值已经存在时，Fireblocks 返回 HTTP <code>400</code> 和错误码 <code>1438</code>。遇到这个响应或请求超时时，先查询并对账已有交易。</p>
+<p>创建交易的 <code>externalTxId</code> 持久去重。通用 <code>Idempotency-Key</code> 请求头的对应窗口为 24 小时。两者的适用范围见<a href="/reference/api-idempotency">API 幂等性</a>。</p>

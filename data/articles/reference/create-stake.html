@@ -1,0 +1,34 @@
+
+<ol>
+<li>您想要的质押提供者的 <a href="https://developers.fireblocks.com/reference/approvetermsofservicebyproviderid.md">核准服务条件</a> (或小写):</li>
+</ol>
+<pre><code class="language-javascript">const FireblocksSDK = require("fireblocks-sdk").FireblocksSDK;
+const fireblocks = new FireblocksSDK(privateKey, apiKey);
+
+const approveRequest = await fireblocks.approveStakingProviderTermsOfService("kiln");
+</code></pre>
+<ol start="2">
+<li><a href="https://developers.fireblocks.com/reference/stake.md">创建您的质押位置</a> :</li>
+</ol>
+<pre><code class="language-javascript">const stakeRequest = await fireblocks.executeStakingStake(
+  "SOL",{
+		vaultAccountId:"1",
+		providerId:"kiln",
+		stakeAmount:"100",
+		txNote:"stake 100 SOL from vaultId 1, 24 Jan 2024"
+  }
+);
+</code></pre>
+<p><strong>重要:</strong> 从质押动作中的反应对象包括一个身份标识，用作质押位置的独特识别符。保存此身份以备今后引用至关重要。如果丢失了该身份标识，您可以通过 <code>fireblocks.getStakingPositions()</code> 函数查询工作空间中的全部质押头寸 ID。</p>
+<h2 id="monitor-and-sign-the-staking-request">监视并签名质押请求</h2>
+<p><a href="https://developers.fireblocks.com/reference/getdelegationbyid.md">查找相关的交易</a> - 在创建质押位置后，用 <code>getStakingPosition(id)</code> 找到新的交易 ID。 交易 ID 可以在 <code>responseBody.relatedTransactions[0].txId</code> 下找到:</p>
+<pre><code class="language-javascript">const positionId = stakeRequest.id
+const position = await fireblocks.getStakingPosition(positionId);
+
+// When creating a new staking position, there is only 1 transaction
+const txId = position.relatedTransactions[0].txId
+
+// ... sign it
+</code></pre>
+<p>要签署交易，请遵循概述的必要步骤。 更多了解<a href="https://support.fireblocks.io/hc/en-us/articles/12006018592156-API-Co-Signer-Overview">交易签名请求和批准程序</a> 的情况。</p>
+<p>一旦设定了利害关系的位置，您就可以使用 <code>getPosition(positionId)</code> 来监控位置状况和可用动作，如取消或退出。</p>

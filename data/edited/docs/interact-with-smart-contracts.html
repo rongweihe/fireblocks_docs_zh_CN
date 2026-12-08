@@ -1,0 +1,17 @@
+<h2 id="interaction-with-smart-contracts">调用合约</h2>
+<p>读取合约可以查询状态，写入则通过链上交易执行。Fireblocks 提供三种入口：在控制台操作已部署合约，在现有 Web3 工具中接入 Fireblocks，或自行编码调用参数并使用交易 API。控制台操作可参阅<a href="https://support.fireblocks.io/hc/en-us/articles/12265198149660-Managing-smart-contracts-for-tokenization">管理代币化合约</a>。</p>
+<h2 id="using-the-web3-provider-and-local-json-rpc-tools">在开发工具中使用 Fireblocks</h2>
+<h3 id="evm-web3-provider">EVM Web3 Provider</h3>
+<p>Fireblocks 的 Provider 兼容 EIP-1193，可与 ethers、web3 或 viem 配合。应用可继续用现有库构造合约调用，通过 Provider 对接工作区。参见<a href="/reference/evm-web3-provider">EVM Web3 Provider</a>。</p>
+<h3 id="local-json-rpc">本地 JSON-RPC</h3>
+<p>工具链使用其他语言时，可以连接本地 JSON-RPC 服务，取得相应的 Fireblocks 交互能力。参见<a href="/reference/evm-local-json-rpc">EVM 本地 JSON-RPC</a>。</p>
+<h2 id="using-the-fireblocks-rest-api">通过 REST API 调用合约</h2>
+<p>先按目标合约 ABI 编码方法与参数，将十六进制 calldata 写入 <code>extraParameters.contractCallData</code>，并把交易类型设为 <code>CONTRACT_CALL</code>。使用<a href="/api-reference/transactions/create-a-new-transaction">创建交易</a>提交。构造请求时核实目标网络、合约地址、方法和附带的原生资产金额。参见<a href="/transactions/contract-calls">合约调用示例</a>。</p>
+<h3 id="interpret-contract-call-results-with-networkrecords">使用 networkRecords 解读资产流向</h3>
+<p>一次 DeFi 兑换或提现可产生多次合约内部转移。顶层 <code>assetId</code>、<code>amount</code>、<code>netAmount</code> 描述外层调用。例如只转移 ERC-20 时，外层原生币金额可能为零。需要了解合约实际产生的资产变化时，检查 <code>networkRecords</code>。</p>
+<ul><li>按每条记录的 <code>assetId</code> 区分资产。与指定金库 ID 匹配的 <code>source.id</code> 表示支出，与之匹配的 <code>destination.id</code> 表示收入。</li><li>可用 <code>netAmount</code> 区分零值记录，用 <code>destinationAddress</code>、<code>txHash</code> 和 <code>status</code> 核对具体去向和执行状态。</li><li>记录在广播后解析回执时生成，早期状态可能为空。应结合终态及链上结果判断。普通 <code>TRANSFER</code> 通常直接读取顶层资产和金额，<code>networkRecords</code> 为空。</li></ul>
+<h2 id="approve-amount-cap">限制 ERC-20 授权额度</h2>
+<h3 id="how-it-works">授权机制</h3>
+<p><code>approve(spender, amount)</code> 修改代币合约中所有者授予 <code>spender</code> 的 allowance。spender 是可调用转移操作的地址，amount 是允许它支配的上限。授权本身与随后使用授权转移代币是不同的链上操作。</p>
+<h3 id="example-use-case">向借贷合约授权</h3>
+<p>假设要将一笔代币存入借贷池，先确认池合约地址及所需数量，再授权其取走该额度。控制台的 Amount Cap 可以将 dApp 发起的 Approve 交易从最大授权额度调整为用户指定的上限。参见<a href="https://support.fireblocks.io/hc/en-us/articles/4404616097426-Amount-Cap-for-Approve-transactions">设置 Approve 交易限额</a>。</p>

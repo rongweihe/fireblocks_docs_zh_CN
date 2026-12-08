@@ -1,0 +1,46 @@
+
+<blockquote>
+<p>Fireblocks平台可被视为包括以下组成部分:</p>
+</blockquote>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/c56be41cd7c2b0b1.png"/></p>
+<h3 id="fireblocks-workspace">Fireblocks 工作区</h3>
+<p>Fireblocks的每个独特例子都称为<em>工作区</em>。</p>
+<h3 id="vault-accounts">金库账户</h3>
+<p>金库账户是跨越资产划分和维持安全边界的简单办法。</p>
+<p>金库账户在 Fireblocks 平台上存储您的资产T 钱包。 任何拥有适当权限的用户都可以创建金库账户，因为这不是需要批准的工作区动作。</p>
+<p>要分类金库账户，例如按角色、 区域或终端客户段分类，请附上 <a href="https://developers.fireblocks.com/docs/tags.md">标签</a>, 用它们过滤您的金库账户。 保护标签也可以在策略条规则中引用。</p>
+<p>您在Fireblocks上建的应用程序的金库结构可以是“ 隔离” 也可以是“ Omnibus ”。</p>
+<h4 id="segregated"><strong>隔离</strong></h4>
+<p>使用这个金库个结构，您的应用程序的每个用户被分配到个人金库账户。</p>
+<ul>
+<li>例如，您可能已经将金库账户标为<strong>用户 # 1, 用户 # 2, 用户# 3 等...</strong>, 其中每个映射到您在 Fireblocks 之上构建的应用程序的用户。</li>
+</ul>
+<h4 id="omnibus"><strong>总括</strong></h4>
+<p>有了这个金库结构，你应用程序的所有用户都会被分配到一个或者几个中央的金库账户。</p>
+<ul>
+<li>例如，您可能有一个名为<strong>总括</strong>的金库账户标签，在那里您用户的所有资金和资产被清理成一个提现。</li>
+</ul>
+<h3 id="asset-wallets">资产钱包</h3>
+<p>资产钱包管理内部充值地址。每个资产钱包都至少包含一个充值地址的资产类型。</p>
+<p>每个金库账户可以持有任何数量得到Fireblocks支持的资产，包括支持区块链的多充值地址，例如以UTXO为基础的链条，如BTC。根据资产的类型，不同的钱包可以支持多个地址类型或格式。每个资产钱包被分配到一个由Fireblocks 支持的数字资产。</p>
+<p>您的工作区包含来自不同的区块链的多个资产。 您可以使用现有的资产，或者在您的工作区中添加一个新的资产，并用作资产钱包。</p>
+<p><a href="https://developers.fireblocks.com/docs/create-direct-custody-wallets.md">学习如何使用 Fireblocks API 创建金库账户和资产钱包。</a></p>
+<h3 id="connected-accounts">已连接账户</h3>
+<p>将转账笔资金安全地汇入/汇出交易所，为这些交易所增加API 凭证美元，从而合并一个连接账户。</p>
+<h3 id="fiat-accounts">Fiat 账户</h3>
+<p>通过已集成的法币服务商转移法币前，需要在目标工作空间的法币账户中显式添加该服务商的 API 凭据。</p>
+<h3 id="whitelisted-addresses">白名单内的地址</h3>
+<aside class="callout">
+<strong>说明</strong>
+<p>在API和Webhooks中，白名单内的地址称为<strong>未管理的钱包</strong>。</p>
+</aside>
+<p>白名单内的地址是用来与金库以外的区块链地址互动的额外安全措施。每个白名单内的地址都是三种钱包类型之一:内部、外部或合同。</p>
+<ul>
+<li><strong>内部钱包</strong> - 你组织内部有充值地址</li>
+<li><strong>外部钱包</strong> - 在你们组织之外存在的充值地址</li>
+<li><strong>合约钱包</strong> - 充值地址的智能合约一个。<aside class="callout">
+<strong>说明</strong>
+<p>这只适用于与EVM-区块链兼容的智能合约。</p>
+</aside>
+</li>
+</ul>

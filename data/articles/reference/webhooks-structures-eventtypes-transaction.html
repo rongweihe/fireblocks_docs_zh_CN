@@ -1,0 +1,939 @@
+
+<p>本页涵盖所有交易起Webhook 通知起事件及其相关的数据对象，用于Webhooks v2项服务。</p>
+<h2 id="transaction-event-types">交易事件类型</h2>
+<p>接收特定事件，包括Webhook的<strong>eventType</strong> <a href="https://developers.fireblocks.com/reference/webhooks-structures-notificationstructure.md">通知对象</a>。</p>
+<table>
+<thead>
+<tr>
+<th>事件类型</th>
+<th>返回的数据对象</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>transaction.created</code></td>
+<td><a href="#transactiondetails">TransactionDetails</a></td>
+</tr>
+<tr>
+<td><code>transaction.status.updated</code></td>
+<td><a href="#transactiondetails">TransactionDetails</a></td>
+</tr>
+<tr>
+<td><code>transaction.approval_status.updated</code></td>
+<td><a href="#transactiondetails">TransactionDetails</a></td>
+</tr>
+<tr>
+<td><code>transaction.network_records.processing_completed</code></td>
+<td><a href="#transactiondetails">TransactionDetails</a></td>
+</tr>
+<tr>
+<td><code>transaction.alert.stuck</code></td>
+<td><a href="#transactionalertpayload">TransactionAlertPayload</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="transaction-alert-events">交易警报事件</h2>
+<p>当Fireblocks发现可能需要干预的情况时，例如交易由于收费问题而停滞不前。使用这些活动来建立自动监测和补救工作流程，交易提醒事件会通知你。</p>
+<h3 id="transactionalertstuck">transaction.alert.stuck</h3>
+<p>当来自金库账户和基地资产的一个或多个交易被卡在EVM 区块链上的<code>CONFIRMING</code>状态时触发，这表明潜在的收费问题可能会阻碍随后的交易。</p>
+<h4 id="example-payload">示例有效载荷</h4>
+<pre><code class="language-json">{
+  "id": "39067fb9-5212-48e1-9e60-8ff1b326fdce",
+  "resourceId": "9074940b-1ef7-4313-b8c0-cb8958ba945c",
+  "webhookId": "072422fd-981f-496f-a926-7b506e4f0588",
+  "workspaceId": "97535494-a9ff-564c-af19-6946c40ce39b",
+  "eventType": "transaction.alert.stuck",
+  "createdAt": 1777241007613,
+  "data": {
+    "issueType": "LOW_FEE_TRANSACTION_DETECTED",
+    "severity": "WARNING",
+    "description": "2 transactions stuck in CONFIRMING",
+    "vaultAccountId": "0",
+    "baseAsset": "ETH_TEST5",
+    "recommendedAction": {
+      "action": "BOOST_TRANSACTION",
+      "description": "Speed up the oldest stuck transaction by replacing it with a higher fee.",
+      "stuckTxId": "9074940b-1ef7-4313-b8c0-cb8958ba945c"
+    },
+    "stuckTransactionDetails": {
+      "txId": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
+      "txHash": "0xabc123...",
+      "status": "CONFIRMING"
+    },
+    "stuckAccountDetails": {
+      "blockedTransactionCount": 2,
+      "lastCompletedNonce": 24,
+      "blocksElapsed": 15,
+      "stuckDurationSeconds": 175
+    }
+  }
+}
+</code></pre>
+<h2 id="data-objects">数据对象</h2>
+<h3 id="transactiondetails">TransactionDetails</h3>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td><code>string</code></td>
+<td>交易人中的ID人。</td>
+</tr>
+<tr>
+<td><code>index</code></td>
+<td><code>integer</code></td>
+<td><strong>[备选]</strong> Fireblocks 在交易中用于特定转账的内部标识符。 对于基于 UTXO 的资产，此字段与 UTXO vOut 索引相对应。 对于其他区块链，如 EVM、 Tron、 Solana 等，此字段来自该事件在交易 Z XBT 列表中的顺序位置。 如果交易有多个目的地，则不返回此字段。</td>
+</tr>
+<tr>
+<td><code>logIndex</code></td>
+<td><code>integer</code></td>
+<td>仅与 EVM 区块链相关。 代表显示区块内日志顺序的 EVM 日志索引。 此信息可在区块链上直接验证。</td>
+</tr>
+<tr>
+<td><code>blockchainIndex</code></td>
+<td><code>string</code></td>
+<td>区块链 - native 转账标识符，显示区块数据(例如，日志条目、跟踪路径或嵌入式阵列索引)中的转账的确切位置。 - <strong>EVM 代币转账 (单位:千美元)</strong>: 使用 logIndex.-<strong>EVM 内部转账</strong>: 利用 traceAddress (例如，[0,1,2]  ⁇  " 0_1_2 " ). - <strong>Solana</strong>: 指示阵列中的嵌入式指示位置。</td>
+</tr>
+<tr>
+<td><code>externalTxId</code></td>
+<td><code>string</code></td>
+<td>Fireblocks 建议为每个交易设定外部TxId, 以避免两次提交相同的交易。</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>string</code></td>
+<td>交易目前的主要状态。 详细清单见<a href="https://support.fireblocks.io/hc/en-us/articles/5536566813468">初级交易状态</a>。</td>
+</tr>
+<tr>
+<td><code>subStatus</code></td>
+<td><code>string</code></td>
+<td><strong>[备选]</strong> 详细列出交易子状况见<a href="https://support.fireblocks.io/hc/en-us/articles/5643077899036">交易子状态</a>。</td>
+</tr>
+<tr>
+<td><code>txHash</code></td>
+<td><code>string</code></td>
+<td>这个交易在区块链上的散列。 txHash 只有在操作类型不为加密时才返回资产( 不为断层) <code>RAW</code> or <code>TYPED_MESSAGE</code>。如果至少符合下列条件之一，则存在该参数:1。交易的源类型是 <code>UNKNOWN</code>, <code>WHITELISTED_ADDRESS</code>, <code>ONE_TIME_ADDRESS</code>, <code>FIAT</code> or <code>GAS_STATION</code>2. 交易的来源类型是 <code>VAULT</code> 状态为 CONFIRMING, COMPLETED, 或者在改为 FAILED 或 REJECTED 之前是。 大约交易具有 BROADCASTING 身份的人也将包括 txHash. 3。 交易的来源类型是 <code>EXCHANGE</code> 和交易的目标类型是 <code>VAULT</code>情况是:CONFIRMING,COMPLETED,或者，在改为FAILED之前，是两种情况。</td>
+</tr>
+<tr>
+<td><code>operation</code></td>
+<td><a href="#transactionoperation">TransactionOperation</a></td>
+<td>交易操作类型。 默认为 <code>TRANSFER</code>。</td>
+</tr>
+<tr>
+<td><code>note</code></td>
+<td><code>string</code></td>
+<td>在您的 Fireblocks  工作区中描述此交易的自定义便条。 此便条未发送到区块链。</td>
+</tr>
+<tr>
+<td><code>assetId</code></td>
+<td><code>string</code></td>
+<td>交易年资产年810次行动中的ID次，用于转账次、MINT次、BURN次或ENABLE_ASSET次行动。 <a href="https://developers.fireblocks.com/reference/list-supported-assets">见Fireblocks上支持的资产及其身份证清单</a>.</td>
+</tr>
+<tr>
+<td><code>assetType</code></td>
+<td><a href="https://developers.fireblocks.com/reference/supported-assets-object.md">AssetType</a></td>
+<td>其中一项:XLM_ASSET、XDB_ASSET、TRON_TRC20、SOL_ASSET、HBAR_ERC20、FIAT、ERC721、ERC20、ERC1155、BEP20、BASE_ASSET、ALGO_ASSET</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td><a href="#sourcetransferpeerpathresponse">SourceTransferPeerPathResponse</a></td>
+<td>交易的源头。</td>
+</tr>
+<tr>
+<td><code>sourceAddress</code></td>
+<td><code>string</code></td>
+<td>如果状态为 CONFIRMING, COMPLETED, 或者在 FAILED 或 REJECTED 之前为 CONFIRMING, 这个参数将只包含一个源地址，即使交易是多输入 UTXO。 在任何其他情况下，此参数为空。</td>
+</tr>
+<tr>
+<td><code>destination</code></td>
+<td><a href="#destinationtransferpeerpathresponse">DestinationTransferPeerPathResponse</a></td>
+<td>交易的目的地。 如果一个交易被发送到多个目的地，则使用<strong>目的地</strong> 参数。</td>
+</tr>
+<tr>
+<td><code>destinations</code></td>
+<td><a href="#destinationsresponse">DestinationsResponse</a> 数组</td>
+<td>对于以UTXO为基础的资产，此处具体说明所有产出。</td>
+</tr>
+<tr>
+<td><code>destinationAddress</code></td>
+<td><code>string</code></td>
+<td>传输资产的地址。 对于 <a href="https://support.fireblocks.io/hc/en-us/articles/360018447980-Multi-destination-transactions">多目的地交易</a>, 此参数为空，您应该引用目的地字段。 Fireblocks 能够确定交易的单一目的地地址时，将覆盖 <code>destinationAddress</code> 个地址( 例如，交易个请求)。 通常从 <code>transaction.created</code> 开始，用于单一目的地转账。 对于多目的地交易 ( 使用 <code>destinations</code> ), <code>destinationAddress</code> 是空的。 在有些失败情形中或地址解析之前，此字段也可能是空的。</td>
+</tr>
+<tr>
+<td><code>destinationAddressDescription</code></td>
+<td><code>string</code></td>
+<td>地址的描述。</td>
+</tr>
+<tr>
+<td><code>destinationTag</code></td>
+<td><code>string</code></td>
+<td><strong>[备选]</strong> 里普尔的目的地地址标记;Cosmos, EOS, Luna, Luno 经典，NEM, Stellar, Hedera, 和 DigitalBits; Algorand 的目的地说明; Fiat 供应商的银行转账描述。</td>
+</tr>
+<tr>
+<td><code>amountInfo</code></td>
+<td><a href="#amountinfo">AmountInfo</a></td>
+<td>用于<code>TRANSFER</code>操作，所有转账金额的细节。</td>
+</tr>
+<tr>
+<td><code>treatAsGrossAmount</code></td>
+<td><code>boolean</code></td>
+<td>当确定为<code>true</code>时，从要求的交易数额中扣除从这个Fireblocks 工作区开始的费用。</td>
+</tr>
+<tr>
+<td><code>feeInfo</code></td>
+<td><a href="#feeinfo">FeeInfo</a> 对象</td>
+<td>有关交易费用的细节</td>
+</tr>
+<tr>
+<td><code>feeCurrency</code></td>
+<td><code>string</code></td>
+<td>资产类支付费用(ETH类支付ERC-20 代币人，BTC类支付Omni人，XLM类支付Stellar 代币人等)</td>
+</tr>
+<tr>
+<td><code>networkRecords</code></td>
+<td><a href="https://developers.fireblocks.com/reference/transaction-objects.md#networkrecord">NetworkRecord</a> 对象的阵列</td>
+<td>Fireblocks 的一条交易记录可能对应多个链上交易或资金变动，常见于合约调用。网络记录用于列出链上的各项中间交易。单笔交易时此参数为空。</td>
+</tr>
+<tr>
+<td><code>createdAt</code></td>
+<td><code>number</code></td>
+<td>交易的创建日期和时间。 显示为 Unix 时间戳。</td>
+</tr>
+<tr>
+<td><code>lastUpdated</code></td>
+<td><code>number</code></td>
+<td>交易上次更新的日期和时间。 显示为 Unix 时间戳。</td>
+</tr>
+<tr>
+<td><code>createdBy</code></td>
+<td><code>string</code></td>
+<td>交易名发起者的用户 ID。</td>
+</tr>
+<tr>
+<td><code>signedBy</code></td>
+<td>字符串排列</td>
+<td>交易 ' 签名者 " 的用户为ID(s)。</td>
+</tr>
+<tr>
+<td><code>rejectedBy</code></td>
+<td><code>string</code></td>
+<td>拒绝交易的用户 ID。仅当交易被拒绝时才有值。</td>
+</tr>
+<tr>
+<td><code>authorizationInfo</code></td>
+<td><a href="https://developers.fireblocks.com/reference/transaction-authorization-objects.md#authorizationinfo">AuthorizationInfo</a></td>
+<td>包含有关您的策略的信息的数据对象。更多有关策略的信息，请参见 <a href="https://support.fireblocks.io/hc/en-us/articles/29184395887772-About-Policies">Fireblocks 帮助中心</a>。</td>
+</tr>
+<tr>
+<td><code>exchangeTxId</code></td>
+<td><code>string</code></td>
+<td>如果交易是来自一个交换，这是这个交换的ID交易。</td>
+</tr>
+<tr>
+<td><code>customerRefId</code></td>
+<td><code>string</code></td>
+<td>AML个提供者中的ID个将资金所有人与交易个提供者联系起来。</td>
+</tr>
+<tr>
+<td><code>amlScreeningResult</code></td>
+<td><a href="https://developers.fireblocks.com/reference/transaction-screening-objects.md#amlscreeningresult">AmlScreeningResult</a> 对象</td>
+<td>AML次筛查的结果。</td>
+</tr>
+<tr>
+<td><code>replacedTxHash</code></td>
+<td><code>string</code></td>
+<td>被取代的交易的散列。 只有当这是REM 交易在EVM 区块链上的一个RBF 交易时，才会有人居住。 <a href="https://support.fireblocks.io/hc/en-us/articles/360018600160-Boosting-or-dropping-a-stuck-EVM-based-transaction">更多了解RBF 交易</a></td>
+</tr>
+<tr>
+<td><code>extraParameters</code></td>
+<td><a href="#transactionextraparameters">TransactionExtraParameters</a> 对象</td>
+<td>某些交易业务类型和区块链网络特有的参数。</td>
+</tr>
+<tr>
+<td><code>signedMessages</code></td>
+<td><a href="https://developers.fireblocks.com/reference/raw-signing-objects.md#signedmessage">SignedMessage</a> 对象的阵列</td>
+<td>签名信件列表已返回原始签名。</td>
+</tr>
+<tr>
+<td><code>numOfConfirmations</code></td>
+<td><code>number</code></td>
+<td>交易号确认书的编号为区块链。在你的工作区号确认书策略号达到门槛之前，这一数字将增加。</td>
+</tr>
+<tr>
+<td><code>blockInfo</code></td>
+<td><a href="https://developers.fireblocks.com/reference/transaction-objects.md#blockinfo">BlockInfo</a> 对象</td>
+<td>正在开采交易的块的散列和高度。 如果即将退出的交易在数组中使用一个以上值的目的地对象，则<strong>blockHash</strong> 设置为无效。</td>
+</tr>
+<tr>
+<td><code>paidRent</code></td>
+<td><code>string</code></td>
+<td>向目的地代币帐户支付的租金SOL美元。</td>
+</tr>
+<tr>
+<td><code>blockchainInfo</code></td>
+<td><a href="https://developers.fireblocks.com/reference/transaction-objects.md#blockchaininfo">BlockchainInfo</a> 对象</td>
+<td><code>blockchainInfo</code>是用于存储区块链 - 特定的额外数据的JSON。 例如，在 HBAR 中，它除了 txID. 项之外还有 txHash 项。</td>
+</tr>
+<tr>
+<td><code>rewardsInfo</code></td>
+<td><a href="https://developers.fireblocks.com/reference/transaction-objects.md#rewardsinfo">RewardsInfo</a> 对象</td>
+<td>这个字段只与ALGO 交易有关。 srcRewrds和destRewards都只出现在金库至金库交易之间，否则，交易之间只有你的工作区一边被记录下来。</td>
+</tr>
+<tr>
+<td><code>systemMessages</code></td>
+<td><a href="#systemmessageinfo">SystemMessageInfo</a> 对象的阵列</td>
+<td>由 Fireblocks 提供的关于当前流程健康状况的详细信息。 如果返回该对象时附有数据，则预期会出现延误或未完成交易状态。</td>
+</tr>
+<tr>
+<td><code>addressType</code></td>
+<td><code>string</code></td>
+<td><strong>[备选]</strong>覆盖所有交易事件。</td>
+</tr>
+<tr>
+<td><code>nonce</code></td>
+<td><code>string</code></td>
+<td>交易的独特、一次性使用号。</td>
+</tr>
+<tr>
+<td>requestedAmount(折旧)</td>
+<td><code>number</code></td>
+<td>用户要求的数额。</td>
+</tr>
+<tr>
+<td>(折旧)</td>
+<td><code>number</code></td>
+<td>如果转账是来自交易所的提现，则转账的实际数额;否则，要求的数额。</td>
+</tr>
+<tr>
+<td>netAmount(折旧)</td>
+<td><code>number</code></td>
+<td>扣除费用后转账的净数额。</td>
+</tr>
+<tr>
+<td>amountUSD(折旧)</td>
+<td><code>number</code></td>
+<td>所需数额的USD美元价值。</td>
+</tr>
+<tr>
+<td>serviceFee(折旧)</td>
+<td><code>number</code></td>
+<td>兑换后从实际要求的数额中扣除的费用总额(serviceFee美元=netAmount美元)。</td>
+</tr>
+<tr>
+<td>networkFee(折旧)</td>
+<td><code>number</code></td>
+<td>付给区块链网络的费用。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="transactionoperation">TransactionOperation</h3>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>operation</code></td>
+<td><code>string</code></td>
+<td>并非所有的工作区都有操作。 请联系您的账户管理器以启用其他功能。 <code>TRANSFER</code> - 默认。 转账资金从一个账户到另一个账户。 UTXO XC 允许多输入和多输出转账。所有其他区块链都允许转账一个源地址和一个目的地地址。 <code>MINT</code> - Mints新代币. 支持斯特拉、瑞普勒和以EVM为基地的区块链 <a href="https://support.fireblocks.io/hc/en-us/articles/4725474481308">在Fireblocks上了解更多有关代币化的情况</a>. <code>BURN</code> - 烧伤代币，支持Stellar,Rypple和EVM - 基地区块链。 <a href="https://support.fireblocks.io/hc/en-us/articles/4725474481308">在Fireblocks上了解更多有关代币化的情况</a>. <code>CONTRACT_CALL</code> - 使用智能合约方法进行EVM 区块链的网络3操作。 <a href="https://developers.fireblocks.com/reference/evm-web3-provider.md#convenience-libraries">Fireblocks 开发图书馆</a> 建议用于构建合约调用交易。 <code>TYPED_MESSAGE</code> - 链下条信息，有Ethereum条个人信息，也有EIP712条格式。使用它签署非实际的交易条可读信息。 <a href="https://support.fireblocks.io/hc/en-us/articles/12367472840476-Typed-Message-Signing">学习更多关于已输入的信件</a>. <code>RAW</code> - 没有预定义格式的链下消息。 使用它来用您的私钥签名任何信件，包括协议，如区块链和自定义的交易类型，但这些协议并非由 Fireblocks 本地支持。 <a href="https://support.fireblocks.io/hc/en-us/articles/4413379762450-Off-chain-message-signing">更多了解原始签名交易</a>. <code>ENABLE_ASSET</code> - Algorand、DigitalBits、Solana和Stellar需要链上交易美元来创建资产钱包和充值地址。这交易美元在区块链至金库账户之间增加资产美元时自动创建。 <code>STAKE</code> - 将资产派到由质押验证员管理的质押人才库。 <a href="https://developers.fireblocks.com/reference/staking-overview.md">更多了解质押交易和支持区块链</a>。在进行质押操作时自动创建交易。 <code>UNSTAKE</code> - 将资产从由质押验证员管理的质押人才库中移除。 <a href="https://developers.fireblocks.com/reference/staking-overview.md">更多了解质押交易和支持区块链</a>。在进行质押操作时自动创建交易。 <code>APPROVE</code> - 核准交易调用一个批准功能，允许另一个地址代表签名者使用代币。 <a href="https://support.fireblocks.io/hc/en-us/articles/14144261554716-Token-approvals-for-Web3-activity#:~:text=Permit%20allowances-,Approve%20transactions,-Approve%20transactions%20call">在此了解更多关于批准交易的信息</a>. <code>WITHDRAW</code> - 转账资产从一个专用地址质押金库账户到另一个地址。 <a href="https://developers.fireblocks.com/reference/staking-overview.md">更多了解质押交易和支持区块链</a>。在进行质押操作时自动创建交易。 <strong>说明:</strong> Fireblocks 可能很快将此类名称从 WITHDRAW 重命名为不同名称。 关于新类型名称，至少需要7天通知。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="amountinfo">AmountInfo</h3>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>amount</code></td>
+<td><code>string</code></td>
+<td>如果转账是来自交易所的提现，则需要转移的实际数额;否则，就是所要求的数额。</td>
+</tr>
+<tr>
+<td><code>requestedAmount</code></td>
+<td><code>string</code></td>
+<td>用户要求的数额。</td>
+</tr>
+<tr>
+<td><code>netAmount</code></td>
+<td><code>string</code></td>
+<td>扣除费用后交易的净数额。 -1值表示尚未确定净数额。</td>
+</tr>
+<tr>
+<td><code>amountUSD</code></td>
+<td><code>string</code></td>
+<td>所需数额的USD美元价值。</td>
+</tr>
+</tbody>
+</table>
+<aside class="callout">
+<strong>说明</strong>
+<p><code>transaction_status_updated</code> Webhooks在报告余额时仅包含超过小数位数的17位数。</p>
+</aside>
+<h3 id="feeinfo">FeeInfo</h3>
+<p><code>paidByRelay</code>、<code>relayType</code>、<code>relayId</code>和<code>relayName</code>字段适用于代付 Gas 费的交易。详见<a href="https://developers.fireblocks.com/docs/evm-gasless.md#step-4-confirm-the-relay-paid">EVM 通用 Gas 费代付</a>。</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fee</code></td>
+<td><code>string</code></td>
+<td>为交易收取的费用总额。 价值为-1的表示尚未确定费用。</td>
+</tr>
+<tr>
+<td><code>networkFee</code></td>
+<td><code>string</code></td>
+<td>向网络支付的费用。值 - 1 表示费用尚未确定。</td>
+</tr>
+<tr>
+<td><code>serviceFee</code></td>
+<td><code>string</code></td>
+<td>兑换后从实际要求的数额中扣除的费用总额(serviceFee美元=netAmount美元)。</td>
+</tr>
+<tr>
+<td><code>gasPrice</code></td>
+<td><code>string</code></td>
+<td>网络处理交易号系统所需/已支付Gas美元。</td>
+</tr>
+<tr>
+<td><code>L1networkFee</code></td>
+<td><code>string</code></td>
+<td>图层1网络费 2 区块链交易。</td>
+</tr>
+<tr>
+<td><code>L2networkFee</code></td>
+<td><code>string</code></td>
+<td>第2层网络费(第2-交易层的Gas 价格部分)。</td>
+</tr>
+<tr>
+<td><code>paidByRelay</code></td>
+<td><code>boolean</code></td>
+<td>说明接力器是否支付了费用。</td>
+</tr>
+<tr>
+<td><code>relayType</code></td>
+<td><code>string</code></td>
+<td>表示继电器是否是同一租户(<code>LOCAL</code>或另一租户(<code>THIRD_PARTY</code>).</td>
+</tr>
+<tr>
+<td><code>relayId</code></td>
+<td><code>string</code></td>
+<td>金库账户 ID号中继器</td>
+</tr>
+<tr>
+<td><code>relayName</code></td>
+<td><code>string</code></td>
+<td>第三方中继服务的承租人的姓名。</td>
+</tr>
+<tr>
+<td><code>feeUSD</code></td>
+<td><code>string</code></td>
+<td>USD等值的费用。</td>
+</tr>
+<tr>
+<td><code>sender</code></td>
+<td><a href="#rolefeeinfo">RoleFeeInfo</a> 对象</td>
+<td><strong>TON.</strong> 转账发送费钱包，当它属于你的工作区。</td>
+</tr>
+<tr>
+<td><code>recipient</code></td>
+<td><a href="#rolefeeinfo">RoleFeeInfo</a> 对象</td>
+<td><strong>TON.</strong> 转账的钱包，如果属于你的工作区。</td>
+</tr>
+</tbody>
+</table>
+<h4 id="rolefeeinfo">RoleFeeInfo</h4>
+<p><strong>TON.</strong> 什么是转账花费你工作区的1 钱包，在TON, 小数字符串与小数点9(如<code>networkFee</code>)。</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>feesDeducted</code></td>
+<td><code>string</code></td>
+<td>从钱包中扣除的总数为TON项，因为有转账项，例如<code>"0.017722684"</code>项。</td>
+</tr>
+<tr>
+<td><code>valueCredited</code></td>
+<td><code>string</code></td>
+<td>Jetton(代币)只接收:代币份通知时抵达的毛额TON(预留金额),零时或通知反弹时即流出。 钱包的净额TON的变动为<code>valueCredited</code>减<code>feesDeducted</code>。</td>
+</tr>
+</tbody>
+</table>
+<h4 id="ton-fee-fields">TON 收费字段</h4>
+<p>对于转账，<code>feeInfo.sender</code>和<code>feeInfo.recipient</code>, 告诉你转账对参与其中的工作区每个钱包的费用。它们被其他区块链省略了。 他们后面的每钱包的细节在<a href="https://developers.fireblocks.com/reference/transaction-objects#tonfeebreakdown"><code>blockchainInfo.feeBreakdowns</code></a>。关于TON的收费工作方式，请见<a href="https://developers.fireblocks.com/docs/ton-transfer-fees.md">TON 转账手续费</a>。</p>
+<p><code>networkFee</code>将转账描述为整体。 <code>feesDeducted</code>总是一个钱包的成本，所以两者可以不同。 例如，接受者只支付自己收到的交易的费用。</p>
+<p><strong>什麽? <code>feesDeducted</code> 包含</strong></p>
+<table>
+<thead>
+<tr>
+<th>钱包</th>
+<th><code>feesDeducted</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>本地人发信人 TON 转账</td>
+<td>钱包自己的费用加上它发送的信息的转发费</td>
+</tr>
+<tr>
+<td>杰顿转账的发件人</td>
+<td>钱包实际上损失了什么:它自己的费用，加上它为支付代币钱包美元而附带的TON美元，减去退还给它的TON多笔款项。如果溢额归还给发件人，则包括收取费用。如果溢值转到其他钱包美元，则加上TON美元。当一个外部信息带有数个Jetton 转账(一个多盘发件)时，损失就是整个信息的损失:每多笔款项都减去钱包美元。</td>
+</tr>
+<tr>
+<td>当地人TON 转账</td>
+<td>接收该笔转入资产的交易所支付的费用。由于包含 Gas 费，数额通常为数万 nanoTON。</td>
+</tr>
+<tr>
+<td>Jetton 转账的接收者</td>
+<td>交易通知的费用，通常为nanoTON份储存费。 转账份通知没有结转金额时为<code>"0.000000000"</code>份，因为钱包份通知本身没有交易份，没有支付任何款项。</td>
+</tr>
+</tbody>
+</table>
+<p><strong>每件案子你得到什么?</strong></p>
+<table>
+<thead>
+<tr>
+<th>案例</th>
+<th>你得到的东西</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>您的钱包发送到外部钱包</td>
+<td>一个交易，配<code>feeInfo.sender</code></td>
+</tr>
+<tr>
+<td>外部钱包发送到您的钱包</td>
+<td>一个交易，配<code>feeInfo.recipient</code></td>
+</tr>
+<tr>
+<td>你自己的两个钱包工作区(例如，金库到金库)</td>
+<td>一个交易，不是两个，与<code>feeInfo.sender</code>和<code>feeInfo.recipient</code>。</td>
+</tr>
+<tr>
+<td>Jetton 转账将其溢额返回发件人</td>
+<td>包括发件人的<code>feesDeducted</code>,没有单独的交易</td>
+</tr>
+<tr>
+<td>Jetton 转账返回其多余的工作区另一个钱包</td>
+<td>一个单独的本地人 TON 转账到钱包。 <code>feeInfo.recipient</code>, 其 <code>feesDeducted</code> 这是钱包为接收它所付的钱， <code>networkFee</code> is <code>"0"</code>. <code>blockchainInfo.isFeeExcess</code> is <code>true</code>.</td>
+</tr>
+<tr>
+<td>多余的归杰顿接收者的钱包</td>
+<td>钱包得到两个交易，Jetton 转账和本地多余的转账，每个都有自己的<code>feeInfo</code>。它们不是加在一起的。</td>
+</tr>
+<tr>
+<td>多余的去钱包在你的工作区外面</td>
+<td>没有通知发件人<code>feesDeducted</code>号算上TON号</td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例</strong></p>
+<p>Jetton 转账寄给外部钱包的发件人。 钱包随附0.1 TON, 收到0.082922856 TON的溢额，并支付了它自己的费用:</p>
+<pre><code class="language-json">"feeInfo": {
+  "networkFee": "0.017656617",
+  "sender": { "feesDeducted": "0.017722684" }
+}
+</code></pre>
+<p><code>0.017722684</code> = 个人费用 0.000579472 (0.000487381 交易收费加0.000092091 转运费)+ 附加 0.1 - 溢额退还 0.082922856 + 收取溢额0.000066068 的收费。</p>
+<p>原生TON 转账与你的金库账户:</p>
+<pre><code class="language-json">"feeInfo": {
+  "networkFee": "0.000482861",
+  "sender": { "feesDeducted": "0.000482861" },
+  "recipient": { "feesDeducted": "0.000045682" }
+}
+</code></pre>
+<p>获得来自外部钱包的原产TON 转账:</p>
+<pre><code class="language-json">"feeInfo": {
+  "networkFee": "0.001060208",
+  "recipient": { "feesDeducted": "0.000066070" }
+}
+</code></pre>
+<p>Jetton 转账号车的接收者，预付金额为0.000000001 TON美元:</p>
+<pre><code class="language-json">"feeInfo": {
+  "networkFee": "0.018231417",
+  "recipient": { "feesDeducted": "0.000000003", "valueCredited": "0.000000001" }
+}
+</code></pre>
+<p>Jetton 转账的接收者没有预付金额(钱包没有支付任何款项):</p>
+<pre><code class="language-json">"feeInfo": {
+  "networkFee": "0.018231417",
+  "recipient": { "feesDeducted": "0.000000000" }
+}
+</code></pre>
+<aside class="callout">
+<strong>说明</strong>
+<ul>
+<li><code>feeInfo.sender</code>和<code>feeInfo.recipient</code>只出现在最高层<code>feeInfo</code>中，在<code>blockchainInfo</code>中不再出现。</li>
+<li>Jetton发件人的<code>feesDeducted</code>是从自己的两个交易(转账和退还的溢额)计算出来的，所以在中间一个繁忙的钱包的其他活动不会改变它。</li>
+<li>如果钱包的数字无法从链上数据中确定，则其对象被遗漏，而其他钱包的数据仍然被报告。 一个不支付任何款项的钱包报告为零，从未被遗漏。</li>
+</ul>
+</aside>
+<h3 id="sourcetransferpeerpathresponse">SourceTransferPeerPathResponse</h3>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>可选</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code></td>
+<td><code>string</code></td>
+<td>No</td>
+<td><code>VAULT_ACCOUNT</code>, <code>EXCHANGE_ACCOUNT</code>, <code>INTERNAL_WALLET</code>, <code>EXTERNAL_WALLET</code>, <code>UNMANAGED_WALLET</code>, <code>ONE_TIME_ADDRESS</code>, <code>NETWORK_CONNECTION</code>, <code>FIAT_ACCOUNT</code>, <code>GAS_STATION</code>, <code>UNKNOWN</code>, <code>CONTRACT</code>, <code>MULTI_DESTINATION</code></td>
+</tr>
+<tr>
+<td><code>id</code></td>
+<td><code>string</code></td>
+<td>是</td>
+<td>账户的 ID。 如果相关的交易因连接错误而失败，可以以 <code>null</code> 返回。</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td><code>string</code></td>
+<td>是</td>
+<td>账户的名字</td>
+</tr>
+<tr>
+<td><code>subType</code></td>
+<td><code>string</code></td>
+<td>是</td>
+<td>特定账户或钱包类型。</td>
+</tr>
+<tr>
+<td><code>walletId</code></td>
+<td><code>string</code></td>
+<td>是</td>
+<td>与源头相关的钱包 ID。</td>
+</tr>
+<tr>
+<td><code>tradingAccount</code></td>
+<td><code>string</code></td>
+<td>是</td>
+<td>为了交换内部转账，交易账户的类型。</td>
+</tr>
+</tbody>
+</table>
+<p>详情见<a href="https://developers.fireblocks.com/reference/transaction-sources-destinations.md">交易来源和目的地</a>。</p>
+<h3 id="destinationtransferpeerpathresponse">DestinationTransferPeerPathResponse</h3>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>可选</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code></td>
+<td><code>string</code></td>
+<td>No</td>
+<td><code>VAULT_ACCOUNT</code>, <code>EXCHANGE_ACCOUNT</code>, <code>INTERNAL_WALLET</code>, <code>EXTERNAL_WALLET</code>, <code>UNMANAGED_WALLET</code>, <code>ONE_TIME_ADDRESS</code>, <code>NETWORK_CONNECTION</code>, <code>FIAT_ACCOUNT</code>, <code>GAS_STATION</code>, <code>UNKNOWN</code>, <code>CONTRACT</code>, <code>MULTI_DESTINATION</code></td>
+</tr>
+<tr>
+<td><code>id</code></td>
+<td><code>string</code></td>
+<td>是</td>
+<td>账户的 ID。 如果相关的交易因连接错误而失败，可以以 <code>null</code> 返回。</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td><code>string</code></td>
+<td>是</td>
+<td>账户的名字</td>
+</tr>
+<tr>
+<td><code>subType</code></td>
+<td><code>string</code></td>
+<td>是</td>
+<td>特定账户或钱包类型。</td>
+</tr>
+<tr>
+<td><code>walletId</code></td>
+<td><code>string</code></td>
+<td>是</td>
+<td>钱包 ID与目的地有关。</td>
+</tr>
+<tr>
+<td><code>tradingAccount</code></td>
+<td><code>string</code></td>
+<td>是</td>
+<td>为了交换内部转账，交易账户的类型。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="destinationsresponse">DestinationsResponse</h3>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>可选</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>amount</code></td>
+<td><code>string</code></td>
+<td>No</td>
+<td>将发给该目的地的金额。</td>
+</tr>
+<tr>
+<td><code>destination</code></td>
+<td><a href="#destinationtransferpeerpathresponse">DestinationTransferPeerPathResponse</a></td>
+<td>No</td>
+<td>交易号的目的地</td>
+</tr>
+<tr>
+<td><code>amountUSD</code></td>
+<td><code>number</code></td>
+<td>是</td>
+<td>所需数额的USD美元价值。</td>
+</tr>
+<tr>
+<td><code>destinationAddressDescription</code></td>
+<td><code>string</code></td>
+<td>是</td>
+<td>地址的描述。</td>
+</tr>
+<tr>
+<td><code>amlScreeningResult</code></td>
+<td><a href="https://developers.fireblocks.com/reference/transaction-screening-objects.md#amlscreeningresult">AmlScreeningResult</a></td>
+<td>是</td>
+<td>AML次筛查的结果。</td>
+</tr>
+<tr>
+<td><code>customerRefId</code></td>
+<td><code>string</code></td>
+<td>是</td>
+<td>AML个提供者中的ID个将资金所有人与交易个联系起来。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="transactionextraparameters">TransactionExtraParameters</h3>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>inputsSelection</code></td>
+<td><a href="https://developers.fireblocks.com/reference/transaction-objects.md#inputsselection">InputsSelection个对象</a></td>
+<td>对于基于 UTXO 的区块链多输入选择，请使用为输入选择结构设定值的 <code>inputsSelection</code> 字段。输入可以通过检索未用输入端点来检索。</td>
+</tr>
+<tr>
+<td><code>rawMessageData</code></td>
+<td><a href="https://developers.fireblocks.com/reference/raw-signing-objects.md#rawmessagedata">RawMessageData个对象</a></td>
+<td>对于 <code>RAW</code> 个操作，请使用 rawMessageData 个字段，其值为原始信件数据结构的值。 仅包含 Bitcoin 和 Ethereum 个原始签名交易。 这是一个选择输入功能。 请联系 <a href="https://support.fireblocks.io/hc/en-us/requests/new">Fireblocks 支持</a>, 在工作区中包含此特性。</td>
+</tr>
+<tr>
+<td><code>walletPoolId</code></td>
+<td><code>string</code></td>
+<td><a href="https://developers.fireblocks.com/docs/wallet-pools.md">钱包池个</a>号船发来的交易份，ID份。 交易份资料显示了当选成员金库账户份。</td>
+</tr>
+<tr>
+<td><code>contractCallData</code></td>
+<td><code>string</code></td>
+<td>在<code>CONTRACT_CALL</code>项作业中，使用contractCallData个字段，价值定为Ethereum 智能合约个应用二元接口(ABI个)有效载荷，建议<a href="https://developers.fireblocks.com/reference/evm-web3-provider.md#convenience-libraries">Fireblocks 开发图书馆</a>字段。建议使用 Fireblocks 开发库构建合约调用交易。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="systemmessageinfo">SystemMessageInfo</h3>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code></td>
+<td><code>string</code></td>
+<td>(<code>WARN</code>, <code>BLOCK</code>)</td>
+</tr>
+<tr>
+<td><code>message</code></td>
+<td><code>string</code></td>
+<td>Fireblocks 的回复传达了有关所执行过程健康的信息。 如果将此对象与数据返回，您应该期待可能的延迟或交易状态不完整。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="transactionalertpayload">TransactionAlertPayload</h3>
+<p>数据对象随<code>transaction.alert.stuck</code>事件返回。</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>issueType</code></td>
+<td><code>string</code></td>
+<td>检测到的问题类型。 可能值: <code>LOW_FEE_TRANSACTION_DETECTED</code></td>
+</tr>
+<tr>
+<td><code>severity</code></td>
+<td><code>string</code></td>
+<td>警报强度，可能值:<code>WARNING</code>,<code>CRITICAL</code></td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td><code>string</code></td>
+<td>这个问题的人类可读性描述。</td>
+</tr>
+<tr>
+<td><code>vaultAccountId</code></td>
+<td><code>string</code></td>
+<td>ID名受害者中有金库账户人。</td>
+</tr>
+<tr>
+<td><code>baseAsset</code></td>
+<td><code>string</code></td>
+<td>受影响钱包(例如<code>ETH</code>)的资产基地。</td>
+</tr>
+<tr>
+<td><code>recommendedAction</code></td>
+<td><code>object</code></td>
+<td>为解决该问题建议采取的行动。 <a href="#recommendedaction">RecommendedAction</a>.</td>
+</tr>
+<tr>
+<td><code>stuckTransactionDetails</code></td>
+<td><a href="#stucktransactiondetails">StuckTransactionDetails</a></td>
+<td>被卡住的交易头部的细节</td>
+</tr>
+<tr>
+<td><code>stuckAccountDetails</code></td>
+<td><code>object</code></td>
+<td><strong>[备选]</strong> 关于卡住账户状态的细节。见<a href="#stuckaccountdetails">StuckAccountDetails</a></td>
+</tr>
+</tbody>
+</table>
+<h3 id="recommendedaction">RecommendedAction</h3>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>action</code></td>
+<td><code>string</code></td>
+<td>动作类型。 可能值: <code>BOOST_TRANSACTION</code></td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td><code>string</code></td>
+<td>对建议行动的人文可读描述。</td>
+</tr>
+<tr>
+<td><code>stuckTxId</code></td>
+<td><code>string</code></td>
+<td>最古老的交易的Fireblocks 交易 IDUB来助推</td>
+</tr>
+</tbody>
+</table>
+<h3 id="stucktransactiondetails">StuckTransactionDetails</h3>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>txId</code></td>
+<td><code>string</code></td>
+<td>Fireblocks 交易 ID 被卡住的排长交易</td>
+</tr>
+<tr>
+<td><code>txHash</code></td>
+<td>字符串  ⁇  无</td>
+<td>链上交易哈希; <code>null</code> 如果尚未广播。</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>string</code></td>
+<td>交易被卡住的状况。 可能值: <code>CONFIRMING</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="stuckaccountdetails">StuckAccountDetails</h3>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>blockedTransactionCount</code></td>
+<td><code>integer</code></td>
+<td>目前被卡住的交易卡住或堵住的交易数量。</td>
+</tr>
+<tr>
+<td><code>lastCompletedNonce</code></td>
+<td>整数  ⁇  无</td>
+<td>最后nonce个账户已成功完成。 <code>null</code>个未完成的交易个账户已经完成了这一链条上的金库账户个。</td>
+</tr>
+<tr>
+<td><code>blocksElapsed</code></td>
+<td><code>integer</code></td>
+<td>自交易被卡住以来经过的街区数。</td>
+</tr>
+<tr>
+<td><code>stuckDurationSeconds</code></td>
+<td><code>integer</code></td>
+<td>交易被卡住的秒数</td>
+</tr>
+</tbody>
+</table>

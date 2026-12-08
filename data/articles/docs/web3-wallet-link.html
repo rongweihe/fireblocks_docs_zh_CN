@@ -1,0 +1,90 @@
+
+<h2 id="about-the-fireblocks-wallet-link">关于Fireblocks 钱包链接</h2>
+<p>随着对Web3访问和使用的需求增加，更多的用户希望直接使用 dApps 来管理他们的 NFT, 获得奖励，以及更多。 Fireblocks 钱包链接允许您的用户将其 Fireblocks 钱包地址直接连接到 Web3 应用程序(dApps), 而无需使用自己的钱包或其他任何应用程序。 这样您就可以为您的用户提供一站式购物，以获取与加密和Web 3 有关的任何信息。</p>
+<h2 id="creating-a-wallet-link-connection">创建钱包链接连接</h2>
+<p>钱包链接目前支持<a href="https://walletconnect.com/">WalletConnect</a>个连接。 WalletConnect是连接钱包和Web3应用程序的既定标准，今天得到了所有主要应用程序的支持。</p>
+<p>当用户想要连接到 dApp 时，他们扫描了 dApp WalletConnect 提供的 QR 代码。 这 QR 代码包含 URI 个代表 dApp 到钱包之间的连接会话。 使用 API 将此 URI 传送到 Fireblocks 允许连接成功。</p>
+<p>要启动新连接，请通过下列URI。</p>
+<pre><code class="language-typescript">const examplePayload = {
+    feeLevel: "MEDIUM",
+    vaultAccountId: 0,
+    uri: "wc:f61647f4-7f98-4cb7-95d2-1db8e58fb0bb@1?bridge=https%3A%2F%2Fv.bridge.walletconnect.org&amp;key=d145d64bda22f2be8fb23c251116b0cd8e3613f6971d193ff89b24e6735aaa6c" // The WalletConnect QR code
+}
+
+const connectionResponse: CreateWeb3ConnectionResponse = await fireblocks.createWeb3Connection("WalletConnect", payload);
+</code></pre>
+<aside class="callout">
+<strong>说明</strong>
+<p><strong>对于来自非封闭钱包的 Web3 连接，请使用以下有效载荷:</strong></p>
+<pre><code class="language-javascript">  const examplePayload = {
+    feeLevel: "MEDIUM",
+    ncwId: "b8337f1d-bd61-4d6c-afc1-4c9d60aa2132",
+    ncwAccountId: 0, // or any other account in the NCW
+    uri: "wc:f61647f4-7f98-4cb7-95d2-1db8e58fb0bb@1?bridge=https%3A%2F%2Fv.bridge.walletconnect.org&amp;key=d145d64bda22f2be8fb23c251116b0cd8e3613f6971d193ff89b24e6735aaa6c" // The WalletConnect QR code
+  }
+</code></pre>
+</aside>
+<p>Fireblocks的答复包括有关连接的相关数据，例如连接 ID、 dApp URL 等。</p>
+<pre><code class="language-typescript">connectionResponse === {
+    id: "f3ca1e41-378e-4718-b8d3-51dddb3777d3",
+    sessionMetadata: { // Provided by the dApp
+        "appUrl": "https://www.someDapp.com",
+        "appName": "SomeDapp",
+        "appDescription": "SomeDapp is the best example dapp",
+        "appIcon": "https://static.fireblocks.io/prod/wcs/dappIcon/abc123"
+    }
+}
+</code></pre>
+<h2 id="approving-a-web3-connection-request">核准 Web3 连接请求</h2>
+<p>您可以根据连接响应中的数据批准或拒绝 Web3 连接请求。</p>
+<pre><code class="language-typescript">const approve = true;
+const result = await fireblocks.submitWeb3Connection("WalletConnect", connectionResponse.id, approve);
+</code></pre>
+<aside class="callout">
+<strong>说明</strong>
+<p>如果您想要将您的用户限制在一些 dApp, 只需拒绝来自任何未经批准的 dApp 的连接请求。</p>
+</aside>
+<h2 id="listing-connections">列出连接</h2>
+<p>要列出所有您现有的 Web3 连接，请运行以下命令:</p>
+<pre><code class="language-typescript">const examplePayload = {
+    pageCursor: "SomePageCursor" // undefined for first page,
+    pageSize: 10,
+    filter: {
+        vaultAccountId: 0,
+        connectionMethod: "API"
+    },
+    sort: "createdAt",
+    order: "DESC"
+}
+
+const response = await fireblocks.getWeb3Connections(examplePayload);
+
+response.paging === { next:  "NextPageCursor" }
+const exampleSession: Session = response.data[0];
+
+exampleSession === {
+    id: "f3ca1e41-378e-4718-b8d3-51dddb3777d3",
+    userId: "abc-123-456-def",
+    vaultAccountId: 0,
+    chainIds: ["ETH"],
+    feeLevel: "MEDIUM",
+    creationDate: "2023-03-08T11:20:13.823Z",
+    connectionType: "WalletConnect",
+    connectionMethod:"API",
+    sessionMetadata: {
+        "appUrl": "https://www.someDapp.com",
+        "appName": "SomeDapp",
+        "appDescription": "SomeDapp is the best example dapp",
+        "appIcon": "https://static.fireblocks.io/prod/wcs/dappIcon/abc123"
+    }
+}
+</code></pre>
+<h2 id="removing-a-connection">删除连接</h2>
+<p>要删除连接，请运行以下命令:</p>
+<pre><code class="language-typescript">const result = await fireblocks.removeWeb3Connection("WalletConnect", exampleSession.id);
+</code></pre>
+<h2 id="signing-a-dapp-originated-transaction">签署来自 dApp 的交易</h2>
+<p>连接到 dApp 后，用户可以执行一个动作，导致由 Fireblocks 进行签名操作。 此操作是由创建 Web3 连接的 API 用户创建的，并且和任何其他操作一样，受 <a href="https://support.fireblocks.io/hc/en-us/articles/29213873102108-Policies-for-EVM-DeFi-operations">策略个</a> 约束。</p>
+<p>在多数情况下，由 dApp 创建的交易转换为 Fireblocks 中的交易合同呼叫。 其他一些需要签署 <a href="https://support.fireblocks.io/hc/en-us/articles/4413379762450-Off-chain-message-signing">链下消息</a> 的操作将导致 Fireblocks 中的输入电文，如在登录到 OpenSea. 时签名登记电文。</p>
+<p>确保相应调整您的策略条规则。 您可以使用策略条作为另一层限制，将您想要允许的任何 dApp 的有关合约地址删除，同时防止合同中出现其他任何合同。</p>
+<p>使用 <a href="https://support.fireblocks.io/hc/en-us/articles/12006018592156-API-Co-Signer-Overview">API 联合签名器机器</a> 时，您可以使用回调处理程序来让用户在签名和广播前批准其设备上的交易。</p>

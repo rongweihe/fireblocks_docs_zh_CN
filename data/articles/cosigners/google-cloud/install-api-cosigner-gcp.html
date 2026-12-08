@@ -1,0 +1,196 @@
+
+<h2 id="overview">概览</h2>
+<p>在Google Cloud安装一个机密空间联合签名器，并将其与您的工作区连接，</p>
+<ol>
+<li><strong>设置和配置您的 Google Cloud 环境</strong> 准备您的 Google Cloud环境和您计划安装联合签名器的机器( 例如您的笔记本电脑)。</li>
+<li><strong>使用 API 用户在工作区中添加一个联合签名器</strong> 使用 Fireblocks 控制台或 API, 创建 API 用户，并将其用于在工作区中添加联合签名器。</li>
+<li><strong>安装联合签名器并连接到工作空间</strong> 将安装脚本下载到您计划执行的机器，运行脚本以设置所需的 Google Cloud 资源，并安装联合签名器。 一旦安装完成，工作区所有人通过 Fireblocks 移动应用程序为 API 用户批准新的 MPC 密钥分片。</li>
+</ol>
+<p>现在可以在 Fireblocks 控制台中查看联合签名器及其配对的 API 用户，也可通过联合签名器 API 查询这些信息。</p>
+<h2 id="step-1-set-up-and-configure-your-google-cloud-environment">步骤1:设置和配置您的 Google Cloud 环境</h2>
+<p>正确配置您的 Google Cloud 环境是直截了当的，但必须按指定顺序一步步执行。 安装脚本将资源创建和设置过程自动化，不建议更改它。 任何配置错误都可能损害联合签名器的功能或安全性。</p>
+<h3 id="11-allowlist-domains">1.1. 白名单域</h3>
+<p>联合签名器 VM 需要访问以下端口443的域，除非列出另一个端口。<strong>适用场景</strong> 列显示每个域何时使用:</p>
+<ul>
+<li><strong>安装、升级和操作:</strong> 联合签名器运行期间，应持续允许访问该域名。</li>
+<li><strong>安装、升级和 VM 重新启动:</strong>在VM启动联合签名器容器时使用。</li>
+</ul>
+<h4 id="fireblocks-domains">Fireblocks 域</h4>
+<p>Fireblocks 域取决于您与工作区连接的环境 Fireblocks SaaS。</p>
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th>适用场景</th>
+<th>全球</th>
+<th>欧洲</th>
+<th>瑞士语</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fireblocks网关</td>
+<td>安装、升级和操作</td>
+<td><code>mobile-api.fireblocks.io</code></td>
+<td><code>eu2-mobile-api.fireblocks.io</code></td>
+<td><code>eu-mobile-api.fireblocks.io</code></td>
+</tr>
+<tr>
+<td>证书服务</td>
+<td>安装、升级和操作</td>
+<td><code>s3signurl.fireblocks.io</code></td>
+<td>未使用</td>
+<td>未使用</td>
+</tr>
+</tbody>
+</table>
+<h4 id="google-cloud-domains">谷歌云域</h4>
+<table>
+<thead>
+<tr>
+<th>域</th>
+<th>适用场景</th>
+<th>曾经</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>us-docker.pkg.dev</code></td>
+<td>安装、升级和 VM 重新启动</td>
+<td>拉动联合签名器容器图像</td>
+</tr>
+<tr>
+<td><code>gcr.io</code></td>
+<td>安装、升级和 VM 重新启动</td>
+<td>拉动联合签名器容器图像</td>
+</tr>
+<tr>
+<td><code>confidentialcomputing.googleapis.com</code></td>
+<td>安装、升级和操作</td>
+<td>获取机密空间证明代币</td>
+</tr>
+<tr>
+<td><code>sts.googleapis.com</code></td>
+<td>安装、升级和操作</td>
+<td>以代币号证明交换Google云凭证号</td>
+</tr>
+<tr>
+<td><code>iamcredentials.googleapis.com</code></td>
+<td>安装、升级和操作</td>
+<td>获取服务账户凭证</td>
+</tr>
+<tr>
+<td><code>cloudkms.googleapis.com</code></td>
+<td>安装、升级和操作</td>
+<td>加密并解密联合签名器的数据</td>
+</tr>
+<tr>
+<td><code>storage.googleapis.com</code></td>
+<td>安装、升级和操作</td>
+<td>存储并装入联合签名器加密数据</td>
+</tr>
+<tr>
+<td><code>www.googleapis.com</code></td>
+<td>安装、升级和操作</td>
+<td>拨打谷歌云动画片</td>
+</tr>
+<tr>
+<td><code>logging.googleapis.com</code></td>
+<td>安装、升级和操作</td>
+<td>将联合签名器容器日志发送到云层记录</td>
+</tr>
+<tr>
+<td><code>privateca-content-*.storage.googleapis.com</code>（80 和 443 端口）</td>
+<td>安装、升级和操作</td>
+<td>检查证明期间的 Google 证书撤销列表</td>
+</tr>
+</tbody>
+</table>
+<p>VM 也使用计算引擎元数据服务器(<code>metadata.google.internal</code>), 该服务器是本地的 VM, 无法通过互联网连接。</p>
+<h4 id="your-workstation">你的工作站</h4>
+<p>安装脚本运行在您的工作站上，而不是在联合签名器 VM 上。 它通过 <code>gcloud</code> 呼叫 Google Cloud APIs, 然后用 <a href="#3-1-download-and-unpack-the-installation-package">步骤3.1</a> 向它下载安装软件包。 软件包下载域是 <code>fb-prod-us-customers.s3.amazonaws.com</code> (全球)、 <code>fb-eu2-prod-customers.s3.amazonaws.com</code> (欧洲) 或 <code>fb-eu-prod-customers.s3.amazonaws.com</code> (瑞士)。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>如果高级防火墙或云环境无法按 DNS 域名设置出站白名单，则必须允许通过 443 端口向任意目的地址发起出站连接。</p>
+</aside>
+<h3 id="12-install-the-required-software-packages">1.2. 安装所需的软件包</h3>
+<p>确保将以下软件包安装在机器上，以便运行安装脚本(例如膝上型计算机):</p>
+<ul>
+<li><a href="https://cloud.google.com/sdk/gcloud"><strong>闪烁</strong></a>: 安装脚本通过使用 gloud 来自动设置程序，并提示您所需的输入。 它假设您拥有所需的凭证和 Google Cloud 账户权限。 <strong>需要396+的 gcloud Sdk 版本。</strong></li>
+<li><strong>乌伊德根</strong>:用于在安装期间生成联合签名器号独有的ID号。</li>
+<li><strong>Python3 键</strong>:安装脚本用于读写其配置文件。</li>
+</ul>
+<p>安装脚本使用这些软件包创建资源并安装联合签名器。</p>
+<h3 id="13-ensure-account-permissions-for-the-required-google-cloud-resources">1.3. 确保所需谷歌云资源得到账户许可</h3>
+<p>您必须拥有所需的 Google Cloud 账户权限，才能让网络访问所需的域，并创建和配置以下资源:</p>
+<ul>
+<li>项目</li>
+<li>IAM 作用</li>
+<li>工作负荷身份库提供者</li>
+<li>客户管理密钥( CMK)</li>
+<li>酒桶</li>
+<li>集装箱</li>
+</ul>
+<h3 id="14-additional-security-recommendations">1.4. 其他安保建议</h3>
+<p>强烈建议控制用户和网络访问您的 Google Cloud 环境。更多信息请见<a href="https://developers.fireblocks.com/cosigners/overview/co-signer-security-checklist-defense-monitoring.md">安全检查与防护监控</a>。审计记录、 IAM、存储和防火墙设置见<a href="#google-cloud-recommendations">谷歌云的建议</a>。</p>
+<h2 id="step-2-add-a-co-signer-to-the-workspace-using-an-api-user">步骤2:使用 API 用户在工作区中添加一个联合签名器</h2>
+<p>遵循 <a href="https://developers.fireblocks.com/cosigners/overview/api-cosigner-installation-flow.md#get-the-pairing-token">得到配对令牌</a> 中的说明操作。安装时会用到以下信息，请复制到剪贴板：</p>
+<ul>
+<li>API 用户的配对令牌</li>
+<li>联合签名器安装脚本的下载链接</li>
+</ul>
+<h2 id="step-3-install-and-connect-the-co-signer-to-the-workspace">步骤 3：安装联合签名器并连接到工作空间</h2>
+<h3 id="31-download-and-unpack-the-installation-package">3.1. 下载和拆卸安装包</h3>
+<p>使用您从控制台复制的 GCP 联合签名器安装软件包的下载链接，运行 <code>wget</code> 命令将软件包直接下载到您的机器。 您可以在 <a href="https://console.fireblocks.io/v3/settings/general/api-co-signer"><strong>设置</strong> &gt; <strong>A. 概况</strong> &gt; <strong>API 联合签名器</strong></a> 下找到控制台的下载链接。</p>
+<p>将相应的 URL 粘贴到以下命令中:</p>
+<p><code>wget -O gcp-cosigner.zip "URL"</code></p>
+<p>通过运行以下命令解包:</p>
+<p><code>tar -xzvf gcp-cosigner.zip</code></p>
+<h3 id="32-run-the-installation-script">3.2. 运行安装脚本</h3>
+<ol>
+<li>
+<p>登录以使用 <code>gcloud auth login</code> 粘结。</p>
+</li>
+<li>
+<p>安装软件包包含一个安装脚本。 要安装联合签名器，请在安装软件包的目录上浏览，并在交互式外壳中运行 <code>client_install_upgrade_api_cosigner_script.sh</code> 脚本，并随着脚本执行响应提示。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>如果你运行的版本早于2026.05.27, 剧本可以称为<code>client_install_gcp_api_cosigner_script.sh</code>。</p>
+</aside>
+</li>
+<li>
+<p>提示时，选择 <strong>"1 - 创建"</strong> 选项用于首次设置。</p>
+</li>
+</ol>
+<h3 id="vm-machine-type">VM 机型</h3>
+<p>安装脚本提供带有 N2D 机型的联合签名器 VM。 脚本在创建 VM 以允许实时迁移时指定 <code>--min-cpu-platform="AMD Milan"</code>, Google Cloud 为运行在该 CPU 平台上的机密 VM 事件提供N2D 机器类型。 更多信息请参见 Googles Cloud 文档中的 <a href="https://docs.cloud.google.com/confidential-computing/confidential-vm/docs/troubleshoot-live-migration">保密VM例现场移徙</a>和 <a href="https://docs.cloud.google.com/confidential-computing/confidential-vm/docs/supported-configurations">支持的配置</a>。</p>
+<h3 id="33-approve-mpc-key-shares-for-the-api-user">3.3. 核准供API用户使用的MPC 密钥分片</h3>
+<p>如果 API 用户过去与联合签名器配对并连接到您的工作区有管理或签名者角色，工作区所有人将收到通知。 该通知会促使他们批准在 Fireblocks 移动应用程序中为该 ATI 用户提出的新的 MPC 密钥分片请求。</p>
+<p>您可以看到您安装在控制台开发者中心的联合签名器标签中的联合签名器。 <a href="https://developers.fireblocks.com/cosigners/google-cloud/api-cosigner-maintenance-gcp-confspace.md">观察它是否在网上</a> 和 API 用户配对。</p>
+<h2 id="proxy-configuration-optional"><strong>代理配置( 可选)</strong></h2>
+<p>联合签名器可以通过 HTTPS 代理服务器将流量传送出去。 在配置代理服务器时，联合签名器会自动从 WebSocket 切换到长期调试( REST), 因为 WebSoket 连接无法可靠地穿行代理服务器。</p>
+<p>安装时，此脚本会提示您代理 URL。 如果您不需要代理，请按 <strong>输入</strong> 键跳过此步骤。</p>
+<pre><code class="language-text">Please enter HTTPS proxy URL [can be empty; e.g. http://proxy:8080 or http://user:pass@proxy:8080]:
+</code></pre>
+<p>要认证代理，包括凭证直接在 URL:</p>
+<pre><code class="language-http">http://username:password@proxy.example.com:8080
+</code></pre>
+<p>代理服务器 URL, 包括任何凭证，立即使用您的云 KMS 密钥加密，并且从未以纯文本存储。 只有加密值写入 <code>cloud-resources-*.yaml</code> 文件。</p>
+<p>如果您提供了代理 URL, 脚本也会为 <code>NO_PROXY</code> 模式提示: 一个以逗号分隔的主机列表，该主机应该绕过代理。 建议的默认值是:</p>
+<pre><code class="language-text">169.254.169.254,metadata.google.internal,googleapis.com
+</code></pre>
+<p>这些包括GCP元数据服务器和Google API,它们必须仍然可以直接获取。</p>
+<p><strong>非交互式安装</strong>,设置这些字段在您的 <code>install-config.yaml</code>:</p>
+<pre><code class="language-yaml"># Optional proxy fields
+proxy_url: http://username:password@proxy.example.com:8080
+no_proxy: 169.254.169.254,metadata.google.internal,googleapis.com
+</code></pre>
+<h2 id="google-cloud-recommendations">谷歌云的建议</h2>
+<ul>
+<li><strong>启用云审计日志</strong><br/>云审计记录对于跟踪项目一级的行政和数据存取业务至关重要。 由于Fireblocks 联合签名器是在客户管理的环境中部署的，因此客户负责促进和管理云审计记录以满足其治理和监测需要。</li>
+<li><strong>Cloud IAM - 有行政特权的服务账户</strong><br/>GCP 在初始设置期间创建了一个默认的行政服务账户。 为了减少攻击面并遵守最小特权原则，客户应在安装后删除该服务账户，除非为运行目的明确要求这样做。</li>
+<li><strong>云层存储 - 用版本启用 Bucket</strong><br/>版本主要是为备份和复制使用案例设计的。 Fireblocks 联合签名器解决方案不需要这个功能，而这种配置没有相关的安全风险。 客户可以根据其组织备份和回收策略来启用版本。</li>
+<li><strong>VPC 启用子网流日志</strong><br/>与AWS一样，GCP年的VPC次网流记录使网络流量具有可见度，但可能会产生额外费用，客户应考虑在安全性或合规性策略需要详细的网络流量分析时启用这一功能。</li>
+<li><strong>API 事件监测</strong><br/>Fireblocks 联合签名器是客户环境中的东道主，客户负责实施和管理API事件监测。</li>
+<li><strong>防火墙规则</strong><br/>GCP 在项目设置期间创建了默认防火墙规则，这可能不符合安全最佳做法。 大力鼓励客户删除这些默认规则并执行符合最不特权原则并符合其安全要求的自定义防火墙规定。</li>
+</ul>

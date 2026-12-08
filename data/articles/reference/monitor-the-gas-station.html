@@ -1,0 +1,35 @@
+
+<p>随着 Gas Station 资金账户向各金库自动转入基础资产，这些资产在资金账户中的余额会逐渐减少，需要再次补充。</p>
+<ul>
+<li>定期检查您的 Gas Station 油箱中的资产基数余额以确保它得到适当的资金。 要增加更多资金，请见<a href="https://developers.fireblocks.com/reference/fund-the-gas-station.md">向 Gas Station 充值</a>。</li>
+<li>使用金库账户 ID号坦克呼叫<a href="https://developers.fireblocks.com/api-reference/vaults/get-the-asset-balance-for-a-vault-account.md">把资产的余额换成金库账户端点</a>号坦克，检查其目前的余额;例如，以下代码取回目前ETH号坦克的余额。如果坦克为钱包池号，请检查每个成员金库账户号。</li>
+</ul>
+<pre><code class="language-typescript">const getGasStationTankBalance = async (
+  vaultAccountId: string,
+  assetId: string,
+): Promise&lt;VaultAsset | undefined&gt; =&gt; {
+  try {
+    const vaultAsset = await fireblocks.vaults.getVaultAccountAsset({
+      vaultAccountId,
+      assetId,
+    });
+    console.log(
+      `Gas Station tank's ${assetId} balance is: ${vaultAsset.data.available}`,
+    );
+    return vaultAsset.data;
+  } catch (e) {
+    console.error(e);
+  }
+};
+
+getGasStationTankBalance("2", "ETH"); // update to your tank vault account ID and asset ID
+</code></pre>
+<pre><code class="language-python">def get_gas_station_tank_balance(vault_account_id: str, asset_id: str):
+    vault_asset = fireblocks.vaults.get_vault_account_asset(vault_account_id, asset_id).result()
+    print(vault_asset.data.available)
+
+get_gas_station_tank_balance("2", "ETH")
+</code></pre>
+<ul>
+<li>监视您的交易历史交易没有足够的 Gas 来识别此过程中的问题。 了解更多 <a href="doc:error-handling">处理Fireblocks错误的最佳做法。</a>。</li>
+</ul>

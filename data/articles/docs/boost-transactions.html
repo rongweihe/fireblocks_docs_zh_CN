@@ -1,0 +1,25 @@
+
+<aside class="callout">
+<strong>提示</strong>
+<p><strong>让 ATC 自动检测提升候选人。</strong> 账户流量控制(ATC) 监视您正在等待的 EVM 交易并发射 a<code>transaction.alert.stuck</code> 当交易需要推动时Webhook,包括交易 ID立即采取行动。 <a href="https://support.fireblocks.io/hc/en-us/articles/27129539023004-Account-Traffic-Control">账户流量控制</a>.</p>
+</aside>
+<p>ETH 交易可能因为Gas 费不足或网络拥堵突然激增而陷入困境。 当提供Gas 费的费率比目前网络需求太低时，验证人可能会将其他交易的费率提高作为优先事项，从而导致您的交易在混合库中无法处理。</p>
+<p>这可能导致交易的延误和随后的交易积压，特别是如果它们取决于被卡住的ZX A的完成。 管理Gas 费和监测网络条件对于防止交易被卡住至关重要。</p>
+<p>以收费(RBF)和父母育儿费(CPFP)取代，是用来加快区块链个网络中被卡住的交易个网络的机制。</p>
+<ul>
+<li><strong>RBF</strong> -- -- Ethereum个和其他EVM个网络通常使用，使发件人能够用Gas 费个以上的新网络替换交易个待发件人，从而增加了及时处理的可能性。</li>
+<li><strong>丢弃 EVM 交易</strong> - 使用RBF替换原交易，代之以新的交易值为0,以及一个与源相同的目的地，实际上取消了转账。</li>
+<li><strong>CPFP</strong>----主要用于Bitcoin,涉及创建一个新的交易(儿童),支付更高的费用，激励矿工也确认原卡在交易(父母),因为费用加在一起更高。</li>
+</ul>
+<p>RBF和CPFP方法都旨在优先处理交易个因费用低或网络堵塞而可能无法处理的废物。</p>
+<h2 id="rbf-and-cpfp-in-fireblocks">Fireblocks分之RBF和CPFP</h2>
+<p>Fireblocks客户可以使用下列方法提升或降低其被卡住的交易:</p>
+<ul>
+<li>单击 Fireblocks  Web 控制台中的交易卡上的“ Boost” 图标。 关于推进操作的过程和可用性的更多信息，请参见此 <a href="https://support.fireblocks.io/hc/en-us/articles/360018600160-Boost-or-drop-a-stuck-EVM-based-transaction">指南</a>。</li>
+<li>在下列情况下使用 Fireblocks API:<ul>
+<li><a href="https://developers.fireblocks.com/reference/boost-transactions#replace-by-fee-rbf-for-evm-networks">为被卡住的 EVM 交易执行 RBF</a></li>
+<li><a href="https://developers.fireblocks.com/reference/boost-transactions#drop-evm-transaction">扔一个卡住的EVM 交易</a></li>
+<li><a href="https://developers.fireblocks.com/reference/boost-transactions#cpfp-child-pays-for-parent-for-btc">为卡住的 BTC 交易执行 CPIP</a></li>
+</ul>
+</li>
+</ul>

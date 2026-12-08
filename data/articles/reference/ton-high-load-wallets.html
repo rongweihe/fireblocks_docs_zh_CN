@@ -1,0 +1,62 @@
+
+<p>本指南涵盖在TON(开放网络)区块链(Fireblocks)范围内使用钱包(HLW)型高载荷的技术细节。</p>
+<p>传统上，Fireblocks人支持每区块链人有钱包人，其中TON人支持TON_V4 钱包人，其限制是连续执行交易人和严格管理nonce人。</p>
+<p>高容量钱包是一种新的、可扩展的钱包实施，旨在:</p>
+<ul>
+<li><strong>增加输送量:</strong> 启用平行交易执行。</li>
+<li><strong>消除瓶颈:</strong> 绕过标准钱包的“一个交易-时间”限制。</li>
+<li>交换、付款处理和类似工作量的<strong>支持高频使用案例:</strong>比额。</li>
+</ul>
+<h2 id="creating-a-high-load-wallet">创建高级钱包</h2>
+<h3 id="immutable-implementation-selection">不可改变的实施选择</h3>
+<p>钱包类型是在创建时选择的。 要创建 TON 高频钱包，请在资产创建流程中通过 <code>blockchainWalletType</code> 参数:</p>
+<table>
+<thead>
+<tr>
+<th>值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TON_V4</code></td>
+<td>标准单线钱包( 默认)。</td>
+</tr>
+<tr>
+<td><code>highload_v3</code></td>
+<td>优化了平行处理。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="api-integration-example">API 集成示例</h3>
+<p>下面的片段展示了如何使用 Fireblocks SDK 来将 TON 资产和钱包高载配置加到金库账户。</p>
+<pre><code class="language-typescript">import { VaultsApiFp } from "@fireblocks/ts-sdk";
+
+// ... initial client setup ...
+
+const vaultAccountId = "12"; // Your Vault ID
+const assetId = "TON";       // Asset ID
+const blockchainWalletType = "highload_v3";
+
+// Generate the request function
+const requestFn = await VaultsApiFp(fireblocks.vaults.configuration).createVaultAccountAsset(
+    vaultAccountId,
+    assetId,
+    undefined,
+    undefined,
+    { params: { blockchainWalletType } } // Pass the wallet type in query params
+);
+
+// Execute the request
+const { data: asset } = await requestFn(fireblocks.vaults.axios, fireblocks.vaults.basePath);
+
+console.log(`Asset Created: ${asset.id} with Address: ${asset.address}`);
+</code></pre>
+<h3 id="transaction-flow-and-monitoring">交易流动和监测</h3>
+<p>一旦钱包成立，启动 HLW TON 交易与常规的交易相同，可以由 Fireblocks API 或控制台完成。</p>
+<h2 id="limitations">限制</h2>
+<ol>
+<li><strong>单 TON 地址/ 金库:</strong> 您只能在金库账户中创建一个 TON 钱包 (TON_V4 或 HLW )。</li>
+<li><strong>无批量:</strong> Fireblocks目前不支持批量的TON 交易。 每个交易只支持一个转账。</li>
+<li><strong>平行交易发送:</strong> 要同时发送多个交易，请联系 Fireblocks 支持，并提供 HLW 中金库 ID。</li>
+</ol>

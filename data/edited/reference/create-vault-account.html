@@ -1,0 +1,32 @@
+<p>金库账户用于在同一工作区内组织多个资产钱包，可作为客户或业务部门之间的资产边界。交易从金库转出或转入时，需同时确定金库 ID 和资产 ID。调用<a href="/api-reference/vaults/create-a-new-vault-account">创建金库账户</a>后，再按资产创建钱包。</p>
+<h3 id="important">命名要求</h3>
+<p>使用 ASCII 字符命名账户，例如 <code>deposit-000148</code>。名称可用匿名业务编号，实际归属关系保存在内部系统。</p>
+<h3 id="code-example">创建示例</h3>
+<p>下面以已完成认证的 TypeScript SDK 实例创建一个中间充值金库。明确设置显示和补给选项，可以避免依赖 SDK 默认值。</p>
+<pre><code class="language-typescript">const { data: account } = await fireblocks.vaults.createVaultAccount({
+  createVaultAccountRequest: {
+    name: "deposit-000148",
+    hiddenOnUI: true,
+    autoFuel: false
+  }
+});
+// 保存账户 ID 供后续创建钱包使用。
+const vaultAccountId = account.id;</code></pre>
+<p>使用 REST 时，将同一对象作为 JSON 请求体发送至 <code>POST /vault/accounts</code>。已接入旧版 Python SDK 的应用可以通过 <code>create_vault_account</code> 传入这三个参数。</p>
+<h3 id="response-example">响应示例</h3>
+<pre><code class="language-json">{
+  "id": "148",
+  "name": "deposit-000148",
+  "hiddenOnUI": true,
+  "assets": [],
+  "autoFuel": false
+}</code></pre>
+<p>这里的 ID 仅用于展示。<code>assets</code> 为空表示当前响应未列出任何资产钱包。单个账户的创建接口不接收标签。需要一批账户在创建时即带标签时，使用批量创建接口的 <code>tagIds</code>。参见<a href="/docs/tags">标签</a>。</p>
+<h2 id="optional-parameters">可选参数</h2>
+<h3 id="hiddenonui">hiddenOnUI</h3>
+<p>设为 <code>true</code> 可让账户从控制台常用列表中隐藏。中间充值金库数量可能很大，通常只让日常操作账户和汇总账户保持可见。账户 ID、地址、历史、余额、API 访问和 Webhook 均继续有效。官方创建金库指南与汇总账户示例对默认值的描述不同。创建请求显式设置该字段，并以实际响应为准。</p>
+<p>可分别调用<a href="/api-reference/vaults/hide-a-vault-account-in-the-console">隐藏金库</a>和<a href="/api-reference/vaults/unhide-a-vault-account-in-the-console">恢复显示</a>切换可见性。</p>
+<h3 id="deleting-or-archiving-vault-accounts">删除或归档</h3>
+<p>金库账户永久保留。Fireblocks 当前的控制台与 API 均未提供删除或归档金库账户的操作。若要退出日常使用，可调整其可见性并保留历史映射。</p>
+<h3 id="autofuel">autoFuel</h3>
+<p>工作区启用 Gas Station 后，可将参与补给的金库设为 <code>autoFuel: true</code>。例如检测到 ERC-20 充值导致的余额刷新时，Gas Station 可按配置给账户补充链上原生资产。</p>

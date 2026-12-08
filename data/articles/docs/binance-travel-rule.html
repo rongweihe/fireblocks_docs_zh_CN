@@ -1,0 +1,349 @@
+
+<blockquote>
+<p>旅行规则 <code>piiData</code> 字段 Binance要求提现和充值按管辖权、关系和对应方钱包，并举一些例子。</p>
+</blockquote>
+<p>Binance要求旅行规则 <code>piiData</code> 用于提现和充值。 其要求取决于您的Binance实体的管辖权，以及钱包对应方是私人还是另一个VASP。 对于如何建造、加密和发送有效载荷，见<a href="https://developers.fireblocks.com/docs/exchanges-travel-rule.md">交易所旅行规则概览</a>。</p>
+<ul>
+<li><strong>提现:</strong> 发送您的权限为 <code>originatingVASP.vaspCountry</code>。 当目的地在另一个 VASP 时，请在 <code>beneficiaryVASP</code> 中识别它。 对于私人钱包，请省略 <code>beneficiaryVASP</code>。</li>
+<li><strong>充值:</strong>将你的管辖权作为<code>beneficiaryVASP.vaspCountry</code>。当资金来自另一个VASP时，请确认其为<code>originatingVASP.vaspName</code>。对于私人钱包，省略<code>originatingVASP</code>。</li>
+</ul>
+<p>得到支助的管辖区:澳大利亚(<code>AU</code>)、巴林(<code>BH</code>)、巴西(<code>BR</code>)、法国(<code>FR</code>)、印度(<code>IN</code>)、日本(<code>JP</code>)、哈萨克斯坦(<code>KZ</code>)、新西兰(<code>NZ</code>、提现)、波兰(<code>PL</code>)、南非(<code>ZA</code>)和阿拉伯联合酋长国(<code>AE</code>)。</p>
+<h2 id="withdrawals">提现</h2>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>值</th>
+<th>必填条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data.originatingVASP.vaspCountry</code></td>
+<td><code>AU</code>, <code>BH</code>, <code>BR</code>, <code>FR</code>, <code>IN</code>, <code>JP</code>, <code>KZ</code>, <code>NZ</code>, <code>PL</code>, <code>ZA</code>, <code>AE</code></td>
+<td>总是</td>
+</tr>
+<tr>
+<td><code>data.beneficiary.participantRelationshipType</code></td>
+<td><code>FirstParty</code>(向本人),<code>ThirdParty</code>(向另一受益人)</td>
+<td>总是</td>
+</tr>
+<tr>
+<td><code>data.beneficiary.entityType</code></td>
+<td><code>Individual</code>, <code>Business</code></td>
+<td>总是</td>
+</tr>
+<tr>
+<td><code>data.beneficiary.names[0].primaryName</code>, <code>.nameType</code></td>
+<td>免费文本; <code>Latin</code> 或 <code>Kana</code></td>
+<td><code>Individual</code>,JP. JP和<code>ThirdParty</code>:持有Kanji名字</td>
+</tr>
+<tr>
+<td><code>data.beneficiary.names[1].primaryName</code>, <code>.nameType</code></td>
+<td>免费文本; <code>Kana</code></td>
+<td>JP和<code>ThirdParty</code> 系统</td>
+</tr>
+<tr>
+<td><code>data.beneficiary.names[2].primaryName</code>, <code>.nameType</code></td>
+<td>免费文本; <code>Latin</code></td>
+<td>JP和<code>ThirdParty</code> 系统</td>
+</tr>
+<tr>
+<td><code>data.beneficiary.names[0].secondaryName</code></td>
+<td>免费文本( 最后一个名称)</td>
+<td><code>Individual</code>, JP 外面</td>
+</tr>
+<tr>
+<td><code>data.beneficiary.names[2].secondaryName</code></td>
+<td>免费文本( 拉丁姓)</td>
+<td>JP和<code>ThirdParty</code> 系统</td>
+</tr>
+<tr>
+<td><code>data.beneficiary.postalAddress.country</code></td>
+<td>ISO 2字母代码</td>
+<td>JP或KZ; 在别处，<code>ThirdParty</code></td>
+</tr>
+<tr>
+<td><code>data.beneficiary.postalAddress.city</code></td>
+<td>免费文本</td>
+<td>JP或KZ;非盟、波黑、IN或AE的<code>ThirdParty</code></td>
+</tr>
+<tr>
+<td><code>data.beneficiary.company.name</code></td>
+<td>免费文本</td>
+<td><code>ThirdParty</code>和<code>Business</code></td>
+</tr>
+<tr>
+<td><code>data.beneficiary.taxId</code></td>
+<td>免费文本，巴西受益方:<code>Individual</code>中央储备基金(<code>###.###.###-##</code>),<code>Business</code>的CNPJ(<code>##.###.###/####-##</code>)。</td>
+<td>BR 和 <code>ThirdParty</code></td>
+</tr>
+<tr>
+<td><code>data.beneficiaryVASP.vaspCode</code></td>
+<td>JP: <code>BINANCE</code>, <code>other</code>（以上为日本以外地区）。日本：<code>BINANCE</code>、<code>OKCJJPTK</code></td>
+<td>发送到另一个VASP、交换或托管的钱包</td>
+</tr>
+<tr>
+<td><code>data.beneficiaryVASP.vaspName</code></td>
+<td>在 JP 之外: 免费文本。 JP: ISO 2 字母代码</td>
+<td>在 JP 之外，当 <code>vaspCode</code> 是 <code>others</code>。 总是在 JP</td>
+</tr>
+<tr>
+<td><code>data.beneficiaryVASP.vaspRegion</code></td>
+<td>免费文本</td>
+<td>JP,<code>vaspCode</code>是<code>other</code>,VASP在中国或乌克兰</td>
+</tr>
+<tr>
+<td><code>data.transactionData.withdraw.isAddressVerified</code></td>
+<td><code>true</code></td>
+<td>AU、BR、FR、JP、KZ、NZ、PL或ZA</td>
+</tr>
+<tr>
+<td><code>data.transactionData.withdraw.txPurpose</code></td>
+<td>JP: <code>goods</code>, <code>inheritance</code>, <code>crossBorder</code>, <code>investment</code>, <code>service</code>, <code>loan</code>, <code>gifts</code>. KZ: <code>service</code>, <code>goods</code>, <code>p2p</code>, <code>charity</code>,或免费文本。 BR:见 <a href="https://developers.binance.com/en/docs/products/wallet/travel-rule/appendix#purpose-of-transaction-txnpurpose">交易的目的</a></td>
+<td>JP, KZ, 或 BR</td>
+</tr>
+<tr>
+<td><code>data.transactionData.withdraw.counterpartyType</code></td>
+<td>只限BR,见<a href="https://developers.binance.com/en/docs/products/wallet/travel-rule/appendix#counterparty-type-counterpartytype">对应方类型</a></td>
+<td>BR</td>
+</tr>
+<tr>
+<td><code>data.transactionData.withdraw.relationship</code></td>
+<td>只限BR,见<a href="https://developers.binance.com/en/docs/products/wallet/travel-rule/appendix#relationship-relationship">关系</a></td>
+<td>BR</td>
+</tr>
+</tbody>
+</table>
+<p>“外部JP”是指AU、BH、BR、FR、IN、KZ、NZ、PL、ZA和AE。</p>
+<h2 id="deposits">充值</h2>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>值</th>
+<th>必填条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data.beneficiaryVASP.vaspCountry</code></td>
+<td><code>AU</code>, <code>BH</code>, <code>BR</code>, <code>FR</code>, <code>IN</code>, <code>JP</code>, <code>KZ</code>, <code>PL</code>, <code>ZA</code>, <code>AE</code></td>
+<td>总是</td>
+</tr>
+<tr>
+<td><code>data.originator.participantRelationshipType</code></td>
+<td><code>FirstParty</code>, <code>ThirdParty</code></td>
+<td>总是</td>
+</tr>
+<tr>
+<td><code>data.originator.entityType</code></td>
+<td><code>Individual</code>, <code>Business</code></td>
+<td>总是</td>
+</tr>
+<tr>
+<td><code>data.originator.names[0].primaryName</code>, <code>.nameType</code></td>
+<td>免费文本; <code>Latin</code> 或 <code>Kana</code></td>
+<td><code>Individual</code>,JP. JP和<code>ThirdParty</code>:持有Kanji名字</td>
+</tr>
+<tr>
+<td><code>data.originator.names[1].primaryName</code>, <code>.nameType</code></td>
+<td>免费文本; <code>Kana</code></td>
+<td>JP和<code>ThirdParty</code> 系统</td>
+</tr>
+<tr>
+<td><code>data.originator.names[2].primaryName</code>, <code>.nameType</code></td>
+<td>免费文本; <code>Latin</code></td>
+<td>JP和<code>ThirdParty</code> 系统</td>
+</tr>
+<tr>
+<td><code>data.originator.names[0].secondaryName</code></td>
+<td>免费文本( 最后一个名称)</td>
+<td>AU、BH、BR、FR、IN、KZ、NZ、PL、ZA或AE中的<code>Individual</code></td>
+</tr>
+<tr>
+<td><code>data.originator.names[2].secondaryName</code></td>
+<td>免费文本( 拉丁姓)</td>
+<td>JP和<code>ThirdParty</code> 系统</td>
+</tr>
+<tr>
+<td><code>data.originator.company.name</code></td>
+<td>免费文本</td>
+<td><code>ThirdParty</code>和<code>Business</code></td>
+</tr>
+<tr>
+<td><code>data.originator.postalAddress.country</code></td>
+<td>ISO 2字母代码</td>
+<td>JP或KZ; 在别处，<code>ThirdParty</code></td>
+</tr>
+<tr>
+<td><code>data.originator.postalAddress.city</code></td>
+<td>免费文本</td>
+<td>JP或KZ;非盟、波黑、IN或AE的<code>ThirdParty</code></td>
+</tr>
+<tr>
+<td><code>data.originator.nationalIdentification.nationalIdentifierType</code></td>
+<td><code>Individual</code>: <code>PASSPORT</code>, <code>NATIONAL_ID</code>. <code>Business</code>: <code>ABN</code>, <code>ACN</code>, <code>OTHER</code></td>
+<td>AU</td>
+</tr>
+<tr>
+<td><code>data.originator.nationalIdentification.nationalIdentifier</code></td>
+<td>免费文本</td>
+<td>第AU条;第IN条和第<code>Individual</code>条</td>
+</tr>
+<tr>
+<td><code>data.originator.registrationNumber</code></td>
+<td>免费文本( PAN)</td>
+<td>第IN和<code>Business</code>条</td>
+</tr>
+<tr>
+<td><code>data.originator.postalAddress.subdivision</code></td>
+<td>免费文本( 状态)</td>
+<td>第IN和<code>ThirdParty</code>条</td>
+</tr>
+<tr>
+<td><code>data.originator.postalAddress.postalCode</code></td>
+<td>免费文本( PIN 代码)</td>
+<td>第IN和<code>ThirdParty</code>条</td>
+</tr>
+<tr>
+<td><code>data.originator.postalAddress.streetName</code></td>
+<td>免费文本( 地址)</td>
+<td>第IN和<code>ThirdParty</code>条</td>
+</tr>
+<tr>
+<td><code>data.originator.postalAddress.region</code></td>
+<td>免费文本</td>
+<td>JP, 发端人在中国或乌克兰</td>
+</tr>
+<tr>
+<td><code>data.originator.taxId</code></td>
+<td>免费文本:巴西的创始人:<code>Individual</code>(<code>###.###.###-##</code>),<code>Business</code>(<code>##.###.###/####-##</code>)的CNPJ。</td>
+<td>BR 和 <code>ThirdParty</code></td>
+</tr>
+<tr>
+<td><code>data.originatingVASP.vaspName</code></td>
+<td><code>BINANCE</code>、<code>others</code>或免费文本</td>
+<td>AU、BH、BR、FR、IN、JP、PL、ZA或AE</td>
+</tr>
+<tr>
+<td><code>data.transactionData.deposit.isAddressVerified</code></td>
+<td><code>true</code></td>
+<td>AU、BR、FR、JP、PL或ZA</td>
+</tr>
+<tr>
+<td><code>data.transactionData.deposit.txPurpose</code></td>
+<td>KZ: <code>service</code>, <code>goods</code>, <code>p2p</code>, <code>charity</code>,或免费文本。 BR:见 <a href="https://developers.binance.com/en/docs/products/wallet/travel-rule/appendix#purpose-of-transaction-txnpurpose">交易的目的</a></td>
+<td>BR 或 KZ 键</td>
+</tr>
+<tr>
+<td><code>data.transactionData.deposit.counterpartyType</code></td>
+<td>只限BR,见<a href="https://developers.binance.com/en/docs/products/wallet/travel-rule/appendix#counterparty-type-counterpartytype">对应方类型</a></td>
+<td>BR</td>
+</tr>
+<tr>
+<td><code>data.transactionData.deposit.relationship</code></td>
+<td>只限BR,见<a href="https://developers.binance.com/en/docs/products/wallet/travel-rule/appendix#relationship-relationship">关系</a></td>
+<td>BR</td>
+</tr>
+</tbody>
+</table>
+<h2 id="japanese-names">日语名称</h2>
+<p>在日本，对企业和个人来说，名字使用三种文字:</p>
+<pre><code class="language-json">"names": [
+  { "primaryName": "Kanji name", "nameType": "Kanji" },
+  { "primaryName": "Kana name", "nameType": "Kana" },
+  { "primaryName": "John", "secondaryName": "Doe", "nameType": "Latin" }
+]
+</code></pre>
+<h2 id="examples">示例</h2>
+<h3 id="first-party-withdrawal-to-a-private-wallet-france">将第一党提现改为私人的钱包(法国)</h3>
+<pre><code class="language-json">{
+  "type": "exchange-service-travel-rule",
+  "typeVersion": "1.0.0",
+  "data": {
+    "beneficiary": {
+      "participantRelationshipType": "FirstParty",
+      "entityType": "Individual"
+    },
+    "transactionData": {
+      "withdraw": { "isAddressVerified": true }
+    },
+    "originatingVASP": { "vaspCountry": "FR" }
+  }
+}
+</code></pre>
+<h3 id="third-party-withdrawal-to-another-vasp-france">第三方提现改为另一VASP(法国)</h3>
+<p>在法国的个人从Binance账户向第三方受益人提供提现。在加密前:</p>
+<pre><code class="language-json">{
+  "type": "exchange-service-travel-rule",
+  "typeVersion": "1.0.0",
+  "data": {
+    "beneficiary": {
+      "participantRelationshipType": "ThirdParty",
+      "entityType": "Individual",
+      "names": [{ "primaryName": "John", "nameType": "Latin", "secondaryName": "Doe" }],
+      "postalAddress": { "country": "BE" }
+    },
+    "beneficiaryVASP": { "vaspCode": "BINANCE" },
+    "transactionData": { "withdraw": { "isAddressVerified": true } },
+    "originatingVASP": { "vaspCountry": "FR" }
+  }
+}
+</code></pre>
+<p>在加密<code>data</code>中的所有值后，将其添加到交易:</p>
+<pre><code class="language-ts">const { data: tx } = await fireblocks.transactions.createTransaction({
+  transactionRequest: {
+    assetId: "BTC",
+    amount: "0.1",
+    source: { type: "EXCHANGE_ACCOUNT", id: exchangeAccountId },
+    destination: { type: "ONE_TIME_ADDRESS", oneTimeAddress: { address: beneficiaryAddress } },
+    extraParameters: {
+      piiData: encryptedPiiData,
+    },
+  },
+});
+</code></pre>
+<h3 id="third-party-withdrawal-to-another-vasp-australia">第三方提现改为另一VASP(澳大利亚)</h3>
+<pre><code class="language-json">{
+  "type": "exchange-service-travel-rule",
+  "typeVersion": "1.0.0",
+  "data": {
+    "beneficiary": {
+      "participantRelationshipType": "ThirdParty",
+      "entityType": "Business",
+      "company": { "name": "ACME Inc" },
+      "postalAddress": { "country": "US", "city": "Boston" }
+    },
+    "beneficiaryVASP": { "vaspCode": "BINANCE" },
+    "transactionData": {
+      "withdraw": { "isAddressVerified": true }
+    },
+    "originatingVASP": { "vaspCountry": "AU" }
+  }
+}
+</code></pre>
+<h3 id="third-party-deposit-from-a-private-wallet-india">私人钱包提供的第三方充值(印度)</h3>
+<pre><code class="language-json">{
+  "type": "exchange-service-travel-rule",
+  "typeVersion": "1.0.0",
+  "data": {
+    "originator": {
+      "participantRelationshipType": "ThirdParty",
+      "entityType": "Individual",
+      "names": [{ "primaryName": "John", "secondaryName": "Doe", "nameType": "Latin" }],
+      "nationalIdentification": { "nationalIdentifier": "12345xyz" },
+      "postalAddress": {
+        "streetName": "Oak street 123",
+        "city": "Buenos Aires",
+        "postalCode": "123123123",
+        "subdivision": "State",
+        "country": "AR"
+      }
+    },
+    "beneficiaryVASP": { "vaspCountry": "IN" }
+  }
+}
+</code></pre>
+<h2 id="on-the-help-center">帮助中心</h2>
+<p>提供控制台中的比恩斯旅行规则数据，见<a href="https://support.fireblocks.io/hc/en-us/articles/30749907293212-Binance-travel-rule">Binance 旅行规则</a>。</p>

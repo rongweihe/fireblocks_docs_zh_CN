@@ -1,0 +1,179 @@
+
+<h2 id="overview">概览</h2>
+<p>新到USDC网关?关于环形网关整合的产品介绍，见<a href="https://support.fireblocks.io/hc/en-us/articles/27419996238620-USDC-Gateway-Overview">USDC 网关概览</a>和控制台概览，之后将遵循API指南。</p>
+<p>USDC网关连接到Fireblocks 金库账户 <a href="https://developers.circle.com/gateway">圆形网关</a>。每个金库账户可拥有一个 Gateway 钱包，在支持的链上共享 USDC 余额。从金库资产钱包将 USDC 存入 Gateway 后，即可提现到任一受支持的链，无需自行维护每条链的库存。存款也可按计划重复执行，详见 <a href="#automate-deposits">自动生成充值</a>.</p>
+<p>该指南涵盖整个API流程:启动钱包、充值 USDC关口，检查平衡，撤回USDC,将钱包归档。 充值和提现在源头或目的地使用标准<a href="https://developers.fireblocks.com/reference/createtransaction.md">创建交易</a> 端点和<code>subType: VIRTUAL_ACCOUNT</code>。</p>
+<h2 id="requirements">要求</h2>
+<p>工作空间的完整要求涵盖策略规则、金库账户配置、USDC 资产钱包和原生手续费资产余额。见 USDC Gateway 设置指南中的<a href="https://support.fireblocks.io/hc/en-us/articles/27420202963612-USDC-Gateway-Prerequisites-and-Setup-Guide#h_01KREPP3DYFG5A4QJEZ8CKY836">前置条件</a>项。</p>
+<h2 id="api-flow">API 流量</h2>
+<p>合并遵循这一顺序:启动充值检查余额撤销。</p>
+<pre><code class="language-mermaid">flowchart LR
+  A[Activate Gateway wallet] --&gt; B[Deposit USDC]
+  B --&gt; C[Check Gateway balance]
+  C --&gt; D[Withdraw USDC]
+</code></pre>
+<h3 id="step-1-activate-the-gateway-wallet">第1步:激活钱包网关</h3>
+<p>启动创建了钱包网关，连接金库账户。</p>
+<p>见<a href="https://developers.fireblocks.com/api-reference/vaults/activate-a-usdc-gateway-wallet.md">激活 USDC Gateway 钱包</a>。</p>
+<p><code>POST /vault/accounts/{vaultAccountId}/usdc_gateway/activate</code></p>
+<p>金库账户 ID 是一个路径参数，请求没有物体。 例如，<code>POST /vault/accounts/1267/usdc_gateway/activate</code> 激活钱包关口金库账户 <code>1267</code>。</p>
+<p><strong>回应</strong></p>
+<pre><code class="language-json">{
+  "walletId": "9b...",
+  "status": "ACTIVATED"
+}
+</code></pre>
+<p>重新运行一个存档的钱包的启动端点来重新启动它。</p>
+<h3 id="step-2-deposit-usdc-into-gateway">步骤2:充值 USDC进入通道</h3>
+<p>使用 <a href="https://developers.fireblocks.com/reference/createtransaction.md">创建交易</a> 端点提交充值。 在 <strong>目的地</strong> 上设置 <code>subType: VIRTUAL_ACCOUNT</code> 将资金运入钱包网关，而不是标准资产钱包。</p>
+<p><code>POST /v1/transactions</code></p>
+<p><strong>请求体</strong></p>
+<pre><code class="language-json">{
+  "assetId": "USDC_ETH_TEST5",
+  "amount": "10",
+  "source": {
+    "type": "VAULT_ACCOUNT",
+    "id": "0"
+  },
+  "destination": {
+    "type": "VAULT_ACCOUNT",
+    "id": "0",
+    "subType": "VIRTUAL_ACCOUNT"
+  }
+}
+</code></pre>
+<p><strong>实地说明:</strong></p>
+<ul>
+<li><code>assetId</code>: 源链为 USDC 资产 ID。 网关支持链的当前清单见 <a href="https://support.fireblocks.io/hc/en-us/articles/27420202963612-USDC-Gateway-Prerequisites-and-Setup-Guide#h_01KTM72K9G6VQ9J2DN3SQHMAQW">支持区块链的网关</a>。</li>
+<li><code>source.id</code>和<code>destination.id</code>:与钱包网关所在的金库账户 ID相同。</li>
+<li><code>destination.subType</code>:必须是充值网关的<code>VIRTUAL_ACCOUNT</code>。</li>
+</ul>
+<p>充值号到达<code>COMPLETED</code>号，一旦你工作区号交易号确认策略号就满足了，或者你定义了策略号，或者如果你没有设置过Fireblocks号。轨道状态通过<a href="https://developers.fireblocks.com/api-reference/transactions/get-a-specific-transaction-by-fireblocks-transaction-id.md">交易 API 自动处理器</a>或<a href="https://developers.fireblocks.com/reference/monitoring-transaction-status.md">Canton 交易 Webhook</a>号。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>由于完成取决于您的确认策略，而不是环形网关自身的余额信用确认，充值偶尔在链上期终之前显示为 <code>COMPLETED</code>, 并充分反映出网关余额更新。</p>
+</aside>
+<p>在特定链条上金库个地址的头充值个地址触发了<code>APPROVE</code> 交易个自动网关智能合约批准程序。如果您的工作区策略个地址尚未覆盖该程序，则在启动每个链条上的第一个充值个地址之前添加<code>APPROVE</code>条规则(见<a href="https://support.fireblocks.io/hc/en-us/articles/27420202963612-USDC-Gateway-Prerequisites-and-Setup-Guide">为USDC个通道制定策略条规则</a>)。一旦获得批准，同一链条上随后的充值个程序将进行，而没有额外的批准步骤。</p>
+<h3 id="step-3-check-gateway-balance">第3步:检查网关平衡</h3>
+<p><code>GET /vault/accounts/{vaultAccountId}/usdc_gateway</code></p>
+<p>获取钱包号网关的状况、总共USDC项余额和每个链条余额，完整答复计划见<a href="https://developers.fireblocks.com/api-reference/vaults/get-usdc-gateway-wallet-info.md">查询 USDC Gateway 钱包信息</a>。</p>
+<h3 id="step-4-withdraw-usdc-from-gateway">步骤4:从门户撤回USDC</h3>
+<p>使用 <a href="https://developers.fireblocks.com/reference/createtransaction.md">创建交易</a> 端点提交一个提现。 在 <strong>来源</strong> 上设置 <code>subType: VIRTUAL_ACCOUNT</code> 以从钱包网关中提取，而不是标准资产钱包。</p>
+<p><code>POST /v1/transactions</code></p>
+<p><strong>请求体(一次性地址目的地)</strong></p>
+<pre><code class="language-json">{
+  "assetId": "USDC_ETH_TEST5",
+  "amount": "10",
+  "source": {
+    "type": "VAULT_ACCOUNT",
+    "id": "0",
+    "subType": "VIRTUAL_ACCOUNT"
+  },
+  "destination": {
+    "type": "ONE_TIME_ADDRESS",
+    "oneTimeAddress": {
+      "address": "0x..."
+    }
+  }
+}
+</code></pre>
+<p><strong>请求体(金库账户目的地)</strong></p>
+<pre><code class="language-json">{
+  "assetId": "USDC_ETH_TEST5",
+  "amount": "10",
+  "source": {
+    "type": "VAULT_ACCOUNT",
+    "id": "0",
+    "subType": "VIRTUAL_ACCOUNT"
+  },
+  "destination": {
+    "type": "VAULT_ACCOUNT",
+    "id": "1"
+  }
+}
+</code></pre>
+<p><strong>实地说明:</strong></p>
+<ul>
+<li><code>assetId</code>:目的地链USDC 资产 ID。</li>
+<li><code>source.subType</code>:必须是提现网关的<code>VIRTUAL_ACCOUNT</code>。</li>
+<li><code>destination</code>:另一个Fireblocks 金库账户或一个一次性地址。</li>
+</ul>
+<p>Fireblocks 根据您当前的网关余额选择要从哪条链中提取。 交易在确认目的地链交付后到达 <code>COMPLETED</code>。</p>
+<h3 id="step-5-archive-the-gateway-wallet-optional">步骤5:归档钱包网关(可选)</h3>
+<p>在金库账户上使用 Gateway 停止存档。 它不会移动资金。 已经保存在 Circle Gatep 上的任何 USDC 都保留下来，通过重新激活可以再次访问。</p>
+<p>见<a href="https://developers.fireblocks.com/api-reference/vaults/deactivate-a-usdc-gateway-wallet.md">停用 USDC Gateway 钱包</a>。</p>
+<h2 id="automate-deposits">自动生成充值</h2>
+<p>与其手工提交充值件(第2页),不如将充值件自动化件配置为归集 USDC件，即金库账户 ' 资产钱包件从金库账户 '  资产 810件到钱包号网关的重复时间表，一旦余额清除了您设定的阈值，即可将其配置为钱包件。</p>
+<h3 id="set-up-a-deposit-automation">设置充值自动化</h3>
+<p><code>POST /vault/accounts/{vaultAccountId}/virtual_asset_wallet/usdc_gateway/deposit_automation</code></p>
+<p>见 <a href="https://developers.fireblocks.com/api-reference/vaults/set-up-a-usdc-gateway-deposit-automation-for-a-vault-account.md">为金库账户配置 USDC Gateway 自动充值</a>。 如果此金库账户和资产已经存在自动化，则返回错误—— 使用 <code>PATCH</code> 来改变已有的自动化。</p>
+<p><strong>请求体</strong></p>
+<pre><code class="language-json">{
+  "automationType": "USDC_GATEWAY_DEPOSIT",
+  "assetId": "USDC_ETH",
+  "timeBased": {
+    "intervalValue": 60,
+    "intervalUnit": "MINUTES",
+    "balanceThreshold": "1000"
+  }
+}
+</code></pre>
+<p><strong>实地说明:</strong></p>
+<ul>
+<li><code>automationType</code>:必须是<code>USDC_GATEWAY_DEPOSIT</code>。</li>
+<li><code>assetId</code>:可选。 将自动化范围扩大到单个 Fireblocks 资产 ID; 略去覆盖所有支持的 USDC关口资产。</li>
+<li><code>timeBased.intervalValue</code> / <code>timeBased.intervalUnit</code>:自动化运行的频率。 <code>intervalUnit</code>是<code>MINUTES</code>、<code>HOURS</code>或<code>DAYS</code>之一。</li>
+<li><code>timeBased.balanceThreshold</code>: 充值运行前至少需要 USDC 个余额。 设定为 <code>"0"</code> 个余额，以每次清除全部可用余额，不设最低余额。</li>
+</ul>
+<p><strong>回应</strong></p>
+<pre><code class="language-json">{
+  "automationId": "b68a9e08-b59c-4ff9-893f-52d4f78c21e6"
+}
+</code></pre>
+<h3 id="read-configured-automations">读取已配置的自动化</h3>
+<p><code>GET /vault/accounts/{vaultAccountId}/virtual_asset_wallet/usdc_gateway/deposit_automation</code></p>
+<p>见<a href="https://developers.fireblocks.com/api-reference/vaults/read-the-usdc-gateway-deposit-automations-for-a-vault-account.md">查询金库账户的 USDC Gateway 自动充值配置</a>。</p>
+<p><strong>回应</strong></p>
+<pre><code class="language-json">{
+  "settings": [
+    {
+      "automationId": "b68a9e08-b59c-4ff9-893f-52d4f78c21e6",
+      "vaultAccountId": "42",
+      "assetId": "USDC_ETH",
+      "automationType": "USDC_GATEWAY_DEPOSIT",
+      "timeBased": {
+        "intervalValue": 60,
+        "intervalUnit": "MINUTES",
+        "balanceThreshold": "1000"
+      }
+    }
+  ]
+}
+</code></pre>
+<h3 id="change-an-automation">更改自动化</h3>
+<p><code>PATCH /vault/accounts/{vaultAccountId}/virtual_asset_wallet/usdc_gateway/deposit_automation/{automationId}</code></p>
+<p>见<a href="https://developers.fireblocks.com/api-reference/vaults/change-a-usdc-gateway-deposit-automation.md">修改 USDC Gateway 自动充值配置</a>。只有时间表(<code>timeBased</code>)可以更改;在自动化期间，<code>automationType</code>和<code>assetId</code>是固定的。</p>
+<p><strong>请求体</strong></p>
+<pre><code class="language-json">{
+  "timeBased": {
+    "intervalValue": 30,
+    "intervalUnit": "MINUTES",
+    "balanceThreshold": "500"
+  }
+}
+</code></pre>
+<h3 id="stop-an-automations-schedule">停止自动化计划</h3>
+<p><code>DELETE /vault/accounts/{vaultAccountId}/virtual_asset_wallet/usdc_gateway/deposit_automation/{automationId}</code></p>
+<p>见<a href="https://developers.fireblocks.com/api-reference/vaults/stop-a-usdc-gateway-deposit-automations-schedule.md">停止 USDC Gateway 自动充值计划</a>。这在不删除自动化配置的情况下中止了时间表，以后又用<code>PATCH</code>重新启用，不再从零开始设置。</p>
+<h2 id="supported-chains">支持的链条</h2>
+<p>目前由USDC关口支持的链条清单是指<a href="https://support.fireblocks.io/hc/en-us/articles/27420202963612-USDC-Gateway-Prerequisites-and-Setup-Guide#h_01KTM72K9G6VQ9J2DN3SQHMAQW">支持区块链的网关</a>条。</p>
+<h2 id="limits-and-fees">限额和费用</h2>
+<p>关于目前的限额和收费，见USDC《网关设置指南》第<a href="https://support.fireblocks.io/hc/en-us/articles/27420202963612-USDC-Gateway-Prerequisites-and-Setup-Guide#h_01KREPP3EFEEVTVZRFRGHQWQSW">限额和收费</a>条。</p>
+<h2 id="related">相关文档</h2>
+<ul>
+<li><a href="https://developers.fireblocks.com/reference/create-vault-wallet.md">创建金库钱包</a>:在启动关口之前先创建USDC 资产钱包。</li>
+<li><a href="https://developers.fireblocks.com/docs/set-transaction-authorization-policy.md">设置交易授权策略</a>: 配置 <code>TRANSFER</code> 和 <code>APPROVE</code> 规则。</li>
+<li><a href="https://developers.fireblocks.com/docs/work-with-gas-station.md">与Gas Station合作</a>: 充值交易: 本地 Gas 自动连接</li>
+<li><a href="https://developers.fireblocks.com/docs/evm-gasless.md">EVM 通用 Gas 费代付</a>:由中继系统支付Gas美元，充值交易美元。</li>
+<li><a href="https://developers.fireblocks.com/reference/monitoring-transaction-status.md">监控交易状态</a>:通过Webhooks追踪充值和提现的进展。</li>
+</ul>

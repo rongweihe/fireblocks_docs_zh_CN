@@ -1,0 +1,35 @@
+
+<aside class="callout">
+<strong>警告</strong>
+<p><strong>折旧通知</strong></p>
+<p>API付款流量于1月11日、2026年1月8日折旧，计划于1月11日、2027年1月结束，至今仍在运作，端点项细节见<a href="https://developers.fireblocks.com/api-reference/payments--flows/create-payment-flow-configuration.md">创建支付流程配置</a>项、<a href="https://developers.fireblocks.com/api-reference/payments--flows/retrieve-workflow-configuration.md">获取工作流配置</a>项、<a href="https://developers.fireblocks.com/api-reference/payments--flows/delete-workflow-configuration.md">删除工作流配置</a>项、<a href="https://developers.fireblocks.com/api-reference/payments--flows/create-workflow-execution.md">创建工作流执行实例</a>项、<a href="https://developers.fireblocks.com/api-reference/payments--flows/get-workflow-execution-details.md">查询工作流执行详情</a>项和<a href="https://developers.fireblocks.com/api-reference/payments--flows/execute-the-payments-workflow.md">执行支付工作流</a>项。</p>
+</aside>
+<h2 id="what-are-payment-flows">什么是支付流动?</h2>
+<p>Fireblocks授权你利用区块链和数字铁路来获得高效、可靠和可预测的付款。 Fireblocks的支付功能可以创造安全、动态的支付流量，包括单一解决方案中的各种行动。</p>
+<p>支付流量允许您简化和自动实现交易付款。通过直接配置和执行Fireblocks 控制台付款页面或通过<a href="https://developers.fireblocks.com/reference/createflowconfiguration.md">Fireblocks API 自动处理器</a>付款，您可以轻松而准确地管理各种类型的金融业务。</p>
+<h2 id="how-does-it-work">如何运作?</h2>
+<p>" 支付API " 涉及两个资源。</p>
+<ul>
+<li><strong>工作流程配置( WC):</strong> 此资源可以作为您支付流量的模板。 它包含操作类型和每个操作的参数模式。 根据 WC 进行的每次操作都被称为工作流程配置操作( WCO )。</li>
+<li><strong>工作流程执行( WE):</strong> 此资源允许您根据特定的 WC 校验、 预览并启动您的支付流量。 我们内部的每次操作都被称为工作流程执行( WEO)。</li>
+</ul>
+<p>一般而言，支付工作流程包括以下三个步骤:</p>
+<ul>
+<li><a href="https://developers.fireblocks.com/reference/createflowconfiguration.md">创建 WC</a>.
+<ul>
+<li>WC完成验证过程，并转移到<code>READY_FOR_EXECUTION</code>州。</li>
+</ul>
+</li>
+<li><a href="https://developers.fireblocks.com/reference/createflowexecution.md">基于 WC 创建一个 WE</a>.
+<ul>
+<li>WE 完成验证过程和预览过程，并移动到 <code>READY_FOR_LAUNCH</code> 状态。</li>
+</ul>
+</li>
+<li><a href="https://developers.fireblocks.com/reference/launchflowexecution.md">发射WE号</a>.</li>
+</ul>
+<p>验证和预览过程不是即时的，在继续下一步之前，WC或WE应处于准备状态。</p>
+<p>创建“WE”时再次需要验证程序，因为:</p>
+<ul>
+<li>在创建 WC 和创建 WE 之间可能发生了变化。 例如，该账户本可从工作区中删除。</li>
+<li>创建 WE 时可能添加了新参数，应该校验。</li>
+</ul>

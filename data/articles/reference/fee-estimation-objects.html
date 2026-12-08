@@ -1,0 +1,195 @@
+
+<h2 id="networkfee">NetworkFee</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>feePerByte</code></td>
+<td><code>string</code></td>
+<td>[可选]UTXO</td>
+</tr>
+<tr>
+<td><code>gasPrice</code></td>
+<td><code>string</code></td>
+<td>[可选]Ethereum 资产 (ETH和代币)</td>
+</tr>
+<tr>
+<td><code>networkFee</code></td>
+<td><code>string</code></td>
+<td>[可选]所有其他资产</td>
+</tr>
+<tr>
+<td><code>baseFee</code></td>
+<td><code>string</code></td>
+<td>根据EIP-1559(ETH 资产),[可选择]基本收费</td>
+</tr>
+<tr>
+<td><code>priorityFee</code></td>
+<td><code>string</code></td>
+<td>根据EIP-1559(ETH 资产),[可选择]优先权费</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="transactionfee">TransactionFee</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>feePerByte</code></td>
+<td><code>string</code></td>
+<td>[可选]对于UTXO,</td>
+</tr>
+<tr>
+<td><code>gasPrice</code></td>
+<td><code>string</code></td>
+<td>[可选]Ethereum 资产 (ETH和代币)</td>
+</tr>
+<tr>
+<td><code>gasLimit</code></td>
+<td><code>string</code></td>
+<td>[可选] Ethereum 资产 (ETH和代币),可使用量的限度</td>
+</tr>
+<tr>
+<td><code>networkFee</code></td>
+<td><code>string</code></td>
+<td>[可选]交易费用</td>
+</tr>
+<tr>
+<td><code>baseFee</code></td>
+<td><code>string</code></td>
+<td>根据EIP-1559(ETH 资产),[可选择]基本收费</td>
+</tr>
+<tr>
+<td><code>priorityFee</code></td>
+<td><code>string</code></td>
+<td>根据EIP-1559(ETH 资产),[可选择]优先权费</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="estimatedtransactionfeeresponse">EstimatedTransactionFeeResponse</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>low</code></td>
+<td><a href="#transactionfee">TransactionFee</a></td>
+<td>这么贵的交易可能要花更长的时间才能被埋设</td>
+</tr>
+<tr>
+<td><code>medium</code></td>
+<td><a href="#transactionfee">TransactionFee</a></td>
+<td>平均交易费用</td>
+</tr>
+<tr>
+<td><code>high</code></td>
+<td><a href="#transactionfee">TransactionFee</a></td>
+<td>这笔钱的交易应该最快埋设</td>
+</tr>
+</tbody>
+</table>
+<h2 id="estimatedfeedetails">EstimatedFeeDetails</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>low</code></td>
+<td><a href="#feebreakdown-solana-specific">FeeBreakdown - Solana 具体</a> OR <a href="#feebreakdown-generic">FeeBreakdown - 常规</a></td>
+<td>详细收费细目，交易埋设地雷可能需要更长的时间</td>
+</tr>
+<tr>
+<td><code>medium</code></td>
+<td><a href="#feebreakdown-solana-specific">FeeBreakdown - Solana 具体</a> OR <a href="#feebreakdown-generic">FeeBreakdown - 常规</a></td>
+<td>平均交易费用</td>
+</tr>
+<tr>
+<td><code>high</code></td>
+<td><a href="#feebreakdown-solana-specific">FeeBreakdown - Solana 具体</a> OR <a href="#feebreakdown-generic">FeeBreakdown - 常规</a></td>
+<td>详细收费细目，其中交易将最快地埋设地雷</td>
+</tr>
+</tbody>
+</table>
+<h2 id="feebreakdown-solana-specific">FeeBreakdown - Solana 具体</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>baseFee</code></td>
+<td><code>string</code></td>
+<td>Solana 交易美元的基本费用</td>
+</tr>
+<tr>
+<td><code>priorityFee</code></td>
+<td><code>string</code></td>
+<td>优先费，Solana 交易</td>
+</tr>
+<tr>
+<td><code>rent</code></td>
+<td><code>string</code></td>
+<td>Solana个账户创建/储存的租金</td>
+</tr>
+<tr>
+<td><code>totalFee</code></td>
+<td><code>string</code></td>
+<td>费用总额</td>
+</tr>
+</tbody>
+</table>
+<h2 id="feebreakdown-generic">FeeBreakdown - 常规</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>baseFee</code></td>
+<td><code>string</code></td>
+<td>基薪部分</td>
+</tr>
+<tr>
+<td><code>priorityFee</code></td>
+<td><code>string</code></td>
+<td>优先收费部分</td>
+</tr>
+<tr>
+<td><code>totalFee</code></td>
+<td><code>string</code></td>
+<td>费用总额</td>
+</tr>
+</tbody>
+</table>

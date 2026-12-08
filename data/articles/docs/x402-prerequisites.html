@@ -1,0 +1,78 @@
+
+<blockquote>
+<p>在Fireblocks上运行 x402: Node.js, Fireblocks 工作区，API 用户和金库，和如何获得测试网 USDC 和 Gas ETH。</p>
+</blockquote>
+<p>在运行 x402 协调者或智能体前，先配置 Fireblocks 工作空间并准备测试资产。本文列出所需条件及获取测试网 USDC 与手续费资产的步骤。准备好后可继续阅读 <a href="https://developers.fireblocks.com/docs/x402-quickstart.md">x402 快速启动</a> 个支付。</p>
+<h2 id="software">软件</h2>
+<ul>
+<li><strong>20号或以后</strong>为调解人，<a href="https://developers.fireblocks.com/docs/x402-agent.md">x402 支付智能体</a>在18号或以后的节点上运行。</li>
+<li><strong>开球</strong>,克隆<a href="https://github.com/fireblocks/x402-facilitator">x402- 调解人</a>或<a href="https://github.com/fireblocks/x402-agent">x402- 试剂</a>。</li>
+</ul>
+<h2 id="fireblocks-workspace">Fireblocks 工作区</h2>
+<p>您需要 Fireblocks 工作区来结算付款( 出售) 或签名( 购买)。 如果您只想用空配置读取代码或运行调试器，您可以在没有凭证的情况下启动服务器，但是在连接 Fireblocks 之前您无法测试签名或结算。</p>
+<h3 id="create-a-scoped-api-user">创建覆盖的 API 用户</h3>
+<p>创建一个专用的 API 用户，而不是重复使用工作区- admin 密钥。 在 <a href="https://support.fireblocks.io/hc/en-us/articles/4407823826194-Adding-new-API-Users">创建新的 API 用户</a> 和 <a href="https://support.fireblocks.io/hc/en-us/articles/5254222799900-Best-practices-for-choosing-user-roles">选择用户角色</a> 上遵循 Fireblocks 指南。 这个过程为您提供了促进者和代理所需要的两样东西:</p>
+<ul>
+<li><strong>API 密钥</strong> (识别 API 用户的 UUID)。</li>
+<li><strong>API 秘密</strong>, 一个 PEM-format 私钥文件。 将其保存在您的仓库之外并限制其权限( <code>chmod 600</code> )。</li>
+</ul>
+<p>对于代理人，API个用户的范围为<em>签名者</em>个(或限于签字的任何作用)和一个专用的金库个。关于每个代理人的全面控制，见<a href="https://developers.fireblocks.com/docs/x402-agent-spending-controls.md">为智能体注资与设置支出控制</a>。</p>
+<aside class="callout">
+<strong>警告</strong>
+<p>API个密钥和PEM个密钥是生产凭证个密钥。 永远不要将它们投入到聊天或屏幕上，或将PEM个密钥烤进容器的图像中。 在任何非开发部署中，将其保留在秘密管理器中( AWS个密钥经理，GCP个密钥管理器，Azure个密钥金库或 HashiCorp 金库 ), 并在运行时将其注入。</p>
+</aside>
+<h3 id="create-a-vault-account">创建金库账户</h3>
+<p>调试器从您拥有的金库账户中结算; 接收器地址( <code>payTo</code>) 源自此地址。 一个代理商从它所覆盖的金库账户中支付费用。 在 Fireblocks 控制台中创建至少一个金库账户，并注意它的 <strong>金库账户识别码</strong> (一个数字，通常为第一个数字 <code>0</code> )。 调试者激活它所需要的资产钱包，并在运行 <code>x402 fireblocks test --create-missing</code> 时隐藏接收器地址。</p>
+<h2 id="testnet-funds">测试网基金</h2>
+<p>Fireblocks的 x402 是测试网 - 默认情况下，所以用无价值的测试网代币来评估。 两个缔约方需要注资，它们需要不同的东西。</p>
+<table>
+<thead>
+<tr>
+<th>缔约方</th>
+<th>需要</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>付款人(代理人或测试客户)</td>
+<td>测试网 USDC,至少是付款额</td>
+<td>代币正在花费</td>
+</tr>
+<tr>
+<td><code>permit2</code>或<code>erc7710</code>的付款人</td>
+<td>几分测试网 ETH</td>
+<td>一次性链上 <code>approve</code>(Permit2)或EIP-7702自我升级(ERC-7710)</td>
+</tr>
+<tr>
+<td>调解人的金库</td>
+<td>定居点网络的测试网 ETH</td>
+<td>Gas 提交和解书交易</td>
+</tr>
+</tbody>
+</table>
+<p>纯<code>eip-3009</code> （USDC）付款仅需付款方签名，因此付款方无需持有 ETH。首次使用 Permit2 和 ERC-7710 时需要执行一次链上设置交易，此时付款方需持有少量 ETH 支付 Gas 费。</p>
+<h3 id="get-testnet-usdc">获取测试网 USDC</h3>
+<p>使用圆水龙头，支持通常运行的测试网 x402:</p>
+<ul>
+<li><strong>USDC 设在西波利亚或西波利亚Ethereum</strong> - <a href="https://faucet.circle.com">faucet.circle.com</a>. 选择网络，粘贴接收地址和索赔。</li>
+</ul>
+<p>对于代理或测试客户端来说，接收地址是付款人的地址。对于促进者回邮中的测试客户端，请运行 <code>npm run whoami</code> 打印地址以提供资金。</p>
+<h3 id="get-testnet-gas-eth">获取测试网 Gas (ETH)</h3>
+<p>在使用许可证2或ERC-7710时，向调解人金库和付款人提供资金，测试网 ETH:</p>
+<ul>
+<li><strong>基地:ETH</strong>——<a href="https://www.alchemy.com/faucets/base-sepolia">炼金机基地</a>或<a href="https://portal.cdp.coinbase.com/products/faucet">Coinbase 开发者平台水龙头</a>。</li>
+<li><strong>Ethereum 塞波利亚 ETH</strong>——<a href="https://www.alchemy.com/faucets/ethereum-sepolia">炼金机Etherem Sepolia龙头</a>,<a href="https://sepolia-faucet.pk910.de">Pk910 PoW水龙头</a>(无登录)或<a href="https://faucets.chain.link/sepolia">链条龙头</a>。</li>
+</ul>
+<aside class="callout">
+<strong>说明</strong>
+<p>大部分水龙头都要求按设计进行卡普查或社会登录，每件索赔大约需要半分钟时间。 将调解人的金库笔付款与支付者分开支付:金库人支付链上笔Gas笔结算，这笔费用与支付者支付的代币笔支出无关。</p>
+</aside>
+<h2 id="mainnet-when-you-are-ready">主网，等你准备好了</h2>
+<p>移动实际值需要选择退出默认的测试网策略，并先审查操作员的责任。 在评估期间不启用主网。 当您准备好时，请参见 <a href="https://developers.fireblocks.com/docs/x402-facilitator-operations.md#network-policy">网络策略</a> 和 <a href="https://developers.fireblocks.com/docs/x402-networks-assets.md">支持的网络与资产</a>。</p>
+<h2 id="what-to-read-next">延伸阅读</h2>
+<ul>
+<li><a href="https://developers.fireblocks.com/docs/x402-quickstart.md">x402 快速启动</a>——使用这些先决条件结清你的第一次付款。</li>
+<li><a href="https://developers.fireblocks.com/docs/x402-networks-assets.md">支持的网络与资产</a>——锁链和代币，以及他们的资产身份证。</li>
+<li><a href="https://developers.fireblocks.com/docs/x402-facilitator-overview.md">主持人概览</a>——销售商的克隆运行快速启动。</li>
+</ul>

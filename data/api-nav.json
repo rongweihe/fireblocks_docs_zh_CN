@@ -1,0 +1,2498 @@
+{
+  "title": "API",
+  "items": [
+    {
+      "title": "接口简介",
+      "items": [
+        {
+          "title": "API 概览",
+          "path": "/reference/api-overview"
+        },
+        {
+          "title": "API 生命周期与版本管理",
+          "path": "/docs/api-lifecycle"
+        },
+        {
+          "title": "身份验证",
+          "path": "/reference/signing-a-request-jwt-structure"
+        },
+        {
+          "title": "API 幂等性",
+          "path": "/reference/api-idempotency"
+        },
+        {
+          "title": "请求限流",
+          "path": "/reference/rate-limiting"
+        },
+        {
+          "title": "交易来源与目的地",
+          "path": "/reference/transaction-sources-destinations"
+        },
+        {
+          "title": "Postman 使用指南",
+          "path": "/reference/explore-postman-collection"
+        }
+      ]
+    },
+    {
+      "title": "错误与状态",
+      "items": [
+        {
+          "title": "API 响应与错误码",
+          "path": "/reference/api-error-codes"
+        },
+        {
+          "title": "处理 API 错误",
+          "path": "/reference/handling-api-errors"
+        },
+        {
+          "title": "交易状态",
+          "items": [
+            {
+              "title": "主状态",
+              "path": "/reference/statuses"
+            },
+            {
+              "title": "子状态",
+              "path": "/reference/sub-statuses"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "API 端点",
+      "items": [
+        {
+          "title": "API 端点概览",
+          "path": "/reference/api-endpoints-overview"
+        },
+        {
+          "title": "常用端点",
+          "items": [
+            {
+              "title": "创建交易",
+              "path": "/api-reference/transactions/create-a-new-transaction"
+            },
+            {
+              "title": "查询交易历史",
+              "path": "/api-reference/transactions/get-transaction-history"
+            },
+            {
+              "title": "分页查询金库账户",
+              "path": "/api-reference/vaults/get-vault-accounts-paginated"
+            },
+            {
+              "title": "列出资产",
+              "path": "/api-reference/blockchains-&-assets/list-assets"
+            },
+            {
+              "title": "按 Fireblocks 交易 ID 查询交易",
+              "path": "/api-reference/transactions/get-a-specific-transaction-by-fireblocks-transaction-id"
+            },
+            {
+              "title": "创建金库账户",
+              "path": "/api-reference/vaults/create-a-new-vault-account"
+            },
+            {
+              "title": "估算交易费用",
+              "path": "/api-reference/transactions/estimate-transaction-fee"
+            },
+            {
+              "title": "查询金库账户的资产余额",
+              "path": "/api-reference/vaults/get-the-asset-balance-for-a-vault-account"
+            },
+            {
+              "title": "分页查询地址",
+              "path": "/api-reference/vaults/get-addresses-paginated"
+            },
+            {
+              "title": "创建金库钱包",
+              "path": "/api-reference/vaults/create-a-new-vault-wallet"
+            }
+          ]
+        },
+        {
+          "title": "金库",
+          "items": [
+            {
+              "title": "金库账户",
+              "items": [
+                {
+                  "title": "分页查询金库账户",
+                  "path": "/api-reference/vaults/get-vault-accounts-paginated"
+                },
+                {
+                  "title": "按 ID 查询金库账户",
+                  "path": "/api-reference/vaults/get-a-vault-account-by-id"
+                },
+                {
+                  "title": "创建金库账户",
+                  "path": "/api-reference/vaults/create-a-new-vault-account"
+                },
+                {
+                  "title": "重命名金库账户",
+                  "path": "/api-reference/vaults/rename-a-vault-account"
+                },
+                {
+                  "title": "在控制台隐藏金库账户",
+                  "path": "/api-reference/vaults/hide-a-vault-account-in-the-console"
+                },
+                {
+                  "title": "在控制台显示已隐藏的金库账户",
+                  "path": "/api-reference/vaults/unhide-a-vault-account-in-the-console"
+                },
+                {
+                  "title": "设置金库账户的 AML/KYT 标识",
+                  "path": "/api-reference/vaults/set-an-amlkyt-id-for-a-vault-account"
+                },
+                {
+                  "title": "开启或关闭自动补充 Gas",
+                  "path": "/api-reference/vaults/set-auto-fueling-to-on-or-off"
+                },
+                {
+                  "title": "为金库账户添加或移除标签",
+                  "path": "/api-reference/vaults/attach-or-detach-tags-from-vault-accounts"
+                },
+                {
+                  "title": "批量创建金库账户",
+                  "path": "/api-reference/vaults/bulk-creation-of-new-vault-accounts"
+                },
+                {
+                  "title": "查询批量创建金库账户的任务状态",
+                  "path": "/api-reference/vaults/get-job-status-of-bulk-creation-of-new-vault-accounts"
+                },
+                {
+                  "title": "按链上地址查找金库账户",
+                  "path": "/api-reference/vaults/look-up-a-vault-account-by-blockchain-address"
+                },
+                {
+                  "title": "查询金库账户",
+                  "path": "/api-reference/vaults/get-vault-accounts"
+                }
+              ]
+            },
+            {
+              "title": "钱包与余额",
+              "items": [
+                {
+                  "title": "创建金库钱包",
+                  "path": "/api-reference/vaults/create-a-new-vault-wallet"
+                },
+                {
+                  "title": "激活金库账户中的钱包",
+                  "path": "/api-reference/vaults/activate-a-wallet-in-a-vault-account"
+                },
+                {
+                  "title": "查询金库账户的资产余额",
+                  "path": "/api-reference/vaults/get-the-asset-balance-for-a-vault-account"
+                },
+                {
+                  "title": "刷新资产余额数据",
+                  "path": "/api-reference/vaults/refresh-asset-balance-data"
+                },
+                {
+                  "title": "分页查询金库钱包",
+                  "path": "/api-reference/vaults/get-vault-wallets-paginated"
+                },
+                {
+                  "title": "查询指定资产的余额",
+                  "path": "/api-reference/vaults/get-asset-balance-for-chosen-assets"
+                },
+                {
+                  "title": "按资产查询金库余额",
+                  "path": "/api-reference/vaults/get-vault-balance-by-an-asset"
+                },
+                {
+                  "title": "查询单笔交易最大可支出金额",
+                  "path": "/api-reference/vaults/get-max-spendable-amount-in-a-transaction"
+                },
+                {
+                  "title": "查询未花费的 UTXO 输入",
+                  "path": "/api-reference/vaults/get-utxo-unspent-inputs-information"
+                }
+              ]
+            },
+            {
+              "title": "充值地址与密钥",
+              "items": [
+                {
+                  "title": "创建资产充值地址",
+                  "path": "/api-reference/vaults/create-new-asset-deposit-address"
+                },
+                {
+                  "title": "分页查询地址",
+                  "path": "/api-reference/vaults/get-addresses-paginated"
+                },
+                {
+                  "title": "查询资产地址",
+                  "path": "/api-reference/vaults/get-asset-addresses"
+                },
+                {
+                  "title": "更新地址描述",
+                  "path": "/api-reference/vaults/update-address-description"
+                },
+                {
+                  "title": "将 SegWit 地址转换为传统格式",
+                  "path": "/api-reference/vaults/convert-a-segwit-address-to-legacy-format"
+                },
+                {
+                  "title": "分配 AML 客户参考 ID",
+                  "path": "/api-reference/vaults/assign-aml-customer-reference-id"
+                },
+                {
+                  "title": "批量创建充值地址",
+                  "path": "/api-reference/vaults/bulk-creation-of-new-deposit-addresses"
+                },
+                {
+                  "title": "查询批量创建充值地址的任务状态",
+                  "path": "/api-reference/vaults/get-the-job-status-of-the-bulk-deposit-address-creation"
+                },
+                {
+                  "title": "查询已使用的最大 BIP44 索引",
+                  "path": "/api-reference/vaults/get-maximum-bip44-index-used"
+                },
+                {
+                  "title": "查询资产的公钥",
+                  "path": "/api-reference/vaults/get-an-assets-public-key"
+                },
+                {
+                  "title": "查询指定派生路径的公钥",
+                  "path": "/api-reference/vaults/get-the-public-key-for-a-derivation-path"
+                }
+              ]
+            },
+            {
+              "title": "USDC Gateway",
+              "items": [
+                {
+                  "title": "查询 USDC Gateway 钱包信息",
+                  "path": "/api-reference/vaults/get-usdc-gateway-wallet-info"
+                },
+                {
+                  "title": "激活 USDC Gateway 钱包",
+                  "path": "/api-reference/vaults/activate-a-usdc-gateway-wallet"
+                },
+                {
+                  "title": "停用 USDC Gateway 钱包",
+                  "path": "/api-reference/vaults/deactivate-a-usdc-gateway-wallet"
+                },
+                {
+                  "title": "查询金库账户的 USDC Gateway 自动充值配置",
+                  "path": "/api-reference/vaults/read-the-usdc-gateway-deposit-automations-for-a-vault-account"
+                },
+                {
+                  "title": "为金库账户配置 USDC Gateway 自动充值",
+                  "path": "/api-reference/vaults/set-up-a-usdc-gateway-deposit-automation-for-a-vault-account"
+                },
+                {
+                  "title": "修改 USDC Gateway 自动充值配置",
+                  "path": "/api-reference/vaults/change-a-usdc-gateway-deposit-automation"
+                },
+                {
+                  "title": "停止 USDC Gateway 自动充值计划",
+                  "path": "/api-reference/vaults/stop-a-usdc-gateway-deposit-automations-schedule"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "交易",
+          "items": [
+            {
+              "title": "估算指定资产的交易费用",
+              "path": "/api-reference/transactions/estimate-the-required-fee-for-an-asset"
+            },
+            {
+              "title": "查询交易历史",
+              "path": "/api-reference/transactions/get-transaction-history"
+            },
+            {
+              "title": "创建交易",
+              "path": "/api-reference/transactions/create-a-new-transaction"
+            },
+            {
+              "title": "按 Fireblocks 交易 ID 查询交易",
+              "path": "/api-reference/transactions/get-a-specific-transaction-by-fireblocks-transaction-id"
+            },
+            {
+              "title": "取消交易",
+              "path": "/api-reference/transactions/cancel-a-transaction"
+            },
+            {
+              "title": "按 ID 丢弃 ETH（EVM）交易",
+              "path": "/api-reference/transactions/drop-eth-evm-transaction-by-id"
+            },
+            {
+              "title": "冻结交易",
+              "path": "/api-reference/transactions/freeze-a-transaction"
+            },
+            {
+              "title": "按 Fireblocks 交易 ID 设置确认阈值",
+              "path": "/api-reference/transactions/set-confirmation-threshold-by-fireblocks-transaction-id"
+            },
+            {
+              "title": "解冻交易",
+              "path": "/api-reference/transactions/unfreeze-a-transaction"
+            },
+            {
+              "title": "估算交易费用",
+              "path": "/api-reference/transactions/estimate-transaction-fee"
+            },
+            {
+              "title": "按外部交易 ID 查询交易",
+              "path": "/api-reference/transactions/get-a-specific-transaction-by-external-transaction-id"
+            },
+            {
+              "title": "验证目标地址",
+              "path": "/api-reference/transactions/validate-destination-address"
+            },
+            {
+              "title": "按交易哈希设置确认阈值",
+              "path": "/api-reference/transactions/set-confirmation-threshold-by-transaction-hash"
+            }
+          ]
+        },
+        {
+          "title": "TRLink",
+          "items": [
+            {
+              "title": "创建客户",
+              "path": "/api-reference/trlink/create-customer"
+            },
+            {
+              "title": "查询所有客户",
+              "path": "/api-reference/trlink/get-all-customers"
+            },
+            {
+              "title": "按 ID 查询客户",
+              "path": "/api-reference/trlink/get-customer-by-id"
+            },
+            {
+              "title": "更新客户",
+              "path": "/api-reference/trlink/update-customer"
+            },
+            {
+              "title": "删除客户",
+              "path": "/api-reference/trlink/delete-customer"
+            },
+            {
+              "title": "查询客户集成列表",
+              "path": "/api-reference/trlink/get-customer-integrations"
+            },
+            {
+              "title": "按 ID 查询客户集成",
+              "path": "/api-reference/trlink/get-customer-integration-by-id"
+            },
+            {
+              "title": "创建客户集成",
+              "path": "/api-reference/trlink/create-customer-integration"
+            },
+            {
+              "title": "连接客户集成",
+              "path": "/api-reference/trlink/connect-customer-integration"
+            },
+            {
+              "title": "断开客户集成",
+              "path": "/api-reference/trlink/disconnect-customer-integration"
+            },
+            {
+              "title": "列出支持的资产",
+              "path": "/api-reference/trlink/list-supported-assets"
+            },
+            {
+              "title": "按 ID 查询支持的资产",
+              "path": "/api-reference/trlink/get-supported-asset-by-id"
+            },
+            {
+              "title": "获取用于加密个人身份信息（PII）的公钥",
+              "path": "/api-reference/trlink/get-public-key-for-pii-encryption"
+            },
+            {
+              "title": "测试连接",
+              "path": "/api-reference/trlink/test-connection"
+            },
+            {
+              "title": "对缺失旅行规则消息的情况作出人工决定",
+              "path": "/api-reference/trlink/manual-decision-for-missing-trm"
+            },
+            {
+              "title": "查询旅行规则消息缺失时的人工决定",
+              "path": "/api-reference/trlink/get-manual-decision-for-missing-trm"
+            },
+            {
+              "title": "创建旅行规则消息（TRM）",
+              "path": "/api-reference/trlink/create-travel-rule-message"
+            },
+            {
+              "title": "按 ID 查询旅行规则消息",
+              "path": "/api-reference/trlink/get-trm-by-id"
+            },
+            {
+              "title": "取消旅行规则消息",
+              "path": "/api-reference/trlink/cancel-travel-rule-message"
+            },
+            {
+              "title": "重定向旅行规则消息",
+              "path": "/api-reference/trlink/redirect-travel-rule-message"
+            },
+            {
+              "title": "查询旅行规则消息所需的操作",
+              "path": "/api-reference/trlink/get-required-actions-for-a-trm"
+            },
+            {
+              "title": "处理旅行规则消息所需的操作",
+              "path": "/api-reference/trlink/resolve-action-for-a-trm"
+            },
+            {
+              "title": "评估旅行规则要求",
+              "path": "/api-reference/trlink/assess-travel-rule-requirement"
+            },
+            {
+              "title": "列出虚拟资产服务提供商（VASP）",
+              "path": "/api-reference/trlink/list-vasps"
+            },
+            {
+              "title": "按 ID 查询 VASP",
+              "path": "/api-reference/trlink/get-vasp-by-id"
+            },
+            {
+              "title": "列出可用的 TRSupport 合作方",
+              "path": "/api-reference/trlink/list-available-trsupport-partners"
+            },
+            {
+              "title": "查询 TRLink 策略",
+              "path": "/api-reference/trlink/get-trlink-policy"
+            },
+            {
+              "title": "设置目的地的旅行规则消息 ID",
+              "path": "/api-reference/trlink/set-destination-travel-rule-message-id"
+            },
+            {
+              "title": "设置交易的旅行规则消息 ID",
+              "path": "/api-reference/trlink/set-transaction-travel-rule-message-id"
+            }
+          ]
+        },
+        {
+          "title": "区块链与资产",
+          "items": [
+            {
+              "title": "列出资产",
+              "path": "/api-reference/blockchains-&-assets/list-assets"
+            },
+            {
+              "title": "注册资产",
+              "path": "/api-reference/blockchains-&-assets/register-an-asset"
+            },
+            {
+              "title": "查询资产",
+              "path": "/api-reference/blockchains-&-assets/get-an-asset"
+            },
+            {
+              "title": "更新用户自定义的资产元数据",
+              "path": "/api-reference/blockchains-&-assets/update-the-user’s-metadata-for-an-asset"
+            },
+            {
+              "title": "设置资产价格",
+              "path": "/api-reference/blockchains-&-assets/set-asset-price"
+            },
+            {
+              "title": "列出区块链",
+              "path": "/api-reference/blockchains-&-assets/list-blockchains"
+            },
+            {
+              "title": "按 ID 查询区块链",
+              "path": "/api-reference/blockchains-&-assets/get-a-blockchain-by-id"
+            },
+            {
+              "title": "列出资产（旧版）",
+              "path": "/api-reference/blockchains-&-assets/list-assets-legacy"
+            }
+          ]
+        },
+        {
+          "title": "API 用户",
+          "items": [
+            {
+              "title": "查询 API 密钥",
+              "path": "/api-reference/api-user/get-api-keys"
+            },
+            {
+              "title": "创建 API 密钥",
+              "path": "/api-reference/api-user/create-api-key"
+            },
+            {
+              "title": "签发 API 用户配对令牌",
+              "path": "/api-reference/api-user/issue-api-user-pairing-token"
+            }
+          ]
+        },
+        {
+          "title": "审批",
+          "items": [
+            {
+              "title": "列出审批请求",
+              "path": "/api-reference/approvals/list-approval-requests"
+            },
+            {
+              "title": "查询单个审批请求",
+              "path": "/api-reference/approvals/get-a-single-approval-request"
+            },
+            {
+              "title": "批准审批请求",
+              "path": "/api-reference/approvals/approve-an-approval-request"
+            },
+            {
+              "title": "拒绝审批请求",
+              "path": "/api-reference/approvals/reject-an-approval-request"
+            },
+            {
+              "title": "列出审批密钥",
+              "path": "/api-reference/approvals/list-approval-keys"
+            },
+            {
+              "title": "注册审批密钥",
+              "path": "/api-reference/approvals/register-an-approval-key"
+            },
+            {
+              "title": "删除审批密钥",
+              "path": "/api-reference/approvals/delete-an-approval-key"
+            }
+          ]
+        },
+        {
+          "title": "审计日志",
+          "items": [
+            {
+              "title": "查询审计日志",
+              "path": "/api-reference/audit-logs/get-audit-logs"
+            }
+          ]
+        },
+        {
+          "title": "Blockchain Link",
+          "items": [
+            {
+              "title": "分页筛选区块链",
+              "path": "/api-reference/blockchain-link/list-blockchains-with-pagination-and-filtering"
+            },
+            {
+              "title": "创建区块链",
+              "path": "/api-reference/blockchain-link/create-a-new-blockchain"
+            },
+            {
+              "title": "按 ID 查询区块链",
+              "path": "/api-reference/blockchain-link/get-a-blockchain-by-id"
+            },
+            {
+              "title": "更新区块链",
+              "path": "/api-reference/blockchain-link/update-a-blockchain"
+            },
+            {
+              "title": "删除区块链",
+              "path": "/api-reference/blockchain-link/delete-a-blockchain"
+            },
+            {
+              "title": "激活区块链并启动激活流程",
+              "path": "/api-reference/blockchain-link/activate-a-blockchain-triggers-activation-workflow"
+            },
+            {
+              "title": "触发验证流程",
+              "path": "/api-reference/blockchain-link/trigger-validation-workflow"
+            },
+            {
+              "title": "查询租户计费信息",
+              "path": "/api-reference/blockchain-link/get-tenant-billing-info"
+            },
+            {
+              "title": "查询测试钱包地址",
+              "path": "/api-reference/blockchain-link/get-the-test-wallet-address"
+            }
+          ]
+        },
+        {
+          "title": "区块链与资产",
+          "items": []
+        },
+        {
+          "title": "Canton",
+          "items": [
+            {
+              "title": "发起 Canton 调用",
+              "path": "/api-reference/canton/make-a-canton-call"
+            },
+            {
+              "title": "回复报价",
+              "path": "/api-reference/canton/answer-an-offer"
+            }
+          ]
+        },
+        {
+          "title": "Canton（测试版）",
+          "items": [
+            {
+              "title": "查询有效的 Canton 合约",
+              "path": "/api-reference/canton-beta/get-active-canton-contracts"
+            }
+          ]
+        },
+        {
+          "title": "合规",
+          "items": [
+            {
+              "title": "查询客户的默认地址注册表设置",
+              "path": "/api-reference/compliance/get-your-customers-address-registry-default"
+            },
+            {
+              "title": "为客户启用地址注册表",
+              "path": "/api-reference/compliance/opt-your-customer-in-to-the-address-registry"
+            },
+            {
+              "title": "为客户停用地址注册表",
+              "path": "/api-reference/compliance/opt-your-customer-out-of-the-address-registry"
+            },
+            {
+              "title": "按链上地址查询法律实体",
+              "path": "/api-reference/compliance/look-up-legal-entity-by-blockchain-address"
+            },
+            {
+              "title": "为地址生成所有权证明 PDF",
+              "path": "/api-reference/compliance/create-a-proof-of-ownership-pdf-for-an-address"
+            },
+            {
+              "title": "验证导出的所有权证明",
+              "path": "/api-reference/compliance/verify-a-proof-of-ownership-export"
+            },
+            {
+              "title": "查询工作区的地址注册表状态",
+              "path": "/api-reference/compliance/get-address-registry-status-for-this-workspace"
+            },
+            {
+              "title": "为工作区启用地址注册表",
+              "path": "/api-reference/compliance/opt-this-workspace-in-to-the-address-registry"
+            },
+            {
+              "title": "为工作区停用地址注册表",
+              "path": "/api-reference/compliance/opt-this-workspace-out-of-the-address-registry"
+            },
+            {
+              "title": "分页列出退出地址注册表的金库账户",
+              "path": "/api-reference/compliance/list-vault-level-address-registry-opt-outs-paginated"
+            },
+            {
+              "title": "将金库账户加入地址注册表退出名单",
+              "path": "/api-reference/compliance/add-vault-accounts-to-the-address-registry-opt-out-list"
+            },
+            {
+              "title": "清空工作区中金库账户的地址注册表退出名单",
+              "path": "/api-reference/compliance/remove-all-vault-level-address-registry-opt-outs-for-the-workspace"
+            },
+            {
+              "title": "查询金库账户是否已退出地址注册表",
+              "path": "/api-reference/compliance/get-whether-a-vault-account-is-opted-out-of-the-address-registry"
+            },
+            {
+              "title": "将指定金库账户移出地址注册表退出名单",
+              "path": "/api-reference/compliance/remove-a-single-vault-account-from-the-address-registry-opt-out-list"
+            },
+            {
+              "title": "列出交易对手分组",
+              "path": "/api-reference/compliance/list-counterparty-groups"
+            },
+            {
+              "title": "创建交易对手分组",
+              "path": "/api-reference/compliance/create-a-counterparty-group"
+            },
+            {
+              "title": "查询交易对手分组",
+              "path": "/api-reference/compliance/get-a-counterparty-group"
+            },
+            {
+              "title": "删除交易对手分组",
+              "path": "/api-reference/compliance/delete-a-counterparty-group"
+            },
+            {
+              "title": "更新交易对手分组",
+              "path": "/api-reference/compliance/update-a-counterparty-group"
+            },
+            {
+              "title": "分页列出法律实体",
+              "path": "/api-reference/compliance/list-legal-entities-paginated"
+            },
+            {
+              "title": "注册法律实体",
+              "path": "/api-reference/compliance/register-a-new-legal-entity"
+            },
+            {
+              "title": "查询法律实体",
+              "path": "/api-reference/compliance/get-a-legal-entity"
+            },
+            {
+              "title": "更新法律实体",
+              "path": "/api-reference/compliance/update-legal-entity"
+            },
+            {
+              "title": "删除法律实体",
+              "path": "/api-reference/compliance/delete-a-legal-entity"
+            },
+            {
+              "title": "分页列出法律实体的金库账户",
+              "path": "/api-reference/compliance/list-vault-accounts-for-a-legal-entity-paginated"
+            },
+            {
+              "title": "将金库账户分配给法律实体",
+              "path": "/api-reference/compliance/assign-vault-accounts-to-a-legal-entity"
+            },
+            {
+              "title": "更新反洗钱（AML）配置",
+              "path": "/api-reference/compliance/update-aml-configuration"
+            },
+            {
+              "title": "查看 AML 筛查后处理策略",
+              "path": "/api-reference/compliance/aml--view-post-screening-policy"
+            },
+            {
+              "title": "查看 AML 筛查策略",
+              "path": "/api-reference/compliance/aml--view-screening-policy"
+            },
+            {
+              "title": "设置 AML 判定结果（BYORK Super Light）",
+              "path": "/api-reference/compliance/set-aml-verdict-byork-super-light"
+            },
+            {
+              "title": "启用地址注册表筛查（ARS）",
+              "path": "/api-reference/compliance/activate-ars-address-registry-screening"
+            },
+            {
+              "title": "停用地址注册表筛查（ARS）",
+              "path": "/api-reference/compliance/deactivate-ars-address-registry-screening"
+            },
+            {
+              "title": "查询 BYORK Light 配置",
+              "path": "/api-reference/compliance/get-byork-light-configuration"
+            },
+            {
+              "title": "启用 BYORK Light",
+              "path": "/api-reference/compliance/activate-byork-light"
+            },
+            {
+              "title": "停用 BYORK Light",
+              "path": "/api-reference/compliance/deactivate-byork-light"
+            },
+            {
+              "title": "设置 BYORK Light 超时时间",
+              "path": "/api-reference/compliance/set-byork-light-timeouts"
+            },
+            {
+              "title": "查询 BYORK Light 判定结果",
+              "path": "/api-reference/compliance/get-byork-light-verdict"
+            },
+            {
+              "title": "设置 BYORK Light 判定结果",
+              "path": "/api-reference/compliance/set-byork-light-verdict"
+            },
+            {
+              "title": "租户筛查配置",
+              "path": "/api-reference/compliance/tenant--screening-configuration"
+            },
+            {
+              "title": "查询指定已筛查交易的合规详情",
+              "path": "/api-reference/compliance/provides-all-the-compliance-details-for-the-given-screened-transaction"
+            },
+            {
+              "title": "跳过筛查策略",
+              "path": "/api-reference/compliance/bypass-screening-policy"
+            },
+            {
+              "title": "对已拒绝的交易重新筛查",
+              "path": "/api-reference/compliance/rescreen-a-rejected-transaction"
+            },
+            {
+              "title": "更新旅行规则配置",
+              "path": "/api-reference/compliance/update-travel-rule-configuration"
+            },
+            {
+              "title": "查看旅行规则筛查后处理策略",
+              "path": "/api-reference/compliance/travel-rule--view-post-screening-policy"
+            },
+            {
+              "title": "查看旅行规则筛查策略",
+              "path": "/api-reference/compliance/travel-rule--view-screening-policy"
+            }
+          ]
+        },
+        {
+          "title": "合规筛查配置",
+          "items": [
+            {
+              "title": "查询 AML 筛查策略配置",
+              "path": "/api-reference/compliance-screening-configuration/get-aml-screening-policy-configuration"
+            },
+            {
+              "title": "查询旅行规则筛查策略配置",
+              "path": "/api-reference/compliance-screening-configuration/get-travel-rule-screening-policy-configuration"
+            }
+          ]
+        },
+        {
+          "title": "合规编排器",
+          "items": [
+            {
+              "title": "触发合规编排器筛查",
+              "path": "/api-reference/compliance-orchestrator/trigger-a-compliance-orchestrator-screening"
+            },
+            {
+              "title": "查询合规编排器筛查结果",
+              "path": "/api-reference/compliance-orchestrator/get-a-compliance-orchestrator-screenings-result"
+            },
+            {
+              "title": "查询合规编排工作流",
+              "path": "/api-reference/compliance-orchestrator/get-a-compliance-orchestrator-workflow"
+            },
+            {
+              "title": "更新合规编排工作流状态",
+              "path": "/api-reference/compliance-orchestrator/update-a-compliance-orchestrator-workflows-status"
+            }
+          ]
+        },
+        {
+          "title": "已连接账户",
+          "items": [
+            {
+              "title": "查询已连接账户列表",
+              "path": "/api-reference/connected-accounts/get-connected-accounts"
+            },
+            {
+              "title": "添加已连接账户",
+              "path": "/api-reference/connected-accounts/add-a-connected-account"
+            },
+            {
+              "title": "查询已连接账户详情",
+              "path": "/api-reference/connected-accounts/get-connected-account"
+            },
+            {
+              "title": "断开账户连接",
+              "path": "/api-reference/connected-accounts/disconnect-connected-account"
+            },
+            {
+              "title": "查询已连接账户的允许名单",
+              "path": "/api-reference/connected-accounts/get-allowlist-for-connected-account"
+            },
+            {
+              "title": "查询已连接账户的单条允许名单记录",
+              "path": "/api-reference/connected-accounts/get-a-single-allowlist-entry-for-a-connected-account"
+            },
+            {
+              "title": "同步已连接账户的允许名单",
+              "path": "/api-reference/connected-accounts/sync-allowlist-for-connected-account"
+            },
+            {
+              "title": "查询账户余额",
+              "path": "/api-reference/connected-accounts/get-balances-for-an-account"
+            },
+            {
+              "title": "更新已连接账户凭证",
+              "path": "/api-reference/connected-accounts/update-connected-account-credentials"
+            },
+            {
+              "title": "查询账户支持的交易对",
+              "path": "/api-reference/connected-accounts/get-supported-trading-pairs-for-an-account"
+            },
+            {
+              "title": "查询账户汇率",
+              "path": "/api-reference/connected-accounts/get-exchange-rates-for-an-account"
+            },
+            {
+              "title": "重命名已连接账户",
+              "path": "/api-reference/connected-accounts/rename-connected-account"
+            },
+            {
+              "title": "获取用于加密已连接账户凭证的公钥",
+              "path": "/api-reference/connected-accounts/get-public-key-to-encrypt-connected-account-credentials"
+            }
+          ]
+        },
+        {
+          "title": "控制台用户",
+          "items": [
+            {
+              "title": "查询控制台用户",
+              "path": "/api-reference/console-user/get-console-users"
+            },
+            {
+              "title": "创建控制台用户",
+              "path": "/api-reference/console-user/create-console-user"
+            },
+            {
+              "title": "请求删除控制台用户",
+              "path": "/api-reference/console-user/request-deletion-of-a-console-user"
+            }
+          ]
+        },
+        {
+          "title": "联系人",
+          "items": [
+            {
+              "title": "列出联系人",
+              "path": "/api-reference/contacts/list-contacts"
+            }
+          ]
+        },
+        {
+          "title": "合约交互",
+          "items": [
+            {
+              "title": "解码函数调用数据、错误或事件日志",
+              "path": "/api-reference/contract-interactions/decode-a-function-call-data-error-or-event-log"
+            },
+            {
+              "title": "查询已部署合约的 ABI",
+              "path": "/api-reference/contract-interactions/return-deployed-contracts-abi"
+            },
+            {
+              "title": "调用已部署合约的只读函数",
+              "path": "/api-reference/contract-interactions/call-a-read-function-on-a-deployed-contract"
+            },
+            {
+              "title": "调用已部署合约的写入函数",
+              "path": "/api-reference/contract-interactions/call-a-write-function-on-a-deployed-contract"
+            },
+            {
+              "title": "按交易哈希查询合约地址",
+              "path": "/api-reference/contract-interactions/get-contract-address-by-transaction-hash"
+            },
+            {
+              "title": "获取交易回执",
+              "path": "/api-reference/contract-interactions/get-transaction-receipt"
+            }
+          ]
+        },
+        {
+          "title": "合约模板",
+          "items": [
+            {
+              "title": "列出所有合约模板",
+              "path": "/api-reference/contract-templates/list-all-contract-templates"
+            },
+            {
+              "title": "上传合约模板",
+              "path": "/api-reference/contract-templates/upload-contract-template"
+            },
+            {
+              "title": "按 ID 查询合约模板",
+              "path": "/api-reference/contract-templates/return-contract-template-by-id"
+            },
+            {
+              "title": "按 ID 删除合约模板",
+              "path": "/api-reference/contract-templates/delete-a-contract-template-by-id"
+            },
+            {
+              "title": "查询合约模板的构造函数",
+              "path": "/api-reference/contract-templates/return-contract-templates-constructor"
+            },
+            {
+              "title": "部署合约",
+              "path": "/api-reference/contract-templates/deploy-contract"
+            },
+            {
+              "title": "查询合约模板的函数",
+              "path": "/api-reference/contract-templates/return-contract-templates-function"
+            },
+            {
+              "title": "查询模板支持的区块链",
+              "path": "/api-reference/contract-templates/get-supported-blockchains-for-the-template"
+            }
+          ]
+        },
+        {
+          "title": "合约",
+          "items": [
+            {
+              "title": "列出允许名单中的合约",
+              "path": "/api-reference/contracts/list-whitelisted-contracts"
+            },
+            {
+              "title": "添加合约",
+              "path": "/api-reference/contracts/add-a-contract"
+            },
+            {
+              "title": "查询允许名单中的指定合约",
+              "path": "/api-reference/contracts/find-a-specific-whitelisted-contract"
+            },
+            {
+              "title": "删除合约",
+              "path": "/api-reference/contracts/delete-a-contract"
+            },
+            {
+              "title": "查询允许名单中合约的资产",
+              "path": "/api-reference/contracts/find-a-whitelisted-contracts-asset"
+            },
+            {
+              "title": "为允许名单中的合约添加资产",
+              "path": "/api-reference/contracts/add-an-asset-to-a-whitelisted-contract"
+            },
+            {
+              "title": "移除允许名单中合约的资产",
+              "path": "/api-reference/contracts/delete-an-asset-from-a-whitelisted-contract"
+            }
+          ]
+        },
+        {
+          "title": "联合签名器",
+          "items": [
+            {
+              "title": "查询全部联合签名器",
+              "path": "/api-reference/cosigners/get-all-cosigners"
+            },
+            {
+              "title": "添加联合签名器",
+              "path": "/api-reference/cosigners/add-cosigner"
+            },
+            {
+              "title": "查询联合签名器",
+              "path": "/api-reference/cosigners/get-cosigner"
+            },
+            {
+              "title": "重命名联合签名器",
+              "path": "/api-reference/cosigners/rename-cosigner"
+            },
+            {
+              "title": "查询全部 API 用户",
+              "path": "/api-reference/cosigners/get-all-api-users"
+            },
+            {
+              "title": "查询 API 用户",
+              "path": "/api-reference/cosigners/get-api-user"
+            },
+            {
+              "title": "配对 API 用户",
+              "path": "/api-reference/cosigners/pair-api-user"
+            },
+            {
+              "title": "解除 API 用户配对",
+              "path": "/api-reference/cosigners/unpair-api-user"
+            },
+            {
+              "title": "更新 API 用户的回调处理程序",
+              "path": "/api-reference/cosigners/update-api-user-callback-handler"
+            },
+            {
+              "title": "查询 API 用户请求状态",
+              "path": "/api-reference/cosigners/get-api-user-request-status"
+            }
+          ]
+        },
+        {
+          "title": "已部署合约",
+          "items": [
+            {
+              "title": "列出已部署合约的数据",
+              "path": "/api-reference/deployed-contracts/list-deployed-contracts-data"
+            },
+            {
+              "title": "查询已部署合约的数据",
+              "path": "/api-reference/deployed-contracts/return-deployed-contract-data"
+            },
+            {
+              "title": "按 ID 查询已部署合约的数据",
+              "path": "/api-reference/deployed-contracts/return-deployed-contract-data-by-id"
+            },
+            {
+              "title": "保存合约 ABI",
+              "path": "/api-reference/deployed-contracts/save-contract-abi"
+            },
+            {
+              "title": "获取合约 ABI",
+              "path": "/api-reference/deployed-contracts/fetch-the-contract-abi"
+            }
+          ]
+        },
+        {
+          "title": "Earn 借贷",
+          "items": [
+            {
+              "title": "列出 Earn 借贷操作",
+              "path": "/api-reference/earn/list-earn-lending-actions"
+            },
+            {
+              "title": "创建并执行借贷操作（存入或提取）",
+              "path": "/api-reference/earn/create-and-execute-a-lending-action-deposit-or-withdraw"
+            },
+            {
+              "title": "查询单笔 Earn 借贷操作",
+              "path": "/api-reference/earn/get-a-single-earn-lending-action"
+            },
+            {
+              "title": "列出 Earn 借贷机会",
+              "path": "/api-reference/earn/get-list-of-earn-opportunities"
+            },
+            {
+              "title": "列出 Earn 持仓",
+              "path": "/api-reference/earn/get-list-of-earn-positions"
+            },
+            {
+              "title": "列出 Earn 服务提供方",
+              "path": "/api-reference/earn/get-list-of-earn-providers"
+            },
+            {
+              "title": "接受 Earn 服务提供方的服务条款",
+              "path": "/api-reference/earn/approve-earn-provider-terms-of-service"
+            }
+          ]
+        },
+        {
+          "title": "交易所账户",
+          "items": [
+            {
+              "title": "添加交易所账户",
+              "path": "/api-reference/exchange-accounts/add-an-exchange-account"
+            },
+            {
+              "title": "查询指定交易所账户",
+              "path": "/api-reference/exchange-accounts/get-a-specific-exchange-account"
+            },
+            {
+              "title": "查询交易所账户的指定资产",
+              "path": "/api-reference/exchange-accounts/get-an-asset-for-an-exchange-account"
+            },
+            {
+              "title": "兑换交易所账户资金",
+              "path": "/api-reference/exchange-accounts/convert-exchange-account-funds"
+            },
+            {
+              "title": "发起交易所账户内部划转",
+              "path": "/api-reference/exchange-accounts/internal-transfer-for-exchange-accounts"
+            },
+            {
+              "title": "获取用于加密交易所凭证的公钥",
+              "path": "/api-reference/exchange-accounts/get-public-key-to-encrypt-exchange-credentials"
+            },
+            {
+              "title": "列出已连接的交易所账户",
+              "path": "/api-reference/exchange-accounts/list-connected-exchange-accounts"
+            }
+          ]
+        },
+        {
+          "title": "外部钱包",
+          "items": [
+            {
+              "title": "列出外部钱包",
+              "path": "/api-reference/external-wallets/list-external-wallets"
+            },
+            {
+              "title": "创建外部钱包",
+              "path": "/api-reference/external-wallets/create-an-external-wallet"
+            },
+            {
+              "title": "查询外部钱包",
+              "path": "/api-reference/external-wallets/find-an-external-wallet"
+            },
+            {
+              "title": "删除外部钱包",
+              "path": "/api-reference/external-wallets/delete-an-external-wallet"
+            },
+            {
+              "title": "查询外部钱包中的指定资产",
+              "path": "/api-reference/external-wallets/get-an-asset-from-an-external-wallet"
+            },
+            {
+              "title": "为外部钱包添加资产",
+              "path": "/api-reference/external-wallets/add-an-asset-to-an-external-wallet"
+            },
+            {
+              "title": "移除外部钱包中的指定资产",
+              "path": "/api-reference/external-wallets/delete-an-asset-from-an-external-wallet"
+            },
+            {
+              "title": "设置外部钱包的 AML 客户参考 ID",
+              "path": "/api-reference/external-wallets/set-an-aml-customer-reference-id-for-an-external-wallet"
+            }
+          ]
+        },
+        {
+          "title": "法币账户",
+          "items": [
+            {
+              "title": "列出法币账户",
+              "path": "/api-reference/fiat-accounts/list-fiat-accounts"
+            },
+            {
+              "title": "查询指定法币账户",
+              "path": "/api-reference/fiat-accounts/find-a-specific-fiat-account"
+            },
+            {
+              "title": "从活期存款账户（DDA）存入资金",
+              "path": "/api-reference/fiat-accounts/deposit-funds-from-dda"
+            },
+            {
+              "title": "将资金赎回至活期存款账户（DDA）",
+              "path": "/api-reference/fiat-accounts/redeem-funds-to-dda"
+            }
+          ]
+        },
+        {
+          "title": "Gas 加油站",
+          "items": [
+            {
+              "title": "查询 Gas 加油站设置",
+              "path": "/api-reference/gas-stations/get-gas-station-settings"
+            },
+            {
+              "title": "按资产查询 Gas 加油站设置",
+              "path": "/api-reference/gas-stations/get-gas-station-settings-by-asset"
+            },
+            {
+              "title": "修改 Gas 加油站设置",
+              "path": "/api-reference/gas-stations/edit-gas-station-settings"
+            },
+            {
+              "title": "修改指定资产的 Gas 加油站设置",
+              "path": "/api-reference/gas-stations/edit-gas-station-settings-for-an-asset"
+            }
+          ]
+        },
+        {
+          "title": "Genie",
+          "items": [
+            {
+              "title": "创建 Genie 会话",
+              "path": "/api-reference/genie/create-a-genie-session"
+            },
+            {
+              "title": "向 Genie 会话发送消息",
+              "path": "/api-reference/genie/send-a-message-to-a-genie-session"
+            }
+          ]
+        },
+        {
+          "title": "内部钱包",
+          "items": [
+            {
+              "title": "列出内部钱包",
+              "path": "/api-reference/internal-wallets/list-internal-wallets"
+            },
+            {
+              "title": "创建内部钱包",
+              "path": "/api-reference/internal-wallets/create-an-internal-wallet"
+            },
+            {
+              "title": "查询内部钱包中的资产",
+              "path": "/api-reference/internal-wallets/get-assets-for-internal-wallet"
+            },
+            {
+              "title": "删除内部钱包",
+              "path": "/api-reference/internal-wallets/delete-an-internal-wallet"
+            },
+            {
+              "title": "查询内部钱包中的指定资产",
+              "path": "/api-reference/internal-wallets/get-an-asset-from-an-internal-wallet"
+            },
+            {
+              "title": "为内部钱包添加资产",
+              "path": "/api-reference/internal-wallets/add-an-asset-to-an-internal-wallet"
+            },
+            {
+              "title": "删除允许名单中的地址",
+              "path": "/api-reference/internal-wallets/delete-a-whitelisted-address"
+            },
+            {
+              "title": "分页列出内部钱包中的资产",
+              "path": "/api-reference/internal-wallets/list-assets-in-an-internal-wallet-paginated"
+            },
+            {
+              "title": "设置内部钱包的 AML/KYT 客户参考 ID",
+              "path": "/api-reference/internal-wallets/set-an-amlkyt-customer-reference-id-for-internal-wallet"
+            }
+          ]
+        },
+        {
+          "title": "Key Link",
+          "items": [
+            {
+              "title": "列出签名密钥",
+              "path": "/api-reference/key-link/get-list-of-signing-keys"
+            },
+            {
+              "title": "添加签名密钥",
+              "path": "/api-reference/key-link/add-a-new-signing-key"
+            },
+            {
+              "title": "按 keyId 查询签名密钥",
+              "path": "/api-reference/key-link/get-a-signing-key-by-`keyid`"
+            },
+            {
+              "title": "修改签名密钥 ID",
+              "path": "/api-reference/key-link/modify-the-signing-keyid"
+            },
+            {
+              "title": "设置代理用户 ID",
+              "path": "/api-reference/key-link/set-agent-user-id"
+            },
+            {
+              "title": "批量注册签名密钥",
+              "path": "/api-reference/key-link/register-signing-keys-in-bulk"
+            },
+            {
+              "title": "查询批量注册任务列表",
+              "path": "/api-reference/key-link/get-bulk-registration-jobs"
+            },
+            {
+              "title": "查询单个批量注册任务",
+              "path": "/api-reference/key-link/get-a-bulk-registration-job"
+            },
+            {
+              "title": "列出已注册的验证密钥",
+              "path": "/api-reference/key-link/get-list-of-registered-validation-keys"
+            },
+            {
+              "title": "添加验证密钥",
+              "path": "/api-reference/key-link/add-a-new-validation-key"
+            },
+            {
+              "title": "按 keyId 查询验证密钥",
+              "path": "/api-reference/key-link/get-a-validation-key-by-`keyid`"
+            },
+            {
+              "title": "禁用验证密钥",
+              "path": "/api-reference/key-link/disables-a-validation-key"
+            },
+            {
+              "title": "撤销验证密钥",
+              "path": "/api-reference/key-link/revokes-a-validation-key"
+            }
+          ]
+        },
+        {
+          "title": "密钥",
+          "items": [
+            {
+              "title": "列出 MPC 密钥",
+              "path": "/api-reference/keys/get-list-of-mpc-keys"
+            },
+            {
+              "title": "按 userId 列出 MPC 密钥",
+              "path": "/api-reference/keys/get-list-of-mpc-keys-by-`userid`"
+            }
+          ]
+        },
+        {
+          "title": "网络连接",
+          "items": [
+            {
+              "title": "列出网络连接",
+              "path": "/api-reference/network-connections/list-network-connections"
+            },
+            {
+              "title": "创建网络连接",
+              "path": "/api-reference/network-connections/create-a-new-network-connection"
+            },
+            {
+              "title": "查询网络连接",
+              "path": "/api-reference/network-connections/get-a-network-connection"
+            },
+            {
+              "title": "按 ID 删除网络连接",
+              "path": "/api-reference/network-connections/delete-a-network-connection-by-id"
+            },
+            {
+              "title": "获取第三方网络路由验证结果",
+              "path": "/api-reference/network-connections/retrieve-third-party-network-routing-validation"
+            },
+            {
+              "title": "更新网络连接的路由策略",
+              "path": "/api-reference/network-connections/update-network-connection-routing-policy"
+            },
+            {
+              "title": "查询所有网络 ID",
+              "path": "/api-reference/network-connections/get-all-network-ids"
+            },
+            {
+              "title": "创建网络 ID",
+              "path": "/api-reference/network-connections/creates-a-new-network-id"
+            },
+            {
+              "title": "查询指定网络 ID",
+              "path": "/api-reference/network-connections/return-specific-network-id"
+            },
+            {
+              "title": "删除指定网络 ID",
+              "path": "/api-reference/network-connections/delete-specific-network-id"
+            },
+            {
+              "title": "更新网络 ID 的可发现性",
+              "path": "/api-reference/network-connections/update-network-ids-discoverability"
+            },
+            {
+              "title": "更新网络 ID 的名称",
+              "path": "/api-reference/network-connections/update-network-ids-name"
+            },
+            {
+              "title": "更新网络 ID 的路由策略",
+              "path": "/api-reference/network-connections/update-network-id-routing-policy"
+            },
+            {
+              "title": "查询已启用的路由策略资产分组",
+              "path": "/api-reference/network-connections/return-all-enabled-routing-policy-asset-groups"
+            },
+            {
+              "title": "查询本地 ID 和可发现的远程 ID",
+              "path": "/api-reference/network-connections/get-both-local-ids-and-discoverable-remote-ids"
+            }
+          ]
+        },
+        {
+          "title": "NFT",
+          "items": [
+            {
+              "title": "分页列出持有的代币并去重",
+              "path": "/api-reference/nfts/list-all-distinct-owned-tokens-paginated"
+            },
+            {
+              "title": "分页列出持有的 NFT 系列",
+              "path": "/api-reference/nfts/list-owned-collections-paginated"
+            },
+            {
+              "title": "分页列出持有的全部代币",
+              "path": "/api-reference/nfts/list-all-owned-tokens-paginated"
+            },
+            {
+              "title": "刷新金库账户的代币",
+              "path": "/api-reference/nfts/refresh-vault-account-tokens"
+            },
+            {
+              "title": "更新单个代币的持有状态",
+              "path": "/api-reference/nfts/update-token-ownership-status"
+            },
+            {
+              "title": "更新所持代币的垃圾标记",
+              "path": "/api-reference/nfts/update-tokens-ownership-spam-property"
+            },
+            {
+              "title": "批量更新代币的持有状态",
+              "path": "/api-reference/nfts/update-tokens-ownership-status"
+            },
+            {
+              "title": "按 ID 列出代币",
+              "path": "/api-reference/nfts/list-tokens-by-ids"
+            },
+            {
+              "title": "按 ID 查询代币数据",
+              "path": "/api-reference/nfts/list-token-data-by-id"
+            },
+            {
+              "title": "刷新代币元数据",
+              "path": "/api-reference/nfts/refresh-token-metadata"
+            }
+          ]
+        },
+        {
+          "title": "场外交易（Off Exchange）",
+          "items": [
+            {
+              "title": "添加抵押品",
+              "path": "/api-reference/off-exchanges/add-collateral"
+            },
+            {
+              "title": "查询指定抵押交易所账户",
+              "path": "/api-reference/off-exchanges/find-a-specific-collateral-exchange-account"
+            },
+            {
+              "title": "移除抵押品",
+              "path": "/api-reference/off-exchanges/remove-collateral"
+            },
+            {
+              "title": "为交易方创建结算",
+              "path": "/api-reference/off-exchanges/create-settlement-for-a-trader"
+            },
+            {
+              "title": "查询结算交易",
+              "path": "/api-reference/off-exchanges/get-settlements-transactions"
+            }
+          ]
+        },
+        {
+          "title": "链上数据",
+          "items": [
+            {
+              "title": "查询访问注册表中地址的当前状态",
+              "path": "/api-reference/onchain-data/get-the-current-state-of-addresses-in-an-access-registry"
+            },
+            {
+              "title": "查询访问注册表状态摘要",
+              "path": "/api-reference/onchain-data/summary-of-access-registry-state"
+            },
+            {
+              "title": "查询合约内指定账户的历史余额",
+              "path": "/api-reference/onchain-data/get-historical-balance-data-for-a-specific-account-in-a-contract"
+            },
+            {
+              "title": "查询合约代币全部持有地址的最新余额",
+              "path": "/api-reference/onchain-data/get-latest-balances-for-all-addresses-holding-tokens-from-a-contract"
+            },
+            {
+              "title": "查询指定合约地址和基础资产 ID 的有效角色",
+              "path": "/api-reference/onchain-data/list-of-active-roles-for-a-given-contract-address-and-base-asset-id"
+            },
+            {
+              "title": "查询代币合约概要",
+              "path": "/api-reference/onchain-data/get-summary-for-the-token-contract"
+            },
+            {
+              "title": "查询合约的历史总供应量",
+              "path": "/api-reference/onchain-data/get-historical-total-supply-data-for-a-contract"
+            },
+            {
+              "title": "查询合约的链上交易",
+              "path": "/api-reference/onchain-data/fetch-onchain-transactions-for-a-contract"
+            }
+          ]
+        },
+        {
+          "title": "一次性地址（OTA）",
+          "items": [
+            {
+              "title": "查询当前 OTA 状态",
+              "path": "/api-reference/ota/returns-current-ota-status"
+            },
+            {
+              "title": "启用或禁用向一次性地址发起交易",
+              "path": "/api-reference/ota/enable-or-disable-transactions-to-ota"
+            }
+          ]
+        },
+        {
+          "title": "支付流程",
+          "items": [
+            {
+              "title": "创建支付流程配置",
+              "path": "/api-reference/payments--flows/create-payment-flow-configuration"
+            },
+            {
+              "title": "获取工作流配置",
+              "path": "/api-reference/payments--flows/retrieve-workflow-configuration"
+            },
+            {
+              "title": "删除工作流配置",
+              "path": "/api-reference/payments--flows/delete-workflow-configuration"
+            },
+            {
+              "title": "创建工作流执行实例",
+              "path": "/api-reference/payments--flows/create-workflow-execution"
+            },
+            {
+              "title": "查询工作流执行详情",
+              "path": "/api-reference/payments--flows/get-workflow-execution-details"
+            },
+            {
+              "title": "执行支付工作流",
+              "path": "/api-reference/payments--flows/execute-the-payments-workflow"
+            }
+          ]
+        },
+        {
+          "title": "批量付款",
+          "items": [
+            {
+              "title": "创建付款指令集",
+              "path": "/api-reference/payments--payout/create-a-payout-instruction-set"
+            },
+            {
+              "title": "查询付款指令集状态",
+              "path": "/api-reference/payments--payout/get-the-status-of-a-payout-instruction-set"
+            },
+            {
+              "title": "执行付款指令集",
+              "path": "/api-reference/payments--payout/execute-a-payout-instruction-set"
+            }
+          ]
+        },
+        {
+          "title": "策略编辑器 V2",
+          "items": [
+            {
+              "title": "按策略类型查询生效策略及其验证结果",
+              "path": "/api-reference/policy-editor-v2/get-the-active-policy-and-its-validation-by-policy-type"
+            },
+            {
+              "title": "按策略类型查询当前草稿",
+              "path": "/api-reference/policy-editor-v2/get-the-active-draft-by-policy-type"
+            },
+            {
+              "title": "按策略类型更新草稿规则集",
+              "path": "/api-reference/policy-editor-v2/update-the-draft-with-a-new-set-of-rules-by-policy-types"
+            },
+            {
+              "title": "提交指定草稿的发布请求",
+              "path": "/api-reference/policy-editor-v2/send-publish-request-for-a-certain-draft-id"
+            },
+            {
+              "title": "查看当前草稿（无需开启编辑会话）",
+              "path": "/api-reference/policy-editor-v2/get-the-current-draft-without-starting-an-edit-session"
+            },
+            {
+              "title": "计算策略规则的 AOT 配额",
+              "path": "/api-reference/policy-editor-v2/calculate-the-aot-quota-for-a-policy-rule"
+            }
+          ]
+        },
+        {
+          "title": "报表",
+          "items": [
+            {
+              "title": "列出报表",
+              "path": "/api-reference/reports/list-reports"
+            },
+            {
+              "title": "创建报表",
+              "path": "/api-reference/reports/create-a-report"
+            },
+            {
+              "title": "查询报表状态",
+              "path": "/api-reference/reports/get-report-status"
+            }
+          ]
+        },
+        {
+          "title": "设备重置",
+          "items": [
+            {
+              "title": "重置设备",
+              "path": "/api-reference/reset-device/resets-device"
+            }
+          ]
+        },
+        {
+          "title": "安全态势管理",
+          "items": [
+            {
+              "title": "查询 FSPM 安全发现",
+              "path": "/api-reference/security-posture-management/get-fspm-security-findings"
+            },
+            {
+              "title": "按 ID 查询 FSPM 安全发现",
+              "path": "/api-reference/security-posture-management/get-a-fspm-security-finding-by-id"
+            },
+            {
+              "title": "按 ID 更新 FSPM 安全发现",
+              "path": "/api-reference/security-posture-management/update-a-fspm-security-finding-by-id"
+            }
+          ]
+        },
+        {
+          "title": "智能转账（Smart Transfer）",
+          "items": [
+            {
+              "title": "为 DvP 票据注资",
+              "path": "/api-reference/smart-transfer/fund-dvp-ticket"
+            },
+            {
+              "title": "设置资金来源与审批",
+              "path": "/api-reference/smart-transfer/set-funding-source-and-approval"
+            },
+            {
+              "title": "查询智能转账统计数据",
+              "path": "/api-reference/smart-transfer/get-smart-transfers-statistic"
+            },
+            {
+              "title": "查找票据",
+              "path": "/api-reference/smart-transfer/find-ticket"
+            },
+            {
+              "title": "创建票据",
+              "path": "/api-reference/smart-transfer/create-ticket"
+            },
+            {
+              "title": "按 ID 搜索票据",
+              "path": "/api-reference/smart-transfer/search-ticket-by-id"
+            },
+            {
+              "title": "取消票据",
+              "path": "/api-reference/smart-transfer/cancel-ticket"
+            },
+            {
+              "title": "设置到期时间",
+              "path": "/api-reference/smart-transfer/set-expiration"
+            },
+            {
+              "title": "添加外部参考 ID",
+              "path": "/api-reference/smart-transfer/add-external-ref-id"
+            },
+            {
+              "title": "手动为票据注资",
+              "path": "/api-reference/smart-transfer/fund-ticket-manually"
+            },
+            {
+              "title": "提交票据",
+              "path": "/api-reference/smart-transfer/submit-ticket"
+            },
+            {
+              "title": "创建交割分项（term）",
+              "path": "/api-reference/smart-transfer/create-leg-term"
+            },
+            {
+              "title": "查询智能转账票据的交割分项",
+              "path": "/api-reference/smart-transfer/get-smart-transfer-ticket-term"
+            },
+            {
+              "title": "更新票据交割分项",
+              "path": "/api-reference/smart-transfer/update-ticket-leg-term"
+            },
+            {
+              "title": "删除票据交割分项",
+              "path": "/api-reference/smart-transfer/delete-ticket-leg-term"
+            },
+            {
+              "title": "指定资金来源",
+              "path": "/api-reference/smart-transfer/define-funding-source"
+            },
+            {
+              "title": "手动添加交割分项的交易",
+              "path": "/api-reference/smart-transfer/manually-add-term-transaction"
+            },
+            {
+              "title": "查询用户组",
+              "path": "/api-reference/smart-transfer/get-user-group"
+            },
+            {
+              "title": "设置用户组",
+              "path": "/api-reference/smart-transfer/set-user-group"
+            }
+          ]
+        },
+        {
+          "title": "质押",
+          "items": [
+            {
+              "title": "列出支持质押的区块链",
+              "path": "/api-reference/staking/list-supported-staking-chains"
+            },
+            {
+              "title": "查询链级质押参数",
+              "path": "/api-reference/staking/get-chain-level-staking-parameters"
+            },
+            {
+              "title": "领取累计奖励",
+              "path": "/api-reference/staking/claim-accrued-rewards"
+            },
+            {
+              "title": "整合质押头寸（合并 ETH 验证者）",
+              "path": "/api-reference/staking/consolidate-staking-positions-eth-validator-consolidation"
+            },
+            {
+              "title": "合并质押头寸",
+              "path": "/api-reference/staking/merge-staking-positions"
+            },
+            {
+              "title": "拆分质押头寸",
+              "path": "/api-reference/staking/split-a-staking-position"
+            },
+            {
+              "title": "发起质押或追加质押",
+              "path": "/api-reference/staking/initiate-or-add-to-existing-stake"
+            },
+            {
+              "title": "发起解除质押",
+              "path": "/api-reference/staking/initiate-unstake"
+            },
+            {
+              "title": "提取质押资金",
+              "path": "/api-reference/staking/withdraw-staked-funds"
+            },
+            {
+              "title": "列出质押头寸",
+              "path": "/api-reference/staking/list-staking-positions"
+            },
+            {
+              "title": "分页列出质押头寸",
+              "path": "/api-reference/staking/list-staking-positions-paginated"
+            },
+            {
+              "title": "查询质押头寸详情",
+              "path": "/api-reference/staking/get-position-details"
+            },
+            {
+              "title": "列出头寸关联交易",
+              "path": "/api-reference/staking/list-related-transactions-for-a-position"
+            },
+            {
+              "title": "查询质押头寸汇总",
+              "path": "/api-reference/staking/get-positions-summary"
+            },
+            {
+              "title": "按金库查询质押头寸汇总",
+              "path": "/api-reference/staking/get-positions-summary-by-vault"
+            },
+            {
+              "title": "列出质押服务提供方",
+              "path": "/api-reference/staking/list-staking-providers"
+            },
+            {
+              "title": "接受服务提供方的服务条款",
+              "path": "/api-reference/staking/approve-provider-terms-of-service"
+            }
+          ]
+        },
+        {
+          "title": "标签",
+          "items": [
+            {
+              "title": "列出标签",
+              "path": "/api-reference/tags/get-list-of-tags"
+            },
+            {
+              "title": "创建标签",
+              "path": "/api-reference/tags/create-a-new-tag"
+            },
+            {
+              "title": "查询标签",
+              "path": "/api-reference/tags/get-a-tag"
+            },
+            {
+              "title": "删除标签",
+              "path": "/api-reference/tags/delete-a-tag"
+            },
+            {
+              "title": "更新标签",
+              "path": "/api-reference/tags/update-a-tag"
+            },
+            {
+              "title": "按 ID 查询审批请求",
+              "path": "/api-reference/tags/get-an-approval-request-by-id"
+            }
+          ]
+        },
+        {
+          "title": "Tempo",
+          "items": [
+            {
+              "title": "创建 Tempo 转账交易",
+              "path": "/api-reference/tempo/create-a-tempo-transfer-transaction"
+            }
+          ]
+        },
+        {
+          "title": "代币化",
+          "items": [
+            {
+              "title": "查询访问注册表中地址的当前状态",
+              "path": "/api-reference/tokenization/get-current-state-of-addresses-in-an-access-registry"
+            },
+            {
+              "title": "查询访问注册表概要",
+              "path": "/api-reference/tokenization/get-summary-of-an-access-registry"
+            },
+            {
+              "title": "查询 NFT 系列",
+              "path": "/api-reference/tokenization/get-collections"
+            },
+            {
+              "title": "创建 NFT 系列",
+              "path": "/api-reference/tokenization/create-a-new-collection"
+            },
+            {
+              "title": "按 ID 查询 NFT 系列",
+              "path": "/api-reference/tokenization/get-a-collection-by-id"
+            },
+            {
+              "title": "解除 NFT 系列关联",
+              "path": "/api-reference/tokenization/delete-a-collection-link"
+            },
+            {
+              "title": "查询系列中的代币详情",
+              "path": "/api-reference/tokenization/get-collection-token-details"
+            },
+            {
+              "title": "销毁代币",
+              "path": "/api-reference/tokenization/burn-tokens"
+            },
+            {
+              "title": "铸造代币",
+              "path": "/api-reference/tokenization/mint-tokens"
+            },
+            {
+              "title": "部署 LayerZero 适配器",
+              "path": "/api-reference/tokenization/deploy-layerzero-adapters"
+            },
+            {
+              "title": "移除 LayerZero 适配器",
+              "path": "/api-reference/tokenization/remove-layerzero-adapters"
+            },
+            {
+              "title": "查询 LayerZero DVN 配置",
+              "path": "/api-reference/tokenization/get-layerzero-dvn-configuration"
+            },
+            {
+              "title": "查询 LayerZero 对端",
+              "path": "/api-reference/tokenization/get-layerzero-peers"
+            },
+            {
+              "title": "设置 LayerZero DVN 配置",
+              "path": "/api-reference/tokenization/set-layerzero-dvn-configuration"
+            },
+            {
+              "title": "设置 LayerZero 对端",
+              "path": "/api-reference/tokenization/set-layerzero-peers"
+            },
+            {
+              "title": "移除 LayerZero 对端",
+              "path": "/api-reference/tokenization/remove-layerzero-peers"
+            },
+            {
+              "title": "验证 LayerZero 通道配置",
+              "path": "/api-reference/tokenization/validate-layerzero-channel-configuration"
+            },
+            {
+              "title": "查询合约部署的确定性地址",
+              "path": "/api-reference/tokenization/get-deterministic-address-for-contract-deployment"
+            },
+            {
+              "title": "重新发行多链代币",
+              "path": "/api-reference/tokenization/reissue-a-multichain-token"
+            },
+            {
+              "title": "在一条或多条链上发行代币",
+              "path": "/api-reference/tokenization/issue-a-token-on-one-or-more-blockchains"
+            },
+            {
+              "title": "列出全部已关联代币",
+              "path": "/api-reference/tokenization/list-all-linked-tokens"
+            },
+            {
+              "title": "发行新代币",
+              "path": "/api-reference/tokenization/issue-a-new-token"
+            },
+            {
+              "title": "查询已关联代币",
+              "path": "/api-reference/tokenization/return-a-linked-token"
+            },
+            {
+              "title": "解除代币关联",
+              "path": "/api-reference/tokenization/unlink-a-token"
+            },
+            {
+              "title": "查询代币全部持有人的最新余额",
+              "path": "/api-reference/tokenization/get-latest-balances-for-all-holders-of-a-token"
+            },
+            {
+              "title": "查询指定账户的最新余额",
+              "path": "/api-reference/tokenization/get-the-latest-balance-for-a-specific-account"
+            },
+            {
+              "title": "查询指定账户的历史余额",
+              "path": "/api-reference/tokenization/get-balance-history-for-a-specific-account"
+            },
+            {
+              "title": "查询代币的有效 RBAC 角色",
+              "path": "/api-reference/tokenization/get-active-rbac-roles-for-a-token"
+            },
+            {
+              "title": "查询代币的链上概要",
+              "path": "/api-reference/tokenization/get-onchain-summary-for-a-token"
+            },
+            {
+              "title": "查询代币的历史总供应量",
+              "path": "/api-reference/tokenization/get-historical-total-supply-for-a-token"
+            },
+            {
+              "title": "查询代币的链上交易",
+              "path": "/api-reference/tokenization/get-onchain-transactions-for-a-token"
+            },
+            {
+              "title": "查询代币的链上转账",
+              "path": "/api-reference/tokenization/get-onchain-transfers-for-a-token"
+            },
+            {
+              "title": "统计已关联代币数量",
+              "path": "/api-reference/tokenization/get-the-total-count-of-linked-tokens"
+            },
+            {
+              "title": "关联合约",
+              "path": "/api-reference/tokenization/link-a-contract"
+            }
+          ]
+        },
+        {
+          "title": "交易服务",
+          "items": [
+            {
+              "title": "查询全部报价提议",
+              "path": "/api-reference/trading/get-all-offers"
+            },
+            {
+              "title": "查询订单",
+              "path": "/api-reference/trading/get-orders"
+            },
+            {
+              "title": "创建订单",
+              "path": "/api-reference/trading/create-an-order"
+            },
+            {
+              "title": "查询订单详情",
+              "path": "/api-reference/trading/get-order-details"
+            },
+            {
+              "title": "查询订单的补充资料要求",
+              "path": "/api-reference/trading/get-order-requirement-details-for-an-order"
+            },
+            {
+              "title": "提交订单要求的回复",
+              "path": "/api-reference/trading/submit-a-response-to-an-order-requirement"
+            },
+            {
+              "title": "上传订单要求的文件",
+              "path": "/api-reference/trading/upload-a-file-for-an-order-requirement"
+            },
+            {
+              "title": "查询交易对",
+              "path": "/api-reference/trading/get-trading-pairs"
+            },
+            {
+              "title": "查询服务提供方",
+              "path": "/api-reference/trading/get-providers"
+            },
+            {
+              "title": "按 ID 查询交易服务提供方",
+              "path": "/api-reference/trading/get-trading-provider-by-id"
+            },
+            {
+              "title": "创建报价",
+              "path": "/api-reference/trading/create-a-quote"
+            },
+            {
+              "title": "查询汇率",
+              "path": "/api-reference/trading/get-rates"
+            }
+          ]
+        },
+        {
+          "title": "交易",
+          "items": [
+            {
+              "title": "加速停滞的 UTXO 交易",
+              "path": "/api-reference/transactions/boost-a-stuck-utxo-transaction"
+            }
+          ]
+        },
+        {
+          "title": "旅行规则",
+          "items": [
+            {
+              "title": "创建信任网络地址证明",
+              "path": "/api-reference/travel-rule/create-trust-network-proof-of-address"
+            },
+            {
+              "title": "获取信任网络地址证明签名",
+              "path": "/api-reference/travel-rule/retrieve-trust-network-proof-of-address-signature"
+            },
+            {
+              "title": "验证旅行规则交易",
+              "path": "/api-reference/travel-rule/validate-travel-rule-transaction"
+            },
+            {
+              "title": "完整验证旅行规则交易",
+              "path": "/api-reference/travel-rule/validate-full-travel-rule-transaction"
+            },
+            {
+              "title": "查询所有 VASP",
+              "path": "/api-reference/travel-rule/get-all-vasps"
+            },
+            {
+              "title": "查询 VASP 详情",
+              "path": "/api-reference/travel-rule/get-vasp-details"
+            },
+            {
+              "title": "为 VASP 添加 jsonDidKey",
+              "path": "/api-reference/travel-rule/add-jsondidkey-to-vasp-details"
+            },
+            {
+              "title": "查询金库已分配的 VASP",
+              "path": "/api-reference/travel-rule/get-assigned-vasp-to-vault"
+            },
+            {
+              "title": "为金库分配 VASP",
+              "path": "/api-reference/travel-rule/assign-vasp-to-vault"
+            }
+          ]
+        },
+        {
+          "title": "TRLink",
+          "items": []
+        },
+        {
+          "title": "用户组",
+          "items": [
+            {
+              "title": "列出用户组",
+              "path": "/api-reference/user-groups/list-user-groups"
+            },
+            {
+              "title": "创建用户组",
+              "path": "/api-reference/user-groups/create-user-group"
+            },
+            {
+              "title": "查询用户组",
+              "path": "/api-reference/user-groups/get-user-group"
+            },
+            {
+              "title": "更新用户组",
+              "path": "/api-reference/user-groups/update-user-group"
+            },
+            {
+              "title": "删除用户组",
+              "path": "/api-reference/user-groups/delete-user-group"
+            }
+          ]
+        },
+        {
+          "title": "用户",
+          "items": [
+            {
+              "title": "列出用户",
+              "path": "/api-reference/users/list-users"
+            }
+          ]
+        },
+        {
+          "title": "UTXO 管理",
+          "items": [
+            {
+              "title": "为 UTXO 添加或移除标签",
+              "path": "/api-reference/utxo-management/attach-or-detach-labels-tofrom-utxos"
+            },
+            {
+              "title": "查询金库与资产级 UTXO 选择配置",
+              "path": "/api-reference/utxo-management/get-vault-and-asset-utxo-selection-config"
+            },
+            {
+              "title": "创建或更新金库与资产级 UTXO 选择配置",
+              "path": "/api-reference/utxo-management/upsert-vault-and-asset-utxo-selection-config"
+            },
+            {
+              "title": "列出未花费交易输出（UTXO）",
+              "path": "/api-reference/utxo-management/list-unspent-outputs-utxos"
+            },
+            {
+              "title": "查询 UTXO 选择配置",
+              "path": "/api-reference/utxo-management/get-utxo-selection-config"
+            },
+            {
+              "title": "创建或更新 UTXO 选择配置",
+              "path": "/api-reference/utxo-management/upsert-utxo-selection-config"
+            }
+          ]
+        },
+        {
+          "title": "金库",
+          "items": [
+            {
+              "title": "列出归集充值地址",
+              "path": "/api-reference/vaults/list-omnibus-deposit-addresses"
+            },
+            {
+              "title": "创建归集充值地址",
+              "path": "/api-reference/vaults/create-omnibus-deposit-addresses"
+            },
+            {
+              "title": "注册 Tempo 归集钱包",
+              "path": "/api-reference/vaults/register-a-tempo-omnibus-wallet"
+            }
+          ]
+        },
+        {
+          "title": "Web3 连接",
+          "items": [
+            {
+              "title": "列出当前打开的 Web3 连接",
+              "path": "/api-reference/web3-connections/list-all-open-web3-connections"
+            },
+            {
+              "title": "创建 Web3 连接",
+              "path": "/api-reference/web3-connections/create-a-new-web3-connection"
+            },
+            {
+              "title": "处理待确认的 Web3 连接请求",
+              "path": "/api-reference/web3-connections/respond-to-a-pending-web3-connection-request"
+            },
+            {
+              "title": "移除 Web3 连接",
+              "path": "/api-reference/web3-connections/remove-an-existing-web3-connection"
+            }
+          ]
+        },
+        {
+          "title": "Webhook",
+          "items": [
+            {
+              "title": "重新发送失败的 Webhook",
+              "path": "/api-reference/webhooks/resend-failed-webhooks"
+            },
+            {
+              "title": "按交易 ID 重新发送 Webhook",
+              "path": "/api-reference/webhooks/resend-webhooks-for-a-transaction-by-id"
+            }
+          ]
+        },
+        {
+          "title": "Webhooks V2",
+          "items": [
+            {
+              "title": "查询全部 Webhook",
+              "path": "/api-reference/webhooks-v2/get-all-webhooks"
+            },
+            {
+              "title": "创建 Webhook",
+              "path": "/api-reference/webhooks-v2/create-a-new-webhook"
+            },
+            {
+              "title": "查询全部自定义请求头集合",
+              "path": "/api-reference/webhooks-v2/get-all-custom-headers-sets"
+            },
+            {
+              "title": "创建自定义请求头集合",
+              "path": "/api-reference/webhooks-v2/create-a-custom-headers-set"
+            },
+            {
+              "title": "按 ID 查询自定义请求头集合",
+              "path": "/api-reference/webhooks-v2/get-a-custom-headers-set-by-id"
+            },
+            {
+              "title": "删除自定义请求头集合",
+              "path": "/api-reference/webhooks-v2/delete-a-custom-headers-set"
+            },
+            {
+              "title": "更新自定义请求头集合",
+              "path": "/api-reference/webhooks-v2/update-a-custom-headers-set"
+            },
+            {
+              "title": "列出已上传的 mTLS 配置",
+              "path": "/api-reference/webhooks-v2/list-the-uploaded-mtls-configurations"
+            },
+            {
+              "title": "创建 mTLS 配置",
+              "path": "/api-reference/webhooks-v2/create-an-mtls-configuration"
+            },
+            {
+              "title": "获取 mTLS 证书签名请求（CSR）",
+              "path": "/api-reference/webhooks-v2/get-mtls-csr"
+            },
+            {
+              "title": "按 ID 查询 mTLS 配置",
+              "path": "/api-reference/webhooks-v2/get-an-mtls-configuration-by-id"
+            },
+            {
+              "title": "删除 mTLS 配置",
+              "path": "/api-reference/webhooks-v2/delete-an-mtls-configuration"
+            },
+            {
+              "title": "更新 mTLS 配置",
+              "path": "/api-reference/webhooks-v2/update-an-mtls-configuration"
+            },
+            {
+              "title": "查询全部 OAuth 凭证",
+              "path": "/api-reference/webhooks-v2/get-all-oauth-credentials"
+            },
+            {
+              "title": "创建 OAuth 凭证",
+              "path": "/api-reference/webhooks-v2/create-oauth-credentials"
+            },
+            {
+              "title": "按 ID 查询 OAuth 凭证",
+              "path": "/api-reference/webhooks-v2/get-oauth-credentials-by-id"
+            },
+            {
+              "title": "删除 OAuth 凭证",
+              "path": "/api-reference/webhooks-v2/delete-oauth-credentials"
+            },
+            {
+              "title": "更新 OAuth 凭证",
+              "path": "/api-reference/webhooks-v2/update-oauth-credentials"
+            },
+            {
+              "title": "撤销 OAuth 凭证的签名密钥",
+              "path": "/api-reference/webhooks-v2/revoke-a-signing-key-of-oauth-credentials"
+            },
+            {
+              "title": "轮换 OAuth 凭证的签名密钥",
+              "path": "/api-reference/webhooks-v2/rotate-the-signing-key-of-oauth-credentials"
+            },
+            {
+              "title": "按 ID 查询 Webhook",
+              "path": "/api-reference/webhooks-v2/get-webhook-by-id"
+            },
+            {
+              "title": "删除 Webhook",
+              "path": "/api-reference/webhooks-v2/delete-webhook"
+            },
+            {
+              "title": "更新 Webhook",
+              "path": "/api-reference/webhooks-v2/update-webhook"
+            },
+            {
+              "title": "查询 Webhook 指标",
+              "path": "/api-reference/webhooks-v2/get-webhook-metrics"
+            },
+            {
+              "title": "按 Webhook ID 查询全部通知",
+              "path": "/api-reference/webhooks-v2/get-all-notifications-by-webhook-id"
+            },
+            {
+              "title": "按 ID 查询通知",
+              "path": "/api-reference/webhooks-v2/get-notification-by-id"
+            },
+            {
+              "title": "查询通知投递尝试记录",
+              "path": "/api-reference/webhooks-v2/get-notification-attempts"
+            },
+            {
+              "title": "按 ID 重新发送通知",
+              "path": "/api-reference/webhooks-v2/resend-notification-by-id"
+            },
+            {
+              "title": "按查询条件重新发送通知",
+              "path": "/api-reference/webhooks-v2/resend-notifications-by-query"
+            },
+            {
+              "title": "查询按条件重发通知的任务状态",
+              "path": "/api-reference/webhooks-v2/get-resend-by-query-job-status"
+            },
+            {
+              "title": "按资源 ID 重新发送通知",
+              "path": "/api-reference/webhooks-v2/resend-notifications-by-resource-id"
+            },
+            {
+              "title": "重新发送投递失败的通知",
+              "path": "/api-reference/webhooks-v2/resend-failed-notifications"
+            },
+            {
+              "title": "查询重发任务状态",
+              "path": "/api-reference/webhooks-v2/get-resend-job-status"
+            }
+          ]
+        },
+        {
+          "title": "IP 地址允许名单",
+          "items": [
+            {
+              "title": "查询 API 密钥的 IP 地址允许名单",
+              "path": "/api-reference/whitelist-ip-addresses/get-whitelisted-ip-addresses-for-an-api-key"
+            }
+          ]
+        },
+        {
+          "title": "工作区",
+          "items": [
+            {
+              "title": "查询工作区",
+              "path": "/api-reference/workspace/get-workspace"
+            },
+            {
+              "title": "冻结",
+              "path": "/api-reference/workspace/freeze"
+            }
+          ]
+        },
+        {
+          "title": "工作区状态",
+          "items": [
+            {
+              "title": "查询当前工作区状态",
+              "path": "/api-reference/workspace-status/returns-current-workspace-status"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "数据对象",
+      "items": [
+        {
+          "title": "数据对象",
+          "path": "/reference/data-objects"
+        },
+        {
+          "title": "审计日志事件",
+          "path": "/reference/audit-log-events"
+        },
+        {
+          "title": "金库对象",
+          "path": "/reference/vault-objects"
+        },
+        {
+          "title": "交易所账户对象",
+          "path": "/reference/exchange-objects"
+        },
+        {
+          "title": "法币账户对象",
+          "path": "/reference/fiat-account-objects"
+        },
+        {
+          "title": "网络连接对象",
+          "path": "/reference/network-objects"
+        },
+        {
+          "title": "内部与外部钱包对象",
+          "path": "/reference/internalexternal-wallet-objects"
+        },
+        {
+          "title": "合约对象",
+          "path": "/reference/contract-objects"
+        },
+        {
+          "title": "区块链与资产对象",
+          "path": "/reference/supported-assets-object"
+        },
+        {
+          "title": "交易对象",
+          "path": "/reference/transaction-objects"
+        },
+        {
+          "title": "交易授权对象",
+          "path": "/reference/transaction-authorization-objects"
+        },
+        {
+          "title": "费用估算对象",
+          "path": "/reference/fee-estimation-objects"
+        },
+        {
+          "title": "交易筛查对象",
+          "path": "/reference/transaction-screening-objects"
+        },
+        {
+          "title": "原始签名对象",
+          "path": "/reference/raw-signing-objects"
+        },
+        {
+          "title": "支付对象",
+          "path": "/reference/payments-objects"
+        },
+        {
+          "title": "Gas 加油站对象",
+          "path": "/reference/gas-station-objects"
+        },
+        {
+          "title": "用户对象",
+          "path": "/reference/user-object"
+        },
+        {
+          "title": "Webhook 对象",
+          "path": "/reference/webhook-object"
+        },
+        {
+          "title": "NFT 对象",
+          "path": "/reference/nft-objects"
+        },
+        {
+          "title": "Web3 连接对象",
+          "path": "/reference/web3-connection-objects"
+        },
+        {
+          "title": "通用对象",
+          "path": "/reference/general-objects"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+
+<h2 id="exchangeaccount">ExchangeAccount</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td><code>string</code></td>
+<td>交换机ID号，资产号返回</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td><a href="#exchangetype">ExchangeType</a></td>
+<td>账户关联的交易所名称</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td><code>string</code></td>
+<td>显示交易所账户的名称</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><a href="https://developers.fireblocks.com/reference/general-objects.md#configchangerequeststatus">ConfigChangeRequestStatus</a></td>
+<td>交易所账户连接状态</td>
+</tr>
+<tr>
+<td><code>assets</code></td>
+<td><a href="#exchangeasset">ExchangeAsset</a> 数组</td>
+<td>账户中的资产</td>
+</tr>
+<tr>
+<td><code>isSubaccount</code></td>
+<td><code>boolean</code></td>
+<td>如果账户是交易所中的子账户，则属实</td>
+</tr>
+<tr>
+<td><code>mainAccountId</code></td>
+<td><code>string</code></td>
+<td>汇兑主账户的ID</td>
+</tr>
+<tr>
+<td><code>tradingAccounts</code></td>
+<td><a href="#tradingaccount">TradingAccount</a> 数组</td>
+<td>本交易所账户项下的交易账户</td>
+</tr>
+<tr>
+<td><code>fundableAccountType</code></td>
+<td><a href="#tradingaccounttype">TradingAccountType</a></td>
+<td>用于充值或提现本交易所主要账户或分账户的内部账户</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="exchangeasset">ExchangeAsset</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td><code>string</code></td>
+<td>交换机ID号，资产号返回</td>
+</tr>
+<tr>
+<td><code>total</code></td>
+<td><code>string</code></td>
+<td>资产在交易所账户中的总余额</td>
+</tr>
+<tr>
+<td><code>available</code></td>
+<td><code>string</code></td>
+<td>可从交易所账户中提取或转入另一个账户的余额</td>
+</tr>
+<tr>
+<td><code>lockedAmount</code></td>
+<td><code>string</code></td>
+<td>账户中的锁定金额</td>
+</tr>
+<tr>
+<td><code>balance</code></td>
+<td><code>string</code></td>
+<td>折旧 - 替换为“ 总计”</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="exchangetype">ExchangeType</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code></td>
+<td><code>string</code></td>
+<td>[BINANCE、BINANCEUS、BITFINEX、BITHUMB、BITMEX、BITSO、BITSTAMP、BITTREX、BYBIT、CIRCLE、COINBASEEXCHANGE、COINBASEPRO、COINMETRO、COINSPRO、CRYPTOCOM、DERIBIT、GATE、GEMINI、HITBTC、HUOBI、IR、KORBIT、KRAKEN、KRAKENINTL、LIQUID、POLONIEX、OKCOIN、OKEX、SEEDCX]</td>
+</tr>
+</tbody>
+</table>
+<aside class="callout">
+<strong>说明</strong>
+<ul>
+<li>Binance.us 客户只应使用<code>BINANCEUS</code>值。</li>
+<li>价值<code>KRAKENINTL</code>只应由非US克拉肯客户使用。</li>
+</ul>
+</aside>
+<hr/>
+<h2 id="tradingaccount">TradingAccount</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code></td>
+<td><a href="#tradingaccounttype">TradingAccountType</a></td>
+<td>交易所账户下的具体交易账户</td>
+</tr>
+<tr>
+<td><code>assets</code></td>
+<td><a href="#exchangeasset">ExchangeAsset</a> 数组</td>
+<td>交易账户中的资产</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="tradingaccounttype">TradingAccountType</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code></td>
+<td><code>string</code></td>
+<td>[SPOT、FUTURES、MARGIN、FUNDING、OPTIONS、EXCHANGE、COIN_MARGINED_SWAP、USDT_FUTURES、COIN_FUTURES、USDT_ISOLATED_MARGINED_SWAP、USDT_MARGINED_SWAP_CROSS、FUNDABLE、UNIFIED]</td>
+</tr>
+</tbody>
+</table>

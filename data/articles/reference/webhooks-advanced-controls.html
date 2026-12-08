@@ -1,0 +1,78 @@
+
+<blockquote>
+<p>认证 Webhook 端点和 mTLS 或 OAuth 2.0 的 Fireblocks, 并发送您网关期望的静态值，使用自定义信头。</p>
+</blockquote>
+<p>您的安保政策可能要求连接您的端点的调用人得到认证，不仅验证其发送的有效载荷。 这通常由组织自己的安保政策驱动，并且也可以适用于受监管的环境。</p>
+<p>高级 Webhook 控制让您的端点认证 Fireblocks 和 mTLS 或 OAuth, 并通过您网关期望的自定义信头的静态值。 任何组合都可以适用于相同的 Webhook。</p>
+<p>除了JWS 签名之外，Webhook每个Fireblocks已经携带了尸体，它核查有效载荷而不是呼叫者。 <a href="https://developers.fireblocks.com/reference/validating-webhooks.md">验证 Webhook 签名</a>.</p>
+<table>
+<thead>
+<tr>
+<th>控制</th>
+<th>图层</th>
+<th>使用时间</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://developers.fireblocks.com/reference/webhooks-mtls.md">相互 TLS (mTLS)</a></td>
+<td>运输</td>
+<td>您的端点必须在 TLS 握手期间验证 Fireblocks, 然后再交换任何请求数据</td>
+</tr>
+<tr>
+<td><a href="https://developers.fireblocks.com/reference/webhooks-oauth.md">OAUT 2.0 读数</a></td>
+<td>应用程序，动态</td>
+<td>您的接收器坐在授权服务器后面，要求每个请求都有一个有效的持有者代币</td>
+</tr>
+<tr>
+<td><a href="https://developers.fireblocks.com/reference/webhooks-custom-headers.md">自定义请求头</a></td>
+<td>应用程序，静态</td>
+<td>您的网关或 WAF 需要输入请求的固定值</td>
+</tr>
+</tbody>
+</table>
+<p>三个控件不是相互替代的。 mTLS 证明谁在连接，OAuth 证明请求含有当前有效的证书，定制信头带有您基础设施所期望的静态值。 按您的策略要求将其合并。</p>
+<p>三个都通过 API 配置。 Fireblocks 控制台仅用于这些控件。 它显示 Webhooks 使用 mTLS 或 OAuth, 以及 mTLS 证书的有效期日。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p><strong>可用性:</strong> 高级 Webhook 控制器可供企业客户及以上用户使用。 请联系您的客户成功管理器，以便您能使用工作区。</p>
+</aside>
+<h2 id="combining-controls">合并控件</h2>
+<p>如果您的代币端点需要 mTLS, 请将 OAuth 记录在 mTLS 记录上加上 <code>webhookMtlsId</code>。 它可以与 mTLS 记录在您的 Webhook 个用途上相同，所以一个证书可以同时使用，并循环一次。 <a href="https://www.rfc-editor.org/rfc/rfc8705">RFC 8705</a> 受代币认证约束的代币要求它与 <a href="https://developers.fireblocks.com/reference/webhooks-mtls.md#mtls-on-the-token-request">令牌请求号mTLS号</a> 相同。</p>
+<p>在带有OAUT记录的Webhook上，自订<code>authorization</code>页头被OAUS授权页头推翻，其他每个自订页头都与OAUST一起工作。</p>
+<h2 id="how-configuration-is-stored">如何存储配置</h2>
+<p>mTLS份证书、OAuth 凭证份证书和定制信头是工作区份可重复使用的记录(每份都有ID份),其中Webhooks份被指出为:</p>
+<table>
+<thead>
+<tr>
+<th>控制</th>
+<th>配置于</th>
+<th>参考文件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>mTLS</td>
+<td><code>/v1/webhooks_settings/mtls</code></td>
+<td>Webhook上的<code>webhookMtlsId</code> 和代币请求的OAUT记录上</td>
+</tr>
+<tr>
+<td>OAUT 2.0 读数</td>
+<td><code>/v1/webhooks_settings/oauth</code></td>
+<td><code>webhookOauthId</code>在 Webhook 上</td>
+</tr>
+<tr>
+<td>自定义请求头</td>
+<td><code>/v1/webhooks_settings/custom_headers</code></td>
+<td>Webhook上的<code>webhookCustomHeadersId</code> 和代币请求的OAUT记录上</td>
+</tr>
+</tbody>
+</table>
+<p>一种记录可以支持 Webhooks 个，mTLS 个记录或定制请求头组也可以支持 OAuth 个记录，所以您输入证书、 客户机密或头值一次，并一次性更改它。 当任何仍然引用它时，拒绝删除记录，所以控制不能静静地停止您忘记的 Webhook 个记录。 传递 <code>forceDelete=true</code> 个记录从每 Webhook 和 OAuth 个记录中删除，然后删除它。 这 Webhooks 个记录继续发送，但没有此控制。 需要它拒绝的端点个记录会拒绝它们。</p>
+<p>每一个控制都是可选的Webhook 所以Webhooks在同一个工作区里并肩运行</p>
+<h2 id="get-started">在 Fireblocks 上使用 x402</h2>
+<ul>
+<li><a href="https://developers.fireblocks.com/reference/webhooks-mtls.md">Webhook 双向 TLS</a>: 获取 Fireblocks CSR, 用您的 CA 签名，并创建证书记录您的 Webhooks 引用。</li>
+<li><a href="https://developers.fireblocks.com/reference/webhooks-oauth.md">Webhook OAuth 2.0 认证</a>:创建凭证个记录，采用代币端点个和客户认证方法，可选择mTLS个连接代币端点个。</li>
+<li><a href="https://developers.fireblocks.com/reference/webhooks-custom-headers.md">自定义 Webhook 请求头</a>: 创建一套10个静态信头，并附在Webhooks个记录、OAuth个记录上，或两者兼有。</li>
+</ul>

@@ -1,0 +1,58 @@
+
+<p>许多利用Fireblocks的组织试图将其工作区与第三方服务供应商(如会计解决方案、投资组合汇总工具、交易平台等)整合起来。 这些供应商可以通过直接融入Fireblocks环境提供宝贵的见解、业务效率和额外功能。</p>
+<p>然而，由于Fireblocks可能没有与所有这些服务进行本土整合，因此，必须遵循最佳做法，确保资产和数据的安全，同时最大限度地提高整合的有效性。</p>
+<p>本指南分为两个主要部分:</p>
+<ul>
+<li><strong>对于 Fireblocks 客户端</strong>:提供逐步建议，使第三方服务提供者安全地与你们的Fireblocks 工作区合并，重点是出入控制、API钥匙管理和其他安全做法。</li>
+<li><strong>第三方服务提供者</strong>:就如何与客户的Fireblocks环境安全连接提供指导，强调API关键管理、高效的数据同步以及确保满足客户的安全要求。</li>
+</ul>
+<p>通过解决客户和提供者的具体关切，该指南旨在促进一个有利于双方的顺利和安全的一体化进程。</p>
+<h2 id="fireblocks-clients">Fireblocks 客户端</h2>
+<h2 id="best-practices-for-integration">一体化最佳做法</h2>
+<h3 id="1-limit-access-levels">1. 限制使用级别</h3>
+<p>确保第三方供应商只享有<strong>查看器</strong>个或<strong>编辑器</strong>个角色——从不享有<strong>签名者</strong>个或<strong>行政</strong>个机会，这一原则适用于基于API个和基于UI个机会的合并，提供有限的机会可以尽量减少对Fireblocks个环境的风险。</p>
+<h3 id="2-secure-api-key-management">2. 安全 API 密钥管理</h3>
+<p>如果第三方供应商要求获得API服务，该供应商应当安全地处理关键生成:</p>
+<ul>
+<li>提供商应创建自己的RSA 私钥和证书签名请求。 只有 CSR 可与您共享。</li>
+<li><strong>永远不要在互联网上接受私钥</strong>.</li>
+</ul>
+<p>关于安全钥匙管理的细节，请查阅<a href="https://developers.fireblocks.com/docs/manage-api-keys.md">Fireblocks API 密钥管理文档</a>。</p>
+<h3 id="3-use-dedicated-api-keys">3. 使用专用 API 键</h3>
+<p>总是生成第三方供应商专用的新的 API 密钥。 避免再次使用内部操作中的 API 按键来减少风险，便利访问管理。</p>
+<h3 id="4-whitelist-provider-ip-addresses">4. 白名单供应商IP地址</h3>
+<p>为了增强安全性，白名单个供应商服务器IP个地址用于API个特定密钥。 这一额外的安全措施有助于确保只有经授权的服务器才能进入。</p>
+<p>更多信息请访问 <a href="https://developers.fireblocks.com/docs/whitelist-ips-for-api-keys.md">IP 白名单文档</a>。</p>
+<h3 id="5-initial-data-synchronization">5. 初始数据同步</h3>
+<p>对于第一个数据同步，最好手动共享平衡并处理来自 Fireblocks 控制台的报告以避免超载 API 和点击率限制。</p>
+<h3 id="6-enable-webhook-notifications">6. 启用 Webhook 通知</h3>
+<p>为使数据同步，而不进行过多的API投票，Webhooks可以将实时更新从Fireblocks推到供应商。</p>
+<p>访问 <a href="https://developers.fireblocks.com/reference/webhooks-gettingstarted-configuringwebhooks.md">Webhook 配置指南</a> 以获取设置指令。</p>
+<h3 id="7-signing-transactions">7. 签署交易</h3>
+<p>如果需要交易签名，请不要直接给予第三方供应商签名特权。 请使用 <strong>指定的签名者</strong> 特性并定义 <strong>策略个</strong>。 在提供商签署任何交易之前，要求您批准，这样可以维持安全。</p>
+<h2 id="third-party-service-providers-partners">第三方服务提供者(合作伙伴)</h2>
+<h2 id="best-practices-for-integration-1">一体化最佳做法</h2>
+<h3 id="1-understand-access-roles">1. 理解无障碍角色</h3>
+<p>当与 Fireblocks 客户端整合时，预计会收到 <strong>查看器</strong> or <strong>编辑器</strong> 仅访问。 <strong>签名者</strong> 和 <strong>行政</strong> 这些作用应足以让大多数整合者查看数据并采取必要行动。 <a href="https://developers.fireblocks.com/docs/manage-users.md">"管理用户</a>向导</p>
+<h3 id="2-secure-api-key-management-1">2. 安全 API 密钥管理</h3>
+<p>作为提供者，您负责安全生成和管理 API 密钥:</p>
+<ul>
+<li>生成RSA 私钥和CSR, 只与 Fireblocks 客户共享 CSR。</li>
+<li><strong>永远不要与客户分享私钥或通过互联网传送</strong>.</li>
+</ul>
+<p>安全管理 API 密钥的具体细节请咨询 <a href="https://developers.fireblocks.com/docs/manage-api-keys.md">Fireblocks API 密钥管理文档</a>。</p>
+<aside class="callout">
+<strong>警告</strong>
+<p>总是要自己生成 RSA 私钥个证书签名请求( CSR )。 绝不要客户提供私钥个!</p>
+</aside>
+<h3 id="3-request-a-dedicated-api-key">3. 要求提供专用的API密钥</h3>
+<p>对于每一个新的客户集成，都要求单独的API密钥。 这种做法可以明确区分每个客户的存取权限，并有助于有效管理和排除故障。</p>
+<h3 id="4-provide-ip-addresses-for-whitelisting">4. 提供IP地址，用于列入 " 白名单 "</h3>
+<p>为确保您的整合安全，请向客户端提供您服务器的 IP 地址，用于列出白名单。 此步骤有助于确保 API 通信的安全，并限制访问信任的IP。</p>
+<h3 id="5-efficient-data-synchronization">5. 有效的数据同步</h3>
+<p>为了避免客户端的 Fireblocks API 超载并确保初始数据同步顺利，建议从平衡开始，并直接处理由 Fireblocks 控制台共享的报告。 与客户协调一个安全高效的数据转账进程。</p>
+<h3 id="6-use-webhook-notifications">6. 使用Webhook通知</h3>
+<p>通过配置Webhooks,让Fireblocks客户端实时更新，减少频繁进行API投票的需要。 这一设置提高了效率并确保了最新数据同步。</p>
+<p>检查<a href="https://developers.fireblocks.com/reference/webhooks-gettingstarted-configuringwebhooks.md">Webhook 配置指南</a>配置步骤。</p>
+<h3 id="7-transaction-initiation-without-signing">7. 交易无签名的启动</h3>
+<p>如果您的整合需要启动交易，请请求客户根据 <strong>策略个</strong> 配置您的访问权限。 这将确保您的 API 密钥可以启动交易，但任何签名或批准都必须由策略中配置的指定签名者执行。 指定的签名者应该是客户本身!</p>

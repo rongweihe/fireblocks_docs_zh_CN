@@ -1,0 +1,147 @@
+
+<p>本指南解释了如何通过SDK使用<code>/v1/tokenization/tokens</code> 端点发布新的ERC20F 代币。 这将允许您部署代币并连接到资产，从而方便地管理发行、 装饰和燃烧操作。</p>
+<h2 id="what-is-erc20f">ERC20F是什么? 20F吗?</h2>
+<p>ERC20F是Fireblocks开发的一种可互换的代币参考执行，它以广泛使用的ERC-20 代币标准为基础，增加了升级功能和对代币操作的强化控制，这一实施旨在具有灵活性，允许代币拆卸、燃烧和在Fireblocks生态系统内安全整合。它为遵守而优化，使需要可缩放和可定制代币管理解决方案的组织更理想。</p>
+<p>必须指出，ERC20F 代币使用一种代理模式，将国家( 代理) 与智能合约逻辑( 本指南中称为 <code>implementation</code> ) 脱钩，以支持升级。 更多信息，包括本合同的升级特征 <a href="https://support.fireblocks.io/hc/en-us/articles/14018887816476-Fireblocks-upgradeable-smart-contracts">这里</a>。</p>
+<p>我们为 ERC20F 代币建立了一个合约模板，您可以用来发布新的代币。 要找到更多关于模板的信息，请参考 <a href="https://developers.fireblocks.com/reference/upload-contract-template.md#what-are-contract-templates">合约模板指南</a>。</p>
+<h2 id="prerequisites">前置条件</h2>
+<p>在使用FireblocksSDK 发布新的ERC20F 代币之前，确保你知道以下内容:</p>
+<ol>
+<li><strong>资产 ID:</strong> 区块链将部署代币的<code>assetId</code>（例如 Sepolia 的 ETH_TEST5），即目标链用于支付 Gas 费的资产在 Fireblocks 中的 ID。查询资产 ID 可参见<a href="https://support.fireblocks.io/hc/en-us/articles/8993656344092-Supported-blockchain-networks">名单assetId</a>)</li>
+<li><strong>金库账户:</strong> 部署代币人的<code>vaultAccountId</code>人。确保金库人有足够的本地Gas人支付交易人的费用。您可以通过检查所选的金库人中的URL人，例如<code>https://console.fireblocks.io/v2/accounts/vault/&lt;vaultAccountId&gt;</code>人，从Fireblocks 控制台人中取回vaultAccountId人。关于金库账户人的更多详情，请参见<a href="https://developers.fireblocks.com/reference/create-vault-account.md">创建金库账户指南</a>人。</li>
+<li><strong>合约模板:</strong> 确保合约模板上传，您可以从模板中找到 <code>templateId</code> 细节。 (对于 <code>ERC20F</code>, 合约模板 ID 是 <code>41c76f08-3144-4641-96c9-260c8fe846a7</code> <code>Prod US</code> 工作区 )</li>
+<li>确保您能够使用<code>Fireblocks Smart Contracts package</code>, 其中包括参考协议合同。</li>
+</ol>
+<p>有了这些，你可以用Fireblocks SDK来发行新的代币</p>
+<h2 id="example-issuing-a-new-erc20f-token">实例:发行新的ERC20F 代币</h2>
+<p>如何使用FireblocksSDK发行新的ERC20F 代币的例子如下:</p>
+<h3 id="1-initialize-the-fireblocks-sdk">1. 初始化Fireblocks SDK</h3>
+<p>首先，Fireblocks SDK 用你的Fireblocks API键和私钥启动SDK:</p>
+<pre><code class="language-javascript">import {
+    Fireblocks,
+    BasePath,
+} from '@fireblocks/ts-sdk';
+
+const privateKey = '...'; // Your Fireblocks API private key
+const apiKey = '...'; // Your Fireblocks API key
+
+const fireblocksSdk = new Fireblocks({
+    apiKey,
+    basePath: BasePath.US, // Use BasePath.EU for the EU region
+    secretKey: privateKey,
+});
+</code></pre>
+<h3 id="2-retrieve-erc20f-contract-template">2. 检索ERC20F合约模板</h3>
+<p>我们需要使用<code>getContractTemplate</code>方法检索 ERC20F 合约模板:关于更多信息，请参考 <a href="https://developers.fireblocks.com/reference/getcontracttemplatebyid.md">获取合约模板 API 参考页</a>。</p>
+<pre><code class="language-javascript">const template = await fireblocksSdk.contractTemplates.getContractTemplate({contractTemplateId: '00000000-0000-0000-0000-000000000003'});
+</code></pre>
+<p>作为回应的一部分，你会得到<code>implementationContractId</code> 这是下一步所需的。</p>
+<h3 id="3-retrieve-implementation-contract-address">3. 收回执行合约地址</h3>
+<p>要获得执行合同的地址，您需要调用 <code>getDeployedContracts</code> 方法:</p>
+<p>这一额外步骤只适用于符合代理模式的合约模板(如ERC20F)。</p>
+<pre><code class="language-javascript">    const contractDetails = await fireblocksSdk.deployedContracts.getDeployedContracts({
+    baseAssetId: 'ETH_TEST5',
+    contractTemplateId: 'YOUR_TEMPLATE_ID_HERE'
+})
+</code></pre>
+<p>作为回应的一部分，你会得到<code>contractAddress</code> 这是下一步所需的。</p>
+<h3 id="4-issue-new-token">4. 新的代币问题</h3>
+<p>要开始部署新的代币，您需要定义以下部署变量:</p>
+<ul>
+<li><code>name</code>:代币名称(例如“ MyToken”)。</li>
+<li><code>symbol</code>:代币符号(例如“MTK”)。</li>
+<li><code>defaultAdminAddress</code>: 收到DEFAULT_ADMIN_ROLE美元的地址。</li>
+<li><code>minterAddress</code>: 接收MINTER_ROLE的地址。</li>
+<li><code>pauserAddress</code>:接收PAUSER_ROLE的地址。</li>
+</ul>
+<p>关于作用的更多信息，请参见<a href="https://support.fireblocks.io/hc/en-us/articles/13926413716892-Roles-in-Fireblocks-smart-contracts">在Fireblocks 智能合约文章中的作用</a>。</p>
+<p>示例</p>
+<pre><code class="language-javascript">const name = 'MyToken';
+const symbol = 'MTK';
+const defaultAdminAddress = '0x1234567890123456789012345678901234567890';
+const minterAddress = '0x1234567890123456789012345678901234567890';
+const pauserAddress = '0x1234567890123456789012345678901234567890';
+</code></pre>
+<p>需要提醒的是，ERC20F 代币使用代理模式。 这意味着在部署代币时，您必须同时提供执行合约地址和<code>constructorParams</code> 字段的编码初始化功能。 该代理将引用执行合同并使用初始化方法设置代币参数。</p>
+<p>现在让我们发布新的代币:</p>
+<pre><code class="language-javascript">let deployRequest: CreateTokenRequestDto = {
+    assetId: 'ETH_TEST5', // Fireblocks asset ID for Sepolia network
+    vaultAccountId: '0',  // The vault account ID to manage the token
+    createParams: {
+        contractId: '41c76f08-3144-4641-96c9-260c8fe846a7', // The ERC20F contract template ID
+        deployFunctionParams: [
+            {
+                name: 'implementation',
+                type: 'address',
+                internalType: 'address',
+                value: 'implementationContractAddress', // Address of the implementation contract retrieved in Step 3
+            },
+            {
+                "name": "_data",
+                "type": "bytes",
+                "functionValue": {
+                    "name": "initialize",
+                    "type": "function",
+                    "inputs": [
+                        {
+                            "name": "_name",
+                            "type": "string",
+                            "internalType": "string",
+                            "value": name // _name (e.g., 'MyToken')
+                        },
+                        {
+                            "name": "_symbol",
+                            "type": "string",
+                            "internalType": "string",
+                            "value": symbol // _symbol (e.g., 'MTK')
+                        },
+                        {
+                            "name": "defaultAdmin",
+                            "type": "address",
+                            "internalType": "address",
+                            "value": defaultAdminAddress // Address with DEFAULT_ADMIN_ROLE
+                        },
+                        {
+                            "name": "minter",
+                            "type": "address",
+                            "internalType": "address",
+                            "value": minterAddress // Address with MINTER_ROLE
+                        },
+                        {
+                            "name": "pauser",
+                            "type": "address",
+                            "internalType": "address",
+                            "value": pauserAddress // Address with PAUSER_ROLE
+                        }
+                    ],
+                }
+            }
+        ],
+    },
+};
+
+// Issue the token
+const response = await fireblocksSdk.tokenization.issueNewToken({createTokenRequestDto: deployRequest});
+console.log('New token issued:', response);
+</code></pre>
+<h2 id="highlights">亮点:</h2>
+<ul>
+<li>
+<p>确保 <code>contractId</code> 在 <code>createParams</code> 中通过符合您要部署的合同的模板 ID。 在这种情况下，这是 ERC20F 合约模板 ID。</p>
+</li>
+<li>
+<p>用您自己的 <code>defaultAdminAddress</code>、 <code>minterAddress</code> 和 <code>pauserAddress</code> 值替换示例地址。</p>
+</li>
+<li>
+<p>确保金库账户人有足够的当地Gas人支付交易笔费用。</p>
+</li>
+<li>
+<p>如果您需要获得 ABI 用于第 4 步中使用的 <code>initialize</code> 代理函数，您可以在</p>
+<p>合约模板:</p>
+<pre><code class="language-javascript">  const implementationTemplate = await fireblocksSdk.contractTemplates.getContractTemplate({contractTemplateId: 'implementationContractId'});
+</code></pre>
+</li>
+</ul>
+<h2 id="further-reading">进一步阅读</h2>
+<p>欲了解关于API参数和答复的更详细资料，包括使用普通HTTP请求或其他程序语言的例子，请查看<a href="https://developers.fireblocks.com/reference/issuenewtoken.md">Fireblocks API 参考</a>。</p>
+<p>关于ERC20F项合同业务的更具体指导，见<a href="https://support.fireblocks.io/hc/en-us/articles/13926379966876-Operating-the-Upgradeable-ERC-20F-contract">运行可升级的 ERC20F 合同支助中心文章</a>项。</p>

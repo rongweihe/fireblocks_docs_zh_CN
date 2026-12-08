@@ -1,0 +1,31 @@
+
+<blockquote>
+<p>解决Fireblocks调解人和代理人共同的x402问题，并回答关于费用、保管、网络和机制等常见问题。</p>
+</blockquote>
+<p>在 Fireblocks 上运行 x402 时常见的问题，包括 <a href="https://developers.fireblocks.com/docs/x402-facilitator-overview.md">调解人</a>( 销售) 和 <a href="https://developers.fireblocks.com/docs/x402-agent.md">代理商</a>( 购买)。 精确的信息形状和错误代码见 <a href="https://developers.fireblocks.com/docs/x402-protocol-reference.md">x402 协议参考</a>。</p>
+<h2 id="facilitator-issues">调解人问题</h2>
+<p><strong>服务器拒绝启动，引用主网。</strong> A 配置为资产是主网资产，测试网 - 只有策略有效。 使用测试网资产，或故意选择 <code>X402_ALLOW_MAINNET=true</code>。 错误列出犯罪资产。 见 <a href="https://developers.fireblocks.com/docs/x402-facilitator-operations.md#network-policy">网络策略</a>。</p>
+<p><strong>达到的付款 <code>settling</code> 却从未完成</strong> 解决<code>CONTRACT_CALL</code>号正在等待Fireblocks 控制台号的人工批准。加上一条策略条规则，即使用Gas 资产号网络自动批准金库号接收器的<code>CONTRACT_CALL</code>号。见<a href="https://developers.fireblocks.com/docs/set-transaction-authorization-policy.md">制定交易授权策略</a>。对已经卡住、运行<code>x402 payments sync &lt;paymentId&gt;</code>或<code>x402 payments sync-all</code>的行进行调节。</p>
+<p><strong>导入的资产没有出现在 <code>402</code> 引用。</strong> 资产不能定价。 马克稳定币 <code>stable: true</code> 或给其他资产 a <code>price_symbol</code>。 无法定价资产从答复中删除，而不是拒绝，所以其他资产人可以继续使用。 见 <a href="https://developers.fireblocks.com/docs/x402-facilitator-integration.md#priceprovider">PriceProvider</a>。</p>
+<p><strong>拒绝付款 <code>unsupported_scheme</code>.</strong> 已解决的转账机制不在产品定价行内，或者该请求并非来自<code>/api/payments/create</code>, 并且缺少<code>extra.productId</code>。 提供产品上的机制，或者通过创建的报价路径。 见<a href="https://developers.fireblocks.com/docs/x402-facilitator-integration.md#picking-a-mechanism">选择一个机制</a>。</p>
+<p><strong>和解失败了，但资金可能已经转移。</strong> 一旦Fireblocks Z XBB附在付款上，调解人不会因短暂错误强迫将行划到<code>failed</code>, 因为交易仍然可能降落。 让和解者从 Fireblocks 自己的国家决定，或者运行 <code>x402 payments sync &lt;paymentId&gt;</code>。 见<a href="https://developers.fireblocks.com/docs/x402-facilitator-operations.md#inspecting-payments">检查付款</a>。</p>
+<h2 id="agent-issues">代理问题</h2>
+<p><strong><code>no supported payment mechanism in accepts[]</code>.</strong> 服务器仅提供代理无法签名的机制，如 ERC-7710。 确保服务器提供 <code>eip-3009</code> 或 <code>permit2</code>。 该代理不签署 ERC- 7710, 因为 Fireblocks 不能签署授权有效载荷。</p>
+<p><strong><code>ERROR_TYPED_MESSAGE_TO_PROTECTED_7702_CONTRACT</code>.</strong> A Fireblocks 策略规则堵塞了签名条。添加了策略条输入信息规则，允许输入该剂金库的数据。见 <a href="https://developers.fireblocks.com/docs/set-transaction-authorization-policy.md">制定交易授权策略</a>。</p>
+<p><strong><code>integrity check failed</code>.</strong> 支付指示完整性信封过期，<code>did:web</code>文件无法获取，或者签名没有校验。 请检查调试器的时钟，并检查是否送达了该文档; 如果您没有强制执行完整性，则向 <code>VERIFY_INTEGRITY</code> 放松。 见 <a href="https://developers.fireblocks.com/docs/x402-facilitator-operations.md#payment-instruction-integrity">支付说明的完整性</a>。</p>
+<p><strong>付款已过期。</strong> 在 <code>402</code> 和签名的重试之间过长的时间。 重新请求获得新的报价，并减少签名延迟时间。 和解报价对 <code>maxTimeoutSeconds</code> 有效。</p>
+<p><strong>无效签名。</strong> EIP-712 域不匹配。 校验引用的 <code>extra</code> 中的 <code>name</code> 和 <code>version</code>, 并且链条 ID 与资产的网络匹配。</p>
+<p><strong>代理不会支付，报告余额不足。</strong> 金库美元的费用不足资产美元。 资助它(见<a href="https://developers.fireblocks.com/docs/x402-agent-spending-controls.md">为智能体注资与设置支出控制</a>美元),或仅用于测试，就用<code>check_balance: false</code>美元取消检查。</p>
+<h2 id="frequently-asked-questions">经常提出的问题</h2>
+<p><strong>我的客户通过促进者吗?</strong> No. 您的服务器为自己的流量服务，并返回 <code>402</code> 本身。 它只号召促进者来验证和结算。 协助者只有 API。</p>
+<p><strong>谁付链上 Gas?</strong> 调解人的金库项付款支付Gas项和解，付款人签字时间为链下项，除了第一次使用许可证2 或ERC-7710项一次性安排交易项外，付款人在签署时的费用为Gas项。</p>
+<p><strong>我可以接受代币而不是USDC?</strong> 是的，USDC使用 <code>eip-3009</code> 机制;任何其他ERC-20通过 <code>permit2</code> or <code>upto-permit2</code> 机制。 <a href="https://developers.fireblocks.com/docs/x402-facilitator-integration.md#transfer-mechanisms">转账机制</a>.</p>
+<p><strong>我可以收取一个变数数额吗?</strong>是的，加上<code>upto</code>计划和<code>upto-permit2</code>机制，付款人签署上限，调解人解决了这一上限。 您的定价逻辑负责维持在签名的最高上限之内。</p>
+<p><strong>我该如何限制一个特工能花多少钱?</strong>支出限额是Fireblocks政策规则(每个交易上限、速度上限、目的地白名单、批准阈值),而不是在代理代码中。见<a href="https://developers.fireblocks.com/docs/x402-agent-spending-controls.md">为智能体注资与设置支出控制</a>。</p>
+<p><strong>支持主网吗?</strong> 是，但默认是关闭的。 在您设定 <code>X402_ALLOW_MAINNET=true</code> 之前，主持人是测试网。 先审查操作员的责任。 见 <a href="https://developers.fireblocks.com/docs/x402-facilitator-operations.md#network-policy">网络策略</a>。</p>
+<h2 id="what-to-read-next">延伸阅读</h2>
+<ul>
+<li><a href="https://developers.fireblocks.com/docs/x402-protocol-reference.md">x402 协议参考</a> - 完整的错误编码表格和信件形状。</li>
+<li><a href="https://developers.fireblocks.com/docs/x402-quickstart.md">x402 快速启动</a>——一个已知良好的端对端设置，可与之比较。</li>
+<li><a href="https://developers.fireblocks.com/docs/x402-facilitator-operations.md">运维与生产部署</a>——支付周期、调节和管理API。</li>
+</ul>

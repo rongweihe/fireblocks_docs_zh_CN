@@ -1,0 +1,25 @@
+
+<p>在Fireblocks中，你可以与下列资产公司进行本地交易:</p>
+<ul>
+<li><a href="https://support.fireblocks.io/hc/en-us/articles/8757586323740-Staking-ETH">ETH</a></li>
+<li><a href="https://support.fireblocks.io/hc/en-us/articles/11948105257500-Staking-MATIC">MATIC</a></li>
+<li><a href="https://support.fireblocks.io/hc/en-us/articles/6991638294172-Staking-SOL">SOL</a></li>
+</ul>
+<p>本指南使用 Fireblocks API概述了质押资产的流程。 它包括了成功资产质押的先决条件、详细的流程图和必要的代码片断。</p>
+<p><a href="https://developers.fireblocks.com/reference/getchains.md">Fireblocks API 参考</a> 提供了所有 Fireblocks REST API 端点的全面文件。 它包括示例响应和 SDK 命令。 您将找到关于每个功能的请求和响应对象的详细信息，以及以各种编程语言提供的 SDK 质押函数的示例。</p>
+<p>在质押进程开始之前，请确保:</p>
+<ul>
+<li>Fireblocks API 凭证: Fireblocks API房的凭证房必须给你。</li>
+<li>支持质押资产:确保金库账户有质押资产的支持，并证实你有足够的资产保证。<ul>
+<li><strong>ETH</strong>:在Pectra升级Ethereum之后，您可以将ETH个验证类型中的1个锁定。设置 <code>isCompoundingValidator</code> 中输入 <a href="https://developers.fireblocks.com/api-reference/staking/initiate-or-add-to-existing-stake.md">连带要求</a> 选择类型。 如果您忽略了它，Fireblocks 将使用一个传统验证符。 要支付费用，请确保您有足够的ETH 在您想要从的同一金库账户中购买。<ul>
+<li><strong>遗产验证符( 0x01)</strong>: 精确的每个鉴定人32 ETH。 您可以在一个交易中用充值乘数为 32 ETH。 第三方智能合约将充值拆分成单独的 32 ETEC 验证人。 奖励被发送到您所赌的金库账户上。</li>
+<li><strong>复合验证器( 0x02)</strong>: 每个验证符从32到 2,048 ETH 获取任何金额。 您可以将桩子添加到一个现有位置并制作 <a href="https://developers.fireblocks.com/api-reference/staking/withdraw-staked-funds.md">部分提现</a>。 验证符必须始终保持至少32 ETH。 奖励必须自动保存在验证符余额和化合物中。 您的金库平衡只有在退出时才更新。</li>
+</ul>
+</li>
+<li><strong>SOL</strong>: 金库账户项中至少必须保留0.01 SOL项，以支付转账项费用。</li>
+<li><strong>MATIC</strong>：在此流程中，将 Ethereum 上的 ERC-20 代币 MATIC 转入 Polygon MATIC PoS 质押合约。Polygon 网络上用于支付 Gas 的 MATIC_POLYGON 不参与此流程。MATIC 质押没有最低金额。每个金库首次质押前必须签署授权交易，允许质押合约转出相应资金。手续费以 ETH 支付，因此发起质押的同一金库也需持有足够的 ETH。</li>
+</ul>
+</li>
+</ul>
+<p>下图概述了质押在Fireblocks的资产的高流量:</p>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/8dfd51adbe928d33.png"/></p>

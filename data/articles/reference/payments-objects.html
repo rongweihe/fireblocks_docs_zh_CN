@@ -1,0 +1,731 @@
+
+<aside class="callout">
+<strong>警告</strong>
+<p><strong>折旧通知</strong></p>
+<p>2026年1月11日，支付服务API和支付流动API被折旧，并计划于2027年1月1日关闭，至今仍在运作。关于端点的详细情况，请参见所参考的<a href="https://developers.fireblocks.com/api-reference/payments--payout/create-a-payout-instruction-set.md">付款 - 支付</a>和<a href="https://developers.fireblocks.com/api-reference/payments--flows/create-payment-flow-configuration.md">付款 -- -- 流动</a>部分。</p>
+</aside>
+<h2 id="xbsettlementconfigcreationrequestbody">XBSettlementConfigCreationRequestBody</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td><code>string</code></td>
+<td>结算配置的文本名称。</td>
+</tr>
+<tr>
+<td><code>corridorId</code></td>
+<td><code>string</code></td>
+<td>跨界走廊ID号。</td>
+</tr>
+<tr>
+<td><code>steps</code></td>
+<td><a href="#xbsettlementconfigstepsrecord">XBSettlementConfigStepsRecord</a></td>
+<td>跨界定居组合的记录在案的步骤。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="xbsettlementconfigcreationresponse">XBSettlementConfigCreationResponse</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tenantId</code></td>
+<td><code>string</code></td>
+<td>房客的ID号</td>
+</tr>
+<tr>
+<td><code>configId</code></td>
+<td><code>string</code></td>
+<td>跨境结算配置的 ID。</td>
+</tr>
+<tr>
+<td><code>corridorId</code></td>
+<td><code>string</code></td>
+<td>跨界走廊ID号。</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td><code>string</code></td>
+<td>结算配置的文本名称。</td>
+</tr>
+<tr>
+<td><code>steps</code></td>
+<td><a href="#xbsettlementconfigstepsrecord">XBSettlementConfigStepsRecord</a></td>
+<td>跨界定居组合的记录在案的步骤。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="xbsettlementconfigeditrequestbody">XBSettlementConfigEditRequestBody</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td><code>string</code></td>
+<td>可选 - 定居点配置的文本名称。</td>
+</tr>
+<tr>
+<td><code>steps</code></td>
+<td><a href="#xbsettlementconfigstepsrecord">XBSettlementConfigStepsRecord</a></td>
+<td>可选 - 跨界定居组合的记录步骤。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="xbsettlementconfigeditresponse">XBSettlementConfigEditResponse</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tenantId</code></td>
+<td><code>string</code></td>
+<td>房客的ID号</td>
+</tr>
+<tr>
+<td><code>configId</code></td>
+<td><code>string</code></td>
+<td>跨境结算配置的 ID。</td>
+</tr>
+<tr>
+<td><code>corridorId</code></td>
+<td><code>string</code></td>
+<td>跨界走廊ID号。</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td><code>string</code></td>
+<td>结算配置的文本名称。</td>
+</tr>
+<tr>
+<td><code>steps</code></td>
+<td><a href="#xbsettlementconfigstepsrecord">XBSettlementConfigStepsRecord</a></td>
+<td>跨界定居组合的记录在案的步骤。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="xbsettlementconfigdeletionresponse">XBSettlementConfigDeletionResponse</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>configId</code></td>
+<td><code>string</code></td>
+<td>跨境结算配置的 ID。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="getxbsettlementconfigresponse">GetXBSettlementConfigResponse</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tenantId</code></td>
+<td><code>string</code></td>
+<td>房客的ID号</td>
+</tr>
+<tr>
+<td><code>configId</code></td>
+<td><code>string</code></td>
+<td>跨境结算配置的 ID。</td>
+</tr>
+<tr>
+<td><code>corridorId</code></td>
+<td><code>string</code></td>
+<td>跨界走廊ID号。</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td><code>string</code></td>
+<td>结算配置的文本名称。</td>
+</tr>
+<tr>
+<td><code>steps</code></td>
+<td><a href="#xbsettlementconfigstepsrecord">XBSettlementConfigStepsRecord</a></td>
+<td>跨界定居组合的记录在案的步骤。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="getallxbsettlementconfigsresponse">GetAllXBSettlementConfigsResponse</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>configurations</code></td>
+<td><a href="#xbsettlementconfigmodel">XBSettlementConfigModel</a></td>
+<td>跨界定居点的布局。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="xbcreatesettlementflowrequestbody">XBCreateSettlementFlowRequestBody</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>configId</code></td>
+<td><code>string</code></td>
+<td>跨境结算配置的 ID。</td>
+</tr>
+<tr>
+<td><code>amount</code></td>
+<td><a href="#xbsettlementasset">XBSettlementAsset</a></td>
+<td>跨界定居点配置中的资产装置的类型和数量。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="xbcreatesettlementflowresponse">XBCreateSettlementFlowResponse</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tenantId</code></td>
+<td><code>string</code></td>
+<td>房客的ID号</td>
+</tr>
+<tr>
+<td><code>flowId</code></td>
+<td><code>string</code></td>
+<td>定居点流动配置的ID个。</td>
+</tr>
+<tr>
+<td><code>configId</code></td>
+<td><code>string</code></td>
+<td>跨境结算配置的 ID。</td>
+</tr>
+<tr>
+<td><code>steps</code></td>
+<td><a href="#xbsettlementconfigstepsrecord">XBSettlementConfigStepsRecord</a></td>
+<td>跨界定居组合的记录在案的步骤。</td>
+</tr>
+<tr>
+<td><code>inputAmount</code></td>
+<td><a href="#xbsettlementasset">XBSettlementAsset</a></td>
+<td>跨界定居点配置中资产输入的类型和数量。</td>
+</tr>
+<tr>
+<td><code>outputAmount</code></td>
+<td><a href="#xbsettlementasset">XBSettlementAsset</a></td>
+<td>跨界定居点配置中资产产出的类型和数量。</td>
+</tr>
+<tr>
+<td><code>totalEstimatedFees</code></td>
+<td><a href="#xbsettlementasset">XBSettlementAsset</a></td>
+<td>跨界定居组合中设定的资产估计收费的类型和数额。</td>
+</tr>
+<tr>
+<td><code>totalEstimatedTime</code></td>
+<td><code>number</code></td>
+<td>执行整个跨界定居点的预计总时间。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="xbsettlementflowexecutionresponse">XBSettlementFlowExecutionResponse</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tenantId</code></td>
+<td><code>string</code></td>
+<td>房客的ID号</td>
+</tr>
+<tr>
+<td><code>flowId</code></td>
+<td><code>string</code></td>
+<td>定居点流动配置的ID个。</td>
+</tr>
+<tr>
+<td><code>configId</code></td>
+<td><code>string</code></td>
+<td>跨境结算配置的 ID。</td>
+</tr>
+<tr>
+<td><code>steps</code></td>
+<td><a href="#xbsettlementconfigstepsrecord">XBSettlementConfigStepsRecord</a></td>
+<td>跨界定居组合的记录在案的步骤。</td>
+</tr>
+<tr>
+<td><code>inputAmount</code></td>
+<td><a href="#xbsettlementasset">XBSettlementAsset</a></td>
+<td>跨界定居点配置中资产输入的类型和数量。</td>
+</tr>
+<tr>
+<td><code>outputAmount</code></td>
+<td><a href="#xbsettlementasset">XBSettlementAsset</a></td>
+<td>跨界定居点配置中资产产出的类型和数量。</td>
+</tr>
+<tr>
+<td><code>totalFees</code></td>
+<td><a href="#xbsettlementasset">XBSettlementAsset</a></td>
+<td>跨界定居组合中设定的资产估计收费的类型和数额。</td>
+</tr>
+<tr>
+<td><code>initiatedAt</code></td>
+<td><code>number</code></td>
+<td>执行流程的开始时间。</td>
+</tr>
+<tr>
+<td><code>initiatedBy</code></td>
+<td><code>string</code></td>
+<td>启动流程执行的ID名用户。</td>
+</tr>
+<tr>
+<td><code>state</code></td>
+<td><a href="#xbsettlementflowexecutionstatus">XBSettlementFlowExecutionStatus</a></td>
+<td>流动执行状况。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="xbsettlementflowexecutionstep">XBSettlementFlowExecutionStep</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td><code>string</code></td>
+<td>个人流动执行步骤的ID个。</td>
+</tr>
+<tr>
+<td><code>accountId</code></td>
+<td><code>string</code></td>
+<td>启动流程执行步骤的账户ID。</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><a href="#xbsettlementflowexecutionstepstatus">XBSettlementFlowExecutionStepStatus</a></td>
+<td>流量执行的单步状态。</td>
+</tr>
+<tr>
+<td><code>inputAmount</code></td>
+<td><a href="#xbsettlementasset">XBSettlementAsset</a></td>
+<td>跨界定居点配置中资产输入的类型和数量。</td>
+</tr>
+<tr>
+<td><code>outputAmount</code></td>
+<td><a href="#xbsettlementasset">XBSettlementAsset</a></td>
+<td>跨界定居点配置中资产产出的类型和数量。</td>
+</tr>
+<tr>
+<td><code>fee</code></td>
+<td><a href="#xbsettlementasset">XBSettlementAsset</a></td>
+<td>跨界定居点配置中的资产装置的类型和数量。</td>
+</tr>
+<tr>
+<td><code>startedAt</code></td>
+<td><code>number</code></td>
+<td>具体流程执行步骤开始的时间。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="xbsettlementflowexecutionstepstatus">XBSettlementFlowExecutionStepStatus</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>XBSettlementFlowExecutionStepStatus</code></td>
+<td><code>string</code></td>
+<td>有效值: NOT_STARTED, PROCESSING, COMPLETED, FAILED。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="xbsettlementflowexecutionstatus">XBSettlementFlowExecutionStatus</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>XBSettlementFlowExecutionStatus</code></td>
+<td><code>string</code></td>
+<td>有效值: NOT_STARTED, PROCESSING, COMPLETED, FAILED。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="xbsettlementconfigmodel">XBSettlementConfigModel</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tenantId</code></td>
+<td><code>string</code></td>
+<td>房客的ID号</td>
+</tr>
+<tr>
+<td><code>flowId</code></td>
+<td><code>string</code></td>
+<td>定居点流动配置的ID个。</td>
+</tr>
+<tr>
+<td><code>configId</code></td>
+<td><code>string</code></td>
+<td>跨境结算配置的 ID。</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td><code>string</code></td>
+<td>跨界定居点配置的文本名称。</td>
+</tr>
+<tr>
+<td><code>steps</code></td>
+<td><a href="#xbsettlementconfigstepsrecord">XBSettlementConfigStepsRecord</a></td>
+<td>跨界定居组合的记录在案的步骤。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="xbsettlementconfigstep">XBSettlementConfigStep</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stepType</code></td>
+<td><a href="#xbsettlementsteptype">XBSettlementStepType</a></td>
+<td>配置中指定的步骤类型。</td>
+</tr>
+<tr>
+<td><code>accountId</code></td>
+<td><code>string</code></td>
+<td>启动流程执行步骤的账户ID。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="xbsettlementsteptype">XBSettlementStepType</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>XBSettlementStepType</code></td>
+<td><code>string</code></td>
+<td>有效值: ON_RAMP, VAULT_ACCOUNT, OFF_RAMP, FIAT_DESTINATION。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="xbsettlementflowsetupstep">XBSettlementFlowSetupStep</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>accountId</code></td>
+<td><code>string</code></td>
+<td>启动流程执行步骤的账户ID。</td>
+</tr>
+<tr>
+<td><code>inputAmount</code></td>
+<td><a href="#xbsettlementasset">XBSettlementAsset</a></td>
+<td>跨界定居点配置中资产输入的类型和数量。</td>
+</tr>
+<tr>
+<td><code>outputAmount</code></td>
+<td><a href="#xbsettlementasset">XBSettlementAsset</a></td>
+<td>跨界定居点配置中资产产出的类型和数量。</td>
+</tr>
+<tr>
+<td><code>estimatedFeeAmount</code></td>
+<td><a href="#xbsettlementasset">XBSettlementAsset</a></td>
+<td>跨界定居点组合估计的资产收费类型和数额。</td>
+</tr>
+<tr>
+<td><code>estimatedTime</code></td>
+<td><code>number</code></td>
+<td>完整的跨界定居点流程设置所需时间估计数</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="xbsettlementflowsetupmodel">XBSettlementFlowSetupModel</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tenantId</code></td>
+<td><code>string</code></td>
+<td>房客的ID号</td>
+</tr>
+<tr>
+<td><code>flowId</code></td>
+<td><code>string</code></td>
+<td>[可选]定居点流动配置的ID。</td>
+</tr>
+<tr>
+<td><code>configId</code></td>
+<td><code>string</code></td>
+<td>跨境结算配置的 ID。</td>
+</tr>
+<tr>
+<td><code>steps</code></td>
+<td><a href="#xbsettlementflowstepsrecord">XBSettlementFlowStepsRecord</a></td>
+<td>跨界定居点流动配置的具体步骤。</td>
+</tr>
+<tr>
+<td><code>inputAmount</code></td>
+<td><a href="#xbsettlementasset">XBSettlementAsset</a></td>
+<td>跨界定居点配置中资产输入的类型和数量。</td>
+</tr>
+<tr>
+<td><code>outputAmount</code></td>
+<td><a href="#xbsettlementasset">XBSettlementAsset</a></td>
+<td>跨界定居点配置中资产产出的类型和数量。</td>
+</tr>
+<tr>
+<td><code>totalEstimatedFeeAmount</code></td>
+<td><a href="#xbsettlementasset">XBSettlementAsset</a></td>
+<td>跨界定居组合估计的资产费用的类型和总额。</td>
+</tr>
+<tr>
+<td><code>totalEstimatedTime</code></td>
+<td><code>number</code></td>
+<td>拟执行的每个跨界定居点流程步骤的估计总时间。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="xbsettlementflowexecutionmodel">XBSettlementFlowExecutionModel</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tenantId</code></td>
+<td><code>string</code></td>
+<td>房客的ID号</td>
+</tr>
+<tr>
+<td><code>flowId</code></td>
+<td><code>string</code></td>
+<td>定居点流动配置的ID个。</td>
+</tr>
+<tr>
+<td><code>configId</code></td>
+<td><code>string</code></td>
+<td>跨境结算配置的 ID。</td>
+</tr>
+<tr>
+<td><code>steps</code></td>
+<td><a href="#xbsettlementflowexecutionstep">XBSettlementFlowExecutionStep</a></td>
+<td>关于特定跨界定居点流动配置步骤的说明。</td>
+</tr>
+<tr>
+<td><code>inputAmount</code></td>
+<td><a href="#xbsettlementasset">XBSettlementAsset</a></td>
+<td>跨界定居点配置中资产输入的类型和数量。</td>
+</tr>
+<tr>
+<td><code>outputAmount</code></td>
+<td><a href="#xbsettlementasset">XBSettlementAsset</a></td>
+<td>跨界定居点配置中资产产出的类型和数量。</td>
+</tr>
+<tr>
+<td><code>totalFees</code></td>
+<td><a href="#xbsettlementasset">XBSettlementAsset</a></td>
+<td>跨界定居点组合中的资产费用总额的类型和数额。</td>
+</tr>
+<tr>
+<td><code>initiatedAt</code></td>
+<td><code>number</code></td>
+<td>执行流程的开始时间。</td>
+</tr>
+<tr>
+<td><code>initiatedBy</code></td>
+<td><code>string</code></td>
+<td>启动流程执行的ID名用户。</td>
+</tr>
+<tr>
+<td><code>state</code></td>
+<td><a href="#xbsettlementflowexecutionstatus">XBSettlementFlowExecutionStatus</a></td>
+<td>流动执行状况。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="xbsettlementconfigstepsrecord">XBSettlementConfigStepsRecord</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stepType</code></td>
+<td><a href="#xbsettlementsteptype">XBSettlementStepType</a></td>
+<td>配置中指定的步骤类型。</td>
+</tr>
+<tr>
+<td><code>accountId</code></td>
+<td><code>string</code></td>
+<td>启动流程执行步骤的账户ID。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="xbsettlementflowstepsrecord">XBSettlementFlowStepsRecord</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stepType</code></td>
+<td><a href="#xbsettlementsteptype">XBSettlementStepType</a></td>
+<td>配置中指定的步骤类型。</td>
+</tr>
+<tr>
+<td><code>XBSettlementFlowSetupStep</code></td>
+<td><a href="#xbsettlementflowsetupstep">XBSettlementFlowSetupStep</a></td>
+<td>安排和设置跨界配置流程的步骤。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="xbsettlementasset">XBSettlementAsset</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>amount</code></td>
+<td><code>string</code></td>
+<td>跨界定居点使用的资产数量。</td>
+</tr>
+<tr>
+<td><code>assetId</code></td>
+<td><code>string</code></td>
+<td>在跨界定居中使用的资产类具体类型中的ID种。</td>
+</tr>
+</tbody>
+</table>

@@ -1,0 +1,26 @@
+<p>如果网络超时，客户端可能没有收到响应，但服务端可能已经执行了操作。Fireblocks 支持幂等请求，同一操作重发多次，与调用一次具有相同的业务效果。</p>
+<h2 id="idempotency-key">幂等键</h2>
+<aside class="callout"><strong>创建交易时请使用 <code>externalTxId</code>。</strong> 交易的去重规则见<a href="#transaction-idempotency">交易幂等性</a>。<code>Idempotency-Key</code> 请求头适用于其他支持该机制的写入操作。</aside>
+<p>对于 <code>POST</code> 和 <code>PUT</code> 请求，在请求头中加入 <code>Idempotency-Key: &lt;key&gt;</code>。键由调用方生成，例如 UUID，最长 40 个字符。<code>GET</code> 和 <code>DELETE</code> 本身具有幂等语义，Fireblocks 不会对它们应用这个请求头。</p>
+<p>下面分别使用 HTTP、CLI 和 Java SDK 创建金库账户。每个示例都演示一次新请求。重试同一笔操作时，需要复用首次生成的键。</p>
+<figure class="code-example"><figcaption>HTTP</figcaption><pre><code class="language-http">POST /v1/vault/accounts HTTP/1.1
+Host: api.fireblocks.io
+X-API-Key: &lt;api-key&gt;
+Authorization: Bearer &lt;JWT&gt;
+Idempotency-Key: 3f1c2b7e-8d4a-4b6f-9e21-5a7c0d9b1e44
+Content-Type: application/json
+
+{"name": "Treasury"}</code></pre></figure>
+<figure class="code-example"><figcaption>CLI</figcaption><pre><code class="language-bash">fireblocks vaults create-vault-account \
+  --data '{"name":"Treasury"}' \
+  --idempotency-key "$(uuidgen)" \
+  --no-confirm</code></pre></figure>
+<figure class="code-example"><figcaption>Java</figcaption><pre><code class="language-java">CreateVaultAccountRequest request = new CreateVaultAccountRequest().name("Treasury");
+String idempotencyKey = UUID.randomUUID().toString();
+CompletableFuture&lt;ApiResponse&lt;VaultAccount&gt;&gt; response =
+    fireblocks.vaults().createVaultAccount(request, idempotencyKey);</code></pre></figure>
+<p>更多调用方式见 <a href="/reference/java-sdk">Java SDK</a> 和 <a href="/docs/cli-usage#idempotency-keys">CLI 幂等键用法</a>。</p>
+<p>Fireblocks 会保存第一次请求的响应，包括错误响应。在接下来的 24 小时内，使用相同幂等键再次提交时，平台直接返回已保存的响应，不会重新执行操作。原文要求 24 小时后生成新键；如果上一次操作的结果仍然未知，应先核对原操作，再决定是否发起新操作。</p>
+<h2 id="transaction-idempotency">交易幂等性</h2>
+<p>调用<a href="/transactions/create-transactions">创建交易 API</a> 时，在请求体中设置 <code>externalTxId</code>。它由业务系统生成，用于唯一标识这次交易意图。如果再次用相同的 <code>externalTxId</code> 创建交易，Fireblocks 将拒绝请求，返回 HTTP <code>400</code> 和错误码 <code>1438</code>。</p>
+<p><code>externalTxId</code> 是可选字段。省略它时，Fireblocks 无法据此识别业务重试。遇到超时或网络错误后再次提交，可能发起第二笔转账。提现系统可为同一业务单持久化一个 ID，在每次重试时使用相同的值。参见<a href="/docs/manage-withdrawals-at-scale#idempotent-transactions">批量提现中的幂等交易</a>。</p>

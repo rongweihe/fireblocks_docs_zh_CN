@@ -1,0 +1,169 @@
+
+<blockquote>
+<p>阅读交易的完全合规结果，绕行、重新筛选、冻结或解冻，通过Fireblocks API。</p>
+</blockquote>
+<p>这些操作适用于一个交易，任何时间，开始筛选后。 要改变未来交易的情况，请更新您的策略; 见 <a href="https://developers.fireblocks.com/docs/compliance-policies.md">合规策略</a>。</p>
+<h2 id="transaction-states">交易国家</h2>
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th>API</th>
+<th>尽你所能</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>筛选</td>
+<td><code>status</code>是<code>PENDING_AML_SCREENING</code></td>
+<td>等待，或重新屏幕如果它需要的时间比预期的更长。</td>
+</tr>
+<tr>
+<td>接受(接受或通知)</td>
+<td><code>status</code> 移动过 <code>PENDING_AML_SCREENING</code>; 筛选结果的 <code>status</code> 是 <code>Completed</code></td>
+<td>不需要，请看结果</td>
+</tr>
+<tr>
+<td>拒绝( 持续)</td>
+<td><code>status</code>=<code>REJECTED</code>,<code>subStatus</code>如<code>REJECTED_AML_SCREENING</code></td>
+<td>绕过它，如果街区是一个假正数。</td>
+</tr>
+<tr>
+<td>冻结( 即将)</td>
+<td><code>subStatus</code> 是 <code>AUTO_FREEZE</code> 或 <code>FROZEN_MANUALLY</code></td>
+<td>等你审完案子再解冻</td>
+</tr>
+</tbody>
+</table>
+<p>退出的交易拒绝或冻结结果;没有冻结，因为没有资金流动。 <code>PENDING_AML_SCREENING</code> 由于Fireblocks与您的提供者之间的网络确认延迟;这通常会自行解决。 <a href="https://developers.fireblocks.com/reference/sub-statuses.md">子状态</a> 每个 <code>subStatus</code> 对于若干目的地，最具限制性的结果决定;见遵约策略。</p>
+<h2 id="what-you-can-do-through-the-api">API 支持的操作</h2>
+<table>
+<thead>
+<tr>
+<th>任务</th>
+<th>适用于</th>
+<th>权限</th>
+<th>控制台</th>
+<th>API</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>读取结果</td>
+<td>任何筛选的交易</td>
+<td>所有角色</td>
+<td>交易历史 &gt; 交易详细信息</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/provides-all-the-compliance-details-for-the-given-screened-transaction"><code>GET /screening/transaction/{txId}</code></a></td>
+</tr>
+<tr>
+<td>绕行</td>
+<td>仅在筛选否决或失败后退出交易。</td>
+<td>所有者，管理者</td>
+<td>交易历史 &gt; 交易详细信息</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/bypass-screening-policy"><code>POST /screening/transaction/{txId}/bypass_screening_policy</code></a></td>
+</tr>
+<tr>
+<td>重新筛选</td>
+<td>仅接收交易个，在筛选被拒绝或失败后; 返回交易至 PENDING_AML_SCREENING 个。 可选择清除链接的旅行规则个信息。 无法用于冻结交易个信息。</td>
+<td>所有角色</td>
+<td>交易历史 &gt; 交易详细信息</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/rescreen-a-rejected-transaction"><code>POST /screening/transaction/{txId}/rescreen</code></a></td>
+</tr>
+<tr>
+<td>冻结</td>
+<td>来袭交易</td>
+<td>行政、非签署行政</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/transactions/freeze-a-transaction"><code>POST /transactions/{txId}/freeze</code></a></td>
+</tr>
+<tr>
+<td>解冻</td>
+<td>冻结交易</td>
+<td>所有者、管理者、非签字管理者</td>
+<td>交易历史 &gt; 交易详细信息</td>
+<td><a href="https://developers.fireblocks.com/api-reference/transactions/unfreeze-a-transaction"><code>POST /transactions/{txId}/unfreeze</code></a></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>绕行</strong> 创建了新的交易，由 API 用户作为启动者，跳过筛选。 原居状态被拒绝。</li>
+<li><strong>重新筛选</strong> 返回待筛选的交易。 设置 <code>resetTravelRuleMessage</code> 到 <code>true</code> 以丢弃现有的旅行规则信息。</li>
+<li><strong>冻结</strong>使资金无法使用:账户模型资产美元全额，UTXO 资产美元全部交易 UTXO美元。</li>
+</ul>
+<p>四个动作都接受可选的 <code>Idempotency-Key</code> 信头，有效期为24小时。 权限为工作区默认值: 绕行和解冻可以在整个工作区范围内被屏蔽，然后它们需要 Fireblocks 支持票。 见 <a href="https://developers.fireblocks.com/docs/compliance-policies.md#workspace-wide-limits">全工作区范围的限制</a>。</p>
+<h2 id="read-the-result">读取结果</h2>
+<pre><code class="language-ts">const { data } = await fireblocks.compliance.getScreeningFullDetails({ txId });
+console.log(data.status, data.aml?.verdict, data.aml?.risk);
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>aml</code></td>
+<td>最后的AML/KYT结果</td>
+</tr>
+<tr>
+<td><code>tr</code></td>
+<td>旅行规则的结果。</td>
+</tr>
+<tr>
+<td><code>amlList</code></td>
+<td>每记录AML / KYT个结果，包括重新筛选前的结果。</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>通过检查筛选进展情况，例如<code>AMLStarted</code>、<code>AMLCompleted</code>、<code>TRStarted</code>、<code>TRCompleted</code>、<code>Completed</code>。</td>
+</tr>
+</tbody>
+</table>
+<p>每个结果包括<code>aml</code>、<code>tr</code>和<code>amlList</code>:</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>provider</code></td>
+<td>开支票的供应商</td>
+</tr>
+<tr>
+<td><code>verdict</code></td>
+<td>提供商的裁决，例如<code>PASS</code></td>
+</tr>
+<tr>
+<td><code>risk</code></td>
+<td>具体供应商的风险水平，例如<code>lowRisk</code>。</td>
+</tr>
+<tr>
+<td><code>screeningStatus</code></td>
+<td>此检查的状况，例如 <code>COMPLETED</code>。 当交易仍在检查中时，检查可以完成。</td>
+</tr>
+<tr>
+<td><code>bypassReason</code></td>
+<td>例如<code>PASSED_BY_POLICY</code>或<code>UNSUPPORTED_ASSET</code>,</td>
+</tr>
+<tr>
+<td><code>customerRefId</code></td>
+<td>客户参考资料ID是其结果。</td>
+</tr>
+<tr>
+<td><code>payload</code></td>
+<td>提供者的原始反应;结构因提供者而异。</td>
+</tr>
+</tbody>
+</table>
+<p>需通知而非投票，见<a href="https://developers.fireblocks.com/docs/compliance-events-webhooks.md">合规事件与 Webhook</a>。</p>
+<h2 id="limitations">限制</h2>
+<ul>
+<li><code>GET /screening/transaction/{txId}</code>不包括地址登记筛选结果。</li>
+</ul>
+<h2 id="on-the-help-center">帮助中心</h2>
+<p>阅读控制台中交易的结果或行动，见<a href="https://support.fireblocks.io/hc/en-us/articles/30614325361948-Transaction-Screening-Operations">交易筛查操作</a>。</p>

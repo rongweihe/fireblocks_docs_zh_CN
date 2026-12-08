@@ -1,0 +1,190 @@
+
+<p>本页涵盖所有代币化起Webhook 通知起事件及其相关的数据对象，用于Webhooks v2项服务。</p>
+<p>这些事件是Fireblocks Webhooks V2事件类型的一部分。得到支持的 Webhook事件的完整清单见<a href="https://developers.fireblocks.com/reference/webhooks-structures-eventtypes.md">事件类型</a>。</p>
+<h2 id="tokenization-event-types">代币化事件类型</h2>
+<p>接收特定事件，包括Webhook的<strong>eventType</strong> <a href="https://developers.fireblocks.com/reference/webhooks-structures-notificationstructure.md">通知对象</a>。</p>
+<table>
+<thead>
+<tr>
+<th>事件类型</th>
+<th>返回的数据对象</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>onchain_data.updated</code></td>
+<td><a href="https://developers.fireblocks.com/reference/webhooks-structures-eventtypes-tokenization.md#onchaindataupdatedeventdata">OnchainDataUpdatedEventData</a></td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="supported-blockchains">支持区块链</h2>
+<p>Fireblocks只为以下区块链部署的有管理的智能合约产生代币化ZWebhook事件。</p>
+<h3 id="testnets">测试网</h3>
+<ul>
+<li>Ethereum 塞波利亚(塞波利亚)</li>
+<li>Polygon 阿莫伊(萨摩亚)</li>
+<li>BNB 智能链测试网 (bsc_testnet )</li>
+<li>乐观主义(optimism_sepolia)</li>
+<li>西波利亚基地(base_sepolia)</li>
+<li>Avalanche C-Chain Fuji(福吉)</li>
+<li>Arbitrum 塞尔维亚(arbitrum_sepolia)</li>
+</ul>
+<h3 id="mainnets">主网</h3>
+<ul>
+<li>Ethereum(etheum)</li>
+<li>BNB 智能链(bsc)</li>
+<li>Polygon(圆形)</li>
+<li>基数(基数)</li>
+<li>Avalanche C-Chain(瓦兰切)</li>
+<li>乐观(乐观)</li>
+<li>Arbitrum(仲裁)</li>
+<li>疾病(疾病)</li>
+<li>Ethereum 胡迪(hani)</li>
+</ul>
+<p>代币化事件仅针对上文所列支助的区块链上部署的合同。</p>
+<h2 id="data-objects">数据对象</h2>
+<h3 id="onchaindataupdatedeventdata">OnchainDataUpdatedEventData</h3>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>baseAssetId</code></td>
+<td><code>string</code></td>
+<td>此区块链手续费资产的 assetId。</td>
+</tr>
+<tr>
+<td><code>blockHash</code></td>
+<td><code>string</code></td>
+<td>含有交易排放日志的块状散列。</td>
+</tr>
+<tr>
+<td><code>blockNumber</code></td>
+<td><code>number</code></td>
+<td>含有交易的区块高度</td>
+</tr>
+<tr>
+<td><code>blockTimestamp</code></td>
+<td><code>number</code></td>
+<td>区块埋设地雷的时间，如区块页头所示。</td>
+</tr>
+<tr>
+<td><code>chainId</code></td>
+<td><code>number</code></td>
+<td>EVM链标识符(见EIP-155)。</td>
+</tr>
+<tr>
+<td><code>contractAddress</code></td>
+<td><code>string</code></td>
+<td>释放日志的地址</td>
+</tr>
+<tr>
+<td><code>cumulativeGasUsed</code></td>
+<td><code>string</code></td>
+<td>共有Gas个在街坊里使用包括这个交易个</td>
+</tr>
+<tr>
+<td><code>decodedLogs</code></td>
+<td><code>object</code></td>
+<td><a href="https://developers.fireblocks.com/reference/webhooks-structures-eventtypes-tokenization.md#decodedlog">DecodedLog</a></td>
+</tr>
+<tr>
+<td><code>effectiveGasPrice</code></td>
+<td><code>string</code></td>
+<td>每Gas个单位支付交易美元的实际价格。</td>
+</tr>
+<tr>
+<td><code>from</code></td>
+<td><code>string</code></td>
+<td>交易的发件人</td>
+</tr>
+<tr>
+<td><code>gasUsed</code></td>
+<td><code>integer</code></td>
+<td>Gas被这交易所消耗。</td>
+</tr>
+<tr>
+<td><code>logsBloom</code></td>
+<td><code>string</code></td>
+<td>Bloom 过滤器，总结交易日志的地址和主题。</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>string</code></td>
+<td>交易 (0x0 = 失败，0x1 = 成功) 状态。</td>
+</tr>
+<tr>
+<td><code>to</code></td>
+<td><code>string</code></td>
+<td>是交易的接收者</td>
+</tr>
+<tr>
+<td><code>transactionHash</code></td>
+<td><code>string</code></td>
+<td>识别交易的大麻</td>
+</tr>
+<tr>
+<td><code>transactionIndex</code></td>
+<td><code>string</code></td>
+<td>区块内交易的零基指数</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td><code>string</code></td>
+<td>交易类型标签(见EIP-2718)。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="decodedlog">DecodedLog</h3>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>address</code></td>
+<td><code>string</code></td>
+<td>合同的地址是事件发源地</td>
+</tr>
+<tr>
+<td><code>blockHash</code></td>
+<td><code>string</code></td>
+<td>含有交易排放日志的块状散列。</td>
+</tr>
+<tr>
+<td><code>blockNumber</code></td>
+<td><code>string</code></td>
+<td>含有交易的区块高度</td>
+</tr>
+<tr>
+<td><code>transactionHash</code></td>
+<td><code>string</code></td>
+<td>识别交易的大麻</td>
+</tr>
+<tr>
+<td><code>logIndex</code></td>
+<td><code>string</code></td>
+<td>交易内的日志索引。</td>
+</tr>
+<tr>
+<td><code>key</code></td>
+<td><code>string</code></td>
+<td>日志参数的解码名称。</td>
+</tr>
+<tr>
+<td><code>value</code></td>
+<td><code>string</code></td>
+<td>与密钥相关的值。</td>
+</tr>
+</tbody>
+</table>

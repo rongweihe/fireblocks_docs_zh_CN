@@ -1,0 +1,332 @@
+
+<blockquote>
+<p>通过 Fireblocks API 发送加密的旅行规则 PII 交换充值和提现。</p>
+</blockquote>
+<p>Binance、Bitstamp、Bitfinex、OKX和TrustCo要求发端人或受益人提供约充值至提现美元的个人资料(PII美元),但并不通过旅行规则个提供者或你的旅行规则策略美元:Fireblocks美元通过交易所，交易所适用自己的要求。API美元可供所有客户使用;控制台美元流动通过客户成功经理进行选择。</p>
+<h2 id="what-you-can-do-through-the-api">API 支持的操作</h2>
+<table>
+<thead>
+<tr>
+<th>任务</th>
+<th>控制台</th>
+<th>API</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>得到工作区交换公钥</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/exchange-accounts/get-public-key-to-encrypt-exchange-credentials.md">获取用于加密交易所凭证的公钥</a></td>
+</tr>
+<tr>
+<td>用交易发送旅行规则数据</td>
+<td>选择适用</td>
+<td><a href="https://developers.fireblocks.com/api-reference/transactions/create-a-new-transaction"><code>POST /transactions</code></a>分之<code>extraParameters.piiData</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="supported-venues">支助地点</h2>
+<p>每个地点的指南列出了每个方向和情景所需的字段。</p>
+<table>
+<thead>
+<tr>
+<th>地点</th>
+<th>何时需要 PII</th>
+<th>要求</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://developers.fireblocks.com/docs/binance-travel-rule.md">缓冲</a></td>
+<td>提现和充值</td>
+<td>按法域分列的变化情况</td>
+</tr>
+<tr>
+<td><a href="https://developers.fireblocks.com/docs/bitstamp-travel-rule.md">位标本</a></td>
+<td>提现和充值</td>
+<td>固定外地组合</td>
+</tr>
+<tr>
+<td><a href="https://developers.fireblocks.com/docs/bitfinex-travel-rule.md">位数</a></td>
+<td>提现</td>
+<td>固定字段</td>
+</tr>
+<tr>
+<td><a href="https://developers.fireblocks.com/docs/okx-travel-rule.md">OKX</a></td>
+<td>提现</td>
+<td>固定字段</td>
+</tr>
+<tr>
+<td><a href="https://developers.fireblocks.com/docs/trustco-travel-rule.md">TrustCo</a></td>
+<td>提现</td>
+<td>固定字段</td>
+</tr>
+</tbody>
+</table>
+<p>TrustCo 是一个保管人，而不是交易所，工作方式相同。它与<a href="https://developers.fireblocks.com/docs/interact-with-trust.md">TRUST</a>,即旅行规则网络无关。</p>
+<h2 id="step-1-find-the-fields-to-send">步骤1: 查找要发送的字段</h2>
+<p>按顺序回答，然后在场地指南中找到匹配的行:</p>
+<ol>
+<li><strong>地点:</strong> Binance, 比特斯普，比特芬克斯，OKX, 或者 TrustCo.</li>
+<li>交换机的<strong>方向:</strong> 提现或者充值</li>
+<li><strong>管辖权(仅适用):</strong>,你的Binance实体的国家，发送作为<code>vaspCountry</code>。</li>
+<li><strong>关系:</strong> 另一方是你(<code>FirstParty</code>)或其他人(<code>ThirdParty</code>)。</li>
+<li><strong>对应方钱包:</strong>是私人(无人接待)钱包，或另一个VASP的账户。</li>
+<li><strong>实体类型:</strong> <code>Individual</code> 或 <code>Business</code>.</li>
+</ol>
+<h2 id="step-2-build-the-piidata-payload">步骤2:构建 piiData 有效载荷</h2>
+<pre><code class="language-json">{
+  "type": "exchange-service-travel-rule",
+  "typeVersion": "1.0.0",
+  "data": {
+    "beneficiary": {},
+    "originator": {},
+    "beneficiaryVASP": {},
+    "originatingVASP": {},
+    "transactionData": {}
+  }
+}
+</code></pre>
+<p><code>type</code>和<code>typeVersion</code>留在纯文本中;<code>data</code>内的所有内容都在步骤3加密。</p>
+<table>
+<thead>
+<tr>
+<th>方向</th>
+<th>党域</th>
+<th>VASP 字段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>交换产生的提现</td>
+<td><code>beneficiary</code></td>
+<td><code>beneficiaryVASP</code>和<code>originatingVASP</code>(视需要)</td>
+</tr>
+<tr>
+<td>充值到交换台</td>
+<td><code>originator</code></td>
+<td><code>originatingVASP</code>和<code>beneficiaryVASP</code>(视需要)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>党域</strong></p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>participantRelationshipType</code></td>
+<td>如果派对是你的话 <code>FirstParty</code>;如果是别人的话 <code>ThirdParty</code></td>
+</tr>
+<tr>
+<td><code>entityType</code></td>
+<td>个人<code>Individual</code>;法律实体<code>Business</code>。</td>
+</tr>
+<tr>
+<td><code>names</code></td>
+<td>个人:<code>primaryName</code>、<code>secondaryName</code>和<code>nameType</code>(例如<code>Latin</code>),日本的Kana和Kanji:<code>primaryName</code>和<code>nameType</code>(<code>Kana</code>或<code>Kanji</code>)。</td>
+</tr>
+<tr>
+<td><code>company.name</code></td>
+<td>为了生意。</td>
+</tr>
+<tr>
+<td><code>nationalIdentification</code></td>
+<td><code>nationalIdentifierType</code>(例如<code>PASSPORT</code>或<code>ABN</code>)和<code>nationalIdentifier</code>。</td>
+</tr>
+<tr>
+<td><code>registrationNumber</code></td>
+<td>需要时，企业的注册号。</td>
+</tr>
+<tr>
+<td><code>dateOfBirth</code></td>
+<td>必要时为个人服务。</td>
+</tr>
+<tr>
+<td><code>postalAddress</code></td>
+<td><code>country</code>(ISO 2-字母代码)、<code>city</code>、<code>streetName</code>、<code>buildingNumber</code>、<code>postalCode</code>、<code>subdivision</code>。</td>
+</tr>
+<tr>
+<td><code>isHosted</code></td>
+<td>OKX: 目的地钱包是否为主机。</td>
+</tr>
+<tr>
+<td><code>externalReferenceId</code></td>
+<td>TrustCo: 你为党的推荐信。</td>
+</tr>
+</tbody>
+</table>
+<p><strong>VASP 字段</strong></p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vaspCode</code></td>
+<td>对应方 VASP. 格式因地点而异:代码如 <code>BINANCE</code>, 比特印为 UUID, 比特芬克斯为 DID, OKX。</td>
+</tr>
+<tr>
+<td><code>vaspName</code></td>
+<td>VASP的对应名称。 用于 Binance 充值，而不是 <code>vaspCode</code> 用于 TrustCo 和 VASPs, 没有列出地址。</td>
+</tr>
+<tr>
+<td><code>vaspRegion</code></td>
+<td>需要的地方有VASP个区域。</td>
+</tr>
+</tbody>
+</table>
+<p><strong>交易字段( Binance)</strong></p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>transactionData.withdraw.isAddressVerified</code>, <code>transactionData.deposit.isAddressVerified</code></td>
+<td>无论是提现还是充值地址的验证。</td>
+</tr>
+<tr>
+<td><code>transactionData.withdraw.txPurpose</code>, <code>transactionData.deposit.txPurpose</code></td>
+<td>交易的目的，在有需要的管辖区。</td>
+</tr>
+</tbody>
+</table>
+<p>每个场景的文字示例请见会场指南。</p>
+<h2 id="step-3-encrypt-the-values">第3步:加密数值</h2>
+<p>交易所只接受RSA;拒绝混合加密(与 AES 的 RSA)。</p>
+<ul>
+<li><strong>算法:</strong> RSA-OAEP,带SHA-256。</li>
+<li><strong>范围:</strong> 将每个值单独加密到 <code>data</code>, 保留对象结构; 每个值都变成基数64 的密码。</li>
+<li><strong>密钥:</strong> 你的工作区交换公钥。它是一个工作区 -全局，没有连接到一个交换，和密码凭证相同的密钥。</li>
+</ul>
+<pre><code class="language-ts">const { data } = await fireblocks.exchangeAccounts.getExchangeAccountsCredentialsPublicKey();
+const publicKey = data.publicKey;
+</code></pre>
+<pre><code class="language-ts">/**
+ * Cleans PEM headers, footers, and whitespace, then converts it to an ArrayBuffer.
+ */
+function pemToArrayBuffer(pem: string): ArrayBuffer {
+  const cleanBase64 = pem
+    .replace(/-----BEGIN PUBLIC KEY-----/g, '')
+    .replace(/-----END PUBLIC KEY-----/g, '')
+    .replace(/\s+/g, '');
+
+  const binaryString = atob(cleanBase64);
+  return Uint8Array.from(binaryString, (char) =&gt; char.charCodeAt(0)).buffer;
+}
+
+/**
+ * Imports an RSA public key from PEM format for the Web Crypto API.
+ */
+export async function importRsaPublicKey(pemContents: string): Promise&lt;CryptoKey&gt; {
+  const binaryDer = pemToArrayBuffer(pemContents);
+
+  return crypto.subtle.importKey(
+    'spki',
+    binaryDer,
+    { name: 'RSA-OAEP', hash: 'SHA-256' },
+    true,
+    ['encrypt']
+  );
+}
+
+/**
+ * Encrypts a primitive value using an imported CryptoKey (RSA-OAEP with SHA-256)
+ * and returns a Base64 string.
+ */
+async function encryptPrimitiveData(data: string | number | boolean, cryptoKey: CryptoKey): Promise&lt;string&gt; {
+  const encodedData = new TextEncoder().encode(String(data));
+
+  const encryptedBuffer = await crypto.subtle.encrypt(
+    { name: 'RSA-OAEP' },
+    cryptoKey,
+    encodedData
+  );
+
+  return Buffer.from(encryptedBuffer).toString('base64');
+}
+
+/**
+ * Encrypts each PII field individually using RSA-OAEP encryption.
+ * Preserves the original object/array structure.
+ *
+ * @param piiData - PII data object to encrypt field by field
+ * @param publicKey - RSA public key in PEM format or JSON string containing credPublicKey
+ * @returns Promise&lt;any&gt; - Object with each primitive field encrypted individually in Base64
+ */
+export async function encryptPiiFieldsIndividually(piiData: any, publicKey: string): Promise&lt;any&gt; {
+  // 1. Extract PEM content if JSON string was provided, then import key once
+  const pemContents = publicKey.trim().startsWith('{')
+    ? JSON.parse(publicKey).credPublicKey
+    : publicKey;
+
+  const cryptoKey = await importRsaPublicKey(pemContents);
+
+  // 2. Recursive traversal helper
+  async function encryptPrimitives(obj: any): Promise&lt;any&gt; {
+    if (obj === null || obj === undefined) {
+      return obj;
+    }
+
+    if (typeof obj === 'string' || typeof obj === 'number' || typeof obj === 'boolean') {
+      return await encryptPrimitiveData(obj, cryptoKey);
+    }
+
+    if (Array.isArray(obj)) {
+      return Promise.all(obj.map((item) =&gt; encryptPrimitives(item)));
+    }
+
+    if (typeof obj === 'object') {
+      const result: any = {};
+      for (const [key, value] of Object.entries(obj)) {
+        result[key] = await encryptPrimitives(value);
+      }
+      return result;
+    }
+
+    return obj;
+  }
+
+  // 3. Execute recursive encryption
+  return encryptPrimitives(piiData);
+}
+</code></pre>
+<h2 id="step-4-create-the-transaction">步骤4:创建交易</h2>
+<pre><code class="language-ts">const encryptedPiiData = await encryptPiiFieldsIndividually(piiData, publicKey);
+
+const { data: tx } = await fireblocks.transactions.createTransaction({
+  transactionRequest: {
+    operation: "TRANSFER",
+    assetId: "BTC",
+    amount: "100",
+    source: { type: "VAULT_ACCOUNT", id: "1" },
+    destination: { type: "EXCHANGE_ACCOUNT", id: "exchange_account_id" },
+    extraParameters: { piiData: encryptedPiiData },
+  },
+});
+console.log("Exchange transaction created:", tx.id);
+</code></pre>
+<h2 id="before-you-go-live">在你上线之前</h2>
+<ul>
+<li>将您的客户数据映射到每个地点所需的字段。</li>
+<li>检查平文本 PII 符合您持有的 KYC 记录。</li>
+<li>在沙盒工作区的测试。</li>
+</ul>
+<h2 id="limitations">限制</h2>
+<ul>
+<li><strong>Fireblocks 不验证 <code>piiData</code>.</strong> API接受任何有效载荷;如果交换需要缺失或不完整的数据，交易可能失效。</li>
+<li><strong>从不发送未加密的 PII</strong>作为 API 请求发送。</li>
+</ul>
+<h2 id="on-the-help-center">帮助中心</h2>
+<p>提供旅行规则数据用于在控制台交换交易，见<a href="https://support.fireblocks.io/hc/en-us/articles/30614376019484-Exchanges-Travel-Rule-Overview">交易所旅行规则概览</a>。</p>

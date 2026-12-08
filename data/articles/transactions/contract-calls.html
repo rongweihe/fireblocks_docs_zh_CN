@@ -1,0 +1,144 @@
+
+<blockquote>
+<p>从金库账户调来智能合约方法，编码调用数据，发送CONTRACT_CALL 交易至Fireblocks API、SDK或CLI。</p>
+</blockquote>
+<p>一个 <code>CONTRACT_CALL</code> 交易请Fireblocks 在 EVM 智能合约上签名并播放一个调用方法，使用您编码自己的调用数据。 此页面显示如何将调用数据编码并发送交易，并且它假设您已经按 <a href="https://developers.fireblocks.com/transactions/create-transactions.md#choose-an-interface">选择接口</a> 的描述初始化了 <code>fireblocks</code> 客户端。</p>
+<h2 id="choose-between-a-contract-call-and-the-web3-provider">选择合约调用或 Web3 Provider</h2>
+<p>当您想要直接从您自己的后端拨打创建交易端点时，请使用 <code>CONTRACT_CALL</code> 交易，并完全控制调用数据和目的地。 如果您宁愿继续使用您现有的开发工具，如 Hardhat、 Foundry 或 Eather.js, 这些工具发送标准 JSON-RPC 请求，请使用 <a href="https://developers.fireblocks.com/reference/evm-web3-provider.md">EVM Web3 提供程序</a>, 以 JavaScript 为基础的工具，或以其他语言命名的 <a href="https://developers.fireblocks.com/reference/evm-local-json-rpc.md">当地JSON-RPC</a>。 <a href="https://developers.fireblocks.com/docs/interact-with-smart-contracts.md">与智能合约交互</a> 将选项进行更详细的比较。</p>
+<h2 id="encode-the-calldata">编码调用数据</h2>
+<p><code>contractCallData</code> 值是用于您想要调用的方法的十六编码 ABI 有效载荷。 您可以使用任何 ABI 文件库来构建它，以下示例使用醚 v6 来编码带有占位符值的 ERC-20 <code>approve</code> 调用。</p>
+<pre><code class="language-typescript">import { Interface } from "ethers";
+
+const erc20 = new Interface([
+  "function approve(address spender, uint256 amount)",
+]);
+
+const contractCallData = erc20.encodeFunctionData("approve", [
+  "&lt;SPENDER_ADDRESS&gt;",
+  1000000n,
+]);
+</code></pre>
+<h2 id="send-the-contract-call">发送合约调用</h2>
+<p>交易使用 <code>CONTRACT_CALL</code> 操作，并通过 <code>extraParameters.contractCallData</code> 中的编码调用数据。 <code>destination</code> 是合同，可以是一次性地址，或者您在白名单中添加的钱包合同，而 <code>amount</code> 是 <code>"0"</code> 用于一种无法支付的方法。 示例使用 Sepolia 测试网资产 <code>ETH_TEST5</code>, SDK 实例通过 <code>&lt;ENCODED_CALLDATA_HEX&gt;</code> 之前步骤中编码的调用数据。</p>
+<details open="">
+<summary>SDK</summary>
+<pre><code class="language-typescript">import { TransferPeerPathType, TransactionOperation } from "@fireblocks/ts-sdk";
+
+const response = await fireblocks.transactions.createTransaction({
+  transactionRequest: {
+    operation: TransactionOperation.ContractCall,
+    assetId: "ETH_TEST5",
+    amount: "0", // Conditional - Use "0" for non-payable methods, or the amount of native asset to send to a payable method
+    source: {
+      type: TransferPeerPathType.VaultAccount,
+      id: "&lt;SOURCE_VAULT_ACCOUNT_ID&gt;",
+    },
+    destination: {
+      type: TransferPeerPathType.OneTimeAddress, // Conditional - Use TransferPeerPathType.Contract with a contract wallet ID for an allowlisted contract
+      oneTimeAddress: { address: "&lt;CONTRACT_ADDRESS&gt;" },
+    },
+    extraParameters: {
+      contractCallData, // Required - Hex-encoded calldata from the previous step
+    },
+    note: "Approve spender", // Optional - Free-text note shown in your workspace, not sent to the blockchain
+    externalTxId: "&lt;YOUR_UNIQUE_ID&gt;", // Optional - Your unique ID; Fireblocks rejects later requests with the same value
+  },
+});
+console.log(response.data);
+</code></pre>
+<pre><code class="language-python">from fireblocks.models.transaction_request import TransactionRequest
+from fireblocks.models.transaction_operation import TransactionOperation
+from fireblocks.models.source_transfer_peer_path import SourceTransferPeerPath
+from fireblocks.models.destination_transfer_peer_path import DestinationTransferPeerPath
+from fireblocks.models.transfer_peer_path_type import TransferPeerPathType
+from fireblocks.models.one_time_address import OneTimeAddress
+from fireblocks.models.extra_parameters import ExtraParameters
+from fireblocks.models.transaction_request_amount import TransactionRequestAmount
+
+transaction_request = TransactionRequest(
+    operation=TransactionOperation.CONTRACT_CALL,
+    asset_id="ETH_TEST5",
+    amount=TransactionRequestAmount("0"),  # Conditional - Use "0" for non-payable methods, or the amount of native asset to send to a payable method
+    source=SourceTransferPeerPath(
+        type=TransferPeerPathType.VAULT_ACCOUNT,
+        id="&lt;SOURCE_VAULT_ACCOUNT_ID&gt;",
+    ),
+    destination=DestinationTransferPeerPath(
+        type=TransferPeerPathType.ONE_TIME_ADDRESS,  # Conditional - Use TransferPeerPathType.CONTRACT with a contract wallet ID for an allowlisted contract
+        one_time_address=OneTimeAddress(address="&lt;CONTRACT_ADDRESS&gt;"),
+    ),
+    extra_parameters=ExtraParameters(
+        contract_call_data="&lt;ENCODED_CALLDATA_HEX&gt;",  # Required - Hex-encoded calldata from the previous step
+    ),
+    note="Approve spender",  # Optional - Free-text note shown in your workspace, not sent to the blockchain
+    external_tx_id="&lt;YOUR_UNIQUE_ID&gt;",  # Optional - Your unique ID; Fireblocks rejects later requests with the same value
+)
+
+future = fireblocks.transactions.create_transaction(
+    transaction_request=transaction_request,
+)
+print(future.result().data)  # create_transaction returns a Future
+</code></pre>
+<pre><code class="language-java">import com.fireblocks.sdk.model.*;
+
+TransactionRequest transactionRequest = new TransactionRequest()
+    .operation(TransactionOperation.CONTRACT_CALL)
+    .assetId("ETH_TEST5")
+    .amount(new TransactionRequestAmount("0")) // Conditional - Use "0" for non-payable methods, or the amount of native asset to send to a payable method
+    .source(new SourceTransferPeerPath()
+        .type(TransferPeerPathType.VAULT_ACCOUNT)
+        .id("&lt;SOURCE_VAULT_ACCOUNT_ID&gt;"))
+    .destination(new DestinationTransferPeerPath()
+        .type(TransferPeerPathType.ONE_TIME_ADDRESS) // Conditional - Use TransferPeerPathType.CONTRACT with a contract wallet ID for an allowlisted contract
+        .oneTimeAddress(new OneTimeAddress().address("&lt;CONTRACT_ADDRESS&gt;")))
+    .extraParameters(new ExtraParameters()
+        .contractCallData("&lt;ENCODED_CALLDATA_HEX&gt;")) // Required - Hex-encoded calldata from the previous step
+    .note("Approve spender") // Optional - Free-text note shown in your workspace, not sent to the blockchain
+    .externalTxId("&lt;YOUR_UNIQUE_ID&gt;"); // Optional - Your unique ID; Fireblocks rejects later requests with the same value
+
+CreateTransactionResponse transaction = fireblocks.transactions()
+    .createTransaction(
+        transactionRequest,
+        null, // Optional - xEndUserWalletId (UUID), only for end-user wallet operations
+        null) // Optional - Not used for transactions; use externalTxId in the request body
+    .get()
+    .getData();
+System.out.println(transaction);
+</code></pre>
+</details>
+<details open="">
+<summary>API</summary>
+<pre><code class="language-http">POST /v1/transactions
+</code></pre>
+<pre><code class="language-json">{
+  "operation": "CONTRACT_CALL",
+  "assetId": "ETH_TEST5",
+  "amount": "0",
+  "source": { "type": "VAULT_ACCOUNT", "id": "&lt;SOURCE_VAULT_ACCOUNT_ID&gt;" },
+  "destination": {
+    "type": "ONE_TIME_ADDRESS",
+    "oneTimeAddress": { "address": "&lt;CONTRACT_ADDRESS&gt;" }
+  },
+  "extraParameters": { "contractCallData": "&lt;ENCODED_CALLDATA_HEX&gt;" },
+  "note": "Approve spender",
+  "externalTxId": "&lt;YOUR_UNIQUE_ID&gt;"
+}
+</code></pre>
+<p>使用 JWT 签名请求; 见 <a href="https://developers.fireblocks.com/reference/signing-a-request-jwt-structure.md">签署请求</a>。</p>
+</details>
+<details open="">
+<summary>CLI</summary>
+<pre><code class="language-bash"># Preview the request without sending it
+fireblocks transactions create-transaction \
+  --data '{"operation":"CONTRACT_CALL","assetId":"ETH_TEST5","amount":"0","source":{"type":"VAULT_ACCOUNT","id":"&lt;SOURCE_VAULT_ACCOUNT_ID&gt;"},"destination":{"type":"ONE_TIME_ADDRESS","oneTimeAddress":{"address":"&lt;CONTRACT_ADDRESS&gt;"}},"extraParameters":{"contractCallData":"&lt;ENCODED_CALLDATA_HEX&gt;"},"externalTxId":"&lt;YOUR_UNIQUE_ID&gt;"}' \
+  --dry-run
+
+# Execute
+fireblocks transactions create-transaction \
+  --data '{"operation":"CONTRACT_CALL","assetId":"ETH_TEST5","amount":"0","source":{"type":"VAULT_ACCOUNT","id":"&lt;SOURCE_VAULT_ACCOUNT_ID&gt;"},"destination":{"type":"ONE_TIME_ADDRESS","oneTimeAddress":{"address":"&lt;CONTRACT_ADDRESS&gt;"}},"extraParameters":{"contractCallData":"&lt;ENCODED_CALLDATA_HEX&gt;"},"externalTxId":"&lt;YOUR_UNIQUE_ID&gt;"}' \
+  --no-confirm
+</code></pre>
+</details>
+<p><code>contractCallData</code> 字段不能与 <code>rawMessageData</code> 或 <code>inputsSelection</code> 合并在同一请求中，而完整请求的图案在 <a href="https://developers.fireblocks.com/reference/createtransaction.md">创建交易</a> 参考页上。要安全地重试请求，请按 <a href="https://developers.fireblocks.com/reference/api-idempotency.md#transaction-idempotency">交易幂等性</a> 中所描述的每个请求设置一个独有的 <code>externalTxId</code>。</p>
+<h2 id="read-the-results-of-a-contract-call">阅读合同通知的结果</h2>
+<p>在交易完成后，合同的答复可在交易的<code>networkRecords</code>中查到，<a href="https://developers.fireblocks.com/docs/interact-with-smart-contracts.md#interpret-contract-call-results-with-networkrecords">通过 networkRecords 解读合约调用结果</a>对此作了说明。</p>

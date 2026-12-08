@@ -1,0 +1,169 @@
+
+<blockquote>
+<p>请Fireblocks在每次Webhook交货时出示由您本人认证机构签署的客户证书。</p>
+</blockquote>
+<p>您的端点可能要求每个入境连接都持有客户证书，在交换任何请求数据前先在 TLS 握手处验证来电者。 这通常受您组织的安全政策驱动，在银行和其他金融机构中也很常见。</p>
+<p>Fireblocks 使用 mTLS 提供一份由您自己的认证机构( CA) 签名的证书，所以交付满足了这一要求，没有更改。 您决定接受什么，因为您控制了签名。 这是除了身体上的 JWS 签名外的，而不是替换。</p>
+<p>在您的工作区中存储一份证书作为记录，并从需要的每个 Webhook 中引用。 因此，一份证书覆盖许多 Webhooks 并一次性旋转。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>Webhooks 的<strong>可用性:</strong> mTLS 是<a href="https://developers.fireblocks.com/reference/webhooks-advanced-controls.md">高级 Webhook 控制概览</a>的一部分，可供企业客户及以上用户使用。 请联系您的客户成功管理器，使其能够使用工作区。</p>
+</aside>
+<h2 id="how-it-works">工作原理</h2>
+<p>Fireblocks持有私钥号证书。您用自己的CA号证书签署申请(CSR号)签署Fireblocks号证书，使您CA号证书成为签发Fireblocks号证书的唯一一方，该证书递交给您端点号证书。</p>
+<ol>
+<li>从 Fireblocks 获取 CSR。</li>
+<li>用你的CA签个名</li>
+<li>创建持有签名证书的 mTLS 记录。</li>
+<li>参考每个Webhook的记录</li>
+</ol>
+<p>Fireblocks从未收到你们的CA 私钥，Fireblocks也不作为证书机关。</p>
+<h2 id="before-you-start">开始之前</h2>
+<p>您的端点必须在 TLS 握手期间要求并验证客户端证书，必须信任签署 CSR 的 CA。</p>
+<p>使用发行客户端验证证书的私人或管理 CSR 签名，而不是公开信任的 CSR。 根据 Chrome 根程序的要求，公共 CA 正在从 TLS 证书中删除<code>clientAuth</code> 扩展密钥( EKU ), 因此，私有 CA 是持久的选项，并且它还将信任关系的范围保留在您自己的基础设施上，而不是每个客户都保留着一个公共根信箱。</p>
+<h3 id="certificate-requirements">证书要求</h3>
+<p>Fireblocks 在创建或更新记录时拒绝符合这些要求的证书:</p>
+<table>
+<thead>
+<tr>
+<th>所需经费</th>
+<th>接受的价值观</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>已印发</td>
+<td>你工作区的CSR(CSR)</td>
+</tr>
+<tr>
+<td>密钥</td>
+<td>CSR Fireblocks中发布的密钥:RSA 2048或ECDSA P-256,与您所要求的<code>keyAlgorithm</code>匹配</td>
+</tr>
+<tr>
+<td>CA 签名算法</td>
+<td>SHA-256或SHA-512,RSA,SHA-256,RSA-PSS,ECDSA,SHA-256或SHA-384</td>
+</tr>
+<tr>
+<td>有效性</td>
+<td>上传时有效且未过期</td>
+</tr>
+<tr>
+<td>链条顺序</td>
+<td>先拿到叶子证书</td>
+</tr>
+</tbody>
+</table>
+<p>Fireblocks 推荐<code>clientAuth</code> EKU, 标记 TLS 客户身份验证 Fireblocks 的证书。 Fireblocks 并不要求它，但许多服务器都拒绝一个客户证书，所以在创建记录时可以接受缺少的证书，在握手时仍然无法通过端点。</p>
+<h2 id="enable-mtls">启用 mTLS</h2>
+<h3 id="1-fetch-the-csr">1 去拿CSR号</h3>
+<p>调用 <a href="https://developers.fireblocks.com/api-reference/webhooks-v2/get-mtls-csr.md">获取 mTLS 证书签名请求（CSR）</a>。 它以 PEM 格式返回 CSR。</p>
+<p>通过 <code>keyAlgorithm</code> 在 <code>RSA</code> 密钥( 默认) 和 <code>ECDSA</code> 密钥之间做出选择。 ECDSA 密钥较小，但有些 CA 不默认接受 EC 主题密钥，所以在选择前先检查您的支持。</p>
+<h3 id="2-sign-the-csr">2 签署CSR号协议</h3>
+<p>与您的 CA 签署 CSR, 产生符合 <a href="#certificate-requirements">证书要求</a> 的叶子证书。 请保持证书使用寿命符合您自己的 PKI 政策。</p>
+<h3 id="3-create-the-mtls-record">3. 创建 mTLS 记录</h3>
+<p>使用签名证书和可选标签呼叫 <a href="https://developers.fireblocks.com/api-reference/webhooks-v2/create-an-mtls-configuration.md">创建 mTLS 配置</a>:</p>
+<pre><code class="language-json">{
+  "name": "Production delivery cert",
+  "signedCert": "-----BEGIN CERTIFICATE-----\nMIID...\n-----END CERTIFICATE-----"
+}
+</code></pre>
+<p>回复将返回其<code>id</code>和证书的 <code>expiresAt</code> 的记录。 您的工作区没有通过 CSR 签发的证书被拒绝。 上传已经存储的证书将返回已有的记录，而不是创建第二个记录。</p>
+<h3 id="4-reference-it-from-a-webhook">4. 参考Webhook</h3>
+<p>在 <a href="https://developers.fireblocks.com/api-reference/webhooks-v2/create-a-new-webhook.md">创建 Webhook</a> 上设置 <code>webhookMtlsId</code>, 或者在 <a href="https://developers.fireblocks.com/api-reference/webhooks-v2/update-webhook.md">更新 Webhook</a> 的现有上设定:</p>
+<pre><code class="language-json">{
+  "url": "https://webhooks.example.com/fireblocks",
+  "webhookMtlsId": "e5f6a7b8-1234-5678-9abc-def012345678"
+}
+</code></pre>
+<p>参考相同 <code>webhookMtlsId</code> 从您需要的 Webhooks。 停止在 Webhook 上提交证书而不影响其他人，设定 <code>webhookMtlsId</code> to <code>null</code> 在那个Webhook上。</p>
+<h2 id="manage-certificate-records">管理证书记录</h2>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>端点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全部列出</td>
+<td><a href="https://developers.fireblocks.com/api-reference/webhooks-v2/list-the-uploaded-mtls-configurations.md">列出已上传的 mTLS 配置</a></td>
+</tr>
+<tr>
+<td>读一</td>
+<td><a href="https://developers.fireblocks.com/api-reference/webhooks-v2/get-an-mtls-configuration-by-id.md">按 ID 查询 mTLS 配置</a></td>
+</tr>
+<tr>
+<td>更新</td>
+<td><a href="https://developers.fireblocks.com/api-reference/webhooks-v2/update-an-mtls-configuration.md">更新 mTLS 配置</a></td>
+</tr>
+<tr>
+<td>删除</td>
+<td><a href="https://developers.fireblocks.com/api-reference/webhooks-v2/delete-an-mtls-configuration.md">删除 mTLS 配置</a></td>
+</tr>
+</tbody>
+</table>
+<p>获取CSR个记录并创建、更新和删除mTLS个记录要求拥有者、管理者或非签署者的角色。</p>
+<h3 id="rotate-a-certificate">旋转证书</h3>
+<p>获取 CSR, 请让您的 CA 签署新证书，并仅以新证书更新记录:</p>
+<pre><code class="language-json">{ "signedCert": "-----BEGIN CERTIFICATE-----\nMIID...\n-----END CERTIFICATE-----" }
+</code></pre>
+<p>更新是部分更改，所以只发送您正在修改的字段。 每Webhook和OAuth个记录引用 mTLS个记录时，使用下个连接中的新证书，所以一个调用将全部旋转。</p>
+<p>CSR键一直绑在同一Fireblocks键上，直到2 - 年寿命结束，所以在那个时候再拿一次，同一键返回CSR键。</p>
+<h3 id="delete-a-certificate-record">删除证书记录</h3>
+<p>删除记录会影响每Webhook和OAuth个记录，显示引用内容，因此删除内容以<code>409 Conflict</code>个记录拒绝，而任何内容仍然引用记录，答复中注明了Webhooks和OAuth个记录。重复要求用<code>forceDelete=true</code>个记录拆分所有记录，并一次性删除记录。<code>detachedWebhookIds</code>和<code>detachedWebhookOauthIds</code>中。解除关联的 Webhook 将立即停止发送客户端证书，解除关联的 OAuth 配置仍会请求令牌，但不再提供该证书。要求 mTLS 的目标端点随之会拒绝请求。Webhook 和 OAuth 配置记录本身不会被删除。</p>
+<p>要停止在单Webhook上使用 mTLS, 请将 Webhook 的 <code>webhookMtlsId</code> 设为 <code>null</code> 而不是删除记录。</p>
+<h2 id="certificate-expiry">证书有效期</h2>
+<p>当证书过期时，每TLS次握手时，每向Webhook次提交文件都失败。是否重新处理，取决于失败的表面。超时、重置连接、拒绝连接、<code>408</code>、<code>429</code>和<code>5xx</code>次回复被重新处理，其他任何失败都代表通知<code>FAILED</code>。如果OAuth次记录引用了同样的mTLS记录，则代币次请求在握手时也失败。</p>
+<p>这些失败计为 Webhook 的错误率，所以一个跨越 <a href="https://developers.fireblocks.com/reference/webhooks-best-practices.md#circuit-breaker">断路器</a> 阈值的 Webhook会被暂停。 跟踪每个记录上返回的 <code>expiresAt</code> 值，然后在它过去之前旋转。 一旦您旋转了证书，就会重新投递 <a href="https://developers.fireblocks.com/api-reference/webhooks-v2/resend-failed-notifications.md">重新发送投递失败的通知</a> 所遗漏的内容。</p>
+<p>Fireblocks 控制台只读 mTLS。 它显示每Webhook 个<code>mTLS</code>个标记，日期为有效期。 证书的更新是通过 API 完成。</p>
+<h2 id="mtls-on-the-token-request">令牌请求号mTLS号</h2>
+<p>如果您的授权服务器需要客户证书，请在 <a href="https://developers.fireblocks.com/reference/webhooks-oauth.md#optional-token-request-parameters">OAuth记录</a> 和 Webhook 上设定 <code>webhookMtlsId</code>。 两者都可以引用相同的 mTLS 记录，因此一个证书可以连接到您的代币端点和发送到您的接收器，并旋转该记录更新。 <a href="https://www.rfc-editor.org/rfc/rfc8705">RFC 8705</a> 个登录于访问令牌的证书需要更新。 因为您的接收器检查了代币号证书是否发给了递交该证书的证书。</p>
+<p>您也可以参考Webhook和OAuth记录中不同的mTLS个记录，只要两份证书都是从您的工作区的 CSR 中签名的。</p>
+<h2 id="troubleshooting">故障排查</h2>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>可能是因为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>创建或更新记录时证书被拒绝</td>
+<td>它不符合<a href="#certificate-requirements">证书要求</a>标准。通常的原因是一个证书与另一个钥匙算法的CSR匹配，一个不支持的CA 签名算法，一个过期的证书，或一个不以叶证书开始的链</td>
+</tr>
+<tr>
+<td>您的端点握手失败，尽管证书已被接受</td>
+<td>证书可能丢失了 <code>clientAuth</code> EKU。 从您的 CA 中重新发布 <code>clientAuth</code> 集</td>
+</tr>
+<tr>
+<td>标有<code>FAILED</code>和Webhook暂停的通知</td>
+<td>证书过期，握手失败将 Webhook 推到断路器阈值上。 旋转证书，重新启用 Webhook和 <a href="https://developers.fireblocks.com/api-reference/webhooks-v2/resend-failed-notifications.md">重新发送投递失败的通知</a></td>
+</tr>
+<tr>
+<td>握手失败，<code>clientAuth</code> 出现</td>
+<td>您的端点不信任签名 CA。 将您的 CA 添加到端点客户端信托商店</td>
+</tr>
+<tr>
+<td>将Webhook的<code>webhookMtlsId</code>设定为<code>403</code>代码<code>1500</code>被拒绝</td>
+<td>当前工作空间尚未启用高级 Webhook 控制功能。请联系客户成功经理。</td>
+</tr>
+<tr>
+<td>以 <code>403</code> 代码 <code>9027</code>UT 拒绝获取 CSR 或任何 mTLS 记录调用</td>
+<td>当前工作空间尚未启用高级 Webhook 控制功能。请联系客户成功经理。</td>
+</tr>
+<tr>
+<td>交货或代币请求停止提交证书</td>
+<td>记录已删除 <code>forceDelete=true</code>,清除了 <code>webhookMtlsId</code> 每Webhook和OAuth个记录引用它。 <code>webhookMtlsId</code> 再来</td>
+</tr>
+</tbody>
+</table>
+<h2 id="related">相关文档</h2>
+<ul>
+<li><a href="https://developers.fireblocks.com/reference/webhooks-advanced-controls.md">高级 Webhook 控制概览</a></li>
+<li><a href="https://developers.fireblocks.com/reference/webhooks-oauth.md">Webhook OAuth 2.0 认证</a></li>
+<li><a href="https://developers.fireblocks.com/reference/webhooks-custom-headers.md">自定义 Webhook 请求头</a></li>
+<li><a href="https://developers.fireblocks.com/reference/validating-webhooks.md">验证 Webhook 签名</a></li>
+<li><a href="https://developers.fireblocks.com/reference/webhooks-gettingstarted-configuringwebhooks.md">配置 Webhook</a></li>
+</ul>

@@ -1,0 +1,30 @@
+
+<blockquote>
+<p>Fireblocks x402 催化剂和代理人如何与更广泛的x402 生态系统进行互动:开放式协议、集市目录和代理支付标准。</p>
+</blockquote>
+<p>x402 是一个开放式协议，不是 Fireblocks 产品。 Fireblocks 促进器和代理器执行与其他生态系统工具相同的标准，因此它们与您无法控制的 x402服务和目录进行互动。 此页面绘制了环境图和Fireblocks 适合的位置。 对于协议机械学来说，见<a href="https://developers.fireblocks.com/docs/x402-concepts.md">x402 概念与术语</a>。</p>
+<h2 id="the-open-protocol">打开协议</h2>
+<p>X402 规格保存在 <a href="https://x402.org">x402.org</a> 中，并定义了 <code>402</code> 握手、 <code>PaymentRequired</code> 机体以及客户端、 资源服务器及促进者的作用。 任何兼容的促进者都可以在任何支持的网络上解决任何符合的客户符号的付款问题。 Fireblocks 调用器遵循 x402 v2; 其发送和接受的确切信件形状见 <a href="https://developers.fireblocks.com/docs/x402-protocol-reference.md">x402 协议参考</a>。</p>
+<p>Fireblocks项补充是协议下的结算和保管层，Fireblocks 金库项付款通过Fireblocks 私钥项付款结算，私钥项原始付款从不离开Fireblocks项，支出由Fireblocks 策略项规则管理，协议维持标准，关键的管理和控制是Fireblocks项捐助。</p>
+<h2 id="discovery-and-the-bazaar">发现和集市</h2>
+<p><a href="https://docs.cdp.coinbase.com/x402/bazaar">Coinbase x402 集市</a> 是一个代理器在整个生态系统中发现 x402 驱动服务的目录。 Fireblocks 的发现 API (<code>GET /api/discovery/resources</code>) 将资源以巴扎尔使用的相同形状返回，这样 Bazaar- aware 代理器可以阅读一个带有相同代码的 Fireblocks 促进器目录。 您决定哪些产品可以被发现; 发布产品只披露公开报价，而不是您的金库或密钥。 见 <a href="https://developers.fireblocks.com/docs/x402-facilitator-product-catalog.md#publish-to-the-discovery-catalog">发布到发现目录</a>。</p>
+<h2 id="agents-and-the-mcp-ecosystem">代理人和MCP个生态系统</h2>
+<p>X402是为代理服务商务设计的，代理工具反映了这一点。<a href="https://developers.fireblocks.com/docs/x402-agent.md">x402 支付智能体</a>艘船作为示范背景协议(MCP)服务器，因此任何MCP个兼容的客户(Claude个桌面、Cursor个等)都可以通过一个工具来支付Fireblocks 金库美元。由于支付方是标准的x402,因此同一代理支付通过Fireblocks和第三方x402 端点结算的服务。</p>
+<p>更广阔的生态系统也正在汇集关于代理人授权支付的标准，比如谷歌代理支付协议(AP2 ), 它可以使用 x402 作为结算轨道。 随着这些标准稳定下来，一个 x402 调解者仍然是核查和结算的组成部分，不管代理人是如何获得授权的。</p>
+<h2 id="where-fireblocks-differs">Fireblocks 不同之处</h2>
+<p>执行Fireblocks后，操作者在进行互操作时应当知道选择:</p>
+<ul>
+<li><strong>监护。</strong> 解决程序通过Fireblocks 金库个基于MPC个密钥的管理程序进行，因此调解程序没有签署材料，许多其他调解人用一个热密钥签署操作员直接管理的密钥。</li>
+<li><strong>转账机制。</strong> 调解人解决<code>eip-3009</code>号、<code>permit2</code>号、<code>upto-permit2</code>号和<code>erc7710</code>号问题，代理商只标<code>eip-3009</code>号和<code>permit2</code>号，因为Fireblocks号不能签署ERC-7710个代表团有效载荷，只有ERC-7710个服务不能由Fireblocks个代理商支付，尽管Fireblocks个调解人可以解决。</li>
+<li><strong>控制系统</strong> 支出和结算由Fireblocks 策略条规则而不是应用代码管理，这是公司如何约束自主代理支出的。 <a href="https://developers.fireblocks.com/docs/x402-agent-spending-controls.md">为智能体注资与设置支出控制</a>.</li>
+</ul>
+<aside class="callout">
+<strong>说明</strong>
+<p>X402协议规格独立于Fireblocks, 并可能单独演变。 生态系统中的第三方组成部分( 其他促进者、 目录、 代币合同和授权框架) 具有自身的风险。 在生产前先审查调解人的<a href="https://github.com/fireblocks/x402-facilitator/blob/main/DISCLAIMER.md"><code>DISCLAIMER.md</code></a>。</p>
+</aside>
+<h2 id="what-to-read-next">延伸阅读</h2>
+<ul>
+<li><a href="https://developers.fireblocks.com/docs/x402-getting-started.md">以 x402 开始</a>——选择是销售、购买还是两者兼而有之。</li>
+<li><a href="https://developers.fireblocks.com/docs/x402-facilitator-product-catalog.md">构建面向智能体的商品目录</a>——在发现生态系统中公布服务。</li>
+<li><a href="https://x402.org">x402.org</a>-开放式协议规格。</li>
+</ul>

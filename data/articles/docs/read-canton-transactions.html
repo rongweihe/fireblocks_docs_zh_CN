@@ -1,0 +1,228 @@
+
+<blockquote>
+<p>Canton项为标准Fireblocks 交易项，读取现有交易端点项和cantonDetails项对象上的分支。</p>
+</blockquote>
+<p>Canton项为 Fireblocks 交易，而不是单独的资源树。 没有 Canton - 特定值读端点。 您已经使用的交易端点项列表并读 Canton 项活动，Canton - 具体值到达交易上的一个 <code>cantonDetails</code> 项对象。</p>
+<table>
+<thead>
+<tr>
+<th>你想怎样?</th>
+<th>端点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>列表或过滤器 Canton项</td>
+<td><a href="https://developers.fireblocks.com/api-reference/transactions/get-transaction-history"><code>GET /v1/transactions</code></a></td>
+</tr>
+<tr>
+<td>读Canton项</td>
+<td><a href="https://developers.fireblocks.com/api-reference/transactions/get-a-specific-transaction-by-fireblocks-transaction-id"><code>GET /v1/transactions/{txId}</code></a></td>
+</tr>
+</tbody>
+</table>
+<p>Webhook 带有相同的 <code>cantonDetails</code> 对象，所以处理对象的客户不需要第二个解析器。 见<a href="https://developers.fireblocks.com/docs/canton-transaction-webhooks.md">Canton 交易 Webhook</a>。</p>
+<h2 id="identify-a-canton-transaction">确定一个Canton 交易</h2>
+<p><code>cantonDetails</code>的存在是交易是州内物品的权威信号。没有<code>cantonDetails</code>对象的交易不是一个。</p>
+<h2 id="the-three-shapes-of-cantondetails">cantonDetails的三种形状</h2>
+<p>这三把钥匙中最多有一个在任何交易上</p>
+<table>
+<thead>
+<tr>
+<th>密钥</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cantonDetails.offerResponse</code></td>
+<td>这个交易属于一个报价对话: 报价，答案，或者一条不能回答的腿。</td>
+</tr>
+<tr>
+<td><code>cantonDetails.call</code></td>
+<td>此交易是你发起的调用。</td>
+</tr>
+<tr>
+<td><code>cantonDetails.settlement</code></td>
+<td>地点解决了分配问题，这是交货后付款的信用方面。</td>
+</tr>
+</tbody>
+</table>
+<p>分裂不是流入或流出。 您创建的交易每一个响应都会被发送并携带<code>offerResponse</code>, 在金库 - 转账案中，先前存在的转账将加盖人口组成的 <code>availableResponses</code>。</p>
+<p>如果<code>cantonDetails</code>存在但三个密钥都不存在，则交易与Canton有关，但不属于这些形状。跳过它而不是把它当作错误处理。</p>
+<h2 id="decide-whether-an-offer-can-be-responded-to">决定是否可对发价作出回应</h2>
+<p>这是本页其余部分所依赖的规则。</p>
+<aside class="callout">
+<strong>警告</strong>
+<p>交易只有在<code>cantonDetails.offerResponse.availableResponses</code>不是空的时才能回答。 不要从 <code>subStatus == PENDING_RECEIVER_APPROVAL</code> 中决定这一点。 一个非空的 <code>availableResponses</code> 表示要接受什么，而不是说它仍然开放，所以答案端点有最后的决定权。</p>
+</aside>
+<p>一个报价可以标出两个交易和<code>PENDING_RECEIVER_APPROVAL</code>。在金库到1个时间地址的转账案中，你可以看到:</p>
+<pre><code class="language-text">tx A   PENDING_RECEIVER_APPROVAL   availableResponses [TRANSFER_ACCEPT, TRANSFER_REJECT]
+tx B   PENDING_RECEIVER_APPROVAL   availableResponses []
+                                   originalTransactionId → tx A
+</code></pre>
+<p>若客户端按子状态过滤，可能向两个目标都提交请求，第二次将收到<code>409</code>。 客户端一次对 <code>availableResponses.length &gt; 0</code> 柱子进行过滤。 交易 B 既不断，也不重复。 它是一个连接的腿，唯一的工作就是指出答案的方向。</p>
+<pre><code class="language-javascript">const answerable = transactions.filter(
+  (tx) =&gt; (tx.cantonDetails?.offerResponse?.availableResponses?.length ?? 0) &gt; 0
+);
+</code></pre>
+<p>空的 <code>availableResponses</code> 表示这个交易无法回答。 在连接的一条腿上，它意味着在别处回答。 <code>originalTransactionId</code> 字段中写着要在哪里。</p>
+<p><code>availableResponses</code>是当要约到达时设定的，所以在回应后不会空，到期或有飞行响应。 要判断要约是否仍然开放，请检查 <code>expiresAt</code> 和交易状态。 <a href="https://developers.fireblocks.com/docs/write-canton-transactions.md#answer-an-offer">回复报价</a> 重新检查状态，每通电话都检查有效期，当要约无法响应时返回 <code>409</code>。</p>
+<h2 id="fields-on-offerresponse">offerResponse场</h2>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>必填</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>version</code></td>
+<td>是</td>
+<td>此对象的 Schema 版本。 目前为 <code>1</code>。</td>
+</tr>
+<tr>
+<td><code>domain</code></td>
+<td>是</td>
+<td><code>ONBOARDING</code>,<code>ALLOCATION</code>,或<code>TRANSFER</code>。</td>
+</tr>
+<tr>
+<td><code>availableResponses</code></td>
+<td>No</td>
+<td>接受此报价的回复。 复制一个到 <code>responseType</code> 来回答它。 仅提交此报价，设定它到达时不会改变。 身份识别器只能，绝不是计划。</td>
+</tr>
+<tr>
+<td><code>vendor</code></td>
+<td>No</td>
+<td><code>DTCC</code> 或 <code>TRADEWEB</code>。 缺席意味着供应商中立，不为人所知。 分配和转账没有销售商。</td>
+</tr>
+<tr>
+<td><code>expiresAt</code></td>
+<td>No</td>
+<td>RFC 3339 发价到期的日期(如果未答复的话),没有最后期限的发价类型。</td>
+</tr>
+<tr>
+<td><code>approvalTransactionId</code></td>
+<td>No</td>
+<td>发送回复后设定交易。 指定退出响应交易。</td>
+</tr>
+<tr>
+<td><code>originalTransactionId</code></td>
+<td>No</td>
+<td>设定回应交易，指向它回答的报价，和连接的一条腿，指着答案属于哪里。</td>
+</tr>
+<tr>
+<td><code>responseType</code></td>
+<td>No</td>
+<td>回答交易，是<code>responseType</code>发送的。没有发价。</td>
+</tr>
+<tr>
+<td><code>allocationTransactionId</code></td>
+<td>No</td>
+<td>只对<code>ALLOCATION_WITHDRAW</code>的答复接受者撤回了分配</td>
+</tr>
+<tr>
+<td><code>verdict</code></td>
+<td>No</td>
+<td><code>ACCEPTED</code> 或 <code>REJECTED</code>。 反映提交的答案，而不是链条是否接受它。 交易状态包含这个。</td>
+</tr>
+</tbody>
+</table>
+<aside class="callout">
+<strong>说明</strong>
+<p>不是每个报价都有期限的所以请客 <code>expiresAt</code> 可选。 当它存在和通过时，交易移动到子状态 <code>RECEIVER_APPROVAL_TIMEOUT</code>.</p>
+</aside>
+<p><code>availableResponses</code> 包含标识符，而不是参数形状。 每个值的含义是什么，以及它需要的字段，都在<a href="https://developers.fireblocks.com/api-reference/canton/answer-an-offer.md">回复报价</a> 请求图案的匹配变量中存在。 将整块区域视为开放: 新销售商流动会增加一个值，所以可以容忍您不承认的值，而不是没有解密。</p>
+<h2 id="answer-an-offer">回复报价</h2>
+<p>从应答的交易中取出 <code>id</code>。 这是 <a href="https://developers.fireblocks.com/api-reference/canton/answer-an-offer.md">回复报价</a> 的 <code>offerId</code> 路径参数。</p>
+<pre><code class="language-http">POST /v1/operations/canton/offers/{offerId}/responses
+</code></pre>
+<p>从 <code>availableResponses</code> 中选择一个 <code>responseType</code>, 并发送为正文。 接受参数的回复会添加 <code>payload</code> 对象，如 <a href="https://developers.fireblocks.com/docs/write-canton-transactions.md#answer-an-offer">写入 Canton 交易</a> 中所描述。</p>
+<pre><code class="language-json">{
+  "responseType": "DTCC_END_INVESTOR_ONBOARDING_ACCEPT"
+}
+</code></pre>
+<h2 id="fields-on-call">待命字段</h2>
+<p>发送的交易包含你通过以下方式发起的调用： <a href="https://developers.fireblocks.com/api-reference/canton/make-a-canton-call.md">发起 Canton 调用</a>。 这使 <code>GET /v1/transactions</code> 个电话可以被过滤到 Canton 个电话中，但没有每个呼叫类型的文件端点。</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>必填</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>version</code></td>
+<td>是</td>
+<td>Schema版本，目前为<code>1</code>版本。</td>
+</tr>
+<tr>
+<td><code>domain</code></td>
+<td>是</td>
+<td>此呼叫的域继续运行。</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>是</td>
+<td>这叫交易，比如<code>DTCC_PARTICIPANT_ONBOARDING</code>. 交易在一个类型移到要约之前创建端点保持它们所写的值。 <code>ALLOCATION_WITHDRAW</code> 是其中之一。 新的撤回是回应。</td>
+</tr>
+<tr>
+<td><code>vendor</code></td>
+<td>No</td>
+<td>只有当流动量与供应商具体有关时才会出现。</td>
+</tr>
+<tr>
+<td><code>originalTransactionId</code></td>
+<td>No</td>
+<td>交易的这种要求是按其一行事的。</td>
+</tr>
+</tbody>
+</table>
+<p><code>domain</code>可以从<code>type</code>中产生，但它是出版的，因此，对您所有入职活动的过滤是跨报价和调用的一个过滤器，而不是每个客户重新执行的每一种类型的映射。</p>
+<h2 id="fields-on-settlement">定居地点</h2>
+<p>在交易回执号协议上，交易号协议出现在某个场所执行您锁定的分配时。在创建时是<code>COMPLETED</code>号协议，并带有跨腿:资产号协议和金额，交易号协议包含您给的金额。</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>必填</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>version</code></td>
+<td>是</td>
+<td>Schema版本，目前为<code>1</code>版本。</td>
+</tr>
+<tr>
+<td><code>domain</code></td>
+<td>是</td>
+<td><code>ALLOCATION</code>用于分配结算。</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>是</td>
+<td><code>ALLOCATION_SETTLEMENT</code>.</td>
+</tr>
+<tr>
+<td><code>originalTransactionId</code></td>
+<td>是</td>
+<td>拨款交易本交易回执本。</td>
+</tr>
+</tbody>
+</table>
+<p>没有<code>originalTransactionId</code>,交付-转帐付款的信贷方面就是无法解释的进货转账，一项交易的两半无法通过API进行对账。</p>
+<h2 id="the-allocated-lifecycle">ALLOCATED个生命周期</h2>
+<p>接受的拨款是Canton 交易人长期坐在<code>CONFIRMING</code>位，而不是通过:</p>
+<pre><code class="language-text">status CONFIRMING · subStatus ALLOCATED     locked on chain, withdrawable
+        ↓ venue settles                     ↓ withdraw succeeds
+status COMPLETED                            status CANCELLED
+</code></pre>
+<p>你通过发送 <code>ALLOCATION_WITHDRAW</code> 对同一报价的答复 <a href="https://developers.fireblocks.com/api-reference/canton/answer-an-offer.md">回复报价</a>,该答案 <code>409</code> 是否分配 <code>ALLOCATED</code>退出交易后，交易在 <code>allocationTransactionId</code>.</p>
+<h2 id="amounts">数额</h2>
+<p><code>amount</code> 是一个小数字符串，不是数字。 代币数量超过了 IEEE 754 的精度，所以 JSON 数字会静悄悄地旋转。 用小数库而不是 <code>parseFloat</code> 解析。 包括输入、 邀请和允许列表更改在内的任何操作都含有 <code>"0"</code>。</p>

@@ -1,0 +1,62 @@
+
+<blockquote>
+<p>见Fireblocks 交易B中哪些遵守检查，API在每一步都显示什么，以及哪个指南涵盖了它。</p>
+</blockquote>
+<p>Fireblocks在交易路径内筛选交易，所以在交易信号签名或获得资金之前应用策略的结果，而没有执行逻辑可以建立。你安装了检查和策略一次;Fireblocks对工作区路径中每匹配交易个进行检查。关于业务案例，请见帮助中心<a href="https://support.fireblocks.io/hc/en-us/articles/30614328227100-Why-Screen-Through-Fireblocks">通过 Fireblocks 执行筛查</a>。</p>
+<h2 id="how-screening-runs-in-a-transaction">在交易中如何进行筛选</h2>
+<p><img alt="带有筛选结果的交易生命周期" loading="lazy" src="/assets/media/08efd2a0202b602c.jpg"/></p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>发生什么了</th>
+<th>在API中</th>
+<th>指南</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 交易启动</td>
+<td>你制造出一个输出的交易，或者Fireblocks检测到一个进入。</td>
+<td><a href="https://developers.fireblocks.com/api-reference/transactions/create-a-new-transaction"><code>POST /transactions</code></a></td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>2. 检查开始</td>
+<td>发件人: 在您提交后，在策略批准和签署之前。 收到: 最初区块链个确认。</td>
+<td><code>status</code>: <code>PENDING_AML_SCREENING</code></td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>3. 检查运行</td>
+<td>每个启用的检查都按顺序由触发器(加速策略)决定是否对交易进行筛选。</td>
+<td><code>status</code>人留下来 <code>PENDING_AML_SCREENING</code>人</td>
+<td><a href="https://developers.fireblocks.com/docs/what-you-can-connect.md">可连接的服务</a>(检查单)、<a href="https://developers.fireblocks.com/docs/compliance-policies.md">合规策略</a></td>
+</tr>
+<tr>
+<td>4. 结果适用</td>
+<td>成果(后策略)对每个结果采取行动。 <strong>已接受</strong>(接受或警告):交易继续;向外移动至策略批准和签署。 <strong>拒绝</strong>(即将发出):从未发出。 <strong>冻结</strong>(即将收到):持有的资金。拒绝或冻结结束筛选;后来检查不再运行。</td>
+<td>接受:<code>status</code>次移动过<code>PENDING_AML_SCREENING</code>次，拒绝:<code>REJECTED</code>次，<code>subStatus</code> <code>REJECTED_AML_SCREENING</code>次，冻结:<code>subStatus</code> <code>AUTO_FREEZE</code>次。</td>
+<td><a href="https://developers.fireblocks.com/docs/compliance-policies.md">合规策略</a></td>
+</tr>
+<tr>
+<td>5. 阅读结果</td>
+<td>在控制台:<strong>交易历史</strong> &gt; <strong>交易细节</strong>中。</td>
+<td><code>transaction.status.updated</code>项活动;<a href="https://developers.fireblocks.com/api-reference/compliance/provides-all-the-compliance-details-for-the-given-screened-transaction"><code>GET /screening/transaction/{txId}</code></a>项为全面结果</td>
+<td><a href="https://developers.fireblocks.com/docs/compliance-events-webhooks.md">合规事件与 Webhook</a>, <a href="https://developers.fireblocks.com/docs/transaction-screening-operations.md">交易筛查操作</a></td>
+</tr>
+<tr>
+<td>6. 《交易法》</td>
+<td>检查开始后的任何时间: 绕过拒绝、 重新筛选、 冻结或解冻。 冻结仅是 API。</td>
+<td>bypass 创建了新的交易; 原始的 <code>REJECTED</code>。</td>
+<td><a href="https://developers.fireblocks.com/docs/transaction-screening-operations.md">交易筛查操作</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="limitations">限制</h2>
+<ul>
+<li>AML/KYT和Natabene不检查这些路线:金库至金库、金库到交换、金库到Gas Station、Gas Station-XXA和非托管钱包到工作区。 地址登记筛选、将自动筛选、Sumsub和GTR每条路径都带入。</li>
+<li>检查只覆盖交易在你的Fireblocks 工作区，而不是它以外的活动。</li>
+</ul>
+<h2 id="on-the-help-center">帮助中心</h2>
+<p>关于商业案例和控制台的观点，见<a href="https://support.fireblocks.io/hc/en-us/articles/30614328227100-Why-Screen-Through-Fireblocks">通过 Fireblocks 执行筛查</a>。</p>

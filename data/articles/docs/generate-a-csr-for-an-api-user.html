@@ -1,0 +1,68 @@
+
+<h2 id="what-is-a-csr">什么是CSR?</h2>
+<p>证书签名请求（CSR）是包含公钥和部分身份信息的文件。Fireblocks 使用 CSR 为 API 用户配置公钥，据此验证其 API 请求。</p>
+<h2 id="before-you-begin">在你开始之前</h2>
+<p>确保您有以下内容:</p>
+<ul>
+<li>访问可运行 OpenSSL 或类似工具的机器</li>
+<li>存储您的私钥的安全位置</li>
+</ul>
+<h2 id="step-1-create-the-private-key-csr-files">步骤1:创建私钥 &amp; CSR 文件</h2>
+<h2 id="using-openssl-recommended-for-most-users">使用 OpenSSL( 向大多数用户推荐)</h2>
+<p>打开您的终端或命令行，并运行以下的命令以生成私钥和 CSR:</p>
+<pre><code class="language-bash">openssl req -new -newkey rsa:4096 -nodes -keyout api_private.key -out api_user.csr
+</code></pre>
+<h3 id="what-this-does">这是怎么回事?</h3>
+<ul>
+<li>创建私钥文件: <strong>api_private.key</strong></li>
+<li>创建 CSR 文件: <strong>api_user.csr</strong></li>
+</ul>
+<aside class="callout">
+<strong>警告</strong>
+<p><strong>安全提醒:</strong> <em>从来没有</em> 上传或共享 <strong>api_private.key</strong> 文件。 使用密钥管理系统( KMS )、 HSM 或加密文件存储安全存储。</p>
+</aside>
+<h2 id="step-2-fill-in-the-csr-details">步骤2:填报CSR个细节</h2>
+<p>提示时完成以下字段:</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>通用名称 (CN)</td>
+<td>您的姓名或 API 用户的姓名( 例如 John_the_API_Guy)</td>
+</tr>
+<tr>
+<td>组织(O)</td>
+<td>贵组织的名称</td>
+</tr>
+<tr>
+<td>组织单位(OU)</td>
+<td>可选字段(例如，API小组)</td>
+</tr>
+<tr>
+<td>国家(C)</td>
+<td>双字母国家代码(例如US)</td>
+</tr>
+<tr>
+<td>国家(ST)</td>
+<td>您的国家或省份</td>
+</tr>
+<tr>
+<td>地点(L)</td>
+<td>你们的城市</td>
+</tr>
+</tbody>
+</table>
+<h2 id="step-3-upload-the-csr-file">第3步: 上传 CSR 文件</h2>
+<ul>
+<li>在Fireblocks 控制台中，<a href="https://support.fireblocks.io/hc/en-us/articles/4407823826194-Adding-new-API-Users#h_01KRPE2ND7A53AD5R7TZYJ55C3">遵循这些步骤创建 API 用户</a>指出，只有行政一级的工作区用户(业主、管理人和非签名管理人)才能创建API用户。</li>
+<li>在 <strong>CSR 文件</strong> 字段上传 <strong>api_user.csr</strong> 文件。</li>
+</ul>
+<aside class="callout">
+<strong>警告</strong>
+<p><em>没有</em> 上传您的私钥! 保持 <strong>api_private.key</strong> 文件的安全，以便日后签署 API 请求。</p>
+</aside>

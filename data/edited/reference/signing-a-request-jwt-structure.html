@@ -1,0 +1,54 @@
+<p>Fireblocks 通过 API 密钥（API 用户 ID）识别调用方，并验证每个请求的签名。根据工作空间的区域和环境选择 REST API 基础地址。</p>
+<table><thead><tr><th scope="col">工作空间环境</th><th scope="col">基础地址</th></tr></thead><tbody>
+<tr><td>美国沙盒</td><td><code>https://sandbox-api.fireblocks.io/v1</code></td></tr>
+<tr><td>美国主网或测试网</td><td><code>https://api.fireblocks.io/v1</code></td></tr>
+<tr><td>EU 主网或测试网</td><td><code>https://eu-api.fireblocks.io/v1</code></td></tr>
+<tr><td>EU2 主网或测试网</td><td><code>https://eu2-api.fireblocks.io/v1</code></td></tr>
+</tbody></table>
+<p>请先在 <a href="https://console.fireblocks.io/v2/developer/api-users">Fireblocks 控制台</a>创建 API 用户并取得 API 密钥。每个请求都需要这两个请求头：</p>
+<ul><li><code>X-API-Key</code> 填写工作空间为该 API 用户生成的 API 密钥。</li><li><code>Authorization</code> 的格式为 <code>Bearer &lt;Access Token&gt;</code>，其中访问令牌是签名后的 JSON Web Token（JWT）。</li></ul>
+<h2 id="jwt-structure">JWT 结构</h2>
+<p>请求头写作 <code>Authorization: Bearer &lt;JWT&gt;</code>。JWT 的载荷包含以下字段。</p>
+<table><thead><tr><th scope="col">字段</th><th scope="col">取值与约束</th></tr></thead><tbody>
+<tr><td><code>uri</code></td><td>此次请求的 URI 部分，例如 <code>/v1/transactions</code>。</td></tr>
+<tr><td><code>nonce</code></td><td>唯一的数字或字符串。每个 API 请求各用一个新的值。</td></tr>
+<tr><td><code>iat</code></td><td>JWT 的签发时间，单位为 Unix 时间戳秒。</td></tr>
+<tr><td><code>exp</code></td><td>失效时间，单位为 Unix 时间戳秒。到达此时刻后令牌失效。该值必须严格小于 <code>iat + 30</code>。</td></tr>
+<tr><td><code>sub</code></td><td>API 密钥，即 API 用户 ID。</td></tr>
+<tr><td><code>bodyHash</code></td><td>对实际发出的原始 HTTP 请求体计算 SHA-256，再将摘要编码为十六进制字符串。</td></tr>
+</tbody></table>
+<p>使用 Fireblocks API 私钥和 <code>RS256</code> 算法签名。这里的 RS256 指采用 SHA-256 的 RSASSA-PKCS1-v1_5。可对照<a href="https://github.com/fireblocks/developers-hub/tree/main/authentication_examples">官方 API 鉴权代码示例</a>。</p>
+<h2 id="set-up-request-headers-via-the-fireblocks-sdks">通过 SDK 配置请求头</h2>
+<p>使用 <a href="/reference/sdk-migration-guide">Fireblocks SDK</a> 时，将 API 密钥和签名私钥传给客户端，SDK 会为请求签名。把示例中的 <code>apiKey</code> 或 <code>api_key</code> 替换为自己工作空间的 API 密钥。</p>
+<figure class="code-example"><figcaption>TypeScript</figcaption><pre><code class="language-typescript">import { Fireblocks } from "@fireblocks/ts-sdk";
+import * as fs from "fs";
+
+// Initialize the Fireblocks SDK
+const fireblocks = new Fireblocks({
+  apiKey: "your-api-key",
+  secretKey: fs.readFileSync("/path/to/your/secret.key", "utf8"),
+  basePath: "https://api.fireblocks.io"
+});</code></pre></figure>
+<p>上面的 TypeScript 代码沿用英文鉴权页提供的主机地址。该页列出的 REST 基础地址含 <code>/v1</code>。按当前 SDK 接入时可使用<a href="/reference/typescript-sdk">TypeScript SDK 文档</a>中的 <code>BasePath</code> 环境枚举，以匹配工作空间和 SDK 版本。</p>
+<figure class="code-example"><figcaption>Python</figcaption><pre><code class="language-python">from fireblocks.client import Fireblocks
+from fireblocks.client_configuration import ClientConfiguration
+from fireblocks.base_path import BasePath
+
+# load the secret key content from a file
+with open('your_secret_key_file_path', 'r') as file:
+    secret_key_value = file.read()
+
+# build the configuration
+configuration = ClientConfiguration(
+        api_key="your_api_key",
+        secret_key=secret_key_value,
+        base_path=BasePath.Sandbox, # or set it directly to a string "https://sandbox-api.fireblocks.io/v1"
+)
+
+# Enter a context with an instance of the API client
+with Fireblocks(configuration) as fireblocks:
+    pass</code></pre></figure>
+<p>也可以通过环境变量提供基础地址、API 密钥和签名私钥。以下内容均为占位示例。</p>
+<figure class="code-example"><figcaption>Shell</figcaption><pre><code class="language-bash">export FIREBLOCKS_BASE_PATH="https://sandbox-api.fireblocks.io/v1"
+export FIREBLOCKS_API_KEY="my-api-key"
+export FIREBLOCKS_SECRET_KEY="my-secret-key"</code></pre></figure>

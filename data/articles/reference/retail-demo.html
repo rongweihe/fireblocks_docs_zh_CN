@@ -1,0 +1,222 @@
+
+<aside class="callout">
+<strong>警告</strong>
+<p>该代码仅供参考，可供NOT个生产。</p>
+<p>它不应直接用于生产环境，Fireblocks对在生产中使用这一编码所造成的任何财政损失或其他损害不承担责任。</p>
+</aside>
+<h2 id="fireblocks-retail-demo-application-work-in-progress">Fireblocks 零售演示应用程序 - 工作进行中!</h2>
+<p>Fireblocks零售演示应用软件旨在支持Fireblocks客户，成为其一体化进程的参考模式，体现了Fireblocks倡导建立安全、零售解决方案的最佳做法。</p>
+<p>该演示旨在加速和简化Fireblocks融入您的项目，确保您在Fireblocks平台的基础上遵循建议的最佳做法。</p>
+<p><a href="https://github.com/fireblocks/retail-demo">GitHub 上的零售演示应用程序</a></p>
+<h2 id="overview">概览</h2>
+<ul>
+<li><strong>前端</strong>: 用 Next.js 构建，这个前端应用程序是一个零售加密货币平台，提供组合仪表板、 多资产钱包管理以及交易处理等功能。 它利用 Fireblocks 进行安全的资产管理，提供了一个以零售为主的加密解决方案的全面范例。</li>
+<li><strong>后端</strong>: 后端用Node.js(Express.js)开发，处理用户身份验证、钱包和资产管理以及交易处理等基本操作，并与MySQL个数据库合并，以储存当地用户数据，并与Fireblocks API个钱包和交易个操作进行通信。</li>
+</ul>
+<hr/>
+<h2 id="before-you-start-fireblocks-workspace-configurations">在开始之前: Fireblocks 工作区配置:</h2>
+<h3 id="fireblocks-testnet-workspace-setup">Fireblocks 测试网工作区设置</h3>
+<ul>
+<li>
+<p>运行零售演示应用程序需要 Fireblocks 测试网B 工作区。 在使用此向导前，完成用工作区所有者激活您的工作区。</p>
+</li>
+<li>
+<p><a href="https://support.fireblocks.io/hc/en-us/articles/4407823826194-Adding-new-API-Users">创建 API 用户</a> 执行后端进程。 我们的操作需要一个拥有签名权限的单个 API 用户来简化整合，对于一个生产级别的应用程序，请在创建您的 ATI 用户和访问级别时考虑这些 <a href="https://developers.fireblocks.com/docs/manage-api-keys.md">最佳实践</a>。</p>
+</li>
+<li>
+<p>将 <code>fireblocks-secret.key</code> 文件上传到后端 root 项目文件夹上的 <code>keys</code> 文件夹( 如果尚未创建的话，创建一个)。</p>
+</li>
+<li>
+<p>完成 API 用户设置和 API 联合签名器配对。</p>
+</li>
+<li>
+<p>从控制台 UI 中复制 API 用户 ID, 并在后端库的 <code>.env</code> 文件中更新( 详情见下文)。</p>
+</li>
+<li>
+<p>启用 <a href="https://support.fireblocks.io/hc/en-us/articles/4409104568338-One-Time-Address-OTA-feature">一次性地址( OTA)</a> 允许用户提现。</p>
+</li>
+<li>
+<p>确定您的综合金库账户并复制其 ID (在金库账户页 URL 上找到), 在后端库中更新您的 <code>.env</code> 文件( 详情见下文)。</p>
+</li>
+<li>
+<p>创建您的提现金库账户并在 <code>.env</code> 文件中更新他们的身份证。</p>
+<p>注意: 如果<code>.env</code>文件没有手工设置，应用程序将创建 GUP 和 3 提现金库账户，并相应更新应用程序初始运行的数据库。</p>
+</li>
+</ul>
+<hr/>
+<h3 id="policy-setup">策略个设置</h3>
+<p>我们的零售演示应用程序使用 Fireblocks <a href="https://support.fireblocks.io/hc/en-us/articles/29184395887772-About-Policies">策略个</a> 功能来管理资产个金库账户个账户和提现个账户之间的流量，并提供给外部用户钱包。 使用下面的例子来调整您的策略并更新您的测试网工作区。 这简化了策略条规则，要求API 名行政用户能够进行再平衡和归集交易 (从金库账户到金库账户 ), 并运行提现交易用户(从 3 提现金库账户到 OTAs )。</p>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/3eee99a5221ef86f.png"/></p>
+<aside class="callout">
+<strong>说明</strong>
+<p>这个策略例是一个非常简化的规则集，仅显示演示应用程序顺利运行所需的最起码规则。 对于生产级别应用程序，请考虑按照操作要求使策略硬化。</p>
+</aside>
+<hr/>
+<h3 id="test-coins-funding">试验硬币注资</h3>
+<p>为了运行演示应用程序，提现金库账户号需要充值首枚测试硬币。 请为您的提现金库账户提供资金，余额为代币号，根据支持的资产号清单，发现 <a href="https://github.com/fireblocks/retail-demo/blob/main/backend/src/utils/supportedAssets.json">这里</a> 号。</p>
+<p>可选使用的公共水龙头:</p>
+<p><a href="https://bitcoinfaucet.uo1.net/">Bitcoin 试验代币</a></p>
+<p><a href="https://www.alchemy.com/faucets/ethereum-sepolia">塞波利亚测试代币</a></p>
+<p><a href="https://faucet.solana.com/">Solana 发展网代币</a></p>
+<hr/>
+<h3 id="webhooks-setup">Webhooks 设置</h3>
+<p>零售演示应用程序从 Fireblocks 中收听 Webhooks 并启动基于特定事件的商务业务和数据库更新，遵循此指南来正确配置您的环境以接收 Webhook 从 Fireblocks发出的信息。</p>
+<ul>
+<li>配置像 <code>ngrok</code> 或 <code>exposed</code> 这样的本地隧道服务，并将信件转发到 <code>http://localhost:3000</code>。</li>
+<li>复制公开提供的隧道服务 URL。</li>
+<li><a href="https://support.fireblocks.io/hc/en-us/articles/21631499561372-Configuring-webhooks">配置</a> 在您 Fireblocks 测试网工作区的常规设置中，URL 服务器为 Webhook。</li>
+<li><strong>重要:</strong> 该应用程序的 Webhook 端点配置在 <code>./webhook</code> 路径上，确保您使用本地隧道工具( 例如: <code>https://1e70-94-188-131-83.ngrok-free.app/webhook</code>) 所提供的公共 URL。</li>
+</ul>
+<hr/>
+<h3 id="rebalancing-automation">重新平衡自动</h3>
+<p>零售演示应用程序使用 Fireblocks ' s <a href="https://support.fireblocks.io/hc/en-us/articles/14873112741660-Automation">自动特性</a> 来重新平衡交易个组合金库账户 (所有用户充值积累) 到提现金库账户。 下面，您将找到一个为便利上述内容而创建的自动化实例。 在创建您的自动化时使用它作为参考。</p>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/c0d0209b3d76bfc5.png"/></p>
+<p>解释:</p>
+<ul>
+<li>这种自动化将由提现金库#1的任何BTC_TEST 提现触发。</li>
+<li>一旦提现完成，将检查金库中的BTC_TEST的剩余余额。</li>
+<li>如果余额低于0.01 BTC_TEST,则将触发交易再平衡以补充余额，最高可达0.1 BTC _TEST。</li>
+</ul>
+<p>说明:</p>
+<ul>
+<li>应为<strong>每个</strong> 提现金库账户的<strong>每一个</strong>个支助资产个自动化。</li>
+<li>上述数额应根据您的应用程序中的预期操作进行修改。</li>
+</ul>
+<hr/>
+<h3 id="running-the-application">运行应用程序:</h3>
+<p>零售演示应用程序可以使用 Docker 或本地操作，两个选项都需要更新后端和前端服务器的环境变量文件。</p>
+<h4 id="backend-environment-variables">后端环境变量</h4>
+<p>注意: 您可以使用 <a href="https://github.com/fireblocks/retail-demo/blob/main/backend/.env.example">.env. example</a> 文件作为参考。 以下是对每个变量的详细解释:</p>
+<h4 id="database-configuration">数据库配置</h4>
+<ul>
+<li><code>DB_NAME</code>: MySQL数据库的名称(默认值: retail_demo)</li>
+<li><code>DB_USER</code>: MySQL 用户( 默认: root)</li>
+<li><code>DB_PASSWORD</code>: MySQL 密码</li>
+<li><code>DB_HOST</code>:数据库主机(默认:本地主机)</li>
+<li><code>DB_PORT</code>:数据库端口(默认值:3306)</li>
+</ul>
+<h4 id="authentication">身份验证个</h4>
+<p><a href="https://developers.google.com/identity/protocols/oauth2">谷歌 OAuth 2.0医生</a></p>
+<ul>
+<li><code>GOOGLE_CLIENT_ID</code>: Google OAuth 客户 ID</li>
+<li><code>GOOGLE_CLIENT_SECRET</code>: Google OAuth客户端秘密</li>
+<li><code>GIT_CLIENT_ID</code>: GitHub OAuth 客户 ID</li>
+<li><code>GIT_CLIENT_SECRET</code>: GitHub OAuth客户保密</li>
+<li><code>JWT_SECRET_KEY</code>: JWT 代币一代的秘密密钥</li>
+<li><code>JWT_REFRESH_KEY</code>: JWT 刷新令牌一代的秘密密钥</li>
+</ul>
+<h4 id="fireblocks-configuration">Fireblocks 配置</h4>
+<ul>
+<li><code>FIREBLOCKS_API_KEY</code>: 您的 Fireblocks API 密钥</li>
+<li><code>FIREBLOCKS_PATH_TO_SECRET</code>: 您的 Fireblocks 秘密密钥文件路径</li>
+</ul>
+<h4 id="application-settings">应用程序设置</h4>
+<ul>
+<li><code>PORT</code>:服务器运行的端口(默认值: 3000)</li>
+<li><code>FRONTEND_BASE_URL</code>: 前端应用程序的 URL</li>
+</ul>
+<h4 id="vault-configuration">金库配置</h4>
+<ul>
+<li><code>OMNIBUS_VAULT</code>: Fireblocks 综合金库的身份证</li>
+<li><code>WITHDRAWAL_VAULTS</code>:Fireblocks中提现金库的逗号分隔</li>
+</ul>
+<h4 id="frontend-environment-variables">前端环境变量</h4>
+<ul>
+<li><code>NEXT_PUBLIC_BACKEND_BASE_URL</code>: <a href="http://localhost:3000">http://localhost:3000</a></li>
+<li><code>CMC_API_KEY</code> ：your_coinmarketcap_api_key</li>
+</ul>
+<p>你可以拿到CMC API密钥 <a href="https://coinmarketcap.com/api/documentation/v1/">这里</a> - 我们用它作为USD 值用于应用程序。</p>
+<h4 id="run-with-docker">运行 Docker:</h4>
+<p>先决条件:</p>
+<ul>
+<li>安装Docker和Docker个作曲。</li>
+<li>如上所述，更新两个服务器的<code>.env</code>文件。</li>
+</ul>
+<ol>
+<li>构建并运行 Docker 个容器:</li>
+</ol>
+<pre><code class="language-bash">docker-compose up --build
+</code></pre>
+<ol start="2">
+<li>集装箱起动后导航到<code>http://localhost:3001/login</code>,并运行到App 控制台 UI。</li>
+</ol>
+<h4 id="run-locally">本地运行:</h4>
+<p>先决条件:</p>
+<ul>
+<li>安装 MySQL.</li>
+<li>安装 BE 依赖关系:</li>
+</ul>
+<pre><code class="language-bash">npm install --prefix ./backend
+</code></pre>
+<ul>
+<li>安装 FE 依赖区:</li>
+</ul>
+<pre><code class="language-bash">npm install --prefix ./frontend
+</code></pre>
+<ol>
+<li>运行后端服务器:</li>
+</ol>
+<pre><code class="language-bash">cd backend
+npm start
+</code></pre>
+<ol start="2">
+<li>运行前端服务器:( 在另一个终端上)</li>
+</ol>
+<pre><code class="language-bash">cd frontend
+npm run dev
+</code></pre>
+<ol start="3">
+<li>导航到<code>http://localhost:3001/login</code> 访问应用程序控制台 UI。</li>
+</ol>
+<hr/>
+<h3 id="setup-script">设置脚本:</h3>
+<p>设置脚本将仅在您第一次启动应用程序时运行。 它会初始化连接到数据库，创建表格并配置默认数据字段。</p>
+<p>设置脚本使用 <code>OMNIBUS_VAULT</code> 和 <code>WITHDRAWAL_VAULTS</code> 变量来确定是创建新的金库账户还是利用现有的:</p>
+<ol>
+<li>
+<p>如果 <code>OMNIBUS_VAULT</code> 是空的:</p>
+<ul>
+<li>剧本将在 Fireblocks 中创建一个新的金库账户，名为“Omnibus 金库”。</li>
+<li>然后在金库账户中创建BTC_TEST 钱包。</li>
+</ul>
+</li>
+<li>
+<p>如果 <code>OMNIBUS_VAULT</code> 包含一个值:</p>
+<ul>
+<li>脚本将使用提供的金库 ID 作为总括金库。</li>
+<li>它不会在Fireblocks中创建新的金库账户。</li>
+</ul>
+</li>
+<li>
+<p>如果 <code>WITHDRAWAL_VAULTS</code> 是空的:</p>
+<ul>
+<li>该脚本将在 Fireblocks 中创建三个新的金库账户，名为提现金库 # 1, "# 2" 和 "# 3"。</li>
+<li>它将在每个金库账户中创建SOL_TEST,ETH_TEST5和BTC_TEST 钱包。</li>
+</ul>
+</li>
+<li>
+<p>如果 <code>WITHDRAWAL_VAULTS</code> 含有以逗号分隔的金库 ID 列表:</p>
+<ul>
+<li>剧本会用这些身份证作为提现金库</li>
+<li>它不会在Fireblocks中创建新的金库账户。</li>
+</ul>
+</li>
+</ol>
+<p>此灵活性允许您使用已有的金库账户或让应用程序创建新的。 如果您正在使用现有的金库账户，请确定在第一次运行程序之前在. env 文件中设置适当的 ID。 <strong>重要:</strong> 设置脚本仅在数据库为空时才运行一次。 如果您需要重新运行此设置，您需要从数据库中清除现有数据。</p>
+<hr/>
+<h3 id="backend-application-details">后端应用程序细节</h3>
+<p>此后端应用程序展示了如何将 Fireblocks 服务整合到典型的零售场景中。 主要特征包括:</p>
+<ul>
+<li>用户身份验证(支持本地、谷歌和GitHub)</li>
+<li>钱包创建和管理</li>
+<li>资产创建和平衡跟踪</li>
+<li>交易处理</li>
+<li>WebSocket 整合用于实时更新</li>
+<li>为金库账户和交易管理与Fireblocks API合并</li>
+</ul>
+<p>详情请查阅<a href="https://github.com/fireblocks/retail-demo/tree/main/backend">后端 README</a>。</p>
+<hr/>
+<h3 id="frontend-application-details">前端应用程序细节</h3>
+<p>名为<strong>FireX</strong>的前端是一个与Next.js和MobX一起建造的零售加密货币演示平台，并与Fireblocks合并用于安全的资产管理。 该项目是将Fireblocks纳入零售应用的全面参考。</p>
+<p><strong>FireX</strong>个系统包括一个组合仪表板、多-资产钱包个管理和一个交易个系统以及Fireblocks个集成系统，用于安全转账个系统。</p>
+<p>详情请查阅<a href="https://github.com/fireblocks/retail-demo/tree/main/frontend">前端 README</a>。</p>

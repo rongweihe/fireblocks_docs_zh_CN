@@ -1,0 +1,6 @@
+<p>可以从金库通过 Fireblocks API 发起质押。选择第三方质押服务商运行验证者后，资产通常需要在链上锁定一段时间。网络规定的激活期结束后，质押才有资格获得奖励。</p>
+<p>奖励一般按 epoch 核算。不同网络的 epoch 可从几分钟到数天，奖励通常在一个周期结束后计算和分配。解除质押后，这部分资产停止产生未来的质押收益，实际可提取时间取决于该链的退出流程。</p>
+<h2 id="staking-via-fireblocks-api">通过 API 质押</h2>
+<ol><li>在对应网络的金库账户准备待质押资产，并确认所选质押服务商的要求。</li><li>为 <strong>Stake</strong> 操作配置专用工作区策略，指定允许的发起方和签名条件。</li><li>使用质押专用端点<a href="/reference/create-stake">创建质押头寸</a>，选择服务商及适用的验证者，保存返回的头寸标识。该操作可直接使用 API。</li><li>跟踪头寸、签名和奖励状态。结束质押时，按该链要求执行<a href="/reference/withdraw-staked-assets">解除质押与提取</a>。</li></ol>
+<h2 id="supported-assets">支持的资产</h2>
+<p>原指南列出 Ethereum、Solana 和 MATIC。创建头寸前，请核实工作区和服务商实际支持的网络、激活与解锁条件。参见<a href="/reference/staking-overview">质押开发概览</a>。</p>

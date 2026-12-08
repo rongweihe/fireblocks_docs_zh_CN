@@ -1,0 +1,251 @@
+
+<h2 id="bitcoin-arbitrary-message">Bitcoin 任意消息</h2>
+<aside class="callout">
+<strong>提示</strong>
+<p>BTC 任意信件签名也可以通过打字信件签名进行，这被视为更安全。</p>
+</aside>
+<p>以下的例子说明了使用 Raw 签名功能来随意签署 Bitcoin 信件的情况:</p>
+<pre><code class="language-javascript">import { readFileSync } from 'fs';
+import {
+  Fireblocks,
+  BasePath,
+  TransactionOperation,
+  TransferPeerPathType,
+  TransactionRequest,
+  TransactionResponse,
+  FireblocksResponse,
+  TransactionStateEnum,
+  CreateTransactionResponse
+} from "@fireblocks/ts-sdk";
+import { createHash } from "crypto";
+
+const FIREBLOCKS_API_SECRET_PATH = "&lt;PATH_TO_SECRET&gt;";
+const API_KEY = "&lt;API_KEY&gt;"
+
+// Initialize a Fireblocks API instance with local variables
+const fireblocks = new Fireblocks({
+    apiKey: API_KEY,
+    basePath: BasePath.US, // Basepath.Sandbox for the sandbox env
+    secretKey: readFileSync(FIREBLOCKS_API_SECRET_PATH, "utf8"),
+});
+
+const transactionPayload: TransactionRequest = {
+  assetId: "BTC",
+  operation: TransactionOperation.Raw,
+  source: {
+    type: TransferPeerPathType.VaultAccount,
+    id: "0",
+  },
+  note: ``,
+  extraParameters: {
+    rawMessageData: {},
+  },
+};
+
+let txInfo: any;
+
+const getTxStatus = async (txId: string): Promise&lt;TransactionResponse&gt; =&gt; {
+  try {
+    let response: FireblocksResponse&lt;TransactionResponse&gt; =
+      await fireblocks.transactions.getTransaction({ txId });
+    let tx: TransactionResponse = response.data;
+    let messageToConsole: string = `Transaction ${tx.id} is currently at status - ${tx.status}`;
+
+    console.log(messageToConsole);
+    while (tx.status !== TransactionStateEnum.Completed) {
+      await new Promise((resolve) =&gt; setTimeout(resolve, 3000));
+
+      response = await fireblocks.transactions.getTransaction({ txId });
+      tx = response.data;
+
+      switch (tx.status) {
+        case TransactionStateEnum.Blocked:
+        case TransactionStateEnum.Cancelled:
+        case TransactionStateEnum.Failed:
+        case TransactionStateEnum.Rejected:
+          throw new Error(
+            `Signing request failed/blocked/cancelled: Transaction: ${tx.id} status is ${tx.status}`,
+          );
+        default:
+          console.log(messageToConsole);
+          break;
+      }
+    }
+    while (tx.status !== TransactionStateEnum.Completed);
+    return tx;
+  } catch (error) {
+    throw error;
+  }
+};
+
+const rawSign = async (
+  message: string,
+): Promise&lt;CreateTransactionResponse | undefined&gt; =&gt; {
+  const wrappedMessage =
+    "\x18Bitcoin Signed Message:\n" +
+    String.fromCharCode(message.length) +
+    message;
+  const hash = createHash("sha256").update(wrappedMessage, "utf8").digest();
+  const content = createHash("sha256").update(hash).digest("hex");
+  //@ts-ignore
+  transactionPayload.extraParameters.rawMessageData = {
+    messages: [
+      {
+        content,
+        bip44addressIndex: 0,
+      },
+    ],
+  };
+  transactionPayload.note = `BTC Message: ${message}`;
+  try {
+    const transactionResponse = await fireblocks.transactions.createTransaction(
+      {
+        transactionRequest: transactionPayload,
+      },
+    );
+    //@ts-ignore
+    console.log(transactionPayload.extraParameters.rawMessageData);
+    const txId = transactionResponse.data.id;
+    if (!txId) {
+      throw new Error("Transaction ID is undefined.");
+    }
+    txInfo = await getTxStatus(txId);
+    console.log(JSON.stringify(txInfo, null, 2));
+    const signature = txInfo.signedMessages[0].signature;
+
+    console.log(JSON.stringify(signature));
+
+    const encodedSig =
+      Buffer.from([Number.parseInt(signature.v, 16) + 31]).toString("hex") +
+      signature.fullSig;
+    console.log(
+      "Encoded Signature:",
+      Buffer.from(encodedSig, "hex").toString("base64"),);
+    return
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+rawSign("My message23");
+</code></pre>
+<pre><code class="language-javascript">import { createHash } from "crypto";
+import * as fs from "fs"
+import * as path from "path"
+import { FireblocksSDK, PeerType, TransactionOperation, TransactionStatus } from "fireblocks-sdk";
+
+const apiKey = "&lt;YOUR_API_KEY&gt;"
+const apiSecretPath = "&lt;PATH_TO_SECRET&gt;"
+const apiSecret = fs.readFileSync(path.resolve(__dirname, apiSecretPath), "utf8");
+const fireblocks = new FireblocksSDK(apiSecret, apiKey);
+
+async function signArbitraryMessage(fireblocks: FireblocksSDK, vaultAccountId: string, message: string, bip44addressIndex = 0) {
+    const wrappedMessage = "\x18Bitcoin Signed Message:\n" +  String.fromCharCode(message.length) + message;
+
+    const hash = createHash('sha256').update(wrappedMessage, 'utf8').digest();
+
+    const content = createHash('sha256').update(hash).digest("hex");
+
+    const { status, id } = await fireblocks.createTransaction({
+        operation: TransactionOperation.RAW,
+        assetId: "BTC",
+        source: {
+            type: PeerType.VAULT_ACCOUNT,
+            id: vaultAccountId
+        },
+        note: `BTC Message: ${message}`,
+        extraParameters: {
+            rawMessageData: {
+                messages: [{
+                    content,
+                    bip44addressIndex
+                }]
+            }
+        }
+    });
+
+    let txInfo;
+    let currentStatus = status;
+    while(currentStatus != TransactionStatus.COMPLETED &amp;&amp; currentStatus != TransactionStatus.FAILED) {
+        try {
+            console.log("keep polling for tx " + id + "; status: " + currentStatus);
+            txInfo = await fireblocks.getTransactionById(id);
+            currentStatus = txInfo.status;
+        } catch (err) {
+            console.log("err", err);
+        }
+        await new Promise(r =&gt; setTimeout(r, 1000));
+    };
+
+    const signature = txInfo.signedMessages[0].signature;
+
+    console.log(JSON.stringify(signature));
+
+    const encodedSig = Buffer.from([signature.v + 31]).toString("hex") + signature.fullSig;
+    console.log("Encoded Signature:", Buffer.from(encodedSig,"hex").toString("base64"));
+}
+ signArbitraryMessage(fireblocks, "0", "INSERT TEXT HERE");
+</code></pre>
+<pre><code class="language-python">from fireblocks.client import Fireblocks
+from fireblocks.client_configuration import ClientConfiguration
+from fireblocks.base_path import BasePath
+from fireblocks.models.transaction_request import TransactionRequest
+from fireblocks.models.destination_transfer_peer_path import DestinationTransferPeerPath
+from fireblocks.models.source_transfer_peer_path import SourceTransferPeerPath
+from fireblocks.models.transfer_peer_path_type import TransferPeerPathType
+from fireblocks.models.transaction_request_amount import TransactionRequestAmount
+from pprint import pprint
+
+# load the secret key content from a file
+with open('your_secret_key_file_path', 'r') as file:
+    secret_key_value = file.read()
+
+# build the configuration
+configuration = ClientConfiguration(
+        api_key="your_api_key",
+        secret_key=secret_key_value,
+        base_path=BasePath.Sandbox, # or set it directly to a string "https://sandbox-api.fireblocks.io/v1"
+)
+
+# Enter a context with an instance of the API client
+with Fireblocks(configuration) as fireblocks:
+    transaction_request: TransactionRequest = TransactionRequest(
+        asset_id="BTC",
+        amount=TransactionRequestAmount("0.1"),
+        source=SourceTransferPeerPath(
+            type=TransferPeerPathType.VAULT_ACCOUNT,
+            id="0"
+        ),
+        destination=DestinationTransferPeerPath(
+            type=TransferPeerPathType.VAULT_ACCOUNT,
+            id="1"
+        ),
+        note="Your first transaction!"
+    )
+    # or you can use JSON approach:
+    #
+    # transaction_request: TransactionRequest = TransactionRequest.from_json(
+    #     '{"note": "Your first transaction!", '
+    #     '"assetId": "BTC", '
+    #     '"source": {"type": "VAULT_ACCOUNT", "id": "0"}, '
+    #     '"destination": {"type": "VAULT_ACCOUNT", "id": "1"}, '
+    #     '"amount": "0.1"}'
+    # )
+    try:
+        # Create a new transaction
+        future = fireblocks.transactions.create_transaction(transaction_request=transaction_request)
+        api_response = future.result()  # Wait for the response
+        print("The response of TransactionsApi-&gt;create_transaction:\n")
+        pprint(api_response)
+        # to print just the data:                pprint(api_response.data)
+        # to print just the data in json format: pprint(api_response.data.to_json())
+    except Exception as e:
+        print("Exception when calling TransactionsApi-&gt;create_transaction: %s\n" % e)
+</code></pre>
+<ol start="3">
+<li>开始创建<strong>RAW</strong>型交易，在 <code>operation</code> (JS) 下显示或使用 <code>create_raw_transaction()</code> (PY)。</li>
+<li>现在，请指定要签名此信件的来源，也就是我们案例中的默认金库( <code>Id 0</code>)。</li>
+</ol>
+<p>送交易签字后等它完成之后你就可以取回签名了</p>
+<p>以上示例中的循环等待交易状态为 <code>COMPLETED</code>, 或等待出现问题。</p>
+<p>一旦交易完成，我们通过访问交易对象<code>signedMessages</code> 和 <code>signature</code> 来打印完整的签名。</p>

@@ -1,0 +1,408 @@
+
+<p>本指南提供了一个如何通过Uniswap等直接存取提供者使用 Fireblocks Trading API 进行互换的逐步范例。 互换是在同一网络上将一个加密货币换为另一个货币的过程。 该指南展示了使用Uniswap作为直接存取提供方在 Ethereum 上将ETH 换为 USDC。</p>
+<h2 id="prerequisites">前置条件</h2>
+<p>在开始之前，确保完成<a href="https://developers.fireblocks.com/docs/trading-api-overview.md">API贸易概览</a>中概述的先决条件:</p>
+<ul>
+<li>⁇  Fireblocks API 凭证配置</li>
+<li>金库账户足够资产</li>
+<li>安装了Fireblocks TypeScript SDK台(<code>@fireblocks/[email protected]</code>台)</li>
+</ul>
+<h2 id="sdk-setup">SDK 设置</h2>
+<p>首先设置你的Fireblocks SDK客户端:</p>
+<pre><code class="language-typescript">import { Fireblocks } from "@fireblocks/ts-sdk";
+import * as fs from "fs";
+
+// Initialize the Fireblocks SDK
+const fireblocks = new Fireblocks({
+ apiKey: "your-api-key",
+ secretKey: fs.readFileSync("/path/to/your/secret.key", "utf8"),
+ basePath: "https://api.fireblocks.io"
+});
+</code></pre>
+<h2 id="swap-flow-overview">交换流程概览</h2>
+<p>以下步骤概述了通过直接接入提供者实施互换的程序:</p>
+<pre><code class="language-text">1. List Providers
+2. Approve Terms (executed once per workspace and ONLY via the Fireblocks console)
+3. Create Quote
+4. Execute Order
+5. Monitor Order
+</code></pre>
+<h2 id="step-1-list-available-providers">步骤1:列出可用的提供者</h2>
+<p>在进行交易之前，检索现有供应商的名单，并使用回复来识别您想要的供应商的<code>id</code>。</p>
+<h3 id="api-call">API 调用</h3>
+<pre><code class="language-typescript">// List all available trading providers
+const providersResponse = await fireblocks.trading.getTradingProviders({
+  pageSize: 20
+});
+
+// Filter for direct access providers only (accountBased: false)
+const directAccessProviders = providersResponse.data.data.filter(provider =&gt; !provider.accountBased);
+</code></pre>
+<h3 id="response-example">回应示例</h3>
+<pre><code class="language-json">{
+ "data": [
+   {
+     "id": "UNISWAP_CLASSIC",
+     "name": "Uniswap Classic",
+     "logo": "https://example.com/logos/uniswap.png",
+     "accountBased": false,
+     "approved": false,
+     "hasTermsOfService": true,
+     "termsOfServiceUrl": "https://uniswap.org/terms"
+   }
+ ],
+ "total": 1,
+ "next": null
+}
+</code></pre>
+<h3 id="key-fields-explained">解析密钥字段</h3>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>供应商的独特标识符( 在以后的 API 调用中使用)</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>显示交易平台的名称</td>
+</tr>
+<tr>
+<td><code>accountBased</code></td>
+<td>直接接入供应商<code>false</code>次，账户供应商<code>true</code>次</td>
+</tr>
+<tr>
+<td><code>hasTermsOfService</code></td>
+<td>供应商是否要求服务条款批准</td>
+</tr>
+<tr>
+<td><code>termsOfServiceUrl</code></td>
+<td>审查服务条款的 URL</td>
+</tr>
+<tr>
+<td><code>approved</code></td>
+<td>直接接入提供者:说明服务期限是否获得批准</td>
+</tr>
+</tbody>
+</table>
+<p>直接接入供应商可能需要一次性服务条款批准，hasTermsOfService栏和核准的栏目表明是否需要批准，以及您的工作区栏目是否已经批准，批准必须经过Fireblocks 控制台栏目每工作区栏目批准一次。</p>
+<h3 id="for-more-details-about-this-endpoint-see-the-get-providers-api-reference">有关端点的更多细节，见<a href="https://developers.fireblocks.com/api-reference/trading/get-providers.md">获取提供者 API 引用</a>。</h3>
+<h2 id="step-2-approve-terms-of-service-direct-access-providers-only">第2步:批准服务条款(仅提供直接准入服务的机构)</h2>
+<p>直接接入供应商在交易前需要一次性服务条款批准。 <strong>核准必须在Fireblocks 控制台中进行</strong>(SDK)无法提供。</p>
+<h3 id="check-approval-status">检查批准状态</h3>
+<pre><code class="language-typescript">// Get provider details to check approval status
+const provider: DirectAccessProvider = providersResponse.data.data.find(
+  p =&gt; p.id === "UNISWAP_CLASSIC"
+);
+
+if (provider?.hasTermsOfService &amp;&amp; !provider.approved) {
+  throw new Error("Approve Terms of Service in Fireblocks Console before proceeding");
+}
+</code></pre>
+<h2 id="clarification-on-how-to-translating-user-intent-into-baseassetid-quoteassetid-side-and-baseamount">澄清如何将用户意向转化为baseAssetId、quoteAssetId和baseAmount</h2>
+<p>当创建 <strong>引文</strong> 或 <strong>顺序</strong> 时，</p>
+<ul>
+<li><code>baseAssetId</code>: 资产你 <strong>接收量</strong>对<strong>BUY</strong>对<strong>给</strong>对<strong>SELL</strong></li>
+<li><code>quoteAssetId</code>:用于<strong>薪资</strong>/<strong>接收量</strong>的资产柜台</li>
+<li><code>side</code>:
+<ul>
+<li><code>BUY</code>: 接收基数/ 工资报价</li>
+<li><code>SELL</code>: 给出基准/ 接收报价</li>
+</ul>
+</li>
+<li><code>baseAmount</code>:数额 <code>baseAssetId</code>
+<ul>
+<li><code>BUY</code>:实收基数</li>
+<li><code>SELL</code>:销售的基数</li>
+</ul>
+</li>
+</ul>
+<h3 id="examples">示例</h3>
+<table>
+<thead>
+<tr>
+<th>意图</th>
+<th>baseAssetId</th>
+<th>quoteAssetId</th>
+<th>侧面</th>
+<th>baseAmount</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>与USD人购买100 BTC</td>
+<td>BTC</td>
+<td>USD</td>
+<td>BUY</td>
+<td>100</td>
+</tr>
+<tr>
+<td>与BTC人购买100 USD</td>
+<td>USD</td>
+<td>BTC</td>
+<td>BUY</td>
+<td>100</td>
+</tr>
+<tr>
+<td>为USD出售100 BTC</td>
+<td>BTC</td>
+<td>USD</td>
+<td>SELL</td>
+<td>100</td>
+</tr>
+<tr>
+<td>为BTC出售100 USD</td>
+<td>USD</td>
+<td>BTC</td>
+<td>SELL</td>
+<td>100</td>
+</tr>
+</tbody>
+</table>
+<h2 id="step-3-create-a-quote-for-the-swap">第3步:为交换创建引号</h2>
+<p>在通过直接接入提供商实施互换之前，必须先创建报价。 报价提供了交易的确切汇率、预期金额、收费和价格影响。</p>
+<h3 id="api-call-1">API 调用</h3>
+<pre><code class="language-typescript">// Create a quote for swapping ETH to USDC on Ethereum with Uniswap
+const quoteResponse = await fireblocks.trading.createQuote({
+  createQuote: {
+    scope: [{ providerId: "UNISWAP_CLASSIC" }],  // Direct access provider (no accountId)
+    baseAssetId: "ETH",                         // Asset you're selling
+    quoteAssetId: "USDC",                       // Asset you're receiving
+    baseAmount: "0.5",                          // Amount of ETH to sell
+    side: "SELL",                               // Direct access provider quotes support SELL only
+    slippageBps: 50,                            // Optional - Defaults to 50 BPS (0.5%)
+    settlement: {                               // Required for direct access provider quotes
+      type: "DVP",
+      sourceAccount: {
+        type: "VAULT_ACCOUNT",
+        accountId: "0"
+      },
+      destinationAccount: {
+        type: "VAULT_ACCOUNT",
+        accountId: "0"
+      }
+    }
+  },
+  idempotencyKey: `quote-${Date.now()}`
+});
+
+const quote = quoteResponse.data.quotes[0];
+</code></pre>
+<h3 id="quote-response-example">引文答复实例</h3>
+<pre><code class="language-json">{
+ "quotes": [
+   {
+     "id": "quote_8f2e4d1a9c5b7e3f",
+     "via": {
+       "type": "PROVIDER",
+       "providerId": "UNISWAP_CLASSIC"
+     },
+     "type": "COMMITTED",
+     "baseAssetId": "ETH",
+     "quoteAssetId": "USDC",
+     "baseAmount": "0.5",
+     "quoteAmount": "1247.50",
+     "quoteMinAmount": "1241.25",
+     "priceImpact": 0.005,
+     "expiresAt": "2024-01-15T10:35:00.000Z",
+     "generalFees": [
+       {
+         "feeType": "NETWORK",
+         "assetId": "ETH",
+         "amountType": "FIXED",
+         "amount": "0.01"
+       }
+     ],
+     "executionSteps": [
+       {
+         "type": "APPROVE",
+         "fee": {
+           "feeType": "NETWORK",
+           "assetId": "ETH",
+           "amountType": "FIXED",
+           "amount": "0.005"
+         }
+       },
+       {
+         "type": "CONTRACT_CALL",
+         "fee": {
+           "feeType": "NETWORK",
+           "assetId": "ETH",
+           "amountType": "FIXED",
+           "amount": "0.005"
+         }
+       }
+     ]
+   }
+ ]
+}
+</code></pre>
+<h3 id="understanding-quote-fields">理解引用字段</h3>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>唯一引用的标识符( 创建顺序时使用)</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>引号类型:<code>COMMITTED</code> - 提供方承诺采用报价(按所引价格保证执行关于滑坡的界限),<code>INDICATIVE</code> - 表明预期价格(费率在执行时可能不同)</td>
+</tr>
+<tr>
+<td><code>baseAmount</code></td>
+<td>你花销的金额</td>
+</tr>
+<tr>
+<td><code>quoteAmount</code></td>
+<td>你将会得到的预期金额</td>
+</tr>
+<tr>
+<td><code>quoteMinAmount</code></td>
+<td>最低保证额(因滑坡而核算)</td>
+</tr>
+<tr>
+<td><code>priceImpact</code></td>
+<td>由于贸易规模或流动性有限(如小数点后，0.005=0.5%)而偏离市场价格和执行价格。 高价格影响意味着您的交易将导致大量资金损失</td>
+</tr>
+<tr>
+<td><code>expiresAt</code></td>
+<td>引用过期时间(通常为1-5分钟)</td>
+</tr>
+<tr>
+<td><code>generalFees</code></td>
+<td>贸易的供货商费用</td>
+</tr>
+<tr>
+<td><code>executionSteps</code></td>
+<td>完成交易所需步骤的系列，每个步骤包括<code>type</code>个字段，可以是<code>APPROVE</code>（代币授权）、<code>PERMIT</code>个(签名个许可证)、<code>CONTRACT_CALL</code>个(智能合约个互动)、<code>EXECUTE</code>个(主要互换执行)、<code>SETTLEMENT</code>个(结算资金)或<code>DELIVERY</code>个(交付资产个)。</td>
+</tr>
+</tbody>
+</table>
+<aside class="callout">
+<strong>说明</strong>
+<p>引号快速失效( 通常在 1-5 分钟内)。 收到引号后立即创建命令。</p>
+</aside>
+<h3 id="for-more-details-about-this-endpoint-see-the-create-quote-api-reference">有关端点的更多细节，见<a href="https://developers.fireblocks.com/api-reference/trading/create-a-quote.md">创建引号 API 引用</a>。</h3>
+<h2 id="step-4-execute-the-swap-order">步骤4:执行交换顺序</h2>
+<p>如果您有报价，请使用该报价执行交换。 Uniswap 等直接访问提供者需要报价以确保您获得预期利率和价格下跌保护。</p>
+<h3 id="execute-order-with-quote">使用引用执行顺序</h3>
+<pre><code class="language-typescript">// Execute swap order using the quote from Step 3
+const orderResponse = await fireblocks.trading.createOrder({
+  createOrderRequest: {
+    via: {
+      type: "PROVIDER",                         // Direct access provider execution
+      providerId: "UNISWAP_CLASSIC"
+    },
+    executionRequestDetails: {
+      type: "QUOTE",
+      quoteId: quote.id                         // Quote ID from Step 3
+    },
+    settlement: {
+      type: "DVP",                              // Direct access swaps always use DVP
+      sourceAccount: {
+        type: "VAULT_ACCOUNT",
+        accountId: "0"
+      },
+      destinationAccount: {
+        type: "VAULT_ACCOUNT",
+        accountId: "0"
+      }
+    }
+  },
+  idempotencyKey: `order-${Date.now()}`
+});
+
+const order = orderResponse.data;
+</code></pre>
+<aside class="callout">
+<strong>说明</strong>
+<p><strong>为何直接接入提供商要求报价:</strong> 与大约账户模型个供应商不同，直接接入提供者(如Uniswap)到 Fireblocks 需要首先创建报价。 这确保了您在交易执行链上之前知道准确的汇率、收费和缓冲保护。</p>
+</aside>
+<h3 id="for-more-details-about-this-endpoint-see-the-create-order-api-reference">有关端点的更多细节，见<a href="https://developers.fireblocks.com/api-reference/trading/create-an-order.md">创建顺序 API 引用</a>。</h3>
+<h2 id="step-5-monitor-order-status">步骤5:监测顺序状况</h2>
+<p>发布命令后，监测其执行状况，跟踪完成情况。</p>
+<h3 id="get-order-details">查询订单详情</h3>
+<pre><code class="language-typescript">// Get order status and details
+const orderStatusResponse = await fireblocks.trading.getOrder({
+  orderId: order.id
+});
+
+console.log("Order status:", orderStatusResponse.data.status);
+</code></pre>
+<h3 id="for-more-details-about-this-endpoint-see-the-get-order-details-api-reference">有关端点的更多细节，见<a href="https://developers.fireblocks.com/api-reference/trading/get-order-details.md">获取顺序细节 API 引用</a>。</h3>
+<h3 id="list-all-orders">列出所有命令</h3>
+<pre><code class="language-typescript">// List orders with optional filters
+const ordersResponse = await fireblocks.trading.getOrders({
+  pageSize: 20,
+  order: "ASC",                      // Order by createdAt
+  providerId: ["UNISWAP_CLASSIC"],   // Filter by provider
+  statuses: ["COMPLETED"]            // Filter by status
+});
+
+console.log("Orders:", ordersResponse.data.data);
+</code></pre>
+<h3 id="for-more-details-about-this-endpoint-see-the-get-orders-list-api-reference">有关端点的更多细节，见<a href="https://developers.fireblocks.com/api-reference/trading/get-orders.md">获取命令( 列表) API 引用</a>。</h3>
+<h3 id="order-status-values">顺序状态值</h3>
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CREATED</code></td>
+<td>秩序已经建立并正在处理中</td>
+</tr>
+<tr>
+<td><code>AWAITING_PAYMENT</code></td>
+<td>等待收到付款</td>
+</tr>
+<tr>
+<td><code>PENDING_USER_ACTION</code></td>
+<td>需要用户动作( 如控制台中的批准)</td>
+</tr>
+<tr>
+<td><code>PROCESSING</code></td>
+<td>命令正在执行中</td>
+</tr>
+<tr>
+<td><code>COMPLETED</code></td>
+<td>秩序已成功完成</td>
+</tr>
+<tr>
+<td><code>FAILED</code></td>
+<td>命令执行失败</td>
+</tr>
+<tr>
+<td><code>CANCELED</code></td>
+<td>秩序被取消</td>
+</tr>
+</tbody>
+</table>
+<h2 id="additional-resources">追加资源</h2>
+<ul>
+<li><a href="https://developers.fireblocks.com/docs/trading-api-overview.md">API贸易概览</a></li>
+<li><a href="https://developers.fireblocks.com/docs/on-ramp-off-ramp-and-bridgeswap-via-account-based-providers-cefi.md">通过账户模型个供应商(CeFi个)在车站、离车站和桥梁/Swap</a> - 用于挂号、挂号和其他账户模型个供应商使用的案件</li>
+<li>Fireblocks SDKs: <a href="https://pypi.org/project/fireblocks/">Python</a>  ⁇  <a href="https://www.npmjs.com/package/@fireblocks/ts-sdk">TypeScript</a>  ⁇  <a href="https://central.sonatype.com/artifact/com.fireblocks.sdk/fireblocks-sdk/overview">Java</a></li>
+<li><a href="https://developers.fireblocks.com/index.md">Fireblocks 开发者门户</a></li>
+</ul>
+<h2 id="support">支助</h2>
+<p>关于与贸易API有关的问题:</p>
+<ul>
+<li>联系您的 Fireblocks 客户成功管理器</li>
+<li>电子邮件:<a href="mailto:CSM@fireblocks.com">CSM@fireblocks.com</a></li>
+<li>检查 <a href="https://developers.fireblocks.com/index.md">Fireblocks 开发者门户</a> 更新</li>
+</ul>

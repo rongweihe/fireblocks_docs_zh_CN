@@ -1,0 +1,314 @@
+
+<blockquote>
+<p>发起 Canton 调用可操作 Canton 上的对象；也可以回应要约。两种方式都会返回交易，链上执行结果通过后续 Webhook 通知。</p>
+</blockquote>
+<aside class="callout">
+<strong>说明</strong>
+<p>拨打Canton个电话并回复报价在早期可用。 请联系您的客户成功管理器( CSM ), 以便您能用到工作区。 期待他们在无法使用之前更改。 无法访问的工作区的拨打失败了 <code>403 Forbidden</code> 和错误代码 <code>9027</code>。 见 <a href="https://developers.fireblocks.com/docs/api-lifecycle.md">API 生命周期与版本管理</a>。</p>
+</aside>
+<p>写到Canton有两种方式:呼吁自己行动钱包或签订合同，或回应回应一项合同的要约，其中两种方式都是<code>POST</code>项要求退回<code>201</code>项，而交易项要求将行动发回交易项，而不是链上项结果，追踪交易项要求<a href="https://developers.fireblocks.com/docs/canton-transaction-webhooks.md">Canton 交易 Webhook</a>项要求或<a href="https://developers.fireblocks.com/docs/read-canton-transactions.md">直接读出来</a>项要求如何解决。</p>
+<h2 id="idempotency">幂等性</h2>
+<p>两个端点都接受可选的 <code>Idempotency-Key</code> 页眉。 以相同的密钥调整请求返回原始回复，而不是第二次提交。 见 <a href="https://developers.fireblocks.com/reference/api-idempotency.md">API 幂等性</a>。</p>
+<aside class="callout">
+<strong>提示</strong>
+<p>设定每个写作的幂等性密钥。 网络超时不会告诉你请求是否生效，端点也没有安全可以盲目重试。</p>
+</aside>
+<h2 id="make-a-canton-call">发起 Canton 调用</h2>
+<p>见 <a href="https://developers.fireblocks.com/api-reference/canton/make-a-canton-call.md">发起 Canton 调用</a> 中生成的完整引用。</p>
+<pre><code class="language-http">POST /v1/operations/canton/calls
+</code></pre>
+<p>身体是单个对象。 <code>type</code> 选择调用和 <code>payload</code> 形状。 <code>vaultAccountId</code> 和 <code>blockchainId</code> 字段表示 Canton 钱包个字段。 身体不接受其他顶层字段。 未知或缺失 <code>type</code> 或<code>payload</code> 个所需字段，是 <code>400</code> 个。</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>必填</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code></td>
+<td>是</td>
+<td>选择<code>payload</code>的形状。</td>
+</tr>
+<tr>
+<td><code>vaultAccountId</code></td>
+<td>是</td>
+<td>发起调用的 Canton 钱包所属金库账户。</td>
+</tr>
+<tr>
+<td><code>blockchainId</code></td>
+<td>是</td>
+<td>区块链金库账户的Canton党与<code>CANTON</code>或<code>CANTON_TEST</code>党有联系。</td>
+</tr>
+<tr>
+<td><code>payload</code></td>
+<td>取决于 <code>type</code></td>
+<td>需要的 <code>type</code> 除外 <code>DTCC_PARTICIPANT_ONBOARDING</code>中，它是可选的。</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th><code>type</code></th>
+<th>有效载荷</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DTCC_PARTICIPANT_ONBOARDING</code></td>
+<td><a href="#participantonboardingpayload">ParticipantOnboardingPayload</a>( 可选)</td>
+</tr>
+<tr>
+<td><code>DTCC_END_INVESTOR_INVITE</code></td>
+<td><a href="#endinvestorpayload">EndInvestorPayload</a></td>
+</tr>
+<tr>
+<td><code>DTCC_END_INVESTOR_INVITE_CANCEL</code></td>
+<td><a href="#endinvestorpayload">EndInvestorPayload</a></td>
+</tr>
+<tr>
+<td><code>DTCC_END_INVESTOR_OFFBOARD</code></td>
+<td><a href="#endinvestorpayload">EndInvestorPayload</a></td>
+</tr>
+<tr>
+<td><code>DTCC_ALLOW_LIST_ADD</code></td>
+<td><a href="#allowlistpayload">AllowListPayload</a></td>
+</tr>
+<tr>
+<td><code>DTCC_ALLOW_LIST_REMOVE</code></td>
+<td><a href="#allowlistpayload">AllowListPayload</a></td>
+</tr>
+</tbody>
+</table>
+<aside class="callout">
+<strong>说明</strong>
+<p><code>501</code>答复列出了尚未提供的<code>DTCC_END_INVESTOR_INVITE_CANCEL</code>、<code>DTCC_ALLOW_LIST_ADD</code>和<code>DTCC_ALLOW_LIST_REMOVE</code>。</p>
+</aside>
+<h3 id="participantonboardingpayload">ParticipantOnboardingPayload</h3>
+<p>整个<code>payload</code>和每个字段都是可选的。 Omit <code>payload</code>与DTCC个已出版的区块链个和预设的有效期个政党一起登船。</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>expiresAt</code></td>
+<td>RFC 3339 登船申请日期:到期，如果没有得到答复。</td>
+</tr>
+<tr>
+<td><code>operator</code></td>
+<td>DTCC 次运算方代号。 超过区块链的服务默认值。</td>
+</tr>
+<tr>
+<td><code>compliance</code></td>
+<td>DTCC 合规方id. 覆盖了区块链的服务默认值。</td>
+</tr>
+<tr>
+<td><code>registrar</code></td>
+<td>DTCC 注册方id, 该注册方共同签署接受书。 超过区块链的服务默认值。</td>
+</tr>
+<tr>
+<td><code>clientOnboarder</code></td>
+<td>DTCC 客户端在注册方id 上，共同签名接受。 覆盖了区块链的服务默认值。</td>
+</tr>
+<tr>
+<td><code>upgrader</code></td>
+<td>DTCC 升级器 party id, 模型升级工具权限。 覆盖了区块链的服务默认值。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="endinvestorpayload">EndInvestorPayload</h3>
+<p>由受邀者、受邀者以及机外人士共享，他们有着相同的线形和不同的动词。</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>必填</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>endInvestor</code></td>
+<td>是</td>
+<td>最终投资者的Canton 党id。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="allowlistpayload">AllowListPayload</h3>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>必填</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>wallets</code></td>
+<td>是</td>
+<td>增加或删除 Canton 个政党代号。至少要添加或删除。</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-json">{
+  "type": "DTCC_END_INVESTOR_INVITE",
+  "vaultAccountId": "12",
+  "blockchainId": "CANTON",
+  "payload": {
+    "endInvestor": "investor-party::1220abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"
+  }
+}
+</code></pre>
+<p>A <code>201</code> 返回承载该调用的交易：</p>
+<pre><code class="language-json">{
+  "transactionId": "c4d1f8a2-7e93-4b06-a815-3f9c2e0b6d47",
+  "status": "SUBMITTED"
+}
+</code></pre>
+<p><code>status</code>始终是<code>SUBMITTED</code>——这是交易在作出这一反应时的地位，而不是其结果，它的决议后来通过Webhook或重新阅读交易而达成。</p>
+<h3 id="responses">回应</h3>
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>201</code></td>
+<td>承载此次调用的交易</td>
+</tr>
+<tr>
+<td><code>400</code></td>
+<td>未知或丢失 <code>type</code>, 缺少所需的有效载荷场，或无效方代号 <code>blockchainId</code> 或有效期。</td>
+</tr>
+<tr>
+<td><code>404</code></td>
+<td>这个金库账户和<code>blockchainId</code>没有Canton 钱包，也没有这个租户的未知的最终投资者。</td>
+</tr>
+<tr>
+<td><code>409</code></td>
+<td>目标状态不允许执行该调用，或有多个候选合约与钱包匹配。</td>
+</tr>
+<tr>
+<td><code>501</code></td>
+<td>此呼叫类型尚未可用。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="answer-an-offer">回复报价</h2>
+<p>见 <a href="https://developers.fireblocks.com/api-reference/canton/answer-an-offer.md">回复报价</a> 中生成的完整引用。</p>
+<pre><code class="language-http">POST /v1/operations/canton/offers/{offerId}/responses
+</code></pre>
+<p><code>offerId</code> 是Fireblocks 交易 ID 来信的报价 - 同样 <code>id</code> 读取自 <code>cantonDetails.offerResponse</code> 或来自 Webhook <code>data.id</code>。见 <a href="https://developers.fireblocks.com/docs/read-canton-transactions.md#decide-whether-an-offer-can-be-responded-to">决定是否可对发价作出回应</a> 在叫这个之前。</p>
+<p>身体是平的。 <code>responseType</code> 选择了响应。 接受参数的答复增加了 <code>payload</code> 个对象。 身体不接受其他属性。 <code>responseType</code> 必须是报价 <code>cantonDetails.offerResponse.availableResponses</code> 中的值之一。</p>
+<table>
+<thead>
+<tr>
+<th><code>responseType</code></th>
+<th>参数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DTCC_END_INVESTOR_ONBOARDING_ACCEPT</code></td>
+<td>无</td>
+</tr>
+<tr>
+<td><code>DTCC_END_INVESTOR_ONBOARDING_REJECT</code></td>
+<td><code>payload.reason</code>(需要1-512个字符)</td>
+</tr>
+<tr>
+<td><code>TRADEWEB_COSIGNING_DELEGATION_ACCEPT</code></td>
+<td>无</td>
+</tr>
+<tr>
+<td><code>TRADEWEB_COSIGNING_DELEGATION_REJECT</code></td>
+<td>无</td>
+</tr>
+<tr>
+<td><code>ALLOCATION_ACCEPT</code></td>
+<td>无</td>
+</tr>
+<tr>
+<td><code>ALLOCATION_REJECT</code></td>
+<td>无</td>
+</tr>
+<tr>
+<td><code>ALLOCATION_WITHDRAW</code></td>
+<td>无</td>
+</tr>
+<tr>
+<td><code>TRANSFER_ACCEPT</code></td>
+<td>无</td>
+</tr>
+<tr>
+<td><code>TRANSFER_REJECT</code></td>
+<td>无</td>
+</tr>
+<tr>
+<td><code>TRANSFER_WITHDRAW</code></td>
+<td>无</td>
+</tr>
+</tbody>
+</table>
+<p><code>ALLOCATION_WITHDRAW</code> 通过接受报价来撤销您所作的分配，并解开控股权。 它是在相同报价的接受后发送的。 分配从报价中解决。 <code>TRANSFER_WITHDRAW</code> 撤回您自己退出的转账提议。 何时可以撤消拨款请见<a href="https://developers.fireblocks.com/docs/read-canton-transactions.md#the-allocated-lifecycle">ALLOCATED个生命周期</a>。</p>
+<p>在登机时的DTCC拒绝上，<code>payload.reason</code>被记录为链上，对应方可以读到它。贸易网拒绝不做任何争论，因为贸易网没有在分类账上记录拒绝的理由。</p>
+<pre><code class="language-json">{
+  "responseType": "DTCC_END_INVESTOR_ONBOARDING_REJECT",
+  "payload": {
+    "reason": "KYC not completed"
+  }
+}
+</code></pre>
+<p><code>201</code>将<code>responseType</code>回响，</p>
+<pre><code class="language-json">{
+  "transactionId": "5a1d8b0f-2c31-4c7e-9d0a-118e7b6c4a21",
+  "status": "SUBMITTED",
+  "responseType": "DTCC_END_INVESTOR_ONBOARDING_REJECT"
+}
+</code></pre>
+<aside class="callout">
+<strong>警告</strong>
+<p>端点是负责权，而不是<code>availableResponses</code>。 <code>availableResponses</code>说明<em>类型</em>报价接受什么，在报价到来后不改变——它不告诉你报价是否仍然开放，端点次重新检查，每通电话和答复<code>409</code>次，当两者之一移动时，有效期次检查。</p>
+</aside>
+<h3 id="responses-1">回应</h3>
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>201</code></td>
+<td>收到回复的交易份外币，链上份结果Webhook份，作为交易份最新资料。</td>
+</tr>
+<tr>
+<td><code>400</code></td>
+<td>一个未知或缺失的 <code>responseType</code>, 缺少所需的 <code>payload</code> 字段，或者您在工作区上方无法找到的答复。 发送者接受或拒绝，或接收者撤回，是 <code>400</code>。</td>
+</tr>
+<tr>
+<td><code>404</code></td>
+<td>此租户的未知报价代号。</td>
+</tr>
+<tr>
+<td><code>409</code></td>
+<td>报价现在无法接受这一回应。 接受或拒绝是<code>409</code>, 当要约已经回答、 过期或正在运行时。 <code>ALLOCATION_WITHDRAW</code> 是一个<code>409</code>, 如果分配不是<code>ALLOCATED</code>, 因为要约尚未解决，或者拨款已经被地点撤回或解决了。</td>
+</tr>
+<tr>
+<td><code>501</code></td>
+<td>此 <code>responseType</code> 尚未可用。</td>
+</tr>
+</tbody>
+</table>

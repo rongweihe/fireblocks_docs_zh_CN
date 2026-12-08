@@ -1,0 +1,237 @@
+
+<blockquote>
+<p>在未持有 ETH 的金库账户中发起 EVM 代币转账和合约调用。配置中继账户与策略规则，通过 useGasless 提交交易并读取 gaslessInfo。</p>
+</blockquote>
+<h2 id="overview">概览</h2>
+<p>新到EVM 免 Gas?请见帮助中心的产品介绍 <a href="https://support.fireblocks.io/hc/en-us/articles/19948199000092">通用免 Gas</a>,然后使用这个指南来设置和API行为。</p>
+<p>EVM 免 Gas,又称Universal 免 Gas,让金库账户在EVM链上发送代币，并在不持有原生资产的情况下调用合同。金库账户标志为Met-交易，金库账户提供链上，支付Gas。它支持ERC-20,ERC-721,或ERC-1155,代币，<a href="https://support.fireblocks.io/hc/en-us/articles/21285504712988">通用免 Gas综合链</a>。它不转发原生资产，转账，如ETH。</p>
+<p>相形之下，免 Gas比<a href="https://developers.fireblocks.com/docs/gasless-transactions.md">Gas 费代付概览</a>。</p>
+<h2 id="how-it-works">工作原理</h2>
+<p>EVM Gasless 使用 EIP-7702 将金库账户地址升级为可接收中继调用的智能合约钱包。每个账户在每条链上仅需升级一次，发生在该账户的第一笔免 Gas 交易中。首笔交易额外包含委托操作，随后来自同一账户的交易是单笔元交易。</p>
+<p>升级并不改变金库账户的地址、 密钥或余额。 升级后，控制台显示金库账户旁边的一个指示数。</p>
+<pre><code class="language-mermaid">flowchart LR
+  A[Choose a relay] --&gt; B[Configure in the Console]
+  B --&gt; C[Add Policy rules]
+  C --&gt; D[Send a transaction]
+  D --&gt; E[Confirm the relay paid]
+</code></pre>
+<h3 id="smart-contracts">智能合约</h3>
+<p>升级后，金库账户份代表合同被授予通用免 Gas份代表合同，另有KillSwitch份合同可以因安全事件暂停代表的合同，两份合同都部署在每个支助链的同一地址。</p>
+<table>
+<thead>
+<tr>
+<th>合同</th>
+<th>地址</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>通用免 Gas 代表</td>
+<td><a href="https://etherscan.io/address/0x0000Fb7702036ff9f76044a501ac1aA74cbab16b#code"><code>0x0000Fb7702036ff9f76044a501ac1aA74cbab16b</code></a></td>
+</tr>
+<tr>
+<td>KillSwitch</td>
+<td><a href="https://etherscan.io/address/0x00000000FB2736C301E53904409f03De06c8467A#code"><code>0x00000000FB2736C301E53904409f03De06c8467A</code></a></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>开放源码。</strong> 合同源代码在<a href="https://github.com/fireblocks/universal-gasless-7702-delegate">fireblocks/universal-gasless-7702-delegate</a>的GitHub上公开。</li>
+<li><strong>在以太桑上验证。</strong> 在Etherscan 上验证了已部署的源代码，这样您就可以确认链上合同与公布的源代码相符。</li>
+<li><strong>已审计。</strong> OpenZeppelin和Certora已经审计了合同，审计报告通过客户成功经理提供。</li>
+</ul>
+<h2 id="choose-a-relay">选择一个继电器</h2>
+<p>中继器是金库账户支付Gas 你的免 Gas 交易。</p>
+<table>
+<thead>
+<tr>
+<th>控制台选项</th>
+<th>谁付Gas</th>
+<th>配置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>这个工作区</strong></td>
+<td>自己工作区A的金库账户</td>
+<td>自备，金库账户号中继器由原生资产号中转器供资</td>
+</tr>
+<tr>
+<td><strong>外部工作区</strong></td>
+<td>A 金库账户在另一个 Fireblocks 工作区</td>
+<td>透过客户成功管理请求并获得其他工作区的主管批准</td>
+</tr>
+<tr>
+<td><strong>Fireblocks</strong></td>
+<td>一个 Fireblocks 操作的继电器</td>
+<td>已付附加款，见<a href="https://support.fireblocks.io/hc/en-us/articles/23508430639516">使用 Fireblocks 免 Gas 中继</a></td>
+</tr>
+</tbody>
+</table>
+<h3 id="use-a-wallet-pool-as-the-relay">使用钱包池作为中继器</h3>
+<p>金库账户个中继器有一个nonce个溪流，因此随着免 Gas个体积的增长，它会变成一个瓶颈。如果有<strong>这个工作区</strong>个中继系统，您可以选择<a href="https://developers.fireblocks.com/docs/wallet-pools.md">钱包池个</a>个，而不是一个金库账户个，Fireblocks个在游泳池成员之间进行中继。</p>
+<p>一个中继池需要每个成员更多的本地-资产头室，而不是转账头室，因为每个金库账户的第一个交易也支付EIP-7702升级的费用。见<a href="https://developers.fireblocks.com/docs/wallet-pools.md#use-cases">钱包集体使用案件</a>。</p>
+<h3 id="relay-for-other-workspaces">其他工作区的中继</h3>
+<p>支付其他工作区台Gas台，请转到<strong>设置</strong> &gt; <strong>成为免 Gas 中继服务</strong>台。工作区台中继器必须用<a href="https://developers.fireblocks.com/cosigners/overview/cosigner-architecture-overview.md">API 联合签名器</a>台来签署交易台。见<a href="https://support.fireblocks.io/hc/en-us/articles/14773041139868">将您的工作区配置为中继提供者</a>台。</p>
+<h2 id="step-1-configure-evm-gasless-in-the-console">步骤 1. 配置控制台中 EVM 免 Gas</h2>
+<p>转到 <strong>设置</strong> &gt; <strong>启动免 Gas 交易</strong>, 打开 <strong>EVM</strong>, 选择 <strong>通用免 Gas</strong> 和中继，然后选择默认模式。 完整步骤见 <a href="https://support.fireblocks.io/hc/en-us/articles/19948348855964">通用配置免 Gas 交易</a>。</p>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>默认时</strong></td>
+<td>符合资格的交易人为免 Gas人，除非申请中设定了<code>useGasless: false</code>人。</td>
+</tr>
+<tr>
+<td><strong>默认关闭</strong></td>
+<td>交易支付自己的费用，除非申请设定<code>useGasless: true</code>。</td>
+</tr>
+<tr>
+<td><strong>无</strong></td>
+<td>免 Gas人次为金库账户人次，不能申请交易人次。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="step-2-add-policy-rules">步骤2. 增加策略条规则</h2>
+<p>使用 EVM 免 Gas 交易时，策略必须允许以下额外操作：</p>
+<table>
+<thead>
+<tr>
+<th>规则</th>
+<th>地点</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>金库账户升级</strong>, 源 = 发送免 Gas 的金库账户，动作 = 允许</td>
+<td>你的工作区号</td>
+<td>每个中继选项</td>
+</tr>
+<tr>
+<td><strong>合约调用</strong>,发起人=<strong>免 Gas - 指挥器</strong>,指定签名者 =<strong>单一用户</strong>或<strong>多个用户</strong></td>
+<td>中继器是工作区</td>
+<td><strong>这个工作区</strong>作为中继器</td>
+</tr>
+</tbody>
+</table>
+<p>关于合同的调用规则:</p>
+<ul>
+<li><strong>发起人</strong> 明确选择 <strong>免 Gas - 指挥器</strong>。 即使您已有合同呼叫规则，其启动者为 <em>任意</em>, 但仍需要这一规则，因为对启动者加以概括的规则并不涵盖免 Gas - 指挥器。</li>
+<li><strong>指定为签名者。</strong> 免 Gas - 指挥器不能签名，所以指定的签名者不能是发起者。 设置 <strong>指定的签名者</strong> 至 <strong>单一用户</strong> 或 <strong>多个用户</strong>, 而不是 <strong>启动者</strong>。</li>
+</ul>
+<h2 id="step-3-send-a-transaction">第3步发送交易</h2>
+<p>以 <a href="https://developers.fireblocks.com/reference/createtransaction.md">创建交易</a> 提交标准转账。 当模式为 <strong>默认时</strong> 时，您不需要额外的字段。</p>
+<p><code>POST /v1/transactions</code></p>
+<pre><code class="language-jsonc">{
+  "assetId": "USDC",
+  "amount": "250",
+  "source": {
+    "type": "VAULT_ACCOUNT",
+    "id": "42"
+  },
+  "destination": {
+    "type": "ONE_TIME_ADDRESS",
+    "oneTimeAddress": {
+      "address": "0x..."
+    }
+  },
+  "useGasless": true // Optional - Overrides the workspace default for this transaction
+}
+</code></pre>
+<p><strong>实地说明:</strong></p>
+<ul>
+<li><code>useGasless</code>: 设定 <code>true</code> 要求免 Gas, 当模式为 <strong>默认关闭</strong> 时，或 <code>false</code>, 当模式是 <strong>默认时</strong> 时直接支付费用。 使用它来遵循工作区默认值。 当模式为 <strong>无</strong> 时，它不起作用。</li>
+<li><code>source</code>：源金库账户只需持有要发送的代币，无需持有原生资产。</li>
+<li><code>assetId</code>:一个支撑链上的代币。 原生资产转账没有转发。</li>
+</ul>
+<h2 id="step-4-confirm-the-relay-paid">步骤4. 确认已支付的中继器</h2>
+<p><a href="https://developers.fireblocks.com/api-reference/transactions/get-a-specific-transaction-by-fireblocks-transaction-id.md">买个交易</a>或读<a href="https://developers.fireblocks.com/reference/monitoring-transaction-status.md">交易 Webhook</a>.A 免 Gas 交易载有<code>gaslessInfo</code>和<code>feeInfo</code>份报告。</p>
+<pre><code class="language-json">{
+  "id": "5c1f...",
+  "status": "COMPLETED",
+  "assetId": "USDC",
+  "gaslessInfo": {
+    "isMetaTx": true,
+    "relayTenantId": "8a2e...",
+    "relayTenantName": "Acme Treasury",
+    "relayVaultAccountId": "7"
+  },
+  "feeInfo": {
+    "paidByRelay": true,
+    "relayType": "LOCAL",
+    "relayId": "7"
+  }
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gaslessInfo.isMetaTx</code></td>
+<td>当交易被转发时 <code>true</code>。 <code>gaslessInfo</code> 只因转发交易而返回。</td>
+</tr>
+<tr>
+<td><code>gaslessInfo.relayVaultAccountId</code></td>
+<td>接力金库账户支付Gas。</td>
+</tr>
+<tr>
+<td><code>feeInfo.paidByRelay</code></td>
+<td>当接力器支付费用时 <code>true</code></td>
+</tr>
+<tr>
+<td><code>feeInfo.relayType</code></td>
+<td><code>LOCAL</code> 用于工作区的中继，<code>THIRD_PARTY</code> 用于外部工作区或Fireblocks中继。</td>
+</tr>
+<tr>
+<td><code>feeInfo.relayName</code></td>
+<td>中继器是工作区名称，只返回<code>THIRD_PARTY</code>中继器。</td>
+</tr>
+</tbody>
+</table>
+<p>对于转发的交易，略去已折旧的顶级 <code>fee</code> 字段。 请读取 <code>feeInfo</code>。</p>
+<h2 id="troubleshooting">故障排查</h2>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+<th>修复方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>错误 <code>1455</code> “ 丢失免 Gas 配置 ”</td>
+<td>免 Gas没有为此设立工作区或资产</td>
+<td>配置控制台中的中继器，或者发送没有<code>useGasless: true</code>。</td>
+</tr>
+<tr>
+<td>金库账户的交易被策略堵住</td>
+<td>无 <strong>金库账户升级</strong> 规则涵盖账户</td>
+<td>添加<a href="#step-2-add-policy-rules">步骤2</a>的规则。</td>
+</tr>
+<tr>
+<td>中继交易在工作区中被策略阻断</td>
+<td>合同的调用规则不命名免 Gas - 批发器，或其指定的签名者是<strong>启动者</strong></td>
+<td>将工作区的中继规则与<a href="#step-2-add-policy-rules">步骤2</a>相同。</td>
+</tr>
+</tbody>
+</table>
+<p>完整名单见<a href="https://developers.fireblocks.com/reference/api-error-codes.md">API 错误代码</a>。</p>
+<h2 id="related">相关文档</h2>
+<ul>
+<li><a href="https://developers.fireblocks.com/docs/gasless-transactions.md">Gas 费代付概览</a>: 比较整个链条的免 Gas个机制。</li>
+<li><a href="https://developers.fireblocks.com/docs/wallet-pools.md">钱包池</a>:在几个金库账户之间进行传播中继。</li>
+<li><a href="https://developers.fireblocks.com/reference/sweep-to-omnibus-1.md#fueling">归集至汇总账户</a>:使用EVM 免 Gas从充值金库账户扫代币。</li>
+<li><a href="https://developers.fireblocks.com/docs/work-with-gas-station.md">与Gas Station合作</a>:为原生资产转账提供资金金库账户</li>
+</ul>

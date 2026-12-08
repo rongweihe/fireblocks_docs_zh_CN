@@ -1,0 +1,45 @@
+
+<blockquote>
+<p>AML/KYT检查连接Chainalysis:Fireblocks发送的信息、风险结果返回、超时和支持资产。</p>
+</blockquote>
+<p>Chainalysis 是一个 AML / KYT 提供商。 额外加价是 Fireblocks 支持在测试网和主网工作区上启用，您在控制台上连接; 没有 API 连接。 您通过 API 读到策略，结果与任何 AML / KYT 提供商相同; 见 <a href="https://developers.fireblocks.com/docs/aml-kyt-overview.md">反洗钱与交易监控概览</a>。</p>
+<h2 id="what-is-sent-and-returned">发送和归还的东西</h2>
+<p>Fireblocks 发送资产和网络、 数量和 USD 值、 目的地地址、 交易哈希和源地址( 接收和发送转账 )、 目的地标签和 <a href="https://developers.fireblocks.com/docs/customer-reference-id.md">客户参考 ID</a>。 Chainalysis 返回绝对风险级别和与之匹配的风险类别。</p>
+<p>在<code>GET /screening/transaction/{txId}</code>中，风险水平是作为供应商专用字符串的<code>severeRisk</code>、<code>highRisk</code>、<code>mediumRisk</code>、<code>lowRisk</code>或<code>noRiskInfo</code>在<code>risk</code>字段中。老交易可以携带<code>HIGH</code>或<code>MEDIUM</code>等遗留值，因此不能根据固定列表进行验证。</p>
+<p><code>externalId</code>是Fireblocks登记物品时指定的识别符号Chainalysis,对于输入的交易，它识别出转账(<code>GET /v2/transfers/{externalId}</code>);对于输出的交易，提现次尝试(<code>GET /v2/withdrawal-attempts/{externalId}</code>),而不是转账。使用与您的 Fireblocks 提供者配置相同的 Chainalysis API 密钥。</p>
+<p>结果(缩小策略)行动:接受、拒绝、警告。</p>
+<h2 id="connect">连接</h2>
+<p>您需要Chainalysis API 密钥，使用 Know your 交易 (KYT) API 访问。 输入控制台; 默认触发器( 加速策略) 和结果规则，直到您创建自己的密钥。 要切换到新的凭证，请提交 Fireblocks 支持的密钥。</p>
+<h2 id="timeouts">超时</h2>
+<table>
+<thead>
+<tr>
+<th>方向</th>
+<th>单</th>
+<th>决议者</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>来电</td>
+<td>最多10分钟</td>
+<td>交易哈希，经过一些区块链确认后</td>
+</tr>
+<tr>
+<td>输出</td>
+<td>最多1分钟</td>
+<td>地址</td>
+</tr>
+</tbody>
+</table>
+<p>如果没有结果及时到来，<code>bypassScreeningDuringServiceOutages</code>将决定发生什么;见<a href="https://developers.fireblocks.com/docs/compliance-policies.md#outage-and-delay-settings">服务中断和延迟设置</a>。</p>
+<h2 id="supported-assets">支持的资产</h2>
+<p>Chainalysis 支助区块链和代币，包括测试网资产。新部署的代币通常自动支助。</p>
+<h2 id="limitations">限制</h2>
+<ul>
+<li>ERC-20 代币需要Fireblocks的USD价格来筛选。 未定价的代币的交易票没有登记为Chainalysis张，收到的票没有触发风险警报，因此基于风险的结果规则无法适用。</li>
+<li>SOL 交易数量为 0.0 的绕行检查，无支持路径状态。</li>
+<li>拒绝详情仅可从Fireblocks处获得，而不是从Chainalysis处获得。</li>
+</ul>
+<h2 id="on-the-help-center">帮助中心</h2>
+<p>连接 Chainalysis 或测试你在控制台中的规则，见 <a href="https://support.fireblocks.io/hc/en-us/articles/30614362886428-Chainalysis">Chainalysis 集成</a>。</p>

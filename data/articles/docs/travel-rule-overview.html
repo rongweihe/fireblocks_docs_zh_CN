@@ -1,0 +1,112 @@
+
+<blockquote>
+<p>比较旅行规则提供者 Fireblocks 支持，并查看您可以通过 API 或控制台做什么。</p>
+</blockquote>
+<p>旅行规则要求虚拟资产服务供应商共享交易项资格认证的发端人和受益人信息。诺贝内、苏姆苏或GTR、Fireblocks将交易项筛选成旅行规则策略项，供应商将数据发送给对应方VASP;TRUST让您证明您拥有自己的地址。开发商沙盒、测试网和主网工作区。连接交换和开关/停放订单上提供的转账项信息并不使用这些供应商;见<a href="https://developers.fireblocks.com/docs/exchanges-travel-rule.md">交易所旅行规则概览</a>和<a href="https://developers.fireblocks.com/docs/on-off-ramps-travel-rule.md">On/Off-Ramps</a>。</p>
+<h2 id="providers">供应商</h2>
+<table>
+<thead>
+<tr>
+<th>提供者</th>
+<th>如何融合</th>
+<th>启用和连接</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://developers.fireblocks.com/docs/notabene.md">Notabene 集成</a></td>
+<td>验证并加密旅行规则数据，然后将其附加到即将退出的交易上。</td>
+<td>Fireblocks 支持启用它; 您在控制台中连接它。</td>
+</tr>
+<tr>
+<td><a href="https://developers.fireblocks.com/docs/sumsub.md">Sumsub 集成</a></td>
+<td>创建加密的旅行规则消息，然后链接到交易。</td>
+<td>由 Fireblocks 支持团队启用后，通过 API 和 Sumsub Automate 完成连接。</td>
+</tr>
+<tr>
+<td><a href="https://developers.fireblocks.com/docs/gtr.md">GTR</a></td>
+<td>创建加密的旅行规则消息，然后链接到交易。</td>
+<td>Fireblocks 支持启用了它; 您通过 API 将它与您的 GTR API 金鑰和秘密连接。</td>
+</tr>
+<tr>
+<td><a href="https://developers.fireblocks.com/docs/interact-with-trust.md">TRUST</a></td>
+<td>签上金库账户地址的证明然后交给TRUST</td>
+<td>免费;不需要增强能力。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-you-can-do-through-the-api">API 支持的操作</h2>
+<table>
+<thead>
+<tr>
+<th>任务</th>
+<th>控制台</th>
+<th>API</th>
+<th>指南</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>创建并附加旅行规则消息</td>
+<td>No</td>
+<td>是</td>
+<td>提供者指南</td>
+</tr>
+<tr>
+<td>连接 Sumsub 或 GTR</td>
+<td>No</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/docs/sumsub.md">Sumsub 集成</a>, <a href="https://developers.fireblocks.com/docs/gtr.md">GTR</a></td>
+</tr>
+<tr>
+<td>断开 Sumsub 或 GTR 连接</td>
+<td>通过 Fireblocks 支持</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/docs/sumsub.md">Sumsub 集成</a>, <a href="https://developers.fireblocks.com/docs/gtr.md">GTR</a></td>
+</tr>
+<tr>
+<td>回复缺失或不完整的信息( Sumsub, GTR)</td>
+<td>No</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/docs/compliance-events-webhooks.md">合规事件与 Webhook</a></td>
+</tr>
+<tr>
+<td>发布地址证明</td>
+<td>No</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/docs/interact-with-trust.md">TRUST</a></td>
+</tr>
+<tr>
+<td>连接 Notabene</td>
+<td>是</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/docs/notabene.md">Notabene 集成</a></td>
+</tr>
+<tr>
+<td>读取旅行规则策略</td>
+<td>是</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/docs/compliance-policies.md">合规策略</a></td>
+</tr>
+<tr>
+<td>配置服务中断和延迟行为</td>
+<td>是</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/docs/compliance-policies.md">合规策略</a></td>
+</tr>
+<tr>
+<td>读取交易的旅行规则结果</td>
+<td>是</td>
+<td>是的，在 <code>tr</code> 字段中</td>
+<td><a href="https://developers.fireblocks.com/docs/transaction-screening-operations.md">交易筛查操作</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="limitations">限制</h2>
+<ul>
+<li><strong>组合提供者:</strong> Sumsub和GTR可在同一工作区上活动; Notabene不能与Sumsub或GTR一起运行。 TRUST与任何提供者一起工作。</li>
+<li>与 Notabeene,Sumsub和GTR的<strong>加密:</strong> 你加密了PII, 所以Fireblocks从不持有解密钥匙。</li>
+<li><strong>TRUST没有筛查策略;</strong>只涵盖地址证明。</li>
+</ul>
+<h2 id="on-the-help-center">帮助中心</h2>
+<p>在控制台连接 Notabene 或设置旅行规则策略的方法，见<a href="https://support.fireblocks.io/hc/en-us/articles/30614346859292-About-Travel-Rule">关于旅行规则</a>。</p>

@@ -1,0 +1,177 @@
+
+<h2 id="mediaentityresponse">MediaEntityResponse</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>url</code></td>
+<td><code>string</code></td>
+<td>缓存可访问的 URL。</td>
+</tr>
+<tr>
+<td><code>contentType</code></td>
+<td><code>string</code></td>
+<td>媒体类型。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="tokencollectionresponse">TokenCollectionResponse</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td><code>string</code></td>
+<td>代币件ID件和Fireblocks件</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td><code>string</code></td>
+<td>代币收藏的显示名称。</td>
+</tr>
+<tr>
+<td><code>symbol</code></td>
+<td><code>string</code></td>
+<td>代币的刻度符号</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="tokenresponse">TokenResponse</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td><code>string</code></td>
+<td>独一无二的代币 ID和Fireblocks</td>
+</tr>
+<tr>
+<td><code>tokenId</code></td>
+<td><code>string</code></td>
+<td>合同/收款内为代币 ID。</td>
+</tr>
+<tr>
+<td><code>standard</code></td>
+<td><code>string</code></td>
+<td>ERC721或ERC1155</td>
+</tr>
+<tr>
+<td><code>metadataURI</code></td>
+<td><code>string</code></td>
+<td>原始代币元数据的 URL JSON</td>
+</tr>
+<tr>
+<td><code>media</code></td>
+<td>MediaEntityResponse个对象</td>
+<td>从元数据 JSON 提取的媒体项目</td>
+</tr>
+<tr>
+<td><code>collection</code></td>
+<td>TokenCollectionResponse个对象</td>
+<td>家长收集信息</td>
+</tr>
+<tr>
+<td><code>blockchainDescriptor</code></td>
+<td><code>string</code></td>
+<td>代币的区块链，例如<code>ETH</code>或<code>POLYGON</code>。公认的数值列于API参考的<a href="https://developers.fireblocks.com/api-reference/nfts/list-all-owned-tokens-paginated.md">列出所有自有代币</a>页上。</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td><code>string</code></td>
+<td>代币的概要。</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td><code>string</code></td>
+<td>代币的显示名称。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="tokenownershipresponse">TokenOwnershipResponse</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td><code>string</code></td>
+<td>独一无二的代币 ID和Fireblocks</td>
+</tr>
+<tr>
+<td><code>tokenId</code></td>
+<td><code>string</code></td>
+<td>合同/收款内为代币 ID。</td>
+</tr>
+<tr>
+<td><code>standard</code></td>
+<td><code>string</code></td>
+<td>ERC721或ERC1155</td>
+</tr>
+<tr>
+<td><code>metadataURI</code></td>
+<td><code>string</code></td>
+<td>原始代币元数据的 URL JSON</td>
+</tr>
+<tr>
+<td><code>media</code></td>
+<td>MediaEntityResponse个对象</td>
+<td>从元数据 JSON 提取的媒体项目</td>
+</tr>
+<tr>
+<td><code>collection</code></td>
+<td>TokenCollectionResponse个对象</td>
+<td>家长收集信息</td>
+</tr>
+<tr>
+<td><code>vaultAccountId</code></td>
+<td><code>string</code></td>
+<td>金库账户的ID 拥有代币。</td>
+</tr>
+<tr>
+<td><code>balance</code></td>
+<td><code>number</code></td>
+<td>金库代币的余额。</td>
+</tr>
+<tr>
+<td><code>blockchainDescriptor</code></td>
+<td><code>string</code></td>
+<td>代币的区块链，例如<code>ETH</code>或<code>POLYGON</code>。公认的数值列于API参考的<a href="https://developers.fireblocks.com/api-reference/nfts/list-all-owned-tokens-paginated.md">列出所有自有代币</a>页上。</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td><code>string</code></td>
+<td>NFT号公路的描述</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td><code>string</code></td>
+<td>NFT 的显示名称</td>
+</tr>
+</tbody>
+</table>

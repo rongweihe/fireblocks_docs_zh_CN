@@ -1,0 +1,601 @@
+
+<h2 id="configuration-approval-callback">配置批准回调</h2>
+<p><code>POST /v2/config_change_sign_request</code></p>
+<p>此请求期望从回调处理程序中获取<a href="https://developers.fireblocks.com/cosigners/callback-handler/response-object.md">CallbackResponse</a> 对象。 对于超时和当回调处理程序无法到达时会发生什么，请见 <a href="https://developers.fireblocks.com/cosigners/callback-handler/response-object.md#timeouts-and-connection-retries">超时和连接重试</a>。 如果您的回调处理程序需要更多的时间，请使用 <a href="https://developers.fireblocks.com/cosigners/callback-handler/response-object#response-parameters"><code>RETRY</code></a> 响应。</p>
+<hr/>
+<h2 id="request-parameters">请求参数</h2>
+<p><strong>requestId</strong> <code>string</code></p>
+<p>此请求的独特标识符。 必须在回复中返回。</p>
+<p><strong>signerId</strong> <code>string</code></p>
+<p>Fireblocks API 用户 ID 与联合签名器设备有关签署此批准。</p>
+<p><strong>类型</strong> <code>string</code></p>
+<p>配置请求的类型。 完整数值列表及其字段请见 <a href="#configuration-types">配置类型</a>。</p>
+<p><strong>extraInfo</strong> <code>object</code></p>
+<p>请求的补充信息。 形状取决于 <code>type</code>。 见 <a href="#configuration-types">配置类型</a></p>
+<hr/>
+<h2 id="configuration-types">配置类型</h2>
+<p>下面的每一种类型都列出了 Fireblocks 发送到 <code>extraInfo</code> 中的字段，以进行此配置变化。</p>
+<p>联合签名器只发送其版本支持的配置类型。 要接收新添加的类型，请随时更新您的联合签名器。</p>
+<h3 id="wallets-and-external-accounts">钱包和外部账户</h3>
+<h4 id="unmanaged_wallet">UNMANAGED_WALLET</h4>
+<p>涉及地址白名单的事件。 这种类型还包括<code>UNMANAGED_V2</code>内部请求类型，两者在回调时都表面上是<code>UNMANAGED_WALLET</code>。</p>
+<p><strong>subType</strong> <code>string</code></p>
+<p><code>INTERNAL</code> - 内部钱包是您在Fireblocks 工作区之外控制的地址。 内部地址显示其当前平衡，并包含在您的工作区可收费地址总数中。</p>
+<p><code>EXTERNAL</code> - 外部钱包是客户和对应方管理的地址。</p>
+<p><code>CONTRACT</code> - 合约钱包是您想要互动的智能合约的地址。 目前，这只适用于与 EVM 兼容的区块链上的智能合约。</p>
+<p><strong>walletName</strong> <code>string</code></p>
+<p>您想要批准添加地址的内置、 外部或合约钱包的名称。</p>
+<p><strong>walletId</strong> <code>string</code></p>
+<p>内部、外部或合约钱包中的ID, 您想要批准添加地址。</p>
+<p><strong>资产</strong> <code>string</code></p>
+<p>将资产的 ID 添加到此钱包。 请使用 <a href="https://developers.fireblocks.com/api-reference/blockchains-&amp;-assets/list-assets-legacy.md">支助GET人资产人</a> 请求获取有关资产的更多信息。</p>
+<p><strong>地址</strong> <code>string</code></p>
+<p>资产充值地址要求加入钱包。</p>
+<p><strong>标签</strong> <code>string</code></p>
+<p>Riple 的目标地址标记; EOS、 Stellar、 Hedera、 &amp; DigitalBits 的目标备忘录; Algorand 的目标注释; 用于 fiat 提供者的银行转账描述。</p>
+<p><strong>说明:</strong> 对于 Stellar 来说，备忘录必须是 0 和 2147483647 之间的整数表示。 设置 Stellar 资产的其他值的备忘将导致错误消息请求失败。</p>
+<p><strong>additionalInfo</strong> <code>object</code></p>
+<p>(可选)额外地址元数据，只有在从某些工作区流中提出列名请求时才出现。</p>
+<h4 id="unmanaged_dapp">UNMANAGED_DAPP</h4>
+<p>在您的工作区中添加一个未管理的 dApp 连接的事件。</p>
+<p><strong>dappContainerName</strong> <code>string</code></p>
+<p>DApp 连接的钱包容器的名称。</p>
+<p><strong>walletContainerId</strong> <code>string</code></p>
+<p>DApp 连接的钱包容器的代号。</p>
+<p><strong>dappName</strong> <code>string</code></p>
+<p>DApp 的名称。</p>
+<p><strong>dappUrl</strong> <code>string</code></p>
+<p>dApp 的 URL。</p>
+<p><strong>subType</strong> <code>string</code></p>
+<p>dApp 连接子类型。</p>
+<h4 id="exchange-fiat_account-and-connected_account">第EXCHANGE、FIAT_ACCOUNT和CONNECTED_ACCOUNT条</h4>
+<p>涉及添加交易所账户、 fifat 账户或连接到您的工作区账户的事件。 所有三种类型都共享相同的字段。</p>
+<p><strong>subType</strong> <code>string</code></p>
+<p>具体交易、交易账户或连接账户提供者。</p>
+<p><strong>accountName</strong> <code>string</code></p>
+<p>账户的名字。</p>
+<p><strong>accountId</strong> <code>string</code></p>
+<p>账户的ID。</p>
+<p><strong>apiKey</strong> <code>string</code></p>
+<p>第三方服务的 API 密钥。 对于某些提供商子类型来说是空白的。</p>
+<p><strong>地址</strong> <code>string</code></p>
+<p>(可选) JSON 格式化的“ 键 ”: “ 值” 字符串，其中“ 键” 是资产符号，“ 数值” 是其地址。 在 JSon 中可以有多个条目。 只有 <code>FIAT_ACCOUNT</code> 的用户才能使用 <a href="https://developers.fireblocks.com/api-reference/blockchains-&amp;-assets/list-assets-legacy.md">supported_assets</a> 来检索资产符号。</p>
+<h3 id="users-and-devices">用户和设备</h3>
+<h4 id="add_user">ADD_USER</h4>
+<p>涉及在您的工作区中添加用户的事件。</p>
+<p><strong>userId</strong> <code>string</code></p>
+<p>添加用户的 UUID。</p>
+<p><strong>类型</strong> <code>string</code></p>
+<p>添加的用户类型:<code>CONSOLE</code>或<code>API</code>。</p>
+<p><strong>角色</strong> <code>string</code></p>
+<p>用户的指定角色。</p>
+<p><strong>fullName</strong> <code>string</code></p>
+<p>用户的名和姓</p>
+<p><strong>电子邮件</strong> <code>string</code></p>
+<p>用户的电子邮件地址。</p>
+<h4 id="delete_user">DELETE_USER</h4>
+<p>将用户从您的工作区中删除的事件。</p>
+<p><strong>创建者</strong> <code>string</code></p>
+<p>发起该请求的用户 ID。</p>
+<p><strong>tenantId</strong> <code>string</code></p>
+<p>工作区 ID号</p>
+<p><strong>类型</strong> <code>string</code></p>
+<p>配置请求类型。</p>
+<p><strong>id</strong> <code>string</code></p>
+<p>正在删除用户的 ID。</p>
+<p><strong>firstName</strong> <code>string</code></p>
+<p>用户的名字。</p>
+<p><strong>lastName</strong> <code>string</code></p>
+<p>用户的姓。</p>
+<p><strong>电子邮件</strong> <code>string</code></p>
+<p>用户的电子邮件地址。</p>
+<p><strong>角色</strong> <code>string</code></p>
+<p>用户的角色。</p>
+<p><strong>警报</strong> <code>string</code></p>
+<p>与删除该用户(例如，待决请求或自有资源)有关的新单行提醒列表。</p>
+<h4 id="edit_user_info">EDIT_USER_INFO</h4>
+<p>涉及编辑用户名称、电子邮件或角色的事件。</p>
+<p><strong>beforeChangedFirstName</strong> <code>string</code></p>
+<p>更改前的用户名。</p>
+<p><strong>beforeChangedLastName</strong> <code>string</code></p>
+<p>更改前用户的姓。</p>
+<p><strong>beforeChangedEmail</strong> <code>string</code></p>
+<p>更改前用户的电子邮件。</p>
+<p><strong>beforeChangedRole</strong> <code>string</code></p>
+<p>更改前用户的作用。</p>
+<p><strong>requestedFirstName</strong> <code>string</code></p>
+<p>请求的姓。</p>
+<p><strong>requestedLastName</strong> <code>string</code></p>
+<p>要求的姓。</p>
+<p><strong>requestedEmail</strong> <code>string</code></p>
+<p>请求的电子邮件。</p>
+<p><strong>requestedRole</strong> <code>string</code></p>
+<p>所要求扮演的角色</p>
+<h4 id="re_enroll_device">RE_ENROLL_DEVICE</h4>
+<p>当一个管理员为其中一位用户重新输入移动设备时，与 <code>ADD_USER</code> 不同，这种类型有控制台 / API 字段: <code>role</code> 值被故意删除 <code>API USER:</code> 前缀，因此您无法从此有效载荷中恢复用户是控制台或 API 个用户。</p>
+<p><strong>userId</strong> <code>string</code></p>
+<p>设备被重置的用户 UUID。</p>
+<p><strong>角色</strong> <code>string</code></p>
+<p>用户的角色，没有任何控制台/ API 用户前缀。</p>
+<p><strong>fullName</strong> <code>string</code></p>
+<p>用户的名和姓</p>
+<p><strong>电子邮件</strong> <code>string</code></p>
+<p>用户的电子邮件地址。</p>
+<h4 id="register_approval_key-and-delete_approval_key">第REGISTER_APPROVAL_KEY和DELETE_APPROVAL_KEY条</h4>
+<p>登记或删除用户批准密钥的事件。两种类型共享相同的字段。</p>
+<p><strong>创建者</strong> <code>string</code></p>
+<p>发起该请求的用户 ID。</p>
+<p><strong>tenantId</strong> <code>string</code></p>
+<p>工作区 ID号</p>
+<p><strong>类型</strong> <code>string</code></p>
+<p>配置请求类型。</p>
+<p><strong>userId</strong> <code>string</code></p>
+<p>注册或删除批准密钥的ID个用户。</p>
+<p><strong>keyType</strong> <code>number</code></p>
+<p>批准密钥类型为数字: <code>0</code> 用于批准设备，<code>1</code> 用于批准 API 密钥。</p>
+<p><strong>keyTypeName</strong> <code>string</code></p>
+<p>批准关键类型:<code>APPROVAL_DEVICE</code>或<code>APPROVAL_API_KEY</code>。</p>
+<p><strong>keyId</strong> <code>string</code></p>
+<p>批准钥匙的ID号</p>
+<p><strong>keyInfo</strong> <code>string</code></p>
+<p>一个 JSON 格式化的字符串，描述密钥的名称和设备模型或算法等。</p>
+<p><strong>userType</strong> <code>string</code></p>
+<p>用户类型:<code>CONSOLE</code>或<code>API</code>。</p>
+<p><strong>角色</strong> <code>string</code></p>
+<p>用户的指定角色。</p>
+<p><strong>fullName</strong> <code>string</code></p>
+<p>用户的名和姓</p>
+<p><strong>电子邮件</strong> <code>string</code></p>
+<p>用户的电子邮件地址。</p>
+<h3 id="cosigner-and-device-pairing">联合签名器与设备配对</h3>
+<h4 id="cosigner_change_callback-and-pair_virtual_device">第COSIGNER_CHANGE_CALLBACK和PAIR_VIRTUAL_DEVICE条</h4>
+<p><code>COSIGNER_CHANGE_CALLBACK</code> 更改一个已经配对的设备的回调配置( URL、 证书、 JWT 公钥)。 <code>PAIR_VIRTUAL_DEVICE</code> 使用对齐代币对齐一个新的虚拟( 非移动) 设备。</p>
+<p><strong>创建者</strong> <code>string</code></p>
+<p>发起该请求的用户 ID。</p>
+<p><strong>tenantId</strong> <code>string</code></p>
+<p>工作区 ID号</p>
+<p><strong>userId</strong> <code>string</code></p>
+<p>正在配对 API 用户的 ID。</p>
+<p><strong>userType</strong> <code>string</code></p>
+<p>配对用户的类型:<code>CONSOLE</code>或<code>API</code>。</p>
+<p><strong>名称</strong> <code>string</code></p>
+<p>配对用户的名字。</p>
+<p><strong>角色</strong> <code>string</code></p>
+<p>配对用户的作用，包括任何控制台/ API 用户前缀。</p>
+<p><strong>pairingToken</strong> <code>string</code></p>
+<p>在这两类有效载荷中总是有 <code>null</code>。 实际配对令牌是在批准后产生的，并单独交付。</p>
+<p><strong>customerServerURL</strong> <code>string</code></p>
+<p>您的客户服务器 URL 配对。</p>
+<p><strong>customerServerCert</strong> <code>string</code></p>
+<p>你的客户服务器证书。</p>
+<p><strong>customerJWTPubkey</strong> <code>string</code></p>
+<p>你的客户JWT公钥。</p>
+<p><strong>physicalDeviceId</strong> <code>string</code></p>
+<p>物理设备标识符</p>
+<p><strong>deviceId</strong> <code>string</code></p>
+<p>设备标识符。</p>
+<p><strong>requestId</strong> <code>string</code></p>
+<p>两种类型的有效载荷中总有<code>null</code>个。 使用回调的顶级 <code>requestId</code>。</p>
+<h3 id="quorum-and-mpc-configuration">法定人数和MPC配置</h3>
+<h4 id="change_quorum_threshold">CHANGE_QUORUM_THRESHOLD</h4>
+<p>管理员更新法定人数阈值的事件。</p>
+<p><strong>oldThreshold</strong> <code>number</code></p>
+<p>更改前的法定人数阈值。</p>
+<p><strong>newThreshold</strong> <code>number</code></p>
+<p>所要求的法定人数阈值。</p>
+<h4 id="configure_cold_wallet_owner_participation">CONFIGURE_COLD_WALLET_OWNER_PARTICIPATION</h4>
+<p>改变工作区名业主是否参加钱包工作区号冷车的法定人数和批准率的事件。</p>
+<p><strong>创建者</strong> <code>string</code></p>
+<p>发起该请求的用户 ID。</p>
+<p><strong>tenantId</strong> <code>string</code></p>
+<p>工作区 ID号</p>
+<p><strong>ownerParticipation</strong> <code>boolean</code></p>
+<p>要求的值: <code>true</code> 将工作区所有者纳入管理法定人数和批准范围，<code>false</code> 清除工作区拥有者。</p>
+<h4 id="set_mpc_provisioner">SET_MPC_PROVISIONER</h4>
+<p>指定用户为 MPC 供给器的事件。</p>
+<p><strong>userId</strong> <code>string</code></p>
+<p>在这个有效载荷中总是有<code>null</code>——目前没有生产商能够充斥它。</p>
+<p><strong>isMPCProvisioner</strong> <code>boolean</code></p>
+<p>是否将用户设置为 MPC 供给器。</p>
+<h3 id="ip-allow-list">IP 允许列表</h3>
+<h4 id="activate_ip_allow_list">ACTIVATE_IP_ALLOW_LIST</h4>
+<p>打开或关闭 IP 允许列表的事件。</p>
+<p><strong>创建者</strong> <code>string</code></p>
+<p>发起该请求的用户 ID。</p>
+<p><strong>tenantId</strong> <code>string</code></p>
+<p>工作区 ID号</p>
+<p><strong>类型</strong> <code>string</code></p>
+<p>配置请求类型。</p>
+<p><strong>激活</strong> <code>boolean</code></p>
+<p>是否打开或关闭 IP 允许列表。</p>
+<p><strong>ruleId</strong> <code>string</code></p>
+<p>允许列表规则的 ID。</p>
+<h4 id="add_ip_address">ADD_IP_ADDRESS</h4>
+<p>在允许列表中添加IP地址的事件。</p>
+<p><strong>创建者</strong> <code>string</code></p>
+<p>发起该请求的用户 ID。</p>
+<p><strong>tenantId</strong> <code>string</code></p>
+<p>工作区 ID号</p>
+<p><strong>类型</strong> <code>string</code></p>
+<p>配置请求类型。</p>
+<p><strong>名称</strong> <code>string</code></p>
+<p>此 IP 地址项的标签。</p>
+<p><strong>ipAddress</strong> <code>string</code></p>
+<p>正在添加IP 地址。</p>
+<p><strong>id</strong> <code>string</code></p>
+<p>此 IP 地址项的 ID。</p>
+<p><strong>ruleId</strong> <code>string</code></p>
+<p>允许列表规则的 ID。</p>
+<p><strong>createdAt</strong> <code>string</code></p>
+<p>创建此条目时。</p>
+<p><strong>updatedAt</strong> <code>string</code></p>
+<p>上次更新此条目时。</p>
+<h4 id="delete_ip_address">DELETE_IP_ADDRESS</h4>
+<p>从允许列表中删除 IP 地址的事件。</p>
+<p><strong>创建者</strong> <code>string</code></p>
+<p>发起该请求的用户 ID。</p>
+<p><strong>tenantId</strong> <code>string</code></p>
+<p>工作区 ID号</p>
+<p><strong>类型</strong> <code>string</code></p>
+<p>配置请求类型。</p>
+<p><strong>名称</strong> <code>string</code></p>
+<p>此 IP 地址项的标签。</p>
+<p><strong>ipAddress</strong> <code>string</code></p>
+<p>IP 地址正在删除。</p>
+<p><strong>id</strong> <code>string</code></p>
+<p>此 IP 地址项的 ID。</p>
+<p><strong>ruleId</strong> <code>string</code></p>
+<p>允许列表规则的 ID。</p>
+<p><strong>createdAt</strong> <code>string</code></p>
+<p>创建此条目时。</p>
+<p><strong>updatedAt</strong> <code>string</code></p>
+<p>上次更新此条目时。</p>
+<p><strong>ipId</strong> <code>string</code></p>
+<p>已删除的 IP 地址的 ID。</p>
+<h4 id="update_ip_address">UPDATE_IP_ADDRESS</h4>
+<p>更新允许列表上的现有 IP 地址的事件。</p>
+<p><strong>创建者</strong> <code>string</code></p>
+<p>发起该请求的用户 ID。</p>
+<p><strong>tenantId</strong> <code>string</code></p>
+<p>工作区 ID号</p>
+<p><strong>类型</strong> <code>string</code></p>
+<p>配置请求类型。</p>
+<p><strong>名称</strong> <code>string</code></p>
+<p>此 IP 地址项的当前标签。</p>
+<p><strong>newName</strong> <code>string</code></p>
+<p>此 IP 地址项要求的标签。</p>
+<p><strong>ipAddress</strong> <code>string</code></p>
+<p>当前IP地址。</p>
+<p><strong>newAddress</strong> <code>string</code></p>
+<p>请求的IP地址。</p>
+<p><strong>id</strong> <code>string</code></p>
+<p>此 IP 地址项的 ID。</p>
+<p><strong>ruleId</strong> <code>string</code></p>
+<p>允许列表规则的 ID。</p>
+<p><strong>createdAt</strong> <code>string</code></p>
+<p>创建此条目时。</p>
+<p><strong>updatedAt</strong> <code>string</code></p>
+<p>上次更新此条目时。</p>
+<p><strong>ipId</strong> <code>string</code></p>
+<p>最新IP个地址中的ID个。</p>
+<h4 id="edit_api_user_ip_allowlist">EDIT_API_USER_IP_ALLOWLIST</h4>
+<p>更改 API 用户的 IP 白名单的事件。</p>
+<p><strong>创建者</strong> <code>string</code></p>
+<p>发起该请求的用户 ID。</p>
+<p><strong>tenantId</strong> <code>string</code></p>
+<p>工作区 ID号</p>
+<p><strong>类型</strong> <code>string</code></p>
+<p>配置请求类型。</p>
+<p><strong>id</strong> <code>string</code></p>
+<p>API个用户中的ID个用户有IP 白名单个被更改。</p>
+<p><strong>apiUserId</strong> <code>string</code></p>
+<p>API个用户中的ID个用户有IP 白名单个被更改。</p>
+<p><strong>地址</strong> <code>array</code></p>
+<p>请求的 IP 白名单项作为字符串。 空数组清除了白名单。</p>
+<h3 id="dapp-connections-and-mev-protection">d. 应用程序连接和MEV保护</h3>
+<h4 id="enable_one_time_address">ENABLE_ONE_TIME_ADDRESS</h4>
+<p>使某交易能够进入工作区的一次性地址。这种类型没有<code>extraInfo</code>字段。</p>
+<h4 id="enable_non_evm_dapps_connections">ENABLE_NON_EVM_DAPPS_CONNECTIONS</h4>
+<p>使 dApp 连接到非 EVM 区块链的事件。</p>
+<p><strong>创建者</strong> <code>string</code></p>
+<p>发起该请求的用户 ID。</p>
+<p><strong>tenantId</strong> <code>string</code></p>
+<p>工作区 ID号</p>
+<p><strong>类型</strong> <code>string</code></p>
+<p>配置请求类型。</p>
+<h4 id="enable_mev_dapps-disable_mev_dapps-enable_mev_api-and-disable_mev_api">ENABLE_MEV_DAPPS、DISABLE_MEV_DAPPS、ENABLE_MEV_API和DISABLE_MEV_API</h4>
+<p>能够或禁用 DApp 连接或 API 启动交易的MEV 保护的事件。 所有四种类型都共享相同的字段。</p>
+<p><strong>创建者</strong> <code>string</code></p>
+<p>发起该请求的用户 ID。</p>
+<p><strong>tenantId</strong> <code>string</code></p>
+<p>工作区 ID号</p>
+<p><strong>类型</strong> <code>string</code></p>
+<p>配置请求类型。</p>
+<h3 id="fireblocks-network">Fireblocks Network</h3>
+<h4 id="add_network_connection">ADD_NETWORK_CONNECTION</h4>
+<p>添加 Fireblocks 网络新连接的事件。</p>
+<p><strong>networkConnectionId</strong> <code>string</code></p>
+<p>ID个网络连接</p>
+<p><strong>注意</strong> <code>string</code></p>
+<p>连接注释</p>
+<p><strong>localNetworkId</strong> <code>string</code></p>
+<p>本地网络IDId</p>
+<p><strong>remoteNetworkId</strong> <code>string</code></p>
+<p>远程对等器 networkId中的 ID</p>
+<p><strong>remoteTenantId</strong> <code>string</code></p>
+<p>ID 个远程对等方 tenantId</p>
+<p><strong>routingPolicy</strong> <code>string</code></p>
+<p>(可选择) JSON 表示策略对象的路径。 仅包括在发送到连接启动租户的有效载荷中，而不是接收的租户。</p>
+<h4 id="set_network_connection_routing_policy">SET_NETWORK_CONNECTION_ROUTING_POLICY</h4>
+<p>管理员为每个网络连接配置路由策略的事件。</p>
+<p><strong>connectionId</strong> <code>string</code></p>
+<p>ID个网络连接</p>
+<p><strong>routingPolicy</strong> <code>string</code></p>
+<p>JSON 路由表示策略对象</p>
+<h4 id="set_network_id_policy">SET_NETWORK_ID_POLICY</h4>
+<p>建立 Fireblocks 网络 <em>网络ID</em> 的事件，以防无法发现其配置。</p>
+<p><strong>networkId</strong> <code>string</code></p>
+<p>networkID项中的ID项</p>
+<p><strong>routingPolicy</strong> <code>string</code></p>
+<p>JSON 路由表示策略对象</p>
+<h3 id="policies-and-approval-groups">策略个审批组</h3>
+<h4 id="policy_approval">POLICY_APPROVAL</h4>
+<p>涉及更新交易授权策略的事件。</p>
+<p><strong>origEditorId</strong> <code>string</code></p>
+<p>最初编辑策略的用户中的ID人。</p>
+<p><strong>origEditor</strong> <code>string</code></p>
+<p>最初编辑策略的用户名。</p>
+<p><strong>editorId</strong> <code>string</code></p>
+<p>ID名用户最近编辑了策略。</p>
+<p><strong>编辑器</strong> <code>string</code></p>
+<p>最近编辑策略的用户名。</p>
+<p><strong>editTime</strong> <code>number</code></p>
+<p>当策略号被编辑时，在Unix时代。</p>
+<p><strong>创建者</strong> <code>string</code></p>
+<p>发起该请求的用户 ID。</p>
+<p><strong>出版商</strong> <code>string</code></p>
+<p>发布策略的用户名。</p>
+<p><strong>publishTime</strong> <code>number</code></p>
+<p>策略年出版时在Unix时代</p>
+<p><strong>allowRules</strong> <code>number</code></p>
+<p>(可选择)策略中允许的规则数目。</p>
+<p><strong>blockRules</strong> <code>number</code></p>
+<p>(可选) 策略条区块规则的数目。</p>
+<p><strong>twoTierRules</strong> <code>number</code></p>
+<p>(可选择)策略条双层批准规则的数目。</p>
+<h4 id="policy_change">POLICY_CHANGE</h4>
+<p>在交易授权策略发布前，</p>
+<p><strong>origEditorId</strong> <code>string</code></p>
+<p>最初编辑策略的用户中的ID人。</p>
+<p><strong>origEditor</strong> <code>string</code></p>
+<p>最初编辑策略的用户名。</p>
+<p><strong>editorId</strong> <code>string</code></p>
+<p>ID名用户最近编辑了策略。</p>
+<p><strong>编辑器</strong> <code>string</code></p>
+<p>最近编辑策略的用户名。</p>
+<p><strong>editTime</strong> <code>number</code></p>
+<p>当策略号被编辑时，在Unix时代。</p>
+<p><strong>创建者</strong> <code>string</code></p>
+<p>发起该请求的用户 ID。</p>
+<p><strong>出版商</strong> <code>string</code></p>
+<p>发布策略的用户名。</p>
+<p><strong>publishTime</strong> <code>number</code></p>
+<p>策略年出版时在Unix时代</p>
+<p><strong>actionCounters</strong> <code>object</code></p>
+<p>(可选) 待决规则修改的概要。 密钥将规则类型和判决动作( 例如 <code>transferALLOWRules</code> ) 组合在一起; 值是显示字符串的 <code>"3 Rules"</code>, 不是数字数。 对于包含多个策略的更改，只有最后的策略个计数器存在。</p>
+<h4 id="update_approval_group_mapping">UPDATE_APPROVAL_GROUP_MAPPING</h4>
+<p>涉及为某项行政业务收集批准者名单的事件。</p>
+<p><strong>creatorFirstName</strong> <code>string</code></p>
+<p>启动请求的用户名。</p>
+<p><strong>creatorLastName</strong> <code>string</code></p>
+<p>启动此请求的用户的姓。</p>
+<p><strong>ccrType</strong> <code>string</code></p>
+<p>此批准组映射应用的管理员操作类型。</p>
+<p><strong>isOwnerMandatory</strong> <code>boolean</code></p>
+<p>工作区所有人是否必须包含在批准组中。</p>
+<p><strong>newGroupId</strong> <code>string</code></p>
+<p>申请批准组中的ID个。</p>
+<p><strong>newThreshold</strong> <code>number</code></p>
+<p>请求核准的门槛值。</p>
+<p><strong>newGroupName</strong> <code>string</code></p>
+<p>请求批准组的名称。</p>
+<p><strong>groupMembersCount</strong> <code>number</code></p>
+<p>申请批准组的成员数目。</p>
+<p><strong>时间戳</strong> <code>number</code></p>
+<p>当请求创建时，在 Unix 时代秒内。</p>
+<h4 id="users_group_approval">USERS_GROUP_APPROVAL</h4>
+<p>涉及在您的工作区中创建、编辑或删除用户组的事件。包含的字段取决于 <code>subType</code>。</p>
+<p><strong>subType</strong> <code>string</code></p>
+<p><code>CREATE_USERS_GROUP</code>,<code>EDIT_USERS_GROUP</code>,或<code>DELETE_USERS_GROUP</code>。</p>
+<p><strong>创建者</strong> <code>string</code></p>
+<p>发起该请求的用户 ID。</p>
+<p><strong>groupId</strong> <code>string</code></p>
+<p>用户组的 ID。</p>
+<p><strong>groupName</strong> <code>string</code></p>
+<p>用户组的名称。</p>
+<p><strong>pendingChanges</strong> <code>array</code></p>
+<p>该组有待更改的清单。</p>
+<p><strong>条目</strong></p>
+<p><strong>类型</strong> <code>string</code></p>
+<p><code>RENAMED_TITLE</code>,<code>ADDED_USER</code>,<code>REMOVED_USER</code>,或<code>DELETE_GROUP</code>。</p>
+<p><strong>标题</strong> <code>string</code></p>
+<p>新组名称。 当<code>type</code>是 <code>RENAMED_TITLE</code> 时出现。</p>
+<p><strong>userId</strong> <code>string</code></p>
+<p>(可选) 受影响用户的ID。 当 <code>type</code> 是 <code>ADDED_USER</code> 或 <code>REMOVED_USER</code> 时，请到场。</p>
+<p><strong>membersSummary</strong> <code>array</code></p>
+<p>按角色分列该组成员，加上一个<code>total</code>条目。</p>
+<p><strong>条目</strong></p>
+<p><strong>键</strong> <code>string</code></p>
+<p>一个角色名称，或 <code>total</code> 对于整体成员计数。</p>
+<p><strong>值</strong> <code>number</code></p>
+<p><code>key</code>的成员数目。</p>
+<p><strong>newGroupName</strong> <code>string</code></p>
+<p>要求的组名。 <code>subType</code> 是 <code>EDIT_USERS_GROUP</code> 时包含。</p>
+<p><strong>addedUsers</strong> <code>array</code></p>
+<p>(可选) 用户添加到该组。 当 <code>subType</code> 是 <code>CREATE_USERS_GROUP</code> 或 <code>EDIT_USERS_GROUP</code> 时包含。</p>
+<p><strong>条目</strong></p>
+<p><strong>fullName</strong> <code>string</code></p>
+<p>用户的名和姓</p>
+<p><strong>角色</strong> <code>string</code></p>
+<p>用户的角色。</p>
+<p><strong>removedUsers</strong> <code>array</code></p>
+<p>从组中删除的用户。 包括 <code>subType</code> 是 <code>EDIT_USERS_GROUP</code>。 相同的条目形状为 <code>addedUsers</code>。</p>
+<p><strong>membersIds</strong> <code>array</code></p>
+<p>(可选择的)该组成员的身份，作为字符串。包括<code>subType</code>为 <code>CREATE_USERS_GROUP</code> 或 <code>EDIT_USERS_GROUP</code>。</p>
+<p><strong>groupMembers</strong> <code>array</code></p>
+<p><code>subType</code>为 <code>DELETE_USERS_GROUP</code> 时，该组的成员。与 <code>addedUsers</code> 一样的输入形状。</p>
+<h4 id="set_fallback_designated_signer">SET_FALLBACK_DESIGNATED_SIGNER</h4>
+<p>设置或清除工作区中指定的签名者的事件。 用户和组将分别设置在单列中。 每个列表总是存在，没有条目时是空的。</p>
+<p><strong>创建者</strong> <code>string</code></p>
+<p>发起该请求的用户 ID。</p>
+<p><strong>tenantId</strong> <code>string</code></p>
+<p>工作区 ID号</p>
+<p><strong>类型</strong> <code>string</code></p>
+<p>配置请求类型。</p>
+<p><strong>newSigners</strong> <code>array</code></p>
+<p>用户请求作为后退指定签名者。</p>
+<p><strong>条目</strong></p>
+<p><strong>id</strong> <code>string</code></p>
+<p>用户 ID.</p>
+<p><strong>名称</strong> <code>string</code></p>
+<p>用户的名和姓</p>
+<p><strong>previousSigners</strong> <code>array</code></p>
+<p>用户在更改前配置为后退指定的签名者。 与 <code>newSigners</code> 相同。</p>
+<p><strong>newGroups</strong> <code>array</code></p>
+<p>请求作为后备的团体指定为签名者。</p>
+<p><strong>条目</strong></p>
+<p><strong>id</strong> <code>string</code></p>
+<p>第ID组</p>
+<p><strong>名称</strong> <code>string</code></p>
+<p>组名。</p>
+<p><strong>previousGroups</strong> <code>array</code></p>
+<p>更改前被配置为后退指定的签名者组。 与 <code>newGroups</code> 相同。</p>
+<h4 id="register_external_keys_validator_key">REGISTER_EXTERNAL_KEYS_VALIDATOR_KEY</h4>
+<p>登记外部密钥验证键的事件。</p>
+<p><strong>creatorFirstName</strong> <code>string</code></p>
+<p>启动请求的用户名。</p>
+<p><strong>creatorLastName</strong> <code>string</code></p>
+<p>启动此请求的用户的姓。</p>
+<p><strong>validatorKey</strong> <code>string</code></p>
+<p>正在注册验证密钥。</p>
+<h3 id="automation-rules">自动规则</h3>
+<h4 id="add_active_automation_rule-add_inactive_automation_rule-edit_automation_rule-delete_automation_rule-activate_automation_rule-and-deactivate_automation_rule">ADD_ACTIVE_AUTOMATION_RULE、ADD_INACTIVE_AUTOMATION_RULE、EDIT_AUTOMATION_RULE、DELETE_AUTOMATION_RULE、ACTIVATE_AUTOMATION_RULE和DEACTIVATE_AUTOMATION_RULE</h4>
+<p>添加、编辑、删除、激活或禁用自动规则的事件。所有六种类型都共享相同的字段。</p>
+<p><strong>创建者</strong> <code>string</code></p>
+<p>发起该请求的用户 ID。</p>
+<p><strong>tenantId</strong> <code>string</code></p>
+<p>工作区 ID号</p>
+<p><strong>类型</strong> <code>string</code></p>
+<p>配置请求类型。</p>
+<p><strong>请求</strong> <code>object</code></p>
+<p>为这一修改提交的完全自动化规则定义，其形式由自动规则API界定。</p>
+<h3 id="protected-tags">受保护标签</h3>
+<p>编辑、删除、附加和卸载<a href="https://developers.fireblocks.com/docs/tags.md#protected-tags-and-the-approval-flow">受保护标签</a>需要获得法定人数批准。这些事件包含这些修改。</p>
+<h4 id="edit_protected_tag">EDIT_PROTECTED_TAG</h4>
+<p>编辑受保护标签的事件。</p>
+<p><strong>tagId</strong> <code>string</code></p>
+<p>被保护标记的ID号</p>
+<p><strong>创建者</strong> <code>string</code></p>
+<p>发起该请求的用户 ID。</p>
+<p><strong>operationData</strong> <code>object</code></p>
+<p>要求的标签更改为<code>newTag</code>和<code>previousTag</code> 形状相同的对象。</p>
+<p><strong>条目</strong></p>
+<p><strong>newTag</strong> <code>object</code></p>
+<p>编辑后标记的状态。</p>
+<p><strong>条目</strong></p>
+<p><strong>tagId</strong> <code>string</code></p>
+<p>标签的ID。</p>
+<p><strong>标签</strong> <code>string</code></p>
+<p>标签的标签。</p>
+<p><strong>颜色</strong> <code>string</code></p>
+<p>标签的颜色。</p>
+<p><strong>说明</strong> <code>string</code></p>
+<p>标签的描述。</p>
+<p><strong>isProtected</strong> <code>boolean</code></p>
+<p>标签是否受保护。</p>
+<p><strong>tagType</strong> <code>string</code></p>
+<p>标签的类型。</p>
+<p><strong>previousTag</strong> <code>object</code></p>
+<p>标签在编辑前的状态。 与 <code>newTag</code> 相同字段。</p>
+<h4 id="delete_protected_tag">DELETE_PROTECTED_TAG</h4>
+<p>删除受保护标签的事件。</p>
+<p><strong>tagId</strong> <code>string</code></p>
+<p>被保护标记的ID号</p>
+<p><strong>创建者</strong> <code>string</code></p>
+<p>发起该请求的用户 ID。</p>
+<p><strong>protectedTag</strong> <code>object</code></p>
+<p>(可选) 标记正在删除。</p>
+<p><strong>条目</strong></p>
+<p><strong>标签</strong> <code>string</code></p>
+<p>标签的标签。</p>
+<p><strong>说明</strong> <code>string</code></p>
+<p>标签的描述。</p>
+<p><strong>颜色</strong> <code>string</code></p>
+<p>标签的颜色。</p>
+<p><strong>tagType</strong> <code>string</code></p>
+<p>标签的类型。</p>
+<p><strong>typeName</strong> <code>string</code></p>
+<p>标记类型显示名称。</p>
+<h4 id="attach_and_detach_protected_tags">ATTACH_AND_DETACH_PROTECTED_TAGS</h4>
+<p>附加或拆除一个或多个实体上受保护标签的事件。</p>
+<p><strong>创建者</strong> <code>string</code></p>
+<p>发起该请求的用户 ID。</p>
+<p><strong>实体</strong> <code>array</code></p>
+<p>(可选)被标记或未标记的实体。</p>
+<p><strong>条目</strong></p>
+<p><strong>文字</strong> <code>string</code></p>
+<p>实体的显示名称。</p>
+<p><strong>id</strong> <code>string</code></p>
+<p>实体是ID</p>
+<p><strong>attachedTags</strong> <code>array</code></p>
+<p>(可选)挂着的标签。</p>
+<p><strong>条目</strong></p>
+<p><strong>标签</strong> <code>string</code></p>
+<p>标签的标签。</p>
+<p><strong>说明</strong> <code>string</code></p>
+<p>标签的描述。</p>
+<p><strong>颜色</strong> <code>string</code></p>
+<p>标签的颜色。</p>
+<p><strong>tagId</strong> <code>string</code></p>
+<p>标签的ID。</p>
+<p><strong>tagType</strong> <code>string</code></p>
+<p>标签的类型。</p>
+<p><strong>detachedTags</strong> <code>array</code></p>
+<p>(可选) 标记正在分离。 与 <code>attachedTags</code> 相同。</p>
+<h4 id="create_entities_with_tag_attachments">CREATE_ENTITIES_WITH_TAG_ATTACHMENTS</h4>
+<p>创建带有受保护标签的实体的事件。</p>
+<p><strong>创建者</strong> <code>string</code></p>
+<p>发起该请求的用户 ID。</p>
+<p><strong>tenantId</strong> <code>string</code></p>
+<p>工作区 ID号</p>
+<p><strong>tagIds</strong> <code>array</code></p>
+<p>(可选)挂牌的识别号。</p>
+<p><strong>entityType</strong> <code>number</code></p>
+<p>(可选)正在创建的实体类型:金库账户的<code>1</code>,联系人的<code>2</code>。</p>
+<p><strong>entityCount</strong> <code>number</code></p>
+<p>(可选)创建的实体数目。</p>
+<p><strong>maxEntityId</strong> <code>number</code></p>
+<p>(可选) 请求时间最高的现有金库账户 ID, 用作新创建的 ID 的下限。 只有 <code>entityType</code> 是 <code>1</code> (金库账户) 时才存在。</p>
+<p><strong>标签</strong> <code>object</code></p>
+<p>标签被附加。 与 <code>ATTACH_AND_DETACH_PROTECTED_TAGS</code> 不同，此字段在发送前没有解包到一个普通的阵列中—— 标记列表被嵌入 <code>values</code> 之下。</p>
+<p><strong>条目</strong></p>
+<p><strong>arrayTitle</strong> <code>object</code></p>
+<p>此列表的显示标签，用于 Fireblocks 自己的 UI。 不需要回调处理程序来操作。</p>
+<p><strong>条目</strong></p>
+<p><strong>单数</strong> <code>string</code></p>
+<p>标签的单个形式。 总是 <code>"Tag"</code>。</p>
+<p><strong>复数</strong> <code>string</code></p>
+<p>标签的多元形式总是<code>"Tags"</code></p>
+<p><strong>值</strong> <code>array</code></p>
+<p>标签被附加。</p>
+<p><strong>标签对象</strong></p>
+<p><strong>标签</strong> <code>string</code></p>
+<p>标签的标签。</p>
+<p><strong>说明</strong> <code>string</code></p>
+<p>标签的描述。</p>
+<p><strong>颜色</strong> <code>string</code></p>
+<p>标签的颜色。</p>
+<p><strong>tagId</strong> <code>string</code></p>
+<p>标签的ID。</p>
+<p><strong>tagType</strong> <code>string</code></p>
+<p>标签的类型。</p>

@@ -1,0 +1,359 @@
+
+<blockquote>
+<p>自动支付X402-受保护资源的开放源代码Fireblocks动力代理器，可作为 MCP 服务器和 CLI。</p>
+</blockquote>
+<p>X402代理是<strong>x402 付款协议 (v2)</strong>的TypeScript客户端，它使任何自主代理能够使用Fireblocks 金库支付HTTP 402-受保护的资源。它处理整个付款循环:检测<code>402 Payment Required</code>响应，通过 Fireblocks 构建并签署 EIP-712 付款载荷，携带付款证明重试原始请求。签名在链下完成，智能体无需自行提交链上交易。</p>
+<p>资料来源:<a href="https://github.com/fireblocks/x402-agent">github.com/fireblocks/x402-agent</a>。</p>
+<p>船舶有两种形式:Claude桌面的<strong>MCP 服务器</strong>、Cursor和其他 MCP客户端，以及用于脚本和测试终端支付流量的<strong>CLI</strong>。在生产使用前，将<a href="#secure-deployment">安全部署</a>的四个安全层结合起来，以便代理商只能支出您明确允许的开支。</p>
+<h2 id="requirements">要求</h2>
+<ul>
+<li>节点Js 18+</li>
+<li>Fireblocks API 账户，配置为金库个账户</li>
+<li>目标网络上有足够的代币余额，例如 Base 上的 USDC。</li>
+</ul>
+<h2 id="how-it-works">工作原理</h2>
+<h3 id="payment-sequence">支付顺序</h3>
+<pre><code>Agent  ──GET /resource──►  Merchant server
+                            │
+                      ◄─── 402 + PaymentRequired body
+
+Agent constructs EIP-712 payload, signs via Fireblocks,
+retries with PAYMENT-SIGNATURE header:
+
+Agent  ──GET /resource──►  Merchant server
+  PAYMENT-SIGNATURE: &lt;base64 payload&gt;
+                            │
+                      ◄─── 200 + PAYMENT-RESPONSE header
+                                 (tx hash, network, payer)
+</code></pre>
+<p><strong>智能体从不直接调用协调者</strong> 它向商家服务器发送了请求头美元签名付款;商家的X402中型软件要求调解人核实和结算链上件。</p>
+<ol>
+<li><strong>初步请求</strong> - 代理发送GET 到资源服务器。</li>
+<li><strong>402 需要付款</strong> - 资源服务器返回<code>PaymentRequired</code> JSON机，可选择<code>accepts[]</code>付款。</li>
+<li><em>(可选)</em> <strong>完整性检查</strong>——代理人用调解人的<code>did:web</code>把钥匙核对信封(见<a href="#payment-instruction-integrity">支付说明的完整性</a>)。</li>
+<li><strong>选择机制</strong> - 代理选择第一个支持的 <code>accepts[]</code> 条目( 首选: <code>eip3009</code>  ⁇  <code>permit2</code>; 可通过 <code>MECHANISM</code> 压倒性)。</li>
+<li><strong>构建和签署 EIP-712</strong> - 代理在本地输入数据，并通过Fireblocks标记。</li>
+<li><strong>用签名重试</strong> - 代理用<code>PAYMENT-SIGNATURE</code>页头重新发送GET页头，资源服务器用<code>PAYMENT-RESPONSE</code> 交易回执页头结算付款并返回资源。</li>
+</ol>
+<p>总共两轮旅行:最初的402次，然后用签名重试。</p>
+<h3 id="transfer-mechanisms">转账机制</h3>
+<table>
+<thead>
+<tr>
+<th>机制</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>eip-3009</code></td>
+<td><code>TransferWithAuthorization</code>——USDC人和其他ERC-3009 代币人原住地</td>
+</tr>
+<tr>
+<td><code>permit2</code></td>
+<td>Uniswap 许可证2 <code>PermitWitnessTransferFrom</code>-通用 ERC-20 后退</td>
+</tr>
+</tbody>
+</table>
+<p>ERC-7710代表团没有得到支持——Fireblocks不能签署代表团的有效载荷。</p>
+<p>许可证2支持服务器在402 <code>accepts[].scheme</code> 字段中选择的两个方案:</p>
+<ul>
+<li><strong><code>exact</code></strong>——授权商人将402具尸体的金额调出<strong>没错</strong>。</li>
+<li><strong><code>upto</code></strong>——授权商人提取402具尸体中的<strong>最高为</strong>(实际借项由调解者在结算时决定),对可变费用端点有用，但允许商人在上限内斟酌。 如果使用，则配有更严格的政策引擎规则。</li>
+</ul>
+<h3 id="payment-instruction-integrity">支付说明的完整性</h3>
+<p>特工可以确认 <code>PaymentRequired</code>的尸体没有被干扰调解人和客户之间。</p>
+<ul>
+<li>协调员在<code>PaymentRequired.integrity</code>上发出一个64url编码的信封(也反映在<code>X-402-Integrity</code>答复信头上)。</li>
+<li>信封上签有ES256(P-256),钥匙通过<code>did:web</code>解决。</li>
+<li>Canonical 字节:<code>SHA-256( JCS({x402Version, accepts}) || "\n" || iat || "\n" || exp )</code>。</li>
+<li><code>resource.url</code>、<code>error</code>和<code>extensions</code>被故意排除在签字的片子之外。</li>
+</ul>
+<p>设置 <code>VERIFY_INTEGRITY=true</code> 个最佳操作验证( 警告是否丢失或无效), 或在信封不存在或无效时中止 <code>REQUIRE_INTEGRITY=true</code> 个参数。 <code>x402_get_and_pay</code> 上的 <code>require_integrity</code> 个参数对单个调用实施完整性，无法放松信封设置。</p>
+<h2 id="get-started">在 Fireblocks 上使用 x402</h2>
+<pre><code class="language-bash">git clone https://github.com/fireblocks/x402-agent
+cd x402-agent
+npm install
+cp .env.example .env
+# Edit .env with your Fireblocks credentials
+npm run build
+</code></pre>
+<p>将您的 Fireblocks 私钥放在<code>FIREBLOCKS_PRIVATE_KEY_PATH</code> 引用的路径。</p>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FIREBLOCKS_API_KEY</code></td>
+<td>Fireblocks API 密钥 UUID</td>
+</tr>
+<tr>
+<td><code>FIREBLOCKS_VAULT_ACCOUNT_ID</code></td>
+<td>由金库账户支付</td>
+</tr>
+<tr>
+<td><code>FIREBLOCKS_PRIVATE_KEY_PATH</code></td>
+<td>Fireblocks RSA 私钥路径</td>
+</tr>
+<tr>
+<td><code>MECHANISM</code></td>
+<td>强制使用转账机制: <code>eip3009</code> 或 <code>permit2</code> (默认为 <code>eip3009</code>, 返回到 <code>permit2</code>)</td>
+</tr>
+<tr>
+<td><code>VERIFY_INTEGRITY</code></td>
+<td><code>true</code> 用于在存在时验证完整性信封</td>
+</tr>
+<tr>
+<td><code>REQUIRE_INTEGRITY</code></td>
+<td><code>true</code> 每次调用均需提供有效的完整消息信封</td>
+</tr>
+<tr>
+<td><code>ALLOWED_MERCHANT_HOSTS</code></td>
+<td>以逗号分隔的允许主机; 代理拒绝没有列出主机的任何 URL</td>
+</tr>
+<tr>
+<td><code>REQUIRE_CONFIRM</code></td>
+<td>当<code>true</code>时，MCP的薪水工具拒绝支付，除非与<code>confirmed=true</code>联系。</td>
+</tr>
+<tr>
+<td><code>ALLOW_LOCAL_TARGETS</code></td>
+<td>当 <code>true</code> 时，允许私密/ 回滚 URL (仅允许本地 dev; 在生产中不设置)</td>
+</tr>
+<tr>
+<td><code>FIREBLOCKS_BASE_URL_ALLOWED_HOSTS</code></td>
+<td>以逗号分隔的额外 Fireblocks API 主机名，用于信任<code>*.fireblocks.io</code>以外</td>
+</tr>
+</tbody>
+</table>
+<h2 id="usage">用法</h2>
+<h3 id="mcp-server">MCP 服务器</h3>
+<p>MCP 服务器暴露了四种工具:</p>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>x402_get_and_pay</code></td>
+<td>获取一个 URL, 如果返回402 自动支付，返回资源</td>
+</tr>
+<tr>
+<td><code>x402_get_payment_info</code></td>
+<td>检查一个 URL 的付款要求而不支付</td>
+</tr>
+<tr>
+<td><code>http_get</code></td>
+<td>通用 GET (对建议x402 工具的402次响应)</td>
+</tr>
+<tr>
+<td><code>http_post</code></td>
+<td>通用 POST</td>
+</tr>
+</tbody>
+</table>
+<p>启动服务器( stdio):</p>
+<pre><code class="language-bash">npm start
+</code></pre>
+<h4 id="connect-to-claude-desktop">连接到 Claude 桌面</h4>
+<p>编辑 <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (macOS) - 使用 <strong>绝对路径</strong>。 Windows 配置寿命在 <code>%APPDATA%\Claude\claude_desktop_config.json</code>; Linux 在 <code>~/.config/Claude/claude_desktop_config.json</code>。</p>
+<pre><code class="language-json">{
+  "mcpServers": {
+    "x402-payment": {
+      "command": "node",
+      "args": ["/ABSOLUTE/PATH/TO/x402-agent/dist/mcp-server.js"],
+      "env": {
+        "FIREBLOCKS_API_KEY": "&lt;api-key&gt;",
+        "FIREBLOCKS_VAULT_ACCOUNT_ID": "&lt;vault-id&gt;",
+        "FIREBLOCKS_PRIVATE_KEY_PATH": "/ABSOLUTE/PATH/TO/x402-agent/.secrets/your-key.key",
+        "VERIFY_INTEGRITY": "true"
+      }
+    }
+  }
+}
+</code></pre>
+<p>重新启动 Claude 桌面以接收服务器。</p>
+<h4 id="test-with-mcp-inspector">与 MCP 检查员测试</h4>
+<pre><code class="language-bash">npx @modelcontextprotocol/inspector node dist/mcp-server.js
+</code></pre>
+<h4 id="example-prompts">示例提示</h4>
+<pre><code>Use x402_get_and_pay to fetch http://localhost:3010/get-gold
+</code></pre>
+<pre><code>Use x402_get_payment_info to check what payment is required for http://localhost:3010/get-gold
+</code></pre>
+<h4 id="x402_get_and_pay-options">x402_get_and_pay个选项</h4>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>默认</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>url</code></td>
+<td><code>string</code></td>
+<td>必填</td>
+<td>要获取的 URL</td>
+</tr>
+<tr>
+<td><code>auto_pay</code></td>
+<td><code>boolean</code></td>
+<td><code>true</code></td>
+<td>自动完成支付</td>
+</tr>
+<tr>
+<td><code>selection</code></td>
+<td><code>"auto"</code> | <code>"manual"</code></td>
+<td><code>"auto"</code></td>
+<td>选项选择模式</td>
+</tr>
+<tr>
+<td><code>option_index</code></td>
+<td><code>number</code></td>
+<td>—</td>
+<td>按指数明确选择付款选项</td>
+</tr>
+<tr>
+<td><code>check_balance</code></td>
+<td><code>boolean</code></td>
+<td><code>true</code></td>
+<td>在选择选项前查询金库平衡</td>
+</tr>
+<tr>
+<td><code>require_integrity</code></td>
+<td><code>boolean</code></td>
+<td><code>false</code></td>
+<td>如果支付指令完整性信封丢失或无效，中止</td>
+</tr>
+</tbody>
+</table>
+<p><strong>自动选择</strong>按优先顺序选择最佳供资办法:<code>eip-3009</code> <code>permit2</code>.设置<code>MECHANISM=permit2</code>以强制实施特定机制。</p>
+<p><strong>手动选择</strong> 在有多个选项可用时返回已供资的选项完整列表。 使用 <code>option_index=&lt;N&gt;</code> 重新调用以完成支付。</p>
+<h3 id="cli">CLI</h3>
+<p>从终端运行一发付款:</p>
+<pre><code class="language-bash">npm run dev:cli
+</code></pre>
+<p>或直接使用 <code>npx</code>( 没有全局安装):</p>
+<pre><code class="language-bash">npx tsx src/index.ts
+</code></pre>
+<p>生产结构:</p>
+<pre><code class="language-bash">node dist/index.js
+</code></pre>
+<h2 id="secure-deployment">安全部署</h2>
+<p>代理商从不拥抱密钥—— 它要求 Fireblocks 签名。 合并了四个控件，这样代理商只能花你明确允许的钱，即使运行该密钥的主机已经损坏或者一个LLM 将它拖离轨道。</p>
+<h3 id="provision-a-scoped-fireblocks-api-user">提供范围为 Fireblocks API 的用户</h3>
+<p>在 Fireblocks 控制台中创建专用的 API 用户，不要重复使用工作区- admin 密钥。 请见 <a href="https://support.fireblocks.io/hc/en-us/articles/4407823826194-Adding-new-API-Users">创建新的 API 用户</a> 和 <a href="https://support.fireblocks.io/hc/en-us/articles/5254222799900-Best-practices-for-choosing-user-roles">选择用户角色的最佳做法</a> 的官方 Fireblocks 指南。</p>
+<ul>
+<li><strong>角色:</strong> <em>签名者</em>(或限于<code>Create Transaction</code>/签署操作的任何作用),编号策略编辑，无用户管理，编号工作区行政。</li>
+<li><strong>金库范围:</strong> 限制使用一个专用的金库使用 <strong>仅</strong> 来支付 x402 的开支。 保持其余额小一点 — — 按需要予以补充，而不是停放您的国库。</li>
+<li><strong>IP 白名单:</strong> 添加操作代理的机器。</li>
+<li><strong>CSR/ API 密钥指纹:</strong>记录两个这样你就可以自信地旋转。</li>
+</ul>
+<h3 id="store-the-api-credentials-securely">安全保管API 凭证号</h3>
+<p>Fireblocks API密钥及其私人文件签名密钥高度敏感凭证。</p>
+<aside class="callout">
+<strong>警告</strong>
+<p><strong>API 凭证不得公开分享</strong>——不是承诺，不是聊天记录，不是截图。</p>
+</aside>
+<p>将私钥文件保存为限制访问( <code>chmod 600</code> ), 最好是在回购之外，并且从不将其烤成容器图像。 该代理读取 <code>FIREBLOCKS_API_KEY</code> ( API 用户身份，UUID) 和 <code>FIREBLOCKS_PRIVATE_KEY_PATH</code> ( 前往 ATI 用户的私人签名密钥 )。 把两者都当做生产秘密处理。</p>
+<table>
+<thead>
+<tr>
+<th>环境</th>
+<th>储存</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>本地 dev</td>
+<td><code>.env</code>(给予) + <code>.secrets/</code> (给予) 中的密钥文件。 限制文件模式: <code>chmod 600 .secrets/*.key .env</code>。</td>
+</tr>
+<tr>
+<td>CI</td>
+<td>由 CI 提供商( GitHub Action 加密机密、 GitLab 掩码变量等) 作为隐蔽变量注入的秘密，永远不要回覆它们。</td>
+</tr>
+<tr>
+<td>服务器/ 容器</td>
+<td>在运行时安装了秘密管理器( AWS 密秘管理器、 GCP 密钥管理器、 Azure Key 金库、 HashiCorp 金库) —— 没有被烤成图像。</td>
+</tr>
+<tr>
+<td>库伯内特</td>
+<td><code>Secret</code> 资源以文件形式挂载，最好由外部密钥操作员从机密管理器中提取支持。</td>
+</tr>
+</tbody>
+</table>
+<p>永远不要实施 <code>.env</code>、<code>.secrets/</code>、API 用户 PEM或已实现的 <code>.mcp.json</code>(项目的 <code>.gitignore</code> 已经排除了这些内容- 保持这种方式)。</p>
+<h3 id="enforce-human-in-the-loop-signing-via-the-policy-engine">通过策略引擎强制实施人工参与的签名审批</h3>
+<p>这是最强大的控制，也是最值得建立的。 <a href="https://developers.fireblocks.com/docs/set-transaction-authorization-policy.md">Fireblocks 策略引擎 (TAP )</a>的大门是Fireblocks一侧的每一个签名请求，而不是代理代码，因此它能够幸存到代理主机或其API钥匙的折中中。 请参见<a href="https://support.fireblocks.io/hc/en-us/articles/29211687914268-Policy-rule-parameters">Fireblocks 规则参数指南</a>的全部计划。</p>
+<p>关于金库的 x402 剂的建议规则:</p>
+<ul>
+<li><strong>白名单目的地。</strong> 只允许您期望的资产类型和收件人地址( 例如，USDC 以具体的调解协议为基础 )。 拒绝其他一切。</li>
+<li><strong>每吨数量上限</strong>与单一的x402微额付款相匹配(例如，⁇  1 USDC)。</li>
+<li><strong>每期速度上限</strong>(小时/每日)与代理商的自主预算相符。</li>
+<li><strong>指定超过阈值的手动签名者/ 核准者。</strong> 配置策略设置自动签名阈值上方的任何交易个指定批准程序; 将批准推进到 Fireblocks 个移动应用程序，并用策略个加密强制执行，而不是信任代理代码。 这是 Canonical Fireblocks 人流模式( <a href="https://github.com/fireblocks/fireblocks-mcp"><code>fireblocks-mcp</code></a> 服务器推荐的相同方法 )。</li>
+<li><strong>2 - 对策略号本身作任何修改的眼线</strong> 这样一个妥协的管理员就不能默默地扩大规则范围</li>
+</ul>
+<h3 id="constrain-the-agent-at-the-application-layer">将代理控制在应用层</h3>
+<p>这些是深入的防御——策略引擎仍然是真理的来源。对于URL或LLM环境不能被信任的自主代理流动很有用处:</p>
+<ul>
+<li><strong>Fireblocks基地-URL 白名单(默认)</strong> <code>FIREBLOCKS_BASE_URL</code>必须是<code>*.fireblocks.io</code>以下的HTTPS。 Fireblocks SDK没有证实这URL本身，其签署的JWT只约束了<em>路径</em>号请求——而不是主机——因此，一个篡改<code>FIREBLOCKS_BASE_URL</code>号请求(通过有毒的<code>.env</code>号请求、空壳妥协或CI env 注射)的攻击者可以MITM号API频道，对55s JWT有效窗口内的真实的Fireblocks号请求重新播放签名请求。对于私人的/替代的端点号，设定了<code>FIREBLOCKS_BASE_URL_ALLOWED_HOSTS=host1,host2</code>号，并附有你信任的准确的额外主机名。</li>
+<li><strong>SSRF名警卫(默认)。</strong> 每个出入境的 URL 在提出任何请求之前都得到验证:<code>http</code>/<code>https</code> 方案被拒绝，IP 字元或 DNS 导致私人/回路/ 链接- 本地/ 元数据范围空间( 包括 <code>169.254.169.254</code>, GCP 组合键 <code>metadata.google.internal</code>阿里巴巴(Alibaba) <code>100.100.100.200</code>, IPv6 <code>fc00::/7</code> / <code>fe80::/10</code> / <code>::1</code>) 被屏蔽。 HTTP 重定向(<code>maxRedirects: 0</code>) 已禁用，3xx 无法绕过前端检查。 设置 <code>ALLOW_LOCAL_TARGETS=true</code> 只是为了地方发展</li>
+<li><strong><code>ALLOWED_MERCHANT_HOSTS</code></strong> - 代理拒绝主机不在逗号分隔列表中的任何请求。 只要URL可以来自 LLM 或外部种子，都会推荐。</li>
+<li><strong><code>REQUIRE_CONFIRM=true</code></strong>(仅限 MCP) - <code>x402_get_and_pay</code> 返回付款预览并拒绝签名，直到再次使用 <code>confirmed=true</code>。</li>
+<li><strong><code>REQUIRE_INTEGRITY=true</code></strong>——拒绝签署402份未通过支付指示完整性核查的答复。</li>
+<li>除非你特别需要成本可变的语义，否则最好用<strong><code>exact</code></strong>而不是<strong><code>upto</code></strong></li>
+</ul>
+<h2 id="troubleshooting">故障排查</h2>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>原因</th>
+<th>解决方案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>no supported payment mechanism in accepts[]</code></td>
+<td>仅提供 ERC-7710 服务器或其他不支持的机制</td>
+<td>确保服务器提供<code>eip3009</code>或<code>permit2</code></td>
+</tr>
+<tr>
+<td><code>integrity check failed</code></td>
+<td>信封过期、 <code>did:web</code> 无法解答或签名无效</td>
+<td>检查调试器时钟和DID份文件的可用性;如果不强制执行，放松到<code>VERIFY_INTEGRITY</code>份</td>
+</tr>
+<tr>
+<td><code>ERROR_TYPED_MESSAGE_TO_PROTECTED_7702_CONTRACT</code></td>
+<td>Fireblocks 策略封锁了签名号</td>
+<td>在 Fireblocks 中添加允许此键入数据的打印信件策略</td>
+</tr>
+<tr>
+<td>付款过期</td>
+<td>402到重试太慢</td>
+<td>重新请求获得一个新的 402; 减少 Fireblocks 签名延迟时间</td>
+</tr>
+<tr>
+<td>无效的签名</td>
+<td>错误的域/ 类型/ 消息</td>
+<td>从 <code>accepts[].extra</code> 中校验 <code>eip712_name</code> / <code>version</code>, 和 chainId 匹配</td>
+</tr>
+</tbody>
+</table>
+<h2 id="references">参考文献</h2>
+<ul>
+<li><a href="https://eips.ethereum.org/EIPS/eip-3009">EIP-3009: 授权转账</a></li>
+<li><a href="https://eips.ethereum.org/EIPS/eip-712">EIP-712: 结构化数据的散列和签名</a></li>
+<li><a href="https://github.com/Uniswap/permit2">许可证2</a></li>
+<li><a href="https://github.com/fireblocks/fireblocks-web3-provider">Fireblocks Web3 提供者</a></li>
+<li><a href="https://github.com/fireblocks/x402-agent">仓库源版式</a> - <code>src/index.ts</code>(CLI)、<code>src/mcp-server.ts</code>(MCP)、<code>src/HttpX402Service.ts</code>(支付逻辑)、<code>src/FireblocksService.ts</code>(We3提供者)、<code>src/IntegrityVerifier.ts</code>(完整性检查)</li>
+</ul>

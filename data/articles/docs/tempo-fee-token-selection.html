@@ -1,0 +1,38 @@
+
+<blockquote>
+<p>选择USD个稳定币支付网络费用 Tempo 转账和 feeCurrency, 并学习如何 Tempo 选择费用代币当你不设定一个。</p>
+</blockquote>
+<aside class="callout">
+<strong>说明</strong>
+<p>本节每Tempo个功能都在测试阶段个中，只有API个功能可用。要访问，请联系您的客户成功经理(CSM )。</p>
+</aside>
+<p>设置 <code>feeCurrency</code> 给 Fireblocks 资产ID 用于支付网络费用的稳定币 ID。 请离开它，并且Tempo 使用其 <a href="https://tempo.xyz/developers/docs/protocol/fees/spec-fee">收费代币优惠规则</a> 来选择代币本身的费用。 Fireblocks 检查<code>feeCurrency</code> 是与转账相同的Tempo 网络上的 TIP-20 代币，并拒绝其他任何东西，包括 ERC 20 代币。 Tempo 强制执行其余的链上。</p>
+<pre><code class="language-json">{
+  "assetId": "OUSD_TEMPO_MODERATO_TEST_GV4U",
+  "amount": "1000",
+  "source": { "type": "VAULT_ACCOUNT", "id": "5" },
+  "destination": { "type": "VAULT_ACCOUNT", "id": "8" },
+  "feeCurrency": "PATHUSD_TEMPO_MODERATO_TEST_O46L",
+  "externalTxId": "8c4d2a1f-6e3b-4f9a-b7d5-0a1c2e3f4b5d"
+}
+</code></pre>
+<p>转账 1,000 OpenUSD美元，在PathUSD.美元支付费用。 金库账户来源必须持有足够的PathUSD美元来支付费用。</p>
+<p>要读回要求的费用代币，请检查 <code>requestedFeeCurrency</code> 在交易上。 它持有您创建转账时发送的 <code>feeCurrency</code> 值。 交易在自己的 <code>feeCurrency</code> 字段中意味着其它东西: 退出以支付费用的资产。</p>
+<h2 id="how-tempo-chooses-the-fee-token">节奏选择费用代币</h2>
+<p>Tempo 检查下面的级别，并停止在第一个命名代币的地方。 请看Tempo 的 <a href="https://tempo.xyz/developers/docs/protocol/fees/spec-fee">收费规格</a> 的完整规则。</p>
+<ol>
+<li><strong>泽克萨</strong> 交易 ' 的 <code>fee_token</code> 字段，Fireblocks 个字段由 <code>feeCurrency</code> 个字段组成，高于其他各级。</li>
+<li><strong>账户。</strong> 默认支付账户设置为链上。 Fireblocks 尚未设定金库账户，所以这个级别今天不适用。</li>
+<li><strong>TIP-20合同。</strong> 如果交易是USD TIP-20 代币的转账，则代币人付费。</li>
+<li><strong>稳定剂DEX</strong>交换，输入代币支付费用。 Fireblocks不发送DEX交换今天Tempo。</li>
+<li><strong>回退顺序。</strong> pathUSD. 在较新的网络版本中，Tempo次尝试pathUSD次，然后是OUSD次，并使用第一个支付费用的办法。</li>
+</ol>
+<p>在实践中，一个没有<code>feeCurrency</code>的TIP-20转账支付所转代币的费用。一个ERC-20 转账不能用自己的代币支付费用，因此Tempo使用其备用费用代币(见上文<strong>后退( E)</strong>)。自己选择代币费用，设置<code>feeCurrency</code>。</p>
+<h2 id="which-tokens-are-eligible">哪些代币符合条件</h2>
+<p>代币必须在广播时通过这些检查，否则交易就会失败。如果支票失败，Tempo不会回到较低的水平。</p>
+<ul>
+<li>这是TIP-20 代币的货币是USD。</li>
+<li>支付帐户足以支付Gas 价格的Gas 上限。</li>
+<li>Tempo的收费AMM有足够的流动性将它转换成验证人所接受的代币。转换率固定为每跳0.9970,因此转换费用比验证人的代币直接支付的费用高出0.3%左右。</li>
+</ul>
+<p>当在所转让的资产支付费用时，来源必须持有该数额加上该费用。 要从该数额中扣除这笔费用，请设置<code>feeCurrency</code>给所转让的资产和 <code>treatAsGrossAmount: true</code>。 否则，<code>treatAsGrossAmount</code> 无效，包括您退出 <code>feeCurrency</code> 和 Tempo 选择所转让的代币本身。 被担保的转账 (与 <code>feePayerAccountId</code> 一起) 也忽略了它。</p>

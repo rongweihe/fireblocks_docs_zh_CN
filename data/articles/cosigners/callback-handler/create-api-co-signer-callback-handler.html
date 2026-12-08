@@ -1,0 +1,127 @@
+
+<h2 id="overview">概览</h2>
+<p>API 联合签名器回调处理程序将您的自定义授权逻辑设置在签名边界上，与您的应用程序分开。 当您为 API 个用户配置一个回调处理程序和联合签名器配对时，联合签名器将针对该用户的每次签名或批准请求都发送给您的处理者，并要求在启动前做出回应。 这给予您的组织一个独立控制点，继续保护签名，如果您的应用程序或其 API 凭证被破坏。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p><strong>回调处理程序是由贵组织托管和管理的服务。</strong> 您在您自己的环境中创建、 托管和操作它。 联合签名器作为其客户端，等待其回复，然后处理签名或批准请求。</p>
+</aside>
+<p>您的回调处理程序在自动签名或批准交易之前可以应用业务、 安全或合规逻辑。 如果为 API 用户没有配置回调处理程序，则联合签名器自动签名或核准它所收到的对该用户的所有请求。</p>
+<h2 id="security-enforced-at-signing-or-approval-time">签署或批准时强制执行的担保</h2>
+<p>应用内检查发生在交易请求到达 Fireblocks 之前。这些检查仅由应用执行，持有有效 API 凭据的调用方可以直接提交交易，绕过应用内检查。</p>
+<p>回调处理程序将您自定义的验证转换为联合签名器签名或批准时引用的独立授权层。 您的处理者决定了应该签署或批准什么，联合签名器执行到多方计算 ( MPC ), 即只有经批准的请求才能产生有效的签名。 因此，您的申请或其API 凭证的妥协不能绕过回调处理程序。</p>
+<aside class="callout">
+<strong>提示</strong>
+<p><strong>您定义了验证逻辑，联合签名器执行决定。</strong> 授权和签名仍保留在不同的信任域内，所以您的应用程序无法自动生成有效的签名。</p>
+</aside>
+<p>信任边界看起来是这样的:</p>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph Customer["Your environment"]
+        App["Your application"]
+        CS["API Co-signer"]
+        CH["Callback Handler"]
+    end
+    subgraph FB["Fireblocks platform"]
+        API["Fireblocks API and Policy engine"]
+        CC["Cloud Co-signers&lt;br/&gt;(MPC key shares)"]
+    end
+    App --&gt;|"API request"| API
+    CS --&gt;|"Polls for signing or approval requests"| API
+    CS &lt;--&gt;|"Authenticated callback"| CH
+    CS &lt;--&gt;|"MPC signing"| CC
+</code></pre>
+<p>您的回调处理程序可以批准一项请求，但无法创建签名。 联合签名器只有在处理者批准请求后才会参与MPC 签名。 请查看 <a href="https://developers.fireblocks.com/cosigners/overview/cosigner-architecture-overview.md">API 联合签名器架构</a> 是如何生成并保护密钥分片的。</p>
+<p>回调处理程序号补充了Fireblocks 策略引擎号，而不是取代了它:</p>
+<table>
+<thead>
+<tr>
+<th>图层</th>
+<th>开到哪里去</th>
+<th>执行什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>在您的应用程序中检查</td>
+<td>您的申请在申请到达Fireblocks之前</td>
+<td>您对通过应用程序的请求的应用逻辑</td>
+</tr>
+<tr>
+<td>Fireblocks 政策</td>
+<td>Fireblocks平台，每个交易</td>
+<td>关于谁可以转移资金以及允许哪些数额、来源和目的地的治理规则</td>
+</tr>
+<tr>
+<td>回调处理程序</td>
+<td>您的服务器，由联合签名器在签名或批准时间调用</td>
+<td>您与配对的 API 用户相关的每次签名或批准请求的自定义业务和安全逻辑</td>
+</tr>
+</tbody>
+</table>
+<h3 id="built-in-protections">内部保护</h3>
+<p>整合还保护通信和默认失败行为:</p>
+<ul>
+<li><strong>经认证的通讯:</strong> 公钥认证符号请求和回复作为 JSON Web 代币 (JWTs)。 也可用证书和混合认证选项。 见 <a href="https://developers.fireblocks.com/cosigners/callback-handler/cosigner-callbackhandler-secure-communication-authentication.md">保障回调通信安全</a>。</li>
+<li><strong>失密行为:</strong> 如果您的回调处理程序拒绝请求，无法到达或没有及时回复有效回复，请求将失败。 联合签名器不签署未经批准。</li>
+<li><strong>强化保护的强制执行:</strong> 执行你回调处理程序号决定的联合签名器号飞地在坚固的飞地内运行，见<a href="https://developers.fireblocks.com/cosigners/overview/cosigner-architecture-overview.md">API 联合签名器架构</a>号。</li>
+</ul>
+<h2 id="how-it-works">工作原理</h2>
+<p>当策略条规则指定API个用户与联合签名器条用户配对为签名者或核准者时，联合签名器条规则在采取行动之前先呼唤你的回调处理程序:</p>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant App as Your application
+    participant FB as Fireblocks
+    participant CS as API Co-signer&lt;br/&gt;(your environment)
+    participant CH as Callback Handler&lt;br/&gt;(your server)
+
+    App-&gt;&gt;FB: Create transaction (REST API)
+    FB-&gt;&gt;FB: Evaluate Policy rules
+    FB-&gt;&gt;CS: Signing or approval request
+    CS-&gt;&gt;CH: Authenticated request
+    CH-&gt;&gt;CH: Authenticate the request and run your custom logic
+    CH--&gt;&gt;CS: Authenticated response (APPROVE / REJECT / RETRY)
+    alt APPROVE
+        CS-&gt;&gt;FB: Transaction is signed (MPC)
+    else RETRY
+        CS-&gt;&gt;CH: Resends the request according to the retry policy
+    else REJECT, error, or no response
+        CS-&gt;&gt;FB: Request fails
+    end
+</code></pre>
+<ol>
+<li>您的应用程序通过 Fireblocks API 创建了交易。</li>
+<li>Fireblocks 评估您的 <a href="https://support.fireblocks.io/hc/en-us/articles/29184395887772-About-Policies">策略个</a> 规则。 如果指定的签名者是与联合签名器配对的 API 用户，请将请求发送到联合签名器。</li>
+<li>联合签名器给你的回调处理程序发了一份请求书附有申请细节</li>
+<li>您的回调处理程序运行您的自定义逻辑，并以<a href="https://developers.fireblocks.com/cosigners/callback-handler/response-object.md">CallbackResponse</a> 动作回应。</li>
+<li>联合签名器号标牌或批准请求，前提是你回调处理程序号回复<code>APPROVE</code>。 <code>RETRY</code>号回复通知Fireblocks号回复要求按照重试策略号回复请求重新发送。 Fireblocks号回复要求仅在联合签名器号使用HTTPS长号投票，而不是WebSocket. A <code>REJECT</code>号回复或缺少回复导致请求失败时才重新发送。请参见<a href="https://developers.fireblocks.com/cosigners/callback-handler/response-object.md">回调响应对象</a>号回复行为和时间。</li>
+</ol>
+<p>因为联合签名器在签字前需要得到您的回调处理程序的认可</p>
+<h3 id="if-the-callback-handler-is-unavailable">如果回调处理程序不可用</h3>
+<p>联合签名器将无法到达或不能到达的回调处理程序视为缺失的批准。</p>
+<ul>
+<li>回调处理程序 URL 返回 HTTP 错误，如 <code>404 Not Found</code> 或 <code>500 Internal Server Error</code>。</li>
+<li>回调处理程序返回无效的 JSON 响应。</li>
+<li>回调处理程序在所有连接重试后没有响应。 见<a href="https://developers.fireblocks.com/cosigners/callback-handler/response-object.md#timeouts-and-connection-retries">超时和连接重试</a>。</li>
+</ul>
+<p>在每一种情况下，联合签名器都不签署或批准，交易则以<code>FAILED</code>为副地位<code>AUTHORIZATION_FAILED</code>。见<a href="https://developers.fireblocks.com/reference/sub-statuses.md">子状态</a>。</p>
+<p>回调处理程序是每个 API 用户配置的，而不是每个交易创建者。 虽然处理者无法使用，但每次发送到该 API用户的签名或批准请求都失败。 这不管哪个用户或应用程序创建了交易。 要恢复签名，修复回调处理程序端点或 <a href="https://developers.fireblocks.com/api-reference/cosigners/update-api-user-callback-handler.md">更新 API 用户的回调处理程序</a> 配置。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p><strong>冷工作区</strong></p>
+<p>在冷的工作区中，交易签名使用冷的移动应用程序进行离线操作，所以 API 联合签名器从未签名。 联合签名器仍然参与批准阶段，并且可以配置一个回调处理程序来配对 API 用户:</p>
+<ul>
+<li><strong>非签名管理员</strong>——交易批准和配置改变批准。</li>
+<li><strong>核准者</strong> - 交易批准。</li>
+</ul>
+<p>对联合签名器不签名的管理员或核准者 API 用户，然后配置一个回调处理程序，让该用户对收到的请求应用您的批准逻辑。</p>
+</aside>
+<h2 id="securing-communication-between-the-co-signer-and-the-callback-handler">确保联合签名器与回调处理程序之间的沟通</h2>
+<p>当配置 API 个用户的回调处理程序和联合签名器配对时，您将选择联合签名器 (作为客户) 和回调处理程序个服务器之间的通信方式。 Fireblocks 支持公钥、 证书制和混合身份验证模式。</p>
+<p>身份验证个选项的完整清单及其配置步骤见<a href="https://developers.fireblocks.com/cosigners/callback-handler/cosigner-callbackhandler-secure-communication-authentication.md">保障回调通信安全</a>。</p>
+<h2 id="best-practices">最佳实践</h2>
+<ul>
+<li><strong>隔离回调处理程序号</strong> 运行在独立于联合签名器实例的服务器上，并限制联合签名器和回调处理程序连接到外部位置，除非有必要。 这将最小化您签名逻辑周围的攻击表面。</li>
+<li><strong>迅速可靠地作出反应。</strong> MPC 签名在您的回调处理程序批准请求之前不会开始。 如果您的逻辑需要更多时间，请按 <a href="https://developers.fireblocks.com/cosigners/callback-handler/response-object.md">回调响应对象</a>. <code>RETRY</code> 中描述的 <code>RETRY</code> 中的方式响应。使用 RETRY 要求联合签名器启用 HTTPS 长轮询。</li>
+<li><strong>轻率地处理重整</strong> 重试请求的参数与原请求相同。回调处理程序需要按幂等方式处理异步调用，避免把重试当作新请求。</li>
+<li><strong>生产时使用HTTPS。</strong> 向回调处理程序人提供TLS份来自可靠证书管理局的有效证书(CA)。</li>
+<li><strong>从锅炉板开始</strong> <a href="https://developers.fireblocks.com/cosigners/callback-handler/plugin-based-callback-handler.md">插件式回调处理程序</a> 提供预建服务器应用程序，这样您就可以专注于您的自定义逻辑而不是服务器开发。</li>
+<li><strong>使服务器本身硬化</strong>对回调处理程序机器的加固作业，如出入限制和监测，在<a href="https://developers.fireblocks.com/cosigners/overview/co-signer-security-checklist-defense-monitoring.md">API 联合签名器安全检查列表</a>中述及。</li>
+</ul>

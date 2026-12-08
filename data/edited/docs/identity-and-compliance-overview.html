@@ -1,0 +1,19 @@
+<p>身份与合规能力用于识别交易对手、筛查地址和交易、执行工作区合规策略。它面向交易对手及交易合规。平台方仍需承担客户开户审核、可疑活动调查与所需监管申报。常见配置由管理员在控制台完成，程序侧可以接收事件、查询结果、处置已筛查的交易，以及接入支持 API 的服务。</p>
+<p>先了解<a href="/docs/why-screen-through-fireblocks">筛查发生在交易的哪个阶段</a>，再核对<a href="/docs/what-you-can-connect">可接入的服务商与工作区要求</a>。</p>
+<h2 id="compliance-screening">合规筛查</h2>
+<table><thead><tr><th>能力</th><th>控制台</th><th>API 与集成</th></tr></thead><tbody>
+<tr><td><a href="/docs/compliance-policies">合规策略</a></td><td>管理规则、服务中断与延迟行为及工作区限额。Sumsub 与 GTR 的规则通过支持团队管理。</td><td>读取规则，管理适用的服务异常设置和限额。</td></tr>
+<tr><td><a href="/docs/transaction-screening-operations">已筛查交易</a></td><td>查询结果，按权限跳过、复筛或解冻。</td><td>读取完整结果，并按权限跳过、复筛、冻结或解冻。</td></tr>
+<tr><td><a href="/docs/compliance-events-webhooks">筛查事件</a></td><td>通过接收端处理事件。</td><td>订阅交易状态和旅行规则通知。</td></tr>
+<tr><td><a href="/docs/customer-reference-id">客户参考 ID</a></td><td>通过 API 管理。</td><td>给金库、钱包和交易添加可与业务系统关联的匿名参考标识。</td></tr>
+<tr><td><a href="/docs/address-registry-screening">地址登记簿筛查</a></td><td>创建交易对手分组、制定策略并启用。</td><td>管理交易对手分组和启用状态。</td></tr>
+<tr><td><a href="/docs/aml-kyt-overview">AML / KYT</a></td><td>连接受支持的第三方筛查商。</td><td>供应商连接在控制台完成。</td></tr>
+<tr><td><a href="/docs/travel-rule-overview">旅行规则服务商</a></td><td>连接 Notabene。</td><td>通过 SDK 生成与附加旅行规则消息，按服务商接入 Sumsub、GTR 或 TRUST。</td></tr>
+<tr><td><a href="/reference/bring-your-own-screening-check-developer-guide">自有筛查</a></td><td>通过 API 接入。</td><td>设定超时、启用服务并提交判断结果，触发条件需联系支持团队。</td></tr>
+</tbody></table>
+<h2 id="travel-rule-for-connected-accounts">已连接账户的旅行规则</h2>
+<p>连接交易所场景先与客户成功经理核对开通要求，然后按<a href="/docs/exchanges-travel-rule">交易所旅行规则</a>准备资料并通过 API 提交。法币兑换加密资产或反向兑换时，按<a href="/docs/on-off-ramps-travel-rule">出入金订单</a>要求提供参与者信息。</p>
+<h2 id="compliance-tooling">合规工具</h2>
+<ul><li><a href="/reference/address-registry">地址登记簿</a>可查询地址归属。还可以<a href="/reference/legal-entity-setup">登记法律实体</a>，管理参与状态，或<a href="/docs/export-proof-of-ownership">出具地址所有权证明</a>。</li><li>Fireblocks 自动执行 OFAC 制裁筛查。被策略阻止的交易可返回 <code>status = BLOCKED</code>、<code>subStatus = BLOCKED_BY_POLICY</code>。该组合也可能对应其他策略阻止原因，应检查详细记录。</li><li>网络与运营韧性合规包由<a href="https://support.fireblocks.io/hc/en-us/articles/30614376322716-Cyber-and-Operational-Resilience-COR-Compliance-Package">官方帮助中心</a>维护。</li></ul>
+<h2 id="on-the-help-center">控制台操作文档</h2>
+<p>管理员可从<a href="https://support.fireblocks.io/hc/en-us/articles/30614325206556-About-Identity-Compliance">Identity &amp; Compliance 帮助中心</a>查看控制台配置步骤。</p>

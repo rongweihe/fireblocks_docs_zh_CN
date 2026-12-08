@@ -1,0 +1,83 @@
+
+<blockquote>
+<p>标记金库账户，钱包和交易通过Fireblocks API 用自己的客户识别码。</p>
+</blockquote>
+<p><code>customerRefId</code> 是一个可供选择的标识符，Fireblocks 向您的 AML / KYT 提供者转发，这样您可以匹配交易、 钱包或向您在提供者系统中的记录。 它只是一个引用字段: 它不是一个触发( 启动策略 ) 条件，并且不会影响任何结果( 启动后策略 )。</p>
+<h2 id="choose-a-value">选择一个值</h2>
+<p>使用您在自己的系统中映射给客户的匿名代币，如 UUID; Fireblocks 不存储客户端 PII。 数值必须匹配 <code>^[-_:a-zA-Z0-9]*$</code>: 字母、 数字、 连字符、 下划线和冒号。</p>
+<h2 id="which-value-applies">适用哪个值</h2>
+<p>Fireblocks使用它发现的第一个值，在此顺序中:</p>
+<ol>
+<li>交易自己的目的地值。</li>
+<li>对于交易，充值地址的价值。</li>
+<li>金库账户的价值。</li>
+<li>外部或未管理的钱包值。</li>
+<li>如果设置的话，整个工作区默认值。</li>
+</ol>
+<p>如果没有设置，Fireblocks 会发送字面值 <code>DEFAULT</code>。</p>
+<h2 id="what-you-can-do-through-the-api">API 支持的操作</h2>
+<table>
+<thead>
+<tr>
+<th>职等</th>
+<th>何时</th>
+<th>端点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>金库账户</td>
+<td>当你创造它的时候</td>
+<td><a href="https://developers.fireblocks.com/api-reference/vaults/create-a-new-vault-account"><code>POST /vault/accounts</code></a>分之<code>customerRefId</code></td>
+</tr>
+<tr>
+<td>金库账户</td>
+<td>在它存在后</td>
+<td><a href="https://developers.fireblocks.com/api-reference/vaults/set-an-amlkyt-id-for-a-vault-account"><code>POST /vault/accounts/{vaultAccountId}/set_customer_ref_id</code></a></td>
+</tr>
+<tr>
+<td>充值地址</td>
+<td>当你创造它，或之后</td>
+<td><a href="https://developers.fireblocks.com/api-reference/vaults/assign-aml-customer-reference-id"><code>POST /vault/accounts/{vaultAccountId}/{assetId}/addresses/{addressId}/set_customer_ref_id</code></a></td>
+</tr>
+<tr>
+<td>内部钱包</td>
+<td>在它存在后</td>
+<td><a href="https://developers.fireblocks.com/api-reference/internal-wallets/set-an-amlkyt-customer-reference-id-for-internal-wallet.md">设定内部钱包的客户参考 ID</a></td>
+</tr>
+<tr>
+<td>外部钱包</td>
+<td>在它存在后</td>
+<td><a href="https://developers.fireblocks.com/api-reference/external-wallets/set-an-aml-customer-reference-id-for-an-external-wallet"><code>POST /external_wallets/{walletId}/set_customer_ref_id</code></a></td>
+</tr>
+<tr>
+<td>交易</td>
+<td>当你创造它时，每个目的地</td>
+<td><a href="https://developers.fireblocks.com/api-reference/transactions/create-a-new-transaction"><code>POST /transactions</code></a>年每个目的地<code>customerRefId</code>次</td>
+</tr>
+</tbody>
+</table>
+<p>将其设置为金库账户或充值地址需要发挥行政或非签字管理的作用。</p>
+<h2 id="examples">示例</h2>
+<p>在金库账户上:</p>
+<pre><code class="language-json">POST /v1/vault/accounts
+{
+  "name": "MyVaultAccount",
+  "customerRefId": "customer-1234"
+}
+</code></pre>
+<p>在交易上每个目的地:</p>
+<pre><code class="language-json">POST /v1/transactions
+{
+  "destinations": [
+    { "amount": "0.5", "customerRefId": "customer-1234" }
+  ]
+}
+</code></pre>
+<h2 id="limitations">限制</h2>
+<ul>
+<li>只限 API; 没有控制台字段。</li>
+<li>只发给AML / KYT个供应商，从不发给对方或接收机构。</li>
+</ul>
+<h2 id="on-the-help-center">帮助中心</h2>
+<p>没有类似的帮助中心;只有API个客户可查询ID。</p>

@@ -1,0 +1,28 @@
+<p>一笔小额入账可能新增一个未花费交易输出（UTXO）。金库总余额足够，也可能因为单笔能使用的输入数有限，无法一次转出所需金额。合并交易花费多个小额输入，在自己控制的地址上形成一个较大的输出，让后续支付使用较少输入。</p>
+<h2 id="how-to-consolidate">执行合并</h2>
+<ol><li>记录金库账户与资产当前的 UTXO 选择策略。在控制台 Settings → General → UTXO selection strategy，或通过<a href="/api-reference/utxo-management/upsert-vault-and-asset-utxo-selection-config">更新选择配置</a>，将相应范围设为 Ascending（ASC），优先选取小额输出。自适应策略不会总是优先选最小的输出。</li>
+<li>查询<a href="/api-reference/vaults/get-max-spendable-amount-in-a-transaction">单笔最大可花金额</a>。ASC 下，返回值对应输入数量上限内一组合格小额 UTXO 的金额总和，尚未扣除网络费。</li>
+<li>将返回金额作为 <code>amount</code>，设置 <code>treatAsGrossAmount: true</code>，向自己控制的金库永久充值地址发起交易。目的金库也可以是原金库。网络费从总额中扣除，合并后的单个输出等于输入总额减去手续费，无需额外找零。</li>
+<li>等待上一笔至少进入 <code>PENDING_SIGNATURE</code>，或之后的 <code>BROADCASTING</code>、<code>CONFIRMING</code> 等状态，确认输入已选定，再重新查询最大可花金额。连续并发查询可能得到同一组尚未被占用的输入。若上一笔失败，应先核对实际占用情况。</li>
+<li>按需重复，合并结束后恢复原定选择策略。源文档以恢复 Adaptive 为例。修改账户与资产级策略也会影响同一范围内其他同时创建的交易。</li></ol>
+<h2 id="fees">手续费与小额输出</h2>
+<p>比特币虚拟字节记作 <strong>vB</strong>，费率可用 <strong>sat/vB</strong> 表示，手续费总额以 <strong>sat</strong> 表示。源文档按每个原生 SegWit 输入约 68 vB 粗估，250 个输入约为 17,000 vB。按 1 sat/vB 计约 17,000 sat，按 5 sat/vB 计约 85,000 sat。实际大小还包括输出和其他开销。1 BTC 等于 100,000,000 sat。</p>
+<p>如果所选输入总价值不足以支付整笔网络费，交易无法完成。可以等待费率降低，或用 <code>minAmount</code> 排除过小的输出。<strong>先查询、后创建的两次请求要使用相同过滤条件</strong>：查询时设在查询参数，创建时设在 <code>utxoSelectionParams.filters</code>。筛选金额使用资产单位，例如 BTC，不是 sat/vB。参见<a href="/reference/select-utxos-for-a-transaction">选择 UTXO</a>。</p>
+<h2 id="code-samples">构造合并请求</h2>
+<p>以下为 TypeScript 请求构造片段。假设已选定金库、资产和同一最低金额过滤条件，<code>operationId</code> 是由业务系统为本次合并持久化并复用的唯一标识。返回的金额作为十进制字符串传递，无需转为浮点数。</p>
+<pre><code class="language-typescript">const { data } = await fireblocks.vaults.getMaxSpendableAmount({
+  vaultAccountId, assetId, minAmount
+});
+const amount = data.maxSpendableAmount;
+if (typeof amount !== "string" ||
+    !/^\d+(?:\.\d+)?$/.test(amount) || !/[1-9]/.test(amount)) {
+  throw new Error("本次未得到可合并的正数金额");
+}
+const request = {
+  assetId, amount, externalTxId: operationId,
+  treatAsGrossAmount: true,
+  source: { type: "VAULT_ACCOUNT", id: vaultAccountId },
+  destination: { type: "VAULT_ACCOUNT", id: ownedDestinationVaultId },
+  utxoSelectionParams: { filters: { minAmount } }
+};</code></pre>
+<p>提交前核对目的金库、预估费用与实际可用 UTXO。接口响应仅表示创建结果，链上合并是否完成要继续跟踪交易状态。</p>

@@ -1,0 +1,91 @@
+
+<blockquote>
+<p>请一个金库账户用Tempo的本地费用担保来支付网络费由工作区里其他金库账户发送的Tempo 转账</p>
+</blockquote>
+<aside class="callout">
+<strong>说明</strong>
+<p>本节每Tempo个功能都在测试阶段个中，只有API个功能可用。要访问，请联系您的客户成功经理(CSM )。</p>
+</aside>
+<p>手续费代付，金库账户(手续费支付方)支付网络费，从金库账户发来的转账，与工作区相同。发件人不需要支付代币，这样你就可以为一个金库国库支付费用，而不是每充值国库或客户金库国库。这需要Tempo国库的<a href="https://tempo.xyz/developers/docs/guide/use-accounts/fee-sponsorship">代付手续费</a>国库，而不是中继服务国库或远期合同。</p>
+<h2 id="how-it-works">工作原理</h2>
+<p>赞助的Tempo 交易携带两个签名，每个账户一个，由两个不同的有效载荷:</p>
+<ol>
+<li><strong>发件人签名</strong>,转账加上代币的收费，空白。这让手续费支付方人选择代币。</li>
+<li><strong>手续费支付方个标志</strong> 是一个单独的有效载荷，用于支付代币的费用和发件人的地址。 签名不能被重新用来赞助另一个发送者。</li>
+<li><strong>Fireblocks 组合</strong>两个签名都合并成一个交易并广播。连锁店将费用收费给付费人，按代币收费。</li>
+</ol>
+<p>Fireblocks 产生签名和 MPC 在一个签名回合，所以你不会运行第二个步骤。 转账经历一个策略引擎的评分，既列出来源又列出费用支付者。</p>
+<h2 id="set-up-the-fee-payer">设置手续费支付方</h2>
+<p>选择金库账户，支付费用，用稳定币来资助它你将使用的费用，例如PathUSD在Tempo。</p>
+<h2 id="rules">规则</h2>
+<ul>
+<li>手续费支付方必须是金库账户和工作区的同一来源。</li>
+<li>手续费支付方必须是与来源不同的金库账户。 Fireblocks拒绝请求时有400个错误:“A 金库账户不能赞助自己的费用”。</li>
+<li>手续费支付方人支付交易张<code>feeCurrency</code>张。如果离开<code>feeCurrency</code>张，Tempo人使用代币条规程(见<a href="https://developers.fireblocks.com/docs/tempo-fee-token-selection.md#how-tempo-chooses-the-fee-token">节奏选择费用代币</a>)收取代币张规程费。设定了手续费支付方张规程中的代币张。</li>
+<li>赞助方只为TIP-20 转账工作，Tempo的ERC-20转账总是自己付费。</li>
+</ul>
+<h2 id="create-a-sponsored-transfer">创建受赞助的转账</h2>
+<p>在<code>POST /v1/operations/tempo/transfer</code>申请中添加 <code>feePayerAccountId</code>。</p>
+<p><code>feePayerAccountId</code>自动启动赞助，所以你不需要<code>useGasless</code>。不要派<code>useGasless: false</code>和它一起，否则转账就无人赞助，而来源支付费用。没有<code>feePayerAccountId</code>的<code>useGasless: true</code>就不会赞助转账。</p>
+<pre><code class="language-json">{
+  "assetId": "OUSD_TEMPO_MODERATO_TEST_GV4U",
+  "amount": "250",
+  "source": { "type": "VAULT_ACCOUNT", "id": "5" },
+  "destination": { "type": "VAULT_ACCOUNT", "id": "8" },
+  "feeCurrency": "PATHUSD_TEMPO_MODERATO_TEST_O46L",
+  "feePayerAccountId": "1",
+  "externalTxId": "d2e9f0a1-3b4c-4d5e-8f6a-7b8c9d0e1f2a"
+}
+</code></pre>
+<p>回复仅返回交易 ID 和状态:</p>
+<pre><code class="language-json">{
+  "id": "7f3a1c9e-4b2d-4e1a-9c3f-1a2b3c4d5e6f",
+  "status": "SUBMITTED"
+}
+</code></pre>
+<p>为了确认金库账户支付了哪些款项，请读 <code>feePayerInfo.feePayerAccountId</code> 在交易上发现。 <a href="https://developers.fireblocks.com/docs/tempo.md#how-fees-appear-on-the-transaction">费用在交易上如何出现</a>.</p>
+<h3 id="code-sample">代码样本</h3>
+<p>样本从环境变量中读取凭证。 从不硬编码 API 密钥或密钥。</p>
+<pre><code class="language-typescript">import { readFileSync } from "node:fs";
+import { createHash, randomUUID } from "node:crypto";
+import axios from "axios";
+import jwt from "jsonwebtoken";
+
+const BASE_URL = "https://api.fireblocks.io";
+const PATH = "/v1/operations/tempo/transfer";
+
+async function sendSponsoredTransfer() {
+  const body = JSON.stringify({
+    assetId: "OUSD_TEMPO_MODERATO_TEST_GV4U",
+    amount: "250",
+    source: { type: "VAULT_ACCOUNT", id: "5" },      // sender: holds OpenUSD only
+    destination: { type: "VAULT_ACCOUNT", id: "8" },
+    feeCurrency: "PATHUSD_TEMPO_MODERATO_TEST_O46L", // token the fee payer spends
+    feePayerAccountId: "1",                          // fee payer vault account
+    externalTxId: randomUUID(),                      // unique per request
+  });
+
+  const apiKey = process.env.FIREBLOCKS_API_KEY!;
+  const secretKey = readFileSync(process.env.FIREBLOCKS_SECRET_KEY_PATH!, "utf8");
+  const token = jwt.sign(
+    { uri: PATH, nonce: randomUUID(), bodyHash: createHash("sha256").update(body).digest("hex") },
+    secretKey,
+    { algorithm: "RS256", subject: apiKey, expiresIn: 55 },
+  );
+
+  const { data } = await axios.post(BASE_URL + PATH, body, {
+    headers: {
+      "Content-Type": "application/json",
+      "X-API-Key": apiKey,
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  console.log(`Created ${data.id}, status ${data.status}`);
+}
+
+sendSponsoredTransfer().catch((err) =&gt; {
+  console.error("Sponsored transfer failed:", err?.response?.data ?? err.message);
+  process.exit(1);
+});
+</code></pre>

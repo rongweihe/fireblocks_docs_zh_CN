@@ -1,0 +1,126 @@
+
+<h2 id="rawmessagedata">RawMessageData</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>messages</code></td>
+<td><a href="#unsignedrawmessage">UnsignedRawMessage</a> 对象数组</td>
+<td>应签名的信件</td>
+</tr>
+<tr>
+<td><code>algorithm</code></td>
+<td><code>string</code></td>
+<td>[可选] 用于签名交易的算法，<a href="https://developers.fireblocks.com/reference/vault-objects.md#signingalgorithm">SigningAlgorithms</a>之一</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="signedmessage">SignedMessage</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>content</code></td>
+<td><code>string/object</code></td>
+<td>发送到要签名的内容。 RAW 个签名 - 信件要签名( hex-formated)。 EIP712 个输入信件签名 - 对象( payload) 要签名。</td>
+</tr>
+<tr>
+<td><code>algorithm</code></td>
+<td><code>string</code></td>
+<td>用于签名的算法，<a href="https://developers.fireblocks.com/reference/vault-objects.md#signingalgorithm">SigningAlgorithms</a>中的一个</td>
+</tr>
+<tr>
+<td><code>derivationPath</code></td>
+<td>数字序列</td>
+<td><a href="https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki">BIP32</a> 签名密钥的衍生路径，例如 <code>[44, 0, 0, 0, 0]</code></td>
+</tr>
+<tr>
+<td><code>signature</code></td>
+<td><code>dictionary</code></td>
+<td>信息签名</td>
+</tr>
+<tr>
+<td><code>publicKey</code></td>
+<td><code>string</code></td>
+<td>签名的公钥是用来核查的</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="unsignedrawmessage">UnsignedRawMessage</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>content</code></td>
+<td><code>string</code></td>
+<td>要以十六进制格式签名的信件编码</td>
+</tr>
+<tr>
+<td><code>bip44AddressIndex</code></td>
+<td><code>number</code></td>
+<td><a href="https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki">BIP44</a> <code>address_index</code> 路径水平。当交易体请求中提供源和资产时，该路径与 <code>bip44change</code> 相加完成导出路径。</td>
+</tr>
+<tr>
+<td><code>bip44change</code></td>
+<td><code>number</code></td>
+<td><a href="https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki">BIP44</a> <code>change</code> 路径水平。当交易体请求中提供源和资产时，该路径与 <code>bip44AddressIndex</code> 相加完成导出路径。</td>
+</tr>
+<tr>
+<td><code>derivationPath</code></td>
+<td>数字矩阵</td>
+<td>签名密钥号整数组的完整<a href="https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki">BIP44</a>条引出路径，顺序为<code>purpose</code>、<code>coin_type</code>、<code>account</code>、<code>change</code>、<code>address_index</code>,例如<code>[44, 60, 0, 0, 0]</code>。只有在交易号体体要求中未指明源和资产号才通过，否则使用<code>bip44AddressIndex</code>和<code>bip44change</code>号。 - <strong>说明:</strong>号对测试网、资产、<code>coin_type</code>号总是<code>1</code>号。</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td><code>string</code></td>
+<td>只有当 <code>operation</code> 是 <code>TYPED_MESSAGE</code> 时才应传递。 可能的值是: - <code>EIP191</code>: ETH / EVM 个人信息 - <code>EIP712</code>: ETH / EVM 打字信息 - <code>TIP191</code>: TRX 个人信息 -- <code>BTC_MESSAGE</code>: BTC 个人信息</td>
+</tr>
+<tr>
+<td><code>preHash</code></td>
+<td><a href="https://developers.fireblocks.com/reference/raw-signing-objects.md#prehash">PreHash 对象</a></td>
+<td>在冷藏中创建 ECDSA Raw 签名请求时要发送的物体(见下文) 钱包工作区. <strong>仅需要冷钱包工作区。 常规 Fireblocks 工作区不要求发送此对象。</strong></td>
+</tr>
+</tbody>
+</table>
+<h2 id="prehash">PreHash</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>content</code></td>
+<td><code>string</code></td>
+<td>预设内容以十六进制表示。</td>
+</tr>
+<tr>
+<td><code>hashAlgorithm</code></td>
+<td><code>string</code></td>
+<td>适用于所提供内容的散列算法。 可能值: - SHA256 - KECCAK256 - BLAKE2 - SHA3 - DOUBLE_SHA256</td>
+</tr>
+</tbody>
+</table>

@@ -1,0 +1,94 @@
+
+<blockquote>
+<p>Fireblocks支区块链和代币x402支，资产支如何识别，测试网对主网策略支，以及你接受的网络如何影响成本。</p>
+</blockquote>
+<p>X402 付款在 ERC-20 代币中以与 EVM 兼容的区块链结算，最常见的是USDC。此页覆盖网络和资产的工作、如何识别以及仅测试网默认值如何保护您直到您准备好真实价值为止。 关于此处使用的术语，请参见<a href="https://developers.fireblocks.com/docs/x402-concepts.md">x402 概念与术语</a>。</p>
+<h2 id="how-networks-and-assets-are-identified">如何确定网络和资产</h2>
+<p>网络是EVM个链条，以CAIP-2的形式写成，付款要求为<code>eip155:&lt;chainId&gt;</code>个(例如，Base为<code>eip155:8453</code>）。资产是其中一条链上的代币，协调者通过 Fireblocks 资产 ID 识别，例如<code>USDC_BASE</code>或<code>USDC_BASECHAIN_ETH_TEST5_8SH8</code>个)。 资产个条目载有促进者所需要的一切:合约地址、小数、链条ID和用于核实签名个的EIP-712个域。</p>
+<p>中介人不会发送固定的网络列表。 它接受您从 Fireblocks 工作区中导入的 EVM 资产和 <code>x402 assets import</code>, 并填满在进口时间 Fireblocks 中的合约地址、 小数和链条 ID。 因此，您可以解决您 Fireblocks 工作区所支持的问题，但须遵守以下测试网策略。</p>
+<h2 id="networks-the-agent-signs-on">将代理符号连接到网络</h2>
+<p><a href="https://developers.fireblocks.com/docs/x402-agent.md">x402 支付智能体</a>将链号标识图绘制为Fireblocks 资产ID,用于签名。</p>
+<table>
+<thead>
+<tr>
+<th>网络</th>
+<th>链 ID</th>
+<th>Fireblocks基地资产</th>
+<th>类型</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base</td>
+<td>8453</td>
+<td><code>BASECHAIN_ETH</code></td>
+<td><code>Mainnet</code></td>
+</tr>
+<tr>
+<td>底部为Sepolia</td>
+<td>84532</td>
+<td><code>BASECHAIN_ETH_TEST5</code></td>
+<td><code>Testnet</code></td>
+</tr>
+<tr>
+<td>Ethereum</td>
+<td>1</td>
+<td><code>ETH</code></td>
+<td><code>Mainnet</code></td>
+</tr>
+<tr>
+<td>Ethereum 塞尔维亚</td>
+<td>11155111</td>
+<td><code>ETH_TEST5</code></td>
+<td><code>Testnet</code></td>
+</tr>
+<tr>
+<td>Arbitrum</td>
+<td>42161</td>
+<td><code>ETH-AETH</code></td>
+<td><code>Mainnet</code></td>
+</tr>
+<tr>
+<td>乐观主义</td>
+<td>10</td>
+<td><code>ETH-OPT</code></td>
+<td><code>Mainnet</code></td>
+</tr>
+<tr>
+<td>Polygon</td>
+<td>137</td>
+<td><code>MATIC_POLYGON</code></td>
+<td><code>Mainnet</code></td>
+</tr>
+</tbody>
+</table>
+<p>基地和基地是X402的常用选择，因为结算速度快，Gas是比例的一小部分。</p>
+<h2 id="assets-and-pricing">资产和定价</h2>
+<p>共同付款资产是<strong>USDC</strong>,这是执行EIP-3009和与默认<code>eip-3009</code> 转账机制相配合的美元混凝土稳定币。促进者还通过许可证2机制解决其他ERC-20。为了有定额，每个进口资产都需要两个定价信号中的一个:</p>
+<ul>
+<li>USD比<strong><code>stable: true</code></strong>，稳定币按 1:1 美元报价，无需网络调用。</li>
+<li>用于实价资产的<strong><code>price_symbol: "&lt;coingecko-id&gt;"</code></strong>(例如，<code>ethereum</code>、<code>weth</code>、<code>matic-network</code>),调解人在提出要求时转换。</li>
+</ul>
+<p>USD中无法为资产个信号定价，而是从<code>402</code>个响应中被删除;其他被接受的资产个保留。关于产品如何转换为USD个和资产个组合，见<a href="https://developers.fireblocks.com/docs/x402-facilitator-integration.md#pricing-modes">定价模式</a>。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>USDC和USDT等稳定币包括发行人控制的黑名单和暂停功能，冻结或暂停的代币可以阻断你无法控制的转账。在接受主网的资产之前，审查调解人<a href="https://github.com/fireblocks/x402-facilitator/blob/main/DISCLAIMER.md"><code>DISCLAIMER.md</code></a>的第三方合同风险。</p>
+</aside>
+<h2 id="testnet-only-by-default">默认只使用测试网</h2>
+<p>Fireblocks 调试器拒绝处理主网值，除非您明确选择。 每个资产在导入时记录着来自 Fireblocks的 <code>is_testnet</code> 标志:</p>
+<ul>
+<li><strong>在靴子上</strong>, 服务器拒绝启动，如果配置为资产是主网，<code>X402_ALLOW_MAINNET</code> 不是 <code>true</code>, 列出违规者资产。</li>
+<li><strong>导入时</strong>、<code>x402 assets import</code>(和管理员API)在国旗关闭时返回<code>403</code>为主网资产。</li>
+</ul>
+<p>选择加入，明确设定国旗:</p>
+<pre><code class="language-bash">X402_ALLOW_MAINNET=true npm start
+</code></pre>
+<p>启动横幅显示有策略个活动，所以没有模糊之处。见<a href="https://developers.fireblocks.com/docs/x402-facilitator-operations.md#network-policy">网络策略</a>。</p>
+<h2 id="cost-and-the-network-you-accept">成本和网络你接受</h2>
+<p>结算Gas由调解者的金库项支付，按网络差别很大:在Base和其他L2类中，分数或以下可能超过Ethereum 主网美元。对于小额付款，0.01美元的产品不应接受主网项链条，其结算额超过Gas项，或商人在每次销售中都损失了钱。促进者包括一个Gas项成本估算界面，用于连锁定价;见<a href="https://developers.fireblocks.com/docs/x402-facilitator-integration.md#pricing-modes">定价模式</a>。</p>
+<h2 id="what-to-read-next">延伸阅读</h2>
+<ul>
+<li><a href="https://developers.fireblocks.com/docs/x402-prerequisites.md">准备环境与测试网资金</a>——为上述网络提供测试网 USDC和Gas。</li>
+<li><a href="https://developers.fireblocks.com/docs/x402-facilitator-integration.md#pricing-modes">定价模式</a>——资产件价格产品，从USD件转为USD件。</li>
+<li><a href="https://developers.fireblocks.com/docs/x402-facilitator-operations.md#network-policy">运维与生产部署</a>——全部主网选入和生产部署。</li>
+</ul>

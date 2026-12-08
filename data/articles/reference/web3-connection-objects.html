@@ -1,0 +1,188 @@
+
+<h2 id="sessionmetadata">SessionMetadata</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>appUrl</code></td>
+<td><code>string</code></td>
+<td>钱包连接的 URL Web3 应用程序</td>
+</tr>
+<tr>
+<td><code>appName</code></td>
+<td><code>string</code></td>
+<td>Web3 dApp 的显示名称</td>
+</tr>
+<tr>
+<td><code>appDescription</code></td>
+<td><code>string</code></td>
+<td>Web3 dApp 描述</td>
+</tr>
+<tr>
+<td><code>appIcon</code></td>
+<td><code>string</code></td>
+<td>给定代表 dApp 的刻度符号。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="sessiondto">SessionDTO</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td><code>string</code></td>
+<td>连接的ID</td>
+</tr>
+<tr>
+<td><code>userId</code></td>
+<td><code>string</code></td>
+<td>创建连接的用户的 ID。</td>
+</tr>
+<tr>
+<td><code>sessionMetadata</code></td>
+<td>SessionMetadata个对象</td>
+<td>连接元数据(由 dApp 提供)。</td>
+</tr>
+<tr>
+<td><code>vaultAccountId</code></td>
+<td><code>string</code></td>
+<td>连接金库。</td>
+</tr>
+<tr>
+<td><code>feeLevel</code></td>
+<td><code>string</code></td>
+<td>默认收费水平。 有效值为 <code>MEDIUM</code> 和 <code>HIGH</code>。</td>
+</tr>
+<tr>
+<td><code>chainIds</code></td>
+<td><code>array</code></td>
+<td>连接的链条被批准</td>
+</tr>
+<tr>
+<td><code>connectionType</code></td>
+<td><code>string</code></td>
+<td>连接类型 - 有效值: "WalletConnect"。</td>
+</tr>
+<tr>
+<td><code>connectionMethod</code></td>
+<td><code>string</code></td>
+<td>建立连接的方法。 有效值是:“ DESKTOP”、“ MOBILE” 或“ API ”。</td>
+</tr>
+<tr>
+<td><code>creationDate</code></td>
+<td><code>string</code></td>
+<td>会话创建的时间戳。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="getconnectionresponse">GetConnectionResponse</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data</code></td>
+<td>SessionDTO个对象</td>
+<td>使用所请求的 Web3 连接数据进行排列。</td>
+</tr>
+<tr>
+<td><code>paging</code></td>
+<td><code>Paging</code></td>
+<td>定位光标设置</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="createconnectionrequest">CreateConnectionRequest</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vaultAccountId</code></td>
+<td><code>string</code></td>
+<td>连接到Web3连接的金库中的 ID。</td>
+</tr>
+<tr>
+<td><code>feeLevel</code></td>
+<td><code>string</code></td>
+<td>默认收费水平。 有效值为 <code>MEDIUM</code> 和 <code>HIGH</code>。</td>
+</tr>
+<tr>
+<td><code>uri</code></td>
+<td><code>string</code></td>
+<td>DApp提供的WalletConnect URI张。</td>
+</tr>
+<tr>
+<td><code>chainIds</code></td>
+<td><code>array</code></td>
+<td>在 Web3 连接中使用的区块链网络的 ID。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="createconnectionresponse">CreateConnectionResponse</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td><code>string</code></td>
+<td>启动 Web3 连接的 ID。</td>
+</tr>
+<tr>
+<td><code>sessionMetadata</code></td>
+<td><code>array</code></td>
+<td>Web3 连接元数据(由 dApp 提供)。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="respondtoconnectionrequest">RespondToConnectionRequest</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>approve</code></td>
+<td><code>boolean</code></td>
+<td>批准已启动的 Web3 连接。 默认值为“ true ”。</td>
+</tr>
+</tbody>
+</table>

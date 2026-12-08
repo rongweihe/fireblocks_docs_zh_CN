@@ -1,0 +1,57 @@
+
+<aside class="callout">
+<strong>警告</strong>
+<p><strong>折旧通知</strong></p>
+<p>“支付流量”API于2026年1月11日被折旧，计划于2027年1月1日关闭，至今仍在运作。关于端点的详细情况，请见<a href="https://developers.fireblocks.com/api-reference/payments--flows/create-payment-flow-configuration.md">创建支付流程配置</a>、<a href="https://developers.fireblocks.com/api-reference/payments--flows/retrieve-workflow-configuration.md">获取工作流配置</a>和<a href="https://developers.fireblocks.com/api-reference/payments--flows/delete-workflow-configuration.md">删除工作流配置</a>。</p>
+</aside>
+<p>调用<a href="https://developers.fireblocks.com/reference/createflowconfiguration.md">POST/付款/workflow_config</a>端点。</p>
+<p>创建配置后，WC 的操作类型无法更改。 然而，其他 WC 参数可以在稍后创建 WE 时定义和编辑。</p>
+<h2 id="example">示例</h2>
+<pre><code class="language-json">{
+  configName: 'some-name',
+  preScreening: {
+    enabled: true
+  },
+  failureHandling: {
+    enabled: true,
+    type: 'REVERSE'
+  },
+  configOperations: {
+    type: 'TRANSFER',
+    params: {
+      source: {
+        accountId: 'xyz',
+        accountType: 'EXCHANGE_ACCOUNT',
+      },
+      assetId: 'USDC_POLYGON',
+      destination: {
+        accountType: 'VAULT_ACCOUNT',
+        accountId: '0',
+      },
+    },
+  },
+  {
+    type: 'TRANSFER',
+    params: {
+      destination: {
+        accountType: 'EXCHANGE_ACCOUNT',
+        accountId: 'abc',
+      },
+      source: {
+        accountType: 'VAULT_ACCOUNT',
+        accountId: '0',
+      },
+      assetId: 'USDC_POLYGON',
+    },
+  },
+}
+</code></pre>
+<p>此路径返回用于创建 WE 的配置 ID。</p>
+<p>组合在创建期间通过下列状态进行，这些状态将适用于每WCO个状态和整个WC个状态。</p>
+<ol>
+<li><strong>PENDING:</strong> 配置即将启动验证进程。</li>
+<li><strong>VALIDATION_IN_PROGRESS:</strong> 验证进程已经开始，确保配置有效。</li>
+<li><strong>VALIDATION_FAILED</strong>或 <strong>READY_FOR_EXECUTION:</strong> 校验失败或配置可以执行。 这些状态是有限的状态。</li>
+</ol>
+<p>所有操作验证程序都必须成功，配置验证才能成功。</p>
+<p>如果一个或多个操作验证失败，整个配置验证失败。 失败的世界海关组织可能显示 VALIDATION_FAILED 个，而其他的则显示 VALIDATION_COMPLETED 个。 但是，WC 个状态将显示 VALIDATION_FAILED 个状态。 失败的细节将包含在 validationFailure 个字段的失败操作中。 在此情况下，您应该用校正的配置再次调用 API 端点个选项。</p>

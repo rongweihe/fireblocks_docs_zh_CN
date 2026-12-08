@@ -1,0 +1,42 @@
+<p>控制台的交易历史与近期活动会显示主状态，详细视图还提供<a href="/reference/sub-statuses">子状态</a>。同一主状态可能对应不同原因，业务系统应同时记录交易 ID、主状态和子状态。</p>
+<figure><img src="/assets/media/b899f3df8490103c.jpg" alt="控制台在交易状态上显示子状态详情" loading="lazy"></figure>
+<h2 id="primary-transaction-statuses">交易主状态</h2>
+<p>实际经过的状态随交易方向、策略、签名方式、链与第三方服务而变。下文保留 API 枚举和控制台英文名称，方便对照日志。</p>
+<h3 id="submitted">已提交 · Submitted</h3>
+<p><code>SUBMITTED</code> 表示出账请求已进入 Fireblocks。未启用 AML 等筛查时，这通常是初始状态，之后可能排队，也可能被策略阻止或失败。</p>
+<h3 id="pending-screening">等待合规筛查 · Pending Screening</h3>
+<p><code>PENDING_AML_SCREENING</code> 表示等待已启用的 AML 或旅行规则服务商返回结果。交易主状态和筛查服务自己的状态分开更新，已完成交易的详细筛查结果也可能尚在等待。</p>
+<h3 id="pending-enrichment">等待安全分析 · Pending Security Screening</h3>
+<p><code>PENDING_ENRICHMENT</code> 是 Fireblocks 内部补充安全信息的过程，可能解析 EVM 类型化消息、模拟以太坊合约调用，或扫描 dApp 和目标地址。相关提示可能呈现在移动签名端，不会额外推送给 API 联合签名器。分析通常只需几秒，未能补充信息时交易仍可继续进入审批。</p>
+<h3 id="pending-authorization">等待授权 · Pending Authorization</h3>
+<p><code>PENDING_AUTHORIZATION</code> 表示策略要求的用户或用户组尚未批准。获准后通常进入排队，未获授权可能取消。源指南的默认超时为两小时，应核对工作区实际设置。</p>
+<h3 id="queued">排队中 · Queued</h3>
+<p><code>QUEUED</code> 表示出账正在等待可用处理位置。同一金库的交易可能因链标准相同而由同一签名队列串行处理，例如不同 EVM 网络。不同链标准可能并行，实际吞吐还受链和已启用特性影响。</p>
+<h4 id="transactions-stuck-in-the-queued-status">排查排队停滞</h4>
+<p>先检查较早的交易是否处于 <code>PENDING_SIGNATURE</code>，并在其详情中查找指定签名方。前序请求被处理后，后续队列才可能继续。自动化流程可按工作区策略使用联合签名器。</p>
+<h3 id="pending-signature">等待签名 · Pending Signature</h3>
+<p><code>PENDING_SIGNATURE</code> 表示工作区策略指定的签名方需要行动。控制台近期活动可查看指定人员。源指南说明未在默认两小时窗口内签名可能导致失败。</p>
+<h3 id="signed">已签名 · Signed</h3>
+<p><code>SIGNED</code> 出现在只签名的请求中。已签载荷返回调用方，由调用方自行广播。Fireblocks 检测到链上结果后才可能更新为 <code>COMPLETED</code> 或 <code>FAILED</code>。通过交易 ID 或 Webhook 获取更新，勿把获得签名视为已转移资产。</p>
+<h3 id="pending-email-approval">等待邮件批准 · Pending email approval</h3>
+<p><code>PENDING_3RD_PARTY_MANUAL_APPROVAL</code> 表示交易所等第三方要求人工确认，通常通过电子邮件完成。检查第三方服务的确认流程。</p>
+<h3 id="processing-at-the-exchange">交易所处理中 · Processing at the exchange</h3>
+<p><code>PENDING_3RD_PARTY</code> 表示等待第三方完成审批或处理。通过子状态核对外部场所的处理环节。</p>
+<h3 id="broadcasting">广播中 · Broadcasting</h3>
+<p><code>BROADCASTING</code> 表示出账交易正发往网络。源指南以通常不超过一分钟为参考。长时间停留时先查询<a href="https://status.fireblocks.com/">服务状态</a>并核对服务商消息；这段等待本身不足以判定交易失败。</p>
+<h3 id="confirming">确认中 · Confirming</h3>
+<p><code>CONFIRMING</code> 表示平台正在等待链上确认。网络拥堵、费率和工作区确认策略都可能影响等待时间。</p>
+<h3 id="completed">已完成 · Completed</h3>
+<p><code>COMPLETED</code> 为平台成功终态。工作区对该链配置的确认阈值决定何时标记完成。零确认配置下，进入 mempool 与后续获得区块确认可能分别产生完成事件，同一交易不可重复记账。充值业务还应<a href="/docs/validate-balances">核对实际余额及链上状态</a>。</p>
+<h3 id="cancelling">取消中 · Cancelling</h3>
+<p><code>CANCELLING</code> 是取消或拒绝请求正在处理的中间状态。源指南以通常不超过 30 秒为参考，实际取决于负载。应核对最终状态再决定后续操作。</p>
+<h3 id="cancelled">已取消 · Cancelled</h3>
+<p><code>CANCELLED</code> 为未成功的终态。可能由发起者、审批或签名用户，或作为交易来源的第三方取消。平台将相关资产释放用于其他交易。</p>
+<h3 id="blocked-by-policy">策略拦截 · Blocked by policy</h3>
+<p><code>BLOCKED</code> 是策略阻止出账的终态，该笔划转不执行，预留资产可供后续使用。</p>
+<h4 id="resolving-blocked-transactions">定位拦截规则</h4>
+<p>检查记录里的策略规则编号，再核对工作区按首次匹配执行的规则顺序。如确有业务需要，由具备权限的人员审查变更规则。记录原交易结果。</p>
+<h3 id="rejected">已拒绝 · Rejected</h3>
+<p><code>REJECTED</code> 可由系统、审批者、签名者或第三方触发，在控制台可能显示 <strong>Rejected by AML</strong> 或 <strong>Manually frozen</strong>。出账被拒后，相关资产可再次使用。入账被拒时，资产须由管理员级用户按合规流程解冻后才可使用。</p>
+<h3 id="failed">已失败 · Failed</h3>
+<p><code>FAILED</code> 表示平台不再继续处理、目标资产转移未完成。可能从不同阶段失败，须用子状态定位原因。链上执行失败时还应单独核对可能产生的网络费用，再对账或决定是否创建新业务尝试。</p>

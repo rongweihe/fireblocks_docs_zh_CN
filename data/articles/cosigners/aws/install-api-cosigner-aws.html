@@ -1,0 +1,568 @@
+
+<h2 id="overview">概览</h2>
+<p>安装Nitro 联合签名器在AWS, 并连接到你的工作区，请遵循这些步骤:</p>
+<ol>
+<li><strong>设置和配置您的 AWS 环境:</strong> 通过创建和配置所需资源来准备您的 AWS 环境。 确保它符合必要的规格和安全设置。</li>
+<li><strong>使用 API 用户在工作区中添加联合签名器:</strong> 使用 Fireblocks 控制台或 API, 创建 API 用户，并将其用于在工作区中添加联合签名器。</li>
+<li><strong>安装并连接联合签名器到工作区:</strong> 将安装脚本下载到Nitro - 容量为EC2的机器上，并运行安装联合签名器的脚本。安装完成后，工作区名所有人通过Fireblocks个移动应用程序为API名用户批准新的MPC 密钥分片。</li>
+</ol>
+<p>现在可以在 Fireblocks 控制台中查看联合签名器及其配对的 API 用户，也可通过联合签名器 API 查询这些信息。</p>
+<hr/>
+<h2 id="step-1-set-up-and-configure-your-aws-environment">第1步:设置和配置您的 AWS 环境</h2>
+<p>您的 AWS 环境的正确配置是直截了当的，但必须按指定顺序一步步执行。 任何配置错误都可能损害联合签名器的功能或安全。</p>
+<h3 id="required-aws-account-permissions">需要的 AWS 账户权限</h3>
+<p>您必须拥有 AWS 账户权限，才能让网络访问所需的域并创建和配置以下资源:</p>
+<ul>
+<li>IAM 作用</li>
+<li>客户管理密钥( CMK)</li>
+<li>S3桶</li>
+<li>Nitro台有能力的EC2台机器</li>
+</ul>
+<h3 id="step-11-allowlist-domains">步骤1.1:白名单域</h3>
+<p>EC2 实例需要在443. <strong>适用场景</strong> 列显示每个域的使用时间。</p>
+<ul>
+<li><strong>安装、升级和操作:</strong> 联合签名器运行期间，应持续允许访问该域名。</li>
+<li><strong>安装和升级:</strong> 您可以安装后关闭域名，但每次升级前都重新打开它。</li>
+<li><strong>安装:</strong> 仅在第一次安装时使用。</li>
+</ul>
+<h4 id="fireblocks-domains">Fireblocks 域</h4>
+<p>Fireblocks 域取决于您与工作区连接的环境 Fireblocks SaaS。</p>
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th>适用场景</th>
+<th>全球</th>
+<th>欧洲</th>
+<th>瑞士语</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fireblocks网关</td>
+<td>安装、升级和操作</td>
+<td><code>mobile-api.fireblocks.io</code></td>
+<td><code>eu2-mobile-api.fireblocks.io</code></td>
+<td><code>eu-mobile-api.fireblocks.io</code></td>
+</tr>
+<tr>
+<td>证书服务</td>
+<td>安装、升级和操作</td>
+<td><code>s3signurl.fireblocks.io</code></td>
+<td>未在2026.10.03版中使用</td>
+<td>未在2026.10.03版中使用</td>
+</tr>
+<tr>
+<td>安装软件包下载</td>
+<td>安装和升级</td>
+<td><code>fb-prod-us-customers.s3.amazonaws.com</code></td>
+<td><code>fb-eu2-prod-customers.s3.amazonaws.com</code></td>
+<td><code>fb-eu-prod-customers.s3.amazonaws.com</code></td>
+</tr>
+</tbody>
+</table>
+<p>如<a href="#step-3-2-download-and-unpack-the-installation-package">步骤3.2</a>所述，安装软件包下载域仅在EC2实例上需要。</p>
+<h4 id="aws-and-third-party-domains">AWS和第三方领域</h4>
+<p><code>{region}</code> 改为 EC2 区域，<code>{bucket}</code> 改为 S3 桶你创建在 <a href="#step-1-3-set-up-and-configure-an-s3-bucket">步骤1.3</a>。</p>
+<table>
+<thead>
+<tr>
+<th>域</th>
+<th>拥有者</th>
+<th>适用场景</th>
+<th>曾经</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kms.{region}.amazonaws.com</code></td>
+<td>AWS</td>
+<td>安装、升级和操作</td>
+<td>每次飞地开始时解密联合签名器的数据</td>
+</tr>
+<tr>
+<td><code>{bucket}.s3.{region}.amazonaws.com</code></td>
+<td>AWS</td>
+<td>安装、升级和操作</td>
+<td>每次飞地开始时都存储并装入联合签名器的加密数据</td>
+</tr>
+<tr>
+<td><code>al2023-repos-{region}-*.s3.dualstack.{region}.amazonaws.com</code></td>
+<td>AWS</td>
+<td>在 AWS Nitro 上安装</td>
+<td>安装 Nitro Enclaves CLI 和其他亚马逊 Linux 软件包</td>
+</tr>
+<tr>
+<td><code>pypi.org</code></td>
+<td>Python 软件基金会</td>
+<td>在 AWS Nitro 上安装</td>
+<td>安装 <code>thrift</code> Python 软件包</td>
+</tr>
+<tr>
+<td><code>files.pythonhosted.org</code></td>
+<td>Python 软件基金会</td>
+<td>在 AWS Nitro 上安装</td>
+<td>下载 <code>thrift</code> Python 软件包</td>
+</tr>
+</tbody>
+</table>
+<p>联合签名器也使用 EC2 例元数据服务( <code>169.254.169.254</code>)。 这个地址是本地的，无法通过互联网获得。 见 <a href="#step-1-6-set-up-and-configure-an-ec2-instance">步骤1.6</a> 中的元数据跳跃限制要求。</p>
+<aside class="callout">
+<strong>说明</strong>
+<ul>
+<li>为更好地了解联合签名器与上述URL的通信，请参见<a href="https://developers.fireblocks.com/cosigners/aws/aws-nitro-api-co-signer.md">AWS Nitro 架构</a>文章。</li>
+<li>如果高级防火墙或云环境无法按 DNS 域名设置出站白名单，则必须允许通过 443 端口向任意目的地址发起出站连接。</li>
+</ul>
+</aside>
+<h3 id="step-12-set-up-and-configure-an-iam-role">步骤1.2:设置和配置一个 IAM 角色</h3>
+<p>身份和访问管理(IAM)作用被用来授权使用您的 AWS 资源。 创建一个IAM 安全作用，通过只给予特定资源必要的许可将一切连接在一起。</p>
+<ol>
+<li>
+<p>从身份和访问管理( IAM ) 页面中选择 <strong>角色</strong> 和 <strong>创建角色</strong>。 在选择信任的实体页面中选择:</p>
+<ol>
+<li><strong>受信任的实体类型:</strong> AWS 服务</li>
+<li><strong>服务或使用案件:</strong> EC2</li>
+</ol>
+</li>
+<li>
+<p>选择 <strong>下一个</strong>。 在添加权限页面上，不要做任何选择。</p>
+</li>
+<li>
+<p>选择 <strong>下一个</strong>。输入角色名称并选择 <strong>创建角色</strong> 而不更改信任策略。</p>
+</li>
+<li>
+<p>选择新创建的角色，并复制下一步骤的 IAM ARN。 IAM ERN 结构如下:</p>
+<p><code>arn:aws:iam::{ACCOUNT-ID}:role/{ROLE-NAME}</code></p>
+</li>
+</ol>
+<p>完成后，策略号权限部分将是空的(如下文所示)。在密钥管理处(KMS)安装S3桶和客户管理密钥(CMK)后，您将返回策略号权限，以添加这些资源所需的策略。</p>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/bfa03b90d815b8ab.png"/></p>
+<h3 id="step-13-set-up-and-configure-an-s3-bucket">第1.3步:设置和配置一个S3桶</h3>
+<p>创建作为联合签名器固态储存的S3桶。</p>
+<ol>
+<li>
+<p>从 Amazon S3 页面中选择 <strong>创建桶</strong>。 请输入它的名称，将所有其它内容都保留为默认值，然后创建桶。</p>
+</li>
+<li>
+<p>选择新创建的桶，并在桶子的细节页面上选择<strong>权限</strong>。</p>
+</li>
+<li>
+<p>在 Bucket 策略部分，从下面的文本框中选择 <strong>编辑</strong> 并复制S3 策略。</p>
+</li>
+<li>
+<p>选择要完成操作的 <strong>保存更改</strong>。</p>
+</li>
+<li>
+<p>选择新创建的桶，复制下一步骤的 Bucket ARN。 Bucket ARCN 结构如下:</p>
+<p><code>arn:aws:s3:::{BUCKET-NAME}</code></p>
+</li>
+</ol>
+<p>确保您用正确的数值替换 <code>{BUCKET-NAME}</code>、<code>{ACCOUNT-ID}</code>和<code>{ROLE-NAME}</code>。</p>
+<pre><code class="language-json">{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Effect": "Deny",
+            "Principal": "*",
+            "Action": [
+                "s3:PutObject",
+                "s3:GetObject",
+                "s3:DeleteObject",
+                "s3:ListBucket",
+                "s3:ListBucketMultipartUploads",
+                "s3:AbortMultipartUpload",
+                "s3:GetObjectAcl",
+                "s3:PutObjectAcl",
+                "s3:RestoreObject"
+            ],
+            "Resource": [
+                "arn:aws:s3:::{BUCKET-NAME}",
+                "arn:aws:s3:::{BUCKET-NAME}/*"
+            ],
+            "Condition": {
+                "ArnNotEquals": {
+                    "aws:PrincipalArn": "arn:aws:iam::{ACCOUNT-ID}:role/{ROLE-NAME}"
+                }
+            }
+        }
+    ]
+}
+</code></pre>
+<h3 id="step-14-set-up-and-configure-a-kms-customer-managed-key-cmk">步骤 1.4: 设置和配置 KMS 个客户管理密钥( CMK )</h3>
+<p>在 KMS 中创建客户管理密钥( CMK), 以保障联合签名器的MPC 密钥分片。</p>
+<h4 id="create-the-key">创建密钥</h4>
+<ol>
+<li>
+<p>打开密钥管理处(KMS)页面，并选择<strong>创建密钥</strong>。</p>
+</li>
+<li>
+<p>在配置密钥页面上选择:</p>
+<ol>
+<li><strong>密钥类型:</strong> 对称</li>
+<li><strong>密钥用法:</strong> 加密和解密</li>
+</ol>
+</li>
+<li>
+<p>展开 <strong>高级选项</strong> 区域并选择:</p>
+<ol>
+<li>
+<p><strong>关键物质来源:</strong> KMS</p>
+</li>
+<li>
+<p><strong>区域性:</strong> 单区域密钥。</p>
+<p><strong>说明:</strong> 仅在EC2 实例位于不同区域时选择多区域密钥。</p>
+</li>
+</ol>
+</li>
+<li>
+<p>选择 <strong>下一个</strong>。</p>
+</li>
+</ol>
+<h4 id="add-labels">添加标签</h4>
+<ol>
+<li>在添加标签页上，为 <strong>别名</strong> 字段中的密钥设置显示名称(例如 <code>fireblocks-nitro-cosigner</code> )。</li>
+<li>可选择填入 <strong>说明</strong> 和 <strong>标签</strong> 字段。</li>
+<li>选择 <strong>下一个</strong>。</li>
+</ol>
+<h4 id="configure-permissions">配置权限</h4>
+<ol>
+<li>在“定义”关键行政权限页面上，将<strong>关键管理员</strong>部分留空并检查<strong>密钥删除</strong>选项。</li>
+<li>选择 <strong>下一个</strong>。</li>
+<li>在“定义”密钥使用权限页面上，将<strong>关键用户</strong>部分留空。</li>
+<li>选择 <strong>下一个</strong>。</li>
+</ol>
+<h4 id="finalize-the-key">最终确定密钥</h4>
+<ol>
+<li>在评论页上，滚动到策略键区域。</li>
+<li>粘贴KMS 策略在键策略部分。</li>
+<li>选择 <strong>结束</strong>。</li>
+</ol>
+<h4 id="get-the-key-arn">去拿钥匙ARN</h4>
+<ol>
+<li>选择新创建的密钥。</li>
+<li>复制 KMS ARN 用于下一步。</li>
+</ol>
+<p>KMS ARN的结构如下: <code>arn:aws:kms:{KEY-REGION}:{ACCOUNT-ID}:key/{KEY-ID}</code></p>
+<p>确保以正确的数值取代<code>{ACCOUNT-ID}</code>和<code>{KEY-ID}</code>。</p>
+<h4 id="understanding-the-policy-warning">了解策略个警告</h4>
+<p>当你粘上KMS 策略，你可能会看到以下的警告:</p>
+<aside class="callout">
+<strong>说明</strong>
+<p><strong>不支持的“ 条件动作” 密钥</strong></p>
+<p>以下操作: <code>kms:GetKeyPolicy</code> 不使用条件键 <code>kms:RecipientAttestation:PCR8</code> 支持。 对于这些操作，条件将不会被评估。 我们建议您将这些动作移到不同的语句中，没有此条件键。</p>
+</aside>
+<p><strong>为什么你们可以不理会这个警告:</strong></p>
+<ul>
+<li><code>kms:RecipientAttestation:PCR8</code>条件只在包含隔离区证明报告的 KMS 调用中求值。</li>
+<li>AWS忽略了在请求中从未提出过报告的行动条件(如<code>GetKeyPolicy</code>和<code>Encrypt</code>),并发出这一咨询意见。</li>
+<li><strong>安全影响:</strong> 无。 所有敏感操作(<code>Decrypt</code>, <code>DeriveSharedSecret</code>, <code>GenerateDataKey</code>, <code>GenerateRandom</code>)仍然受到PCR8证明检查的保护。</li>
+<li><strong>功能影响:</strong> 不受影响。 这种行为是故意的，钥匙可以被Fireblocks Nitro 联合签名器立即使用。</li>
+</ul>
+<p>PCR8 的值根据您连接到的 Fireblocks SaaS 环境而变化。 将正确的值复制到 CMK 策略中:</p>
+<table>
+<thead>
+<tr>
+<th>Fireblocks SaaS</th>
+<th><code>{PCR8-VALUE}</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全球</td>
+<td><code>da1d9eca20ce98ab4fdbc51f8e5a2307fd4c61829b7d8bff40976cd6676862c8f3476ff4bdd0f65ecf4a48d6eb3099a8</code></td>
+</tr>
+<tr>
+<td>欧洲</td>
+<td><code>fffc94d68a150b49dc39b23954c793cd1a4f7972f528a1ee258dc130b6cd9454e29ae72ef66bd9697a55e774e17a2d49</code></td>
+</tr>
+<tr>
+<td>瑞士语</td>
+<td><code>69b1fbe9fb4ea49e084fe6f9f9623d871bd22ceb5efad47b1a8d3708e6674868cad8bf088ced3976c2194360c7d58219</code></td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-json">{
+    "Version": "2012-10-17",
+    "Id": "key-consolepolicy-4",
+    "Statement": [
+        {
+            "Sid": "Enable enclave data processing for specific role",
+            "Effect": "Allow",
+            "Principal": {
+                "AWS": "arn:aws:iam::{ACCOUNT-ID}:role/{ROLE-NAME}"
+            },
+            "Action": [
+                "kms:Decrypt",
+                "kms:Encrypt",
+                "kms:GenerateDataKey",
+                "kms:GenerateDataKeyPair",
+                "kms:GenerateDataKeyWithoutPlaintext",
+                "kms:GenerateDataKeyPairWithoutPlaintext",
+                "kms:GenerateRandom",
+                "kms:GetKeyPolicy"
+            ],
+            "Resource": "*",
+            "Condition": {
+                "StringEqualsIgnoreCase": {
+                    "kms:RecipientAttestation:PCR8": "{PCR8-VALUE}"
+                }
+            }
+        },
+        {
+            "Sid": "Allow GetKeyPolicy to co-signer",
+            "Effect": "Allow",
+            "Principal": {
+                "AWS": "arn:aws:iam::{ACCOUNT-ID}:role/{ROLE-NAME}"
+            },
+            "Action": "kms:GetKeyPolicy",
+            "Resource": "*"
+        },
+        {
+            "Sid": "Allow policy management to root user",
+            "Effect": "Allow",
+            "Principal": {
+                "AWS": "arn:aws:iam::{ACCOUNT-ID}:root"
+            },
+            "Action": [
+                "kms:DescribeKey",
+                "kms:GetKeyPolicy",
+                "kms:PutKeyPolicy",
+                "kms:CreateAlias"
+            ],
+            "Resource": "*"
+        }
+    ]
+}
+</code></pre>
+<h3 id="step-15-edit-the-iam-roles-policy">步骤1.5: 编辑IAM角色的策略</h3>
+<p>返回到 IAM 服务并选择您创建的 IAM 角色。</p>
+<ol>
+<li>在权限策略区域中，选择 <strong>附录策略</strong>,选择 <code>AmazonSSMManagedInstanceCore</code> 策略，然后选择 <strong>添加权限</strong>。</li>
+</ol>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/b8916bbe2ed59f68.png"/></p>
+<ol start="2">
+<li>在权限策略区域中，在策略编辑区域中选择 <strong>创建内嵌策略</strong> 和 <strong>JSON</strong>。 复制下面的 IAM 策略。 最后，创建策略并指定名称。</li>
+</ol>
+<p>确保您用正确的值替换 <code>{BUCKET-NAME}</code>、<code>{KEY-REGION}</code>、<code>{ACCOUNT-ID}</code>和<code>{KEY-ID}</code>。</p>
+<pre><code class="language-json">{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "ListBuckets",
+            "Effect": "Allow",
+            "Action": "s3:ListAllMyBuckets",
+            "Resource": "*"
+        },
+        {
+            "Effect": "Allow",
+            "Action": [
+                "s3:ListBucket",
+                "s3:GetBucketLocation"
+            ],
+            "Resource": "arn:aws:s3:::{BUCKET-NAME}"
+        },
+        {
+            "Sid": "WritePermissionsOnBucket",
+            "Effect": "Allow",
+            "Action": [
+                "s3:PutObject",
+                "s3:PutObjectAcl",
+                "s3:GetObject",
+                "s3:GetObjectAcl",
+                "s3:DeleteObject"
+            ],
+            "Resource": "arn:aws:s3:::{BUCKET-NAME}/*"
+        },
+        {
+            "Sid": "AccessToTheKey",
+            "Effect": "Allow",
+            "Action": [
+                "kms:Encrypt",
+                "kms:Decrypt",
+                "kms:GenerateDataKey",
+                "kms:GenerateDataKeyPair",
+                "kms:GenerateDataKeyWithoutPlaintext",
+                "kms:GenerateDataKeyPairWithoutPlaintext",
+                "kms:GenerateRandom",
+                "kms:GetKeyPolicy"
+            ],
+            "Resource": [
+                "arn:aws:kms:{KEY-REGION}:{ACCOUNT-ID}:key/{KEY-ID}"
+            ]
+        }
+    ]
+}
+</code></pre>
+<h3 id="step-16-set-up-and-configure-an-ec2-instance">第1.6步:设置和配置 EC2 实例</h3>
+<aside class="callout">
+<strong>警告</strong>
+<p>仅使用 c5. xig 或 c5a. xig 实例类型!</p>
+<p>AWS Nitro个安全飞地必须至少有两个专用的VCPU和每个飞地的4GB内存，Nitro个安全飞飞地最多可使用EC2个宿主资源中的50%个，因此，最起码的要求是有一个有4个VCPU 和8GB内存(<code>c5.xlarge</code>个)。</p>
+</aside>
+<ol>
+<li>创建 Nitro - 能够的 EC2 实例，从 EC2 个实例页面中选择 <strong>发射事件</strong> 个实例。 输入其名称并选择亚马逊机器图像 ( AMI) <strong>亚马逊 Linux 2023 AMI,64位元(x86)建筑</strong>。</li>
+</ol>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/5e52bc2a750519b2.png"/></p>
+<ol start="2">
+<li>在实例类型部分中，选择 <code>c5.xlarge</code> (4vCPUs,8GB RAM)或 <code>c5a.xlarge</code> 如果您所在区域没有前者。</li>
+<li>在网络设置部分，设定允许SSH 通信的来源。 我们建议尽可能限制访问。</li>
+<li>在高级细节部分:<ol>
+<li><strong>IAM 实例配置:</strong> 选择您在前几个步骤中创建的 IAM 角色。</li>
+<li><strong>Nitro 括号:</strong> 选择 <strong>启用</strong>。 如果您选择了与 Nitro 相悖的实例类型，此字段将被灰化。</li>
+<li><strong>元数据版本:</strong> 选择 <strong>仅限V2(需要代币)</strong></li>
+<li><strong>元数据响应跳升限制:</strong> 设定为最少2 (二)。</li>
+</ol>
+</li>
+</ol>
+<p>当你完成后，</p>
+<h3 id="step-17-additional-security-recommendations">第1.7步:附加安保建议</h3>
+<ul>
+<li>强烈建议通过适当配置您的 VPC 和安全组来控制用户和网络访问您 AWS 环境和 EC2 实例。 在 AWS 文件中更多地了解 <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/infrastructure-security.html#control-network-traffic">控制网络流量</a>。</li>
+<li>更多信息见<a href="https://developers.fireblocks.com/cosigners/overview/co-signer-security-checklist-defense-monitoring.md">安全检查与防护监控</a>。</li>
+<li>EBS、CloudTrail、S3和VPC设置见<a href="#aws-nitro-recommendations">AWS Nitro项建议</a>。</li>
+</ul>
+<hr/>
+<h2 id="step-2-add-a-co-signer-to-the-workspace-using-an-api-user">步骤2:使用 API 用户在工作区中添加一个联合签名器</h2>
+<p>使用此指南到 <a href="https://developers.fireblocks.com/cosigners/overview/api-cosigner-installation-flow.md#get-the-pairing-token">得到配对令牌</a>。 请务必将下列项目复制到您的笔记( 或者记录下来), 因为安装过程中需要这些项目:</p>
+<ul>
+<li>API 用户的配对令牌</li>
+<li>联合签名器安装脚本的下载链接</li>
+</ul>
+<hr/>
+<h2 id="step-3-install-and-connect-the-co-signer-to-the-workspace">步骤 3：安装联合签名器并连接到工作空间</h2>
+<aside class="callout">
+<strong>说明</strong>
+<p>您必须在 EC2 实例上拥有根权限才能安装联合签名器。</p>
+<p>确保您以 root 用户身份登录或使用 <code>sudo</code> 执行安装命令。</p>
+</aside>
+<h3 id="step-31-connect-to-your-ec2-instance">步骤3.1:连接到您的 EC2 实例</h3>
+<p>使用您喜欢的方法连接到您的 EC2 实例。</p>
+<h3 id="step-32-download-and-unpack-the-installation-package">第3.2步:下载和拆卸安装包</h3>
+<p>使用您从控制台复制的 AWS Nitro 联合签名器安装软件包的下载链接，运行 <code>wget</code> 命令将软件包直接下载到您的机器中。 您可以在 <a href="https://console.fireblocks.io/v3/settings/general/api-co-signer"><strong>设置</strong> &gt; <strong>A. 概况</strong> &gt; <strong>API 联合签名器</strong></a> 中找到下载链接。</p>
+<p>将相应的 URL 粘贴到以下命令中:</p>
+<pre><code class="language-bash">wget -O nitro-cosigner.tar.gz "URL"
+</code></pre>
+<p>通过运行以下命令解包:</p>
+<pre><code class="language-bash">tar -xzvf nitro-cosigner.tar.gz
+</code></pre>
+<h3 id="step-33-run-the-installation-script">第3.3步:运行安装脚本</h3>
+<p>安装软件包包含一个 Enclave 图像文件( EIF) 和安装脚本。 要安装联合签名器，请浏览到安装软件包的目录并运行:</p>
+<pre><code class="language-bash">./install.sh
+</code></pre>
+<p>您将被提示输入以下参数:</p>
+<ul>
+<li><strong>对齐代币</strong>: 输入您从 FireblocksT 控制台复制的 API 用户对齐代币。 这个代币将 API 用联合签名器对齐，建立联合签名器和工作区之间的连接。</li>
+<li><strong>S3桶名称</strong>: 输入您以前创建的 S3 桶的名称。 您应该只添加桶名，而不是桶内的全部ARN。 例如: 如果您的水桶是 <code>arn:aws:s3:::{BUCKET-NAME}</code>, 您需要只输入 <code>{BUCKET-NAME}</code>。</li>
+<li><strong>CMK ARN:</strong> 输入您以前创建的 CMK 的亚马逊资源名称( ARN)。</li>
+</ul>
+<p>此时可为连接联合签名器与工作空间的 API 用户配置回调处理程序。此步骤可选，也可以 <a href="https://developers.fireblocks.com/cosigners/operations/api-cosigner-operate.md">稍后通过控制台、API 或联合签名器主机上的本地配置完成</a>。</p>
+<p>有关建立回调处理程序与联合签名器接口以及实施其逻辑和代码的详细指示，请参阅<a href="https://developers.fireblocks.com/reference/api-cosigner-setup-callback-handler">配置联合签名器回调</a>部分。</p>
+<p>一旦安装完成，联合签名器将自动启动运行。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>Nitro 联合签名器安装脚本将以下部件安装为服务</p>
+<ul>
+<li>联合签名器</li>
+<li>联合签名器网络</li>
+<li>联合签名器博客</li>
+<li>联合签名器-env- 导出</li>
+</ul>
+<p>联合签名器服务是在安装脚本期间启动的，还可以从启动器上启动，这反过来又启动了其余三个服务。</p>
+</aside>
+<h4 id="install-without-prompts-using-a-configuration-file">使用配置文件安装不提示</h4>
+<aside class="callout">
+<strong>说明</strong>
+<p>这一特点得到AWS Nitro 联合签名器版本的2026.04.27或以后的支持。</p>
+</aside>
+<p>如果您的部署自动化，您可以在 YAML 文件中提供安装参数，而不是在提示时输入这些参数。 用 <code>--config</code> 传送文件，该文件运行该安装时没有提示:</p>
+<pre><code class="language-bash">./install.sh --config config.yaml
+</code></pre>
+<p>文件使用平坦的密钥值对。 不支持嵌入对象和列表。 密钥不区分大小写，内嵌注释会被忽略:</p>
+<pre><code class="language-yaml">key_arn: arn:aws:kms:us-east-1:123456789012:key/abc123
+bucket_name: my-cosigner-bucket
+pairing_token: eyJhbGciOiJSUzI1...
+callback_url: https://my-callback.example.com
+callback_public_key: "-----BEGIN PUBLIC KEY-----\nABC...\n-----END PUBLIC KEY-----\n"
+https_proxy: http://proxy.example.com:3128
+no_proxy: example.com,internal.example.org
+callback_retry_mechanism: yes
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>密钥</th>
+<th>必填</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>key_arn</code></td>
+<td>是</td>
+<td>你创造的CMK的ARN</td>
+</tr>
+<tr>
+<td><code>bucket_name</code></td>
+<td>是</td>
+<td>S3桶的名字，没有ARN的前缀。</td>
+</tr>
+<tr>
+<td><code>pairing_token</code></td>
+<td>是</td>
+<td>API用户从Fireblocks控制台对齐代币</td>
+</tr>
+<tr>
+<td><code>callback_url</code></td>
+<td>No</td>
+<td>此 API 用户的回调处理程序 URL。</td>
+</tr>
+<tr>
+<td><code>callback_public_key</code></td>
+<td>No</td>
+<td>以PEM格式的回调处理程序公钥</td>
+</tr>
+<tr>
+<td><code>https_proxy</code></td>
+<td>No</td>
+<td>代理服务器联合签名器用于外向交通。 设置代理服务器还选择 HTTPS 个长投。 由版本 2026.10.03 支持。</td>
+</tr>
+<tr>
+<td><code>no_proxy</code></td>
+<td>No</td>
+<td>绕过代理服务器的逗号分隔域。 由版本 2026.10.03 支持。</td>
+</tr>
+<tr>
+<td><code>websocket</code></td>
+<td>No</td>
+<td>通讯协议:HTTPS Long Polling的<code>0</code>,WebSocket的<code>1</code>,<code>1</code>的默认。见<a href="https://developers.fireblocks.com/cosigners/aws/api-cosigner-maintenance-aws-nitro.md#configure-the-communication-protocol">配置通信协议</a>。</td>
+</tr>
+<tr>
+<td><code>callback_retry_mechanism</code></td>
+<td>No</td>
+<td>不论您的回调处理程序返回 <code>RETRY</code> 个响应: <code>yes</code> 选择 HTTPS 个长投，<code>no</code> 选择 WebSocket. 个使用此密钥或 <code>websocket</code>。 如果两次冲突，安装会以错误停止。 由版本 2026.10.21 支持。</td>
+</tr>
+</tbody>
+</table>
+<aside class="callout">
+<strong>说明</strong>
+<p>如果您的回调处理程序返回 <code>RETRY</code> 回复，请设置 <code>callback_retry_mechanism: yes</code> 或 <code>websocket: 0</code>。 Fireblocks 仅在对 HTTPS Long Polling 的 <code>RETRY</code> 响应后重新发布请求。</p>
+</aside>
+<p>要升级一个联合签名器，无需提示，请运行 <code>./install.sh --update</code>。 更新模式可以重新使用您现有安装的参数，包括通信协议，这样您就不必再通过配置文件。</p>
+<h3 id="step-34-approve-mpc-key-shares-for-the-api-user">第3.4步:核准API用户的MPC 密钥分片</h3>
+<p>如果 API 用户与联合签名器配对具有管理或签名者作用，工作区所有者将收到通知。 该通知将促使他们批准针对使用 Fireblocks 移动应用程序的该 API用户的新的MPC 密钥分片请求。 所有者必须在收到请求后5天( 120小时)内批准这一请求。</p>
+<p>您现在可以看到您安装在控制台开发者中心的联合签名器标签中的联合签名器。 请看它是否在线，以及 API 用户是否配对。</p>
+<aside class="callout">
+<strong>提示</strong>
+<p><strong>寻找联合签名器的状态和日志?</strong></p>
+<p>更多信息请参阅<a href="https://developers.fireblocks.com/cosigners/aws/api-cosigner-maintenance-aws-nitro.md">AWS Nitro 联合签名器维修</a>指南。</p>
+</aside>
+<hr/>
+<h2 id="aws-nitro-recommendations">AWS Nitro项建议</h2>
+<ul>
+<li><strong>EC2 - EBS 卷加密</strong><br/>大力建议对所有EBS卷进行授权加密，以确保数据安全和符合最佳做法。 Fireblocks份使用AWS Nitro份来保障敏感的工作量，但建议客户根据其组织的合规要求和数据保护策略份配置EBS份加密。 加密可以通过AWS个关键管理处(KMS)进行无缝管理。</li>
+<li><strong>CloudTrail - 所有地区的赋能服务</strong><br/>Fireblocks个用户使用包含AWS个控制塔(一个专门的日志存档账户)和自动化流程的组织结构，以确保CloudTrail.个区域的全面覆盖。 虽然建议采用这一方法，但客户根据业务和监管要求保持以单一或多区域模式运作的灵活性，但为所有适用区域提供CloudTrail个功能至关重要，以保持能见度，将各项活动考虑在内，并满足审计要求。</li>
+<li><strong>S3 - 启用 MFA 删去</strong><br/>MFA 删去S3桶是防止意外或未经授权数据被删除的安全最佳做法，但是，Fireblocks桶没有执行具体的策略桶，这必须与每个客户的内部安全框架保持一致，鼓励客户评价和执行MFA桶，支持其风险管理战略。</li>
+<li><strong>S3 - 启用版本</strong><br/>启用 S3 版本控制可为备份和复制提供额外保护，但 Fireblocks 的联合签名器架构不要求备份或复制存储在 S3 中的数据。</li>
+<li><strong>S3 - 启用访问日志</strong><br/>启用 S3 访问日志需要专门的伐木桶。 Fireblocks 承认客户通常拥有集中的伐木基础设施，将原木传送到SIEM 平台进行分析和归档。 在这种情况下，允许 S3 进入日志可能导致冗余。 客户必须确保他们现有的伐木解决方案充分覆盖S3 访问模式，以便进行安全监测和合规。</li>
+<li><strong>VPC - 启用子网流日志</strong><br/>虽然VPC流程日志是监测网络流量的宝贵工具，但可能会产生巨大的成本。 客户应该根据其安全态势、预算考虑和合规义务来评估启用VPC子网络流量日志的必要性。 Fireblocks建议允许在需要颗粒网络活动监测的地方使用此功能。</li>
+</ul>

@@ -1,0 +1,183 @@
+
+<aside class="callout">
+<strong>说明</strong>
+<p>维护操作需要联合签名器主机上的 root 权限。以 root 用户登录，或使用 <code>sudo</code> 执行命令。</p>
+</aside>
+<h2 id="view-the-logs">查看日志</h2>
+<p>您可以通过运行以下命令将日志导出到本地目录中的文件，标记为当前日期和时间:</p>
+<pre><code class="language-bash">./cosigner logs
+</code></pre>
+<p>在命令中添加一个数字以获取指定的最新行数。</p>
+<p>默认情况下，联合签名器使用 Docker 记录容器。 但是，为了更好地监测，日志可以流到外部日志传送服务，如 ELK、 Splunk 或 Datadog。</p>
+<p>SGX 联合签名器生成了两种不同类型的故障排除和审计日志:</p>
+<ul>
+<li><code>run.log</code> 是自动生成的日志，包含您所有的联合签名器设置和配置历史。</li>
+<li><code>customer_cosigner.log</code> 包含工作区操作数据，如工作区交易批准和签署历史及新连接批准。 这些日志文件被分隔为10个文件，限每个文件4.1MB。 它们按时间顺序自动覆盖。</li>
+</ul>
+<p>您的 API 联合签名器日志使用以下正则表达式( RegEx) 构建:</p>
+<pre><code class="language-bash">${AppName}:${Line} ${LogLevel} ${dd/MM/yyyy} ${HH:mm:ss,fff} ${ClassName} ::${MethodName} - ${LogMessage}
+</code></pre>
+<p>这些日志由 Docker 容器的 <code>STDOUT</code> 流收集，并写入在下面指定位置的容器主机上的日志文件。 这些日志文件每个日志文件的最大值为 4MB。</p>
+<pre><code class="language-text">/databases/cosigner/log/customer_cosigner.log
+/databases/cosigner/log/customer_cosigner.log.1
+/databases/cosigner/log/customer_cosigner.log.2
+...
+</code></pre>
+<aside class="callout">
+<strong>说明</strong>
+<p>联合签名器以 docker 为基础，使用 Docker JSON 文件驱动程序进行记录。 默认情况下，驱动程序使用标准的登录输出，但可以配置以支持其他的伐木机制。 请查阅官方的 Docker 文档以获取更详细的信息。</p>
+</aside>
+<hr/>
+<h2 id="verify-sgx-is-enabled-on-the-machine">在机器上验证 SGX 已启用</h2>
+<p>完成服务器创建或安装后，请检查 SGX 是否已启用。Fireblocks SGX 联合签名器需要支持并启用 SGX、且已安装最新补丁的服务器。</p>
+<ol>
+<li>在服务器上运行以下命令:</li>
+</ol>
+<pre><code class="language-bash">sudo apt update
+sudo apt upgrade
+sudo apt install cpuid
+cpuid -1 | grep -i sgx
+</code></pre>
+<ol start="2">
+<li>校验以下内容:<ol>
+<li>SGX:支持软件保护扩展是<code>true</code>。</li>
+<li>SGX_LC:支持SGX发射配置为<code>true</code>。</li>
+</ol>
+</li>
+</ol>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/16cd8a31137dd44a.png"/></p>
+<aside class="callout">
+<strong>说明</strong>
+<p>Azure Standard_DC*_v2 实例不支持 SGX2。运行该联合签名器无需 SGX2。</p>
+</aside>
+<hr/>
+<h2 id="list-the-paired-api-users">列出已配对的 API 用户</h2>
+<p>要列出各已连接工作空间中与联合签名器配对的所有 API 用户，请执行以下命令：</p>
+<pre><code class="language-bash">./cosigner list-users
+</code></pre>
+<p>输出列出已配对的 API 用户，以及各自所在的工作空间、API 用户 ID（API Key）和关联的回调处理程序服务 URL（如已配置）。</p>
+<hr/>
+<h2 id="retrieve-the-public-key">获取公钥</h2>
+<p>可通过以下命令获取联合签名器公钥。配置回调处理程序时，回调服务器可用此公钥验证请求来自该联合签名器：</p>
+<pre><code class="language-bash">./cosigner print-public-key
+</code></pre>
+<hr/>
+<h2 id="stop-the-co-signer">停止联合签名器</h2>
+<p>您可以通过运行以下命令来停止联合签名器:</p>
+<pre><code class="language-bash">./cosigner stop
+</code></pre>
+<hr/>
+<h2 id="start-the-co-signer">启动联合签名器</h2>
+<p>您可以运行以下命令来启动联合签名器:</p>
+<pre><code class="language-bash">./cosigner start
+</code></pre>
+<hr/>
+<h2 id="restart-the-co-signer">重启联合签名器</h2>
+<p>您可以通过运行以下命令重新启动联合签名器:</p>
+<pre><code class="language-bash">./cosigner restart
+</code></pre>
+<hr/>
+<h2 id="retrieve-the-running-image-version">获取运行中的图像版本</h2>
+<p>您可以通过运行以下命令获取运行中的联合签名器版本:</p>
+<pre><code class="language-bash">docker inspect cosigner | jq -r '.[0].Config.Image' + " " + '.[0].Image'
+</code></pre>
+<hr/>
+<h2 id="retrieve-the-script-version">获取脚本版本</h2>
+<p>您可以运行以下命令获取您当前联合签名器脚本版本:</p>
+<pre><code class="language-bash">head cosigner -n 3 | grep -i ver
+</code></pre>
+<hr/>
+<h2 id="update-the-co-signer">更新联合签名器</h2>
+<aside class="callout">
+<strong>说明</strong>
+<p><strong>在升级期间保持签名:</strong> 此升级停止了您的联合签名器容器，因此联合签名器无法在新版本重新开始之前签名。 为避免中断签名，请见 <a href="https://developers.fireblocks.com/cosigners/operations/upgrade-api-cosigner-without-downtime.md">保持签名服务可用的升级流程</a>。</p>
+</aside>
+<p>在 Fireblocks 控制台中，转到 <a href="https://console.fireblocks.io/v3/settings/general/api-co-signer"><strong>设置</strong> &gt; <strong>A. 概况</strong> &gt; <strong>API 联合签名器</strong></a> 并复制 Intel SGX 安装脚本的下载链接。 该链接有效期为七天。</p>
+<p>使用 <code>curl</code> 命令将脚本下载到现有联合签名器脚本所在的路径。 将复制的 URL 粘贴到以下命令中:</p>
+<pre><code class="language-bash">curl -o cosigner "URL Download Link"
+</code></pre>
+<aside class="callout">
+<strong>说明</strong>
+<p>如果找不到安装脚本 URL，请联系 <a href="https://support.fireblocks.io/hc/en-us/requests/new?ticket_form_id=360003372200&amp;tf_360023089139=global_settings&amp;tf_360023089159=get_api_co-signer_installation_script">Fireblocks 支持</a>。</p>
+</aside>
+<p>下载安装脚本后，进入脚本所在目录并授予执行权限：</p>
+<pre><code class="language-bash">chmod +x cosigner
+</code></pre>
+<p>运行以下命令，停止联合签名器容器:</p>
+<pre><code class="language-bash">./cosigner stop
+</code></pre>
+<p>运行 <code>docker ps -a</code> 并检查输出。 不应该有联合签名器容器运行。</p>
+<p>运行以下命令以备份联合签名器数据库:</p>
+<pre><code class="language-bash">mv /databases/cosigner/enclave/enclave.signed.so /databases/cosigner/enclave/enclave.signed.so_old
+</code></pre>
+<p>删除当前版本文件:</p>
+<pre><code class="language-bash">sudo rm -f .revision
+</code></pre>
+<p>您可以运行以下命令，将联合签名器更新为最新版本:</p>
+<pre><code class="language-bash">./cosigner start
+</code></pre>
+<p>您可以替换 <code>&lt;image_version&gt;</code> 来更新到特定图像版本:</p>
+<pre><code class="language-bash">./cosigner start &lt;image_version&gt;
+</code></pre>
+<p>运行 <code>docker ps -a</code> 检查输出。 您应该看到联合签名器容器正在运行。</p>
+<p>如果更新进程不成功，请使用相同版本尝试重新安装联合签名器，但首先通过运行以下命令删除当前版本:</p>
+<pre><code class="language-bash">sudo rm -rf /databases
+sudo rm -f .local_config .revision
+</code></pre>
+<p>然后运行:</p>
+<pre><code class="language-bash">./cosigner setup
+</code></pre>
+<p>如果还不行，请参考<a href="https://developers.fireblocks.com/cosigners/operations/api-cosigner-troubleshooting.md">联合签名器故障排查</a>。</p>
+<hr/>
+<h2 id="migrate-to-a-new-machine">迁移到新主机</h2>
+<p>以下步骤将现有 SGX 联合签名器迁移到新主机。新主机接管同一个联合签名器，无需重新配对 API 用户。</p>
+<aside class="callout">
+<strong>警告</strong>
+<p>先停止旧主机上的联合签名器，再启动新主机上的实例。两个实例不得同时运行。</p>
+</aside>
+<h3 id="on-the-old-machine">在旧机器上</h3>
+<ol>
+<li>拦住联合签名器:</li>
+</ol>
+<pre><code class="language-bash">sudo ./cosigner stop
+</code></pre>
+<ol start="2">
+<li>
+<p>备份这些文件:</p>
+<ul>
+<li><code>/databases/cosigner/db/secrets.db</code>：联合签名器的机密数据库，使用 SGX 隔离区内生成的密钥加密。</li>
+<li><code>/databases/cosigner/enclave/ra_loader_enclave.signed.so</code>:飞地装载机。</li>
+<li>安装脚本所在目录中的以下文件（如存在）：<ul>
+<li><code>.proxy</code>:您的代理设置。</li>
+<li><code>.slow_callback_handler_configured</code>:回调处理程序返回重试时设定。</li>
+</ul>
+</li>
+</ul>
+<p>不要复制 <code>.revision</code> 文件，所以新机器运行最新版本。</p>
+</li>
+</ol>
+<h3 id="on-the-new-machine">在新机器上</h3>
+<ol start="3">
+<li>准备一台支持 SGX 且满足当前环境安装条件的主机。</li>
+<li>下载最新的安装脚本并使其可执行。</li>
+<li>准备机器: 运行 <code>sudo ./cosigner setup</code>，在脚本提示输入配对令牌时按 Ctrl+C 停止。此时脚本已安装 SGX 驱动、Docker 和 docker-compose，登录 Fireblocks 镜像仓库，写入 Docker 配置并创建了 <code>/databases/cosigner</code> 文件夹。</li>
+<li>将备份文件复制到相同位置:<ul>
+<li><code>secrets.db</code>至<code>/databases/cosigner/db/</code></li>
+<li><code>ra_loader_enclave.signed.so</code>至<code>/databases/cosigner/enclave/</code></li>
+<li><code>.proxy</code>和<code>.slow_callback_handler_configured</code>（如存在）复制到安装脚本所在目录。</li>
+</ul>
+</li>
+<li>给予联合签名器文件的用户所有权:</li>
+</ol>
+<pre><code class="language-bash">sudo chown -R 2000:2000 /databases/cosigner
+</code></pre>
+<ol start="8">
+<li>启动联合签名器:</li>
+</ol>
+<pre><code class="language-bash">sudo ./cosigner start
+</code></pre>
+<ol start="9">
+<li>检查它是否有效:<code>docker ps</code>显示联合签名器集装箱运行，<code>docker logs</code>显示它连接，测试交易签名。</li>
+<li>只有在新机器起作用后才能解除旧机器的功能</li>
+</ol>
+<p>如果你没有备份 <code>secrets.db</code> or <code>ra_loader_enclave.signed.so</code>的备份，请解除关联 API 用户与旧联合签名器的配对，重新注册，并在新主机上配置新的联合签名器。可选择以下环境安装： <a href="https://developers.fireblocks.com/cosigners/azure/install-api-cosigner-azure.md">Azure</a>, <a href="https://developers.fireblocks.com/cosigners/azure/install-api-cosigner-azure-marketplace.md">Azure 市场</a>, <a href="https://developers.fireblocks.com/cosigners/ibm/install-api-cosigner-ibm.md">IBM 云层</a>, <a href="https://developers.fireblocks.com/cosigners/alibaba/install-api-cosigner-alibaba.md">阿里巴巴云</a>,或: <a href="https://developers.fireblocks.com/cosigners/on-premises/install-api-cosigner-onprem.md">本地部署</a>.</p>

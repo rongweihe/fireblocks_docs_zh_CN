@@ -1,0 +1,160 @@
+
+<aside class="callout">
+<strong>警告</strong>
+<p><strong>折旧通知</strong></p>
+<p>JSSDK(<code>fireblocks-sdk</code>)的遗留问题于2026年11月1日结束，不再得到更新、错误修正或支持。 现有设施将继续运行，软件包不会被公布，但我们无法保证与未来Fireblocks API的修改兼容。 Fireblocks对此后继续使用遗留问题SDK造成的任何中断不负责。 现在将它移植到 <code>@fireblocks/ts-sdk</code> 软件包。 升级步骤请见<a href="https://developers.fireblocks.com/reference/sdk-migration-guide.md">SDK 迁移指南</a>。</p>
+</aside>
+<p>JavaScript 或标本开发者可以 2 不同的方式使用 Fireblocks API:</p>
+<ol>
+<li><a href="https://github.com/fireblocks/fireblocks-sdk-js">Fireblocks JavaScript SDK</a></li>
+<li>标准 HTTP 库，如 <a href="https://axios-http.com/docs/intro">亚历克斯。</a></li>
+</ol>
+<p>在这份指南中，你会设置Fireblocks SDK, 并看到一个非SDK使用的例子(包括签署JWT 代币)。</p>
+<p>此外，如果你正在开发EVM链条——你可能正在使用一些熟悉的图书馆，例如<code>web3.js</code>或<code>ethers.js</code>—Fireblocks如<a href="https://developers.fireblocks.com/reference/evm-web3-provider.md">Ethereum 发展</a>所述被充分纳入这些图书馆。</p>
+<h2 id="using-the-fireblocks-sdk">使用 Fireblocks SDK</h2>
+<h2 id="install-node-v16-or-newer">安装节点v16或更新</h2>
+<p>Fireblocks JavaScript SDK 需要 <strong>节点 v16 或更新</strong>。 您可以通过运行以下命令来检查您已经安装的节点版本。</p>
+<p><code>node -v</code></p>
+<p><a href="https://nodejs.org/en/download/">学习如何安装或更新新版本的节点。</a></p>
+<h2 id="install-fireblocks-sdk">安装 Fireblocks-sdk</h2>
+<p>Fireblocks JavaScript SDK是开放源码，由GitHub和PIP这两个正式的软件包库托管。</p>
+<ul>
+<li><strong>源代码:</strong> <a href="https://github.com/fireblocks/fireblocks-sdk-js">https://github.com/fireblocks/fireblocks-sdk-js</a></li>
+<li><strong>JavaScript 软件包:</strong> <a href="https://www.npmjs.com/package/fireblocks-sdk">https://www.npmjs.com/package/fireblocks-sdk</a></li>
+</ul>
+<p>安装最新的 SDK 很容易使用 <code>npm</code>:</p>
+<p><code>npm install fireblocks-sdk</code></p>
+<h2 id="your-first-fireblocks-javascript-script">您的第一个 Fireblocks JavaScript 脚本!</h2>
+<p>既然您已经设置好了，请快速检查 API。 该脚本将查询现有的金库，创建一个新的金库并再次查询以查看金库是创建的。</p>
+<p>这种以Axios为基础的实施将需要一些附属图书馆:</p>
+<ul>
+<li><a href="https://www.npmjs.com/package/axios">轴</a></li>
+<li><a href="https://www.npmjs.com/package/jsonwebtoken">json Webtoken (吉森网拳)</a></li>
+</ul>
+<aside class="callout">
+<strong>说明</strong>
+<p><strong>使用正确的 API 基准 URL</strong></p>
+<p>在以下脚本中，请确认您使用 <code>baseUrl</code> 正确的环境值:</p>
+<ul>
+<li>给沙盒工作区:<code>https://sandbox-api.fireblocks.io</code></li>
+<li>主网或测试网工作区:<code>https://api.fireblocks.io</code></li>
+</ul>
+<p><a href="https://developers.fireblocks.com/docs/workspace-environments.md">更多了解工作区差异</a>.</p>
+</aside>
+<pre><code class="language-javascript">const fs = require('fs');
+const path = require('path');
+const { FireblocksSDK } = require('fireblocks-sdk');
+const { exit } = require('process');
+const { inspect } = require('util');
+
+const apiSecret = fs.readFileSync(path.resolve("`&lt;/path/to/fireblocks_secret.key&gt;`"), "utf8");
+const apiKey = "&lt;your-api-key-here&gt;"
+// Choose the right api url for your workspace type
+const baseUrl = "https://sandbox-api.fireblocks.io";
+const fireblocks = new FireblocksSDK(apiSecret, apiKey, baseUrl);
+
+(async () =&gt; {
+
+    // Print vaults before creation
+    let vaultAccounts = await fireblocks.getVaultAccountsWithPageInfo({});
+    console.log(inspect(vaultAccounts, false, null, true));
+
+    // Create vault account
+    const vaultCreation = await fireblocks.createVaultAccount("QuickStart_Vault");
+    console.log(inspect(vaultCreation, false, null, true));
+
+    // Print vaults after creation
+    vaultAccounts = await fireblocks.getVaultAccountsWithPageInfo({});
+    console.log(inspect(vaultAccounts, false, null, true));
+
+})().catch((e)=&gt;{
+    console.error(`Failed: ${e}`);
+    exit(-1);
+})
+</code></pre>
+<pre><code class="language-javascript">const fs = require('fs');
+const path = require('path');
+const { FireblocksSDK } = require('fireblocks-sdk');
+const { exit } = require('process');
+const { inspect } = require('util');
+const axios = require('axios');
+const { sign } = require('jsonwebtoken');
+const { v4: uuid } = require('uuid');
+const crypto = require('crypto');
+
+const apiSecret = fs.readFileSync(path.resolve("`&lt;/path/to/fireblocks_secret.key&gt;`"), "utf8");
+const apiKey = "&lt;your-api-key-here&gt;"
+// Choose the right api url for your workspace type
+const baseUrl = "https://sandbox-api.fireblocks.io";
+const fireblocks = new FireblocksSDK(apiSecret, apiKey, baseUrl);
+
+class FireblocksRequestHandler{
+
+    baseUrl;
+    apiSecret;
+    apiKey;
+
+    constructor(apiSecret, apiKey, baseUrl = "https://api.fireblocks.io"){
+        this.baseUrl = baseUrl;
+        this.apiSecret = apiSecret;
+        this.apiKey = apiKey;
+    }
+
+    async post(path, data){
+        const jwt = this.jwtSign(path,data);
+        return (await this.req(jwt, path, data, "POST"));
+    }
+
+    async get(path) {
+        const jwt = this.jwtSign(path);
+        return (await this.req(jwt, path, undefined, "GET"));
+    }
+
+    async req(jwt, path, data, method){
+        const resp = await axios({
+            url: `${this.baseUrl}${path}`,
+            method: method,
+            data,
+            headers:{
+                "X-API-Key":this.apiKey,
+                "Authorization": `Bearer ${jwt}`
+            }
+        });
+        return resp.data;
+    }
+
+    jwtSign(path, data){
+        const token = sign({
+            uri: path,
+            nonce: uuid(),
+            iat: Math.floor(Date.now() / 1000),
+            exp: Math.floor(Date.now() / 1000) + 55,
+            sub: this.apiKey,
+            bodyHash: crypto.createHash("sha256").update(JSON.stringify(data || "")).digest().toString("hex")
+        }, this.apiSecret, {algorithm: "RS256"});
+        return token;
+    }
+
+}
+
+(async () =&gt; {
+
+    const requestHandler = new FireblocksRequestHandler(apiSecret, apiKey);
+
+    // Print vaults before creation
+    let vaults = await requestHandler.get("/v1/vault/accounts_paged");
+    console.log(inspect(vaults, false, null, true));
+
+    // Create vault account
+    const vaultCreation = await requestHandler.post("/v1/vault/accounts", {"name":"QuickStart_Vault"});
+    console.log(inspect(vaultCreation, false, null, true));
+
+    // Print vaults after creation
+    vaults = await requestHandler.get("/v1/vault/accounts_paged");
+    console.log(inspect(vaults, false, null, true));
+
+})().catch((e)=&gt;{
+    console.error(`Failed: ${e}`);
+    exit(-1);
+});
+</code></pre>

@@ -1,0 +1,102 @@
+
+<blockquote>
+<p>旅行规则 <code>piiData</code> 字段 TrustCo 要求提现、第一党和第三方，并举一个例子。</p>
+</blockquote>
+<p>TrustCo 要求旅行规则 <code>piiData</code> 用于提现。 同样的字段适用于第一当事方和第三方提现。 TrustCO 是一个保管人，而不是交换机构，与 <a href="https://developers.fireblocks.com/docs/interact-with-trust.md">TRUST</a> ZA 网络无关。 关于如何构建、加密和发送有效载荷，见 <a href="https://developers.fireblocks.com/docs/exchanges-travel-rule.md">交易所旅行规则概览</a>。</p>
+<h2 id="required-fields-for-withdrawals">提现所需的字段</h2>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>值</th>
+<th>必填条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data.beneficiary.participantRelationshipType</code></td>
+<td><code>FirstParty</code>, <code>ThirdParty</code></td>
+<td>总是</td>
+</tr>
+<tr>
+<td><code>data.beneficiary.entityType</code></td>
+<td><code>Individual</code>, <code>Business</code></td>
+<td>总是</td>
+</tr>
+<tr>
+<td><code>data.beneficiary.names[0].primaryName</code></td>
+<td>免费文本，加上<code>nameType</code> <code>Latin</code></td>
+<td><code>Individual</code></td>
+</tr>
+<tr>
+<td><code>data.beneficiary.names[0].secondaryName</code></td>
+<td>免费文本</td>
+<td><code>Individual</code></td>
+</tr>
+<tr>
+<td><code>data.beneficiary.company.name</code></td>
+<td>免费文本</td>
+<td><code>Business</code></td>
+</tr>
+<tr>
+<td><code>data.beneficiary.postalAddress.streetName</code></td>
+<td>免费文本</td>
+<td>总是</td>
+</tr>
+<tr>
+<td><code>data.beneficiary.postalAddress.buildingNumber</code></td>
+<td>免费文本</td>
+<td>总是</td>
+</tr>
+<tr>
+<td><code>data.beneficiary.postalAddress.city</code></td>
+<td>免费文本</td>
+<td>总是</td>
+</tr>
+<tr>
+<td><code>data.beneficiary.postalAddress.postalCode</code></td>
+<td>免费文本</td>
+<td>总是</td>
+</tr>
+<tr>
+<td><code>data.beneficiary.postalAddress.country</code></td>
+<td>免费文本</td>
+<td>总是</td>
+</tr>
+<tr>
+<td><code>data.beneficiaryVASP.vaspName</code></td>
+<td>免费文本:接受金融机构</td>
+<td></td>
+</tr>
+<tr>
+<td><code>data.beneficiary.externalReferenceId</code></td>
+<td>免费文本: 账户编号</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>确定<code>beneficiaryVASP.vaspName</code>而不是<code>vaspCode</code>的受益机构。</p>
+<h2 id="example">示例</h2>
+<pre><code class="language-json">{
+  "type": "exchange-service-travel-rule",
+  "typeVersion": "1.0.0",
+  "data": {
+    "beneficiary": {
+      "participantRelationshipType": "FirstParty",
+      "entityType": "Business",
+      "company": { "name": "ACME Inc" },
+      "postalAddress": {
+        "streetName": "Oak street",
+        "buildingNumber": "1",
+        "city": "Boston",
+        "postalCode": "02001",
+        "country": "US"
+      },
+      "externalReferenceId": "111-222-333-444"
+    },
+    "beneficiaryVASP": { "vaspName": "Prosperity Financial" }
+  }
+}
+</code></pre>
+<h2 id="on-the-help-center">帮助中心</h2>
+<p>提供控制台项中的TrustCo 旅行规则项数据，见<a href="https://support.fireblocks.io/hc/en-us/articles/30750192475036-TrustCo-travel-rule">TrustCo 旅行规则</a>。</p>

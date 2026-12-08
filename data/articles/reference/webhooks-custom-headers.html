@@ -1,0 +1,242 @@
+
+<blockquote>
+<p>创建一套可重复使用的静态信头，并附加到 Webhook 个交付、 OAuth 令牌个请求或两者兼有，因此请求通过您的网关、 WAF 或 API 个管理层。</p>
+</blockquote>
+<p>您的网关、 API 管理层或网络应用程序防火墙( WAF ), 可能需要输入请求的固定价值，才能将这些请求传送到网上，例如路由标签、 租户标识符或网关密钥。 自定义请求头 let Fireblocks 发送您基础设施所期望的值，所以有Fireblocks 个流量通过相同的前门。</p>
+<p>页眉值是静态的。对于按自己的计划旋转的证书，使用 <a href="https://developers.fireblocks.com/reference/webhooks-oauth.md">Webhook OAuth 2.0 认证</a>。 两者在相同的 Webhook 上一起工作，只有一个例外: 在有 OAuth 记录的 Webhook 上，<code>authorization</code> 个标准页眉被 OAuth Authorization 请求头取代。</p>
+<p>页眉生活在一个对象中，一个自定义页眉集。 创建它一次，附加到您需要的 Webhooks 和 OAuth 个记录中，并一次性更改它。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p><strong>可用性:</strong> 自定义请求头是 <a href="https://developers.fireblocks.com/reference/webhooks-advanced-controls.md">高级 Webhook 控制概览</a> 的一部分，可供企业客户及以上用户使用。 请联系您的客户成功管理器，使其能够为您的工作区服务。</p>
+</aside>
+<h2 id="how-it-works">工作原理</h2>
+<ul>
+<li><strong>自定义请求头套</strong>是您工作区中包含 10 静态请求头的有名记录。 自动创建，然后附加 <code>webhookCustomHeadersId</code>。</li>
+<li>挂在Webhook上面，信头每送货就送出去重试。</li>
+<li>挂在<a href="https://developers.fireblocks.com/reference/webhooks-oauth.md">OAuth记录</a>上面信头在令牌请求上面</li>
+<li>其中一套可以附在Webhooks和OAuth个记录上，因此改变它们发送的内容。</li>
+</ul>
+<h2 id="before-you-start">开始之前</h2>
+<h3 id="header-requirements">信头要求</h3>
+<p>Fireblocks 拒绝在创建或更新时不符合这些要求的集:</p>
+<table>
+<thead>
+<tr>
+<th>所需经费</th>
+<th>接受的价值观</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>请求头个</td>
+<td>最多每套10个。数组数值为 1</td>
+</tr>
+<tr>
+<td>大小</td>
+<td>当序列化时，整个设置在 16 KB 下。 单数值没有其自身的限制</td>
+</tr>
+<tr>
+<td>名称</td>
+<td>由 1 至 128 个 HTTP 请求头名称允许的字符组成（RFC 7230 定义的 token 字符）。</td>
+</tr>
+<tr>
+<td>保留姓名</td>
+<td>未接受:<code>content-type</code>、<code>content-length</code>、<code>host</code>、<code>connection</code>、<code>transfer-encoding</code>、<code>user-agent</code>、<code>accept</code>、<code>accept-encoding</code>、<code>fireblocks-signature</code>、<code>fireblocks-webhook-signature</code></td>
+</tr>
+<tr>
+<td>值</td>
+<td>没有控件字符或换行符。 请先在一个行上显示一个多线值，如证书，例如以 base64- encode 方式显示它</td>
+</tr>
+<tr>
+<td>重复值</td>
+<td>数组每条目发送一个页眉行。 <code>cookie</code> 和 <code>authorization</code> 不允许</td>
+</tr>
+</tbody>
+</table>
+<p>16 KB 限制是 Fireblocks 限制，一旦您计算请求头 Fireblocks 总是发送，您自己的接收者可以接受更少。 请先检查网络服务器或网关的页眉大小限制，然后再依赖大数值。</p>
+<h2 id="enable-custom-headers">启用自定义请求头</h2>
+<h3 id="1-create-a-custom-headers-set">1. 创建自定义信头集</h3>
+<p>拨打<a href="https://developers.fireblocks.com/api-reference/webhooks-v2/create-a-custom-headers-set.md">创建自定义请求头集合</a>:</p>
+<pre><code class="language-json">{
+  "name": "Production gateway",
+  "headers": {
+    "X-Gateway-Key": "&lt;your-gateway-key&gt;",
+    "X-Region-Tag": "apac"
+  }
+}
+</code></pre>
+<p>值可以是数组，每个条目以其页眉行的形式出现:</p>
+<pre><code class="language-json">{
+  "headers": {
+    "X-Route-Tag": ["payments", "eu"]
+  }
+}
+</code></pre>
+<p>您的端点接受两个 <code>X-Route-Tag</code> 线条。 每个数组在 10 的上限上以一页头计，不管它有多少条目。 <code>cookie</code> 和 <code>authorization</code> 没有有效的重复形式，所以它们只接受一个字符串。</p>
+<p>响应返回没有值的集。 保留 <code>id</code>, 因为您将它附加到下一个 Webhook 中。</p>
+<h3 id="2-attach-it-to-a-webhook">2. 附于Webhook</h3>
+<p>在 <a href="https://developers.fireblocks.com/api-reference/webhooks-v2/create-a-new-webhook.md">创建 Webhook</a> 上设置 <code>webhookCustomHeadersId</code>, 或者在 <a href="https://developers.fireblocks.com/api-reference/webhooks-v2/update-webhook.md">更新 Webhook</a> 的现有上设定:</p>
+<pre><code class="language-json">{
+  "url": "https://webhooks.example.com/fireblocks",
+  "webhookCustomHeadersId": "123e4567-e89b-12d3-a456-426614174000"
+}
+</code></pre>
+<p>两个信头都带着每送Webhook, 包括每送重试次，随身携带<code>webhookCustomHeadersId</code>至Webhooks次。 停止发送Webhook次信头而不影响其他人，设定Webhook次信头为<code>webhookCustomHeadersId</code>至<code>null</code>次。</p>
+<h2 id="manage-custom-headers-sets">管理自定义请求头套</h2>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>端点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全部列出</td>
+<td><a href="https://developers.fireblocks.com/api-reference/webhooks-v2/get-all-custom-headers-sets.md">查询全部自定义请求头集合</a></td>
+</tr>
+<tr>
+<td>读一</td>
+<td><a href="https://developers.fireblocks.com/api-reference/webhooks-v2/get-a-custom-headers-set-by-id.md">按 ID 查询自定义请求头集合</a></td>
+</tr>
+<tr>
+<td>更新</td>
+<td><a href="https://developers.fireblocks.com/api-reference/webhooks-v2/update-a-custom-headers-set.md">更新自定义请求头集合</a></td>
+</tr>
+<tr>
+<td>删除</td>
+<td><a href="https://developers.fireblocks.com/api-reference/webhooks-v2/delete-a-custom-headers-set.md">删除自定义请求头集合</a></td>
+</tr>
+</tbody>
+</table>
+<p>创建、更新和删除一组要求拥有者、管理者或非签署者的角色。</p>
+<h3 id="update-a-set">更新集</h3>
+<p><a href="https://developers.fireblocks.com/api-reference/webhooks-v2/update-a-custom-headers-set.md">更新自定义请求头集合</a> 将您发送的 <code>headers</code> 对象与集中已有的东西合并，而不是替换它:</p>
+<pre><code class="language-json">{
+  "headers": {
+    "X-Gateway-Key": "&lt;your-new-gateway-key&gt;",
+    "X-Region-Tag": null
+  }
+}
+</code></pre>
+<p>添加或更新含有值的密钥。 以 <code>null</code> 发送的密钥已被删除，删除一个未设定的密钥不会返回错误。 您没有提到的密钥没有被删除。 退出该套密钥的更新被否决。 要停止发送请求头，发送 <code>webhookCustomHeadersId</code> 的 <code>null</code>, 或删除该套，退出该组。 删除一个仍然挂着的密钥需要 <code>forceDelete=true</code>, 并先将其切换。</p>
+<p><code>null</code> 只有在更新时才有效。 在创建时还没有东西可以删除，所以 API 拒绝它。</p>
+<p>校验适用于更新后产生的数据集，而不只是请求，因此已经存在 9 请求头的套套件拒绝添加 2 个新密钥的更新。如果请求中的任何页眉都无法验证，则整个请求都失败，没有改变。</p>
+<h3 id="read-a-set">读一套</h3>
+<p><a href="https://developers.fireblocks.com/api-reference/webhooks-v2/get-a-custom-headers-set-by-id.md">按 ID 查询自定义请求头集合</a> 只返回标题名称，作为数组:</p>
+<pre><code class="language-json">{
+  "id": "123e4567-e89b-12d3-a456-426614174000",
+  "name": "Production gateway",
+  "headerNames": ["x-gateway-key", "x-region-tag"],
+  "createdAt": 1767225600000,
+  "updatedAt": 1767225600000
+}
+</code></pre>
+<p>值从未返回。 信头名称不区分大小写，并存储小写，所以<code>X-Gateway-Key</code> 和 <code>x-gateway-key</code> 是相同的信头，读取小写。 保留您自己设定的数值记录。</p>
+<h3 id="delete-a-set">删除一个集</h3>
+<p>将仍然挂着的一组删除为 <code>409 Conflict</code>。 先拆开它，或通过 <code>forceDelete=true</code> 至 <a href="https://developers.fireblocks.com/api-reference/webhooks-v2/delete-a-custom-headers-set.md">删除自定义请求头集合</a> 将其拆开并一次性删除。 回复列出了 <code>detachedWebhookIds</code> 和 <code>detachedWebhookOauthIds</code> 中的 Webhooks 和 OAuth 记录。 它们不断发送请求，但没有这些信头。</p>
+<h2 id="migration-of-existing-headers">现有请求头人的移徙</h2>
+<p>Webhooks 和 OAuth 记录不再接受 <code>customHeaders</code> 字段。 发送该字段的请求会以 <code>400</code> 代码 <code>1411</code> 拒绝。</p>
+<p>您直接设置在 Webhook 或 OAuth 记录的页眉被移入已挂载的一组文件。 Fireblocks 发送的文件没有变化。</p>
+<ul>
+<li><strong>更改 Webhook 的请求头:</strong> 读 <code>webhookCustomHeadersId</code> 从 <a href="https://developers.fireblocks.com/api-reference/webhooks-v2/get-webhook-by-id.md">按 ID 查询 Webhook</a>,然后 <a href="https://developers.fireblocks.com/api-reference/webhooks-v2/update-a-custom-headers-set.md">更新该集</a>.</li>
+<li><strong>更改OAuth个记录页头:</strong> 读 <code>webhookCustomHeadersId</code> 从 <a href="https://developers.fireblocks.com/api-reference/webhooks-v2/get-oauth-credentials-by-id.md">按 ID 查询 OAuth 凭证</a>,然后 <a href="https://developers.fireblocks.com/api-reference/webhooks-v2/update-a-custom-headers-set.md">更新该集</a>.</li>
+<li><strong>将请求头件加入Webhook件，无任何:</strong> <a href="https://developers.fireblocks.com/api-reference/webhooks-v2/create-a-custom-headers-set.md">创建集</a>,将其ID改为<code>webhookCustomHeadersId</code>。</li>
+</ul>
+<p>如果 Webhook 和 OAuth 记录返回相同的 <code>webhookCustomHeadersId</code>, 他们共享一套，并更新后两者都改变。</p>
+<h2 id="security">警卫</h2>
+<p>信头值在休息时加密，仅在交付时解密，并且从不由API返回或写入日志。</p>
+<p>因为数值是静态的，请把它们当作长寿命凭证。 范围缩小到您的网关，并按您自己的计划进行旋转。</p>
+<h2 id="custom-headers-on-the-token-request">令牌请求上的自定义信头</h2>
+<p>如果授权服务器的网关需要一个静态信头，请在 <a href="https://developers.fireblocks.com/reference/webhooks-oauth.md#optional-token-request-parameters">OAuth记录</a> 上设置 <code>webhookCustomHeadersId</code>, 和在 Webhook 上一样。 OAUT 记录及其 Webhooks 可以引用同一组文件，或者不同的文件。 如果使用 <code>client_secret_basic</code>, 带有证书的基本授权信头将覆盖自定义 <code>authorization</code> 信头。</p>
+<h2 id="troubleshooting">故障排查</h2>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>可能是因为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>以 <code>400</code> 代码 <code>1400</code> 命名信头拒绝创建或更新</td>
+<td>名称使用在 HTTP 页眉名中无效的字符，或超过 128 个字符</td>
+</tr>
+<tr>
+<td>以 <code>400</code> 代码 <code>1401</code> 命名值拒绝创建或更新</td>
+<td>数值包含一个控制字符，或者<code>cookie</code>或<code>authorization</code>是作为数组发送的</td>
+</tr>
+<tr>
+<td>以 <code>400</code> 代码 <code>1402</code> 命名信头拒绝创建或更新</td>
+<td>该名称由Fireblocks保留。 保留的名称列在<a href="#header-requirements">信头要求</a>下</td>
+</tr>
+<tr>
+<td>以 <code>400</code> 代码 <code>1403</code> 拒绝更新请求头</td>
+<td>结果的集将超过 10 页或 16 KB。 在同一请求中用 <code>null</code> 删除密钥</td>
+</tr>
+<tr>
+<td>以 <code>400</code> 代码 <code>1404</code> 拒绝创建</td>
+<td>以 <code>null</code> 形式发送了信头，仅在更新时有效。 请使用此密钥。</td>
+</tr>
+<tr>
+<td>以 <code>404</code> 代码 <code>1407</code> 拒绝附加或读取一套</td>
+<td>在您的工作区中不存在此身份设置。 请检查 <a href="https://developers.fireblocks.com/api-reference/webhooks-v2/get-all-custom-headers-sets.md">查询全部自定义请求头集合</a> 上的 ID</td>
+</tr>
+<tr>
+<td><code>400</code>代码 <code>1408</code> 拒绝更新</td>
+<td>请求既没有<code>name</code>也没有<code>headers</code>。</td>
+</tr>
+<tr>
+<td>以 <code>409</code> 代码 <code>1409</code> 拒绝删除</td>
+<td>该集仍附在Webhook或OAUT记录上。 先拆卸它，或用<code>forceDelete=true</code>删除</td>
+</tr>
+<tr>
+<td><code>400</code>代码 <code>1410</code> 拒绝更新</td>
+<td>集将没有页眉。 要停止发送，拆分或删除集</td>
+</tr>
+<tr>
+<td>创建或更新 Webhook 或 OAuth 个记录，以 <code>400</code> 代码 <code>1411</code> 被拒绝</td>
+<td>请求发送<code>customHeaders</code>, 该请求已不再被接受。 创建一个集，将其ID作为 <code>webhookCustomHeadersId</code> 通过</td>
+</tr>
+<tr>
+<td>以 <code>403</code> 代码 <code>9027</code> 拒绝自定义请求头设置的呼叫</td>
+<td>当前工作空间尚未启用高级 Webhook 控制功能。请联系客户成功经理。</td>
+</tr>
+<tr>
+<td>将Webhook的<code>webhookCustomHeadersId</code>设定为<code>403</code>代码<code>1500</code>被拒绝</td>
+<td>当前工作空间尚未启用高级 Webhook 控制功能。请联系客户成功经理。</td>
+</tr>
+<tr>
+<td>您的自定义 <code>authorization</code> 信头没有到达</td>
+<td>Webhook有OAuth个记录，OAuth Authorization 请求头个记录推翻了它</td>
+</tr>
+<tr>
+<td>您的授权服务器没有收到您自定义请求头集的 <code>authorization</code> 信头</td>
+<td>检查<code>authMethod</code>。有<code>client_secret_basic</code>, 信头被包含凭证的Basic Authorization 请求头推翻。</td>
+</tr>
+<tr>
+<td>送货或代币次请求都不包含你的请求头次请求</td>
+<td><code>webhookCustomHeadersId</code>没有设置，或者后来更新或删除了<code>forceDelete=true</code>套。检查Webhook或OAuth记录上是否出现。</td>
+</tr>
+<tr>
+<td>通知投递或令牌请求未携带已配置的请求头，且已设置<code>webhookCustomHeadersId</code>个设定</td>
+<td>当前工作空间尚未启用高级 Webhook 控制功能。请联系客户成功经理。</td>
+</tr>
+<tr>
+<td>你设计的信头在端点不见了</td>
+<td>稍后更新后以 <code>null</code> 格式发送，或者名称不同。 请检查当前名称的 <a href="https://developers.fireblocks.com/api-reference/webhooks-v2/get-a-custom-headers-set-by-id.md">按 ID 查询自定义请求头集合</a></td>
+</tr>
+<tr>
+<td>信头名称到达小写</td>
+<td>这是预期的，因为名称已正常化。 在您的端点中匹配不区分大小写。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="related">相关文档</h2>
+<ul>
+<li><a href="https://developers.fireblocks.com/reference/webhooks-advanced-controls.md">高级 Webhook 控制概览</a></li>
+<li><a href="https://developers.fireblocks.com/reference/webhooks-oauth.md">Webhook OAuth 2.0 认证</a></li>
+<li><a href="https://developers.fireblocks.com/reference/webhooks-mtls.md">Webhook 双向 TLS</a></li>
+<li><a href="https://developers.fireblocks.com/reference/validating-webhooks.md">验证 Webhook 签名</a></li>
+<li><a href="https://developers.fireblocks.com/reference/webhooks-gettingstarted-configuringwebhooks.md">配置 Webhook</a></li>
+</ul>

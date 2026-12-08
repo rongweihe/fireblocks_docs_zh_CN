@@ -1,0 +1,42 @@
+<h2 id="overview">充值流程概览</h2>
+<p>客户从外部钱包转入资产，或通过法币通道购买后转入自己的地址，这两种情况都需要一个可识别客户和资产的收款标识。服务大量用户时，金库结构会直接影响开户延迟、资金归集成本和账务核对。</p>
+<h2 id="setup-the-wallet-structure">选择金库结构</h2>
+<ul>
+<li><strong>独立金库。</strong> 为每位客户分别管理资金，适合要求客户资产彼此隔离的业务，例如机构客户托管。</li>
+<li><strong>汇总金库。</strong> 客户使用各自的地址或标签收款，资金集中进入充值金库，或先进入中间账户再归集到资金管理金库。零售业务常用这种方式。</li>
+</ul>
+<p>金库映射与地址分配方式需要一起设计。参见<a href="/docs/create-direct-custody-wallets">金库结构与钱包创建</a>。</p>
+<h2 id="get-notifications-for-incoming-transactions">接收入账通知</h2>
+<p>在工作区<a href="/reference/webhooks-gettingstarted-configuringwebhooks">配置 Webhook</a>，接收交易创建与后续状态更新。首次检测到转入、平台确认完成和业务为客户记账是三个独立时点。保存 Fireblocks 交易 ID，并按交易实际接收的网络、资产与地址或标签查找所属客户。</p>
+<h2 id="process-utxo-and-tag/memo-based-assets-deposits">处理 UTXO 和带标签资产的充值</h2>
+<p>BTC、BCH、LTC、DOGE、ADA 等 UTXO 型资产可以在同一充值金库的资产钱包内为不同客户生成不同地址，使用地址的 <code>description</code> 记录匿名参考标识。对于支持 tag 或 memo 的资产，则可让多个用户共用一个链上地址，通过各自的标签区分。</p>
+<h3 id="unique-deposit-addresses-via-shared-wallets">同一钱包下的独立充值地址</h3>
+<p>调用<a href="/api-reference/vaults/create-new-asset-deposit-address">创建充值地址</a>，将返回结果和客户标识保存到业务系统。收到 UTXO 转入时按实际接收地址匹配。在标签型链上，同时匹配地址与 memo/tag。</p>
+<h3 id="utxo-consolidation">合并 UTXO</h3>
+<p>小额充值会产生许多独立输出。支付时需要选取足够的输入，输入越多，交易体积和费用通常越高。Fireblocks 文档指出多数受支持的 UTXO 链单笔最多可用 250 个输入。实际可花金额还取决于该资产和金库的 UTXO 选择策略。</p>
+<ol>
+<li>核对充值金库对应资产的选择策略。支持的链可用自适应选择。若目标是清理小额输出，可为该账户及资产使用升序策略 <code>ASC</code>，优先消耗较小 UTXO。</li>
+<li>调用<a href="/api-reference/vaults/get-max-spendable-amount-in-a-transaction">查询单笔最大可花金额</a>，按实际可用输入确定交易规模。</li>
+<li><a href="/api-reference/transactions/create-a-new-transaction">创建交易</a>，把资金转入提现金库以储备流动性，或按计划分配到其他金库、交易所、外部地址或冷钱包。</li>
+</ol>
+<p>可统计已完成的充值事件，也可结合网络费率触发合并。原文举例在累计 250 次充值后运行一次，这只是调度示例。一次充值与可合并输入数不能简单等同。参见<a href="/reference/consolidate-utxos">合并 UTXO</a>。</p>
+<h2 id="process-account-based-asset-deposits">处理账户型资产的充值</h2>
+<p>对于 ETH 这类同一金库内没有多个收款标识的资产，为需要独立地址的客户分配一个中间金库，并在其中创建对应资产钱包。充值到达后，可从该金库发起链上转账，将资金<a href="/docs/sweep-funds">归集至资金管理金库</a>。</p>
+<p>归集要支付网络费。转移 ERC-20 代币时，中间金库可能只有代币余额。可用 <a href="/docs/work-with-gas-station">Gas Station</a> 补充基础资产，或在支持的网络和操作上通过<a href="/docs/gasless-transactions">代付中继</a>承担费用。</p>
+<h3 id="memo-and-tag-based-deposit-identification">根据 memo 或 tag 识别充值</h3>
+<p>Stellar、XRP 等网络支持给共享收款地址分配不同 memo/tag。调用创建充值地址接口可获取客户专属标识。共享账户减少了中间金库与后续归集，但链上仅能看到汇总余额。每位用户的权益必须从内部业务流水计算。</p>
+<p>即使收款地址共享，也可以按冷存储、日常存取、充值、提现及资金管理等用途拆分不同金库。无法匹配标签的入账需进入待核对流程。</p>
+<h2 id="create-deposit-addresses-best-practices">充值地址分配</h2>
+<p>实时创建的路径是客户请求充值地址后，业务系统再调用 Fireblocks 创建地址或金库与钱包。高并发场景可提前创建库存，分配请求只需在业务系统选取未占用资源，并把客户映射持久化。</p>
+<h3 id="pre-creating-vault-accounts">预创建金库账户</h3>
+<p>预先准备可用金库，按需要稍后创建相应资产钱包。可依据实际流量设置库存上下限，在库存降到下限时补充。分配过程应防止不同客户并发领取同一个地址或中间账户。</p>
+<h3 id="resource-identification">记录归属关系</h3>
+<p>金库可用 <code>name</code> 保存匿名客户参考编号，充值地址可用 <code>description</code> 保存对应编号。分配预生成地址时<a href="/api-reference/vaults/update-address-description">更新地址描述</a>。分配中间账户时<a href="/api-reference/vaults/rename-a-vault-account">更新金库名称</a>。真实身份资料应保存在自己的受控系统中。</p>
+<h3 id="vault-account-visibility">控制台可见性</h3>
+<p>创建大量中间账户时可显式设置 <code>hiddenOnUI: true</code>，减少日常运维界面的列表项。操作金库和资金管理金库可以保留可见。</p>
+<h3 id="wallets-requiring-on-chain-creation">需要链上创建的钱包</h3>
+<p>部分资产钱包需要链上账户创建或关联操作，例如 Solana SPL 代币、XRP 与 Stellar 资产、HBAR 和 EOS。预创建前先了解链上费用由谁承担。Solana 关联代币账户（ATA）可在接收外部代币转账时创建，创建成本属于该笔交易。原文还说明 EOS 钱包创建的资助安排可能调整。</p>
+<h2 id="validate-balances">验证到账余额</h2>
+<p>收到完成通知后，再核对同一金库和资产的余额变化，以及相关区块高度的链上状态。Webhook 的收件确认、交易状态和客户可用余额应分别处理。遇到通知乱序、余额差异或缺少区块信息时，按<a href="/docs/validate-balances">余额核对指南</a>补查后再入账。</p>
+<h2 id="maintain-an-internal-ledger">维护客户账簿</h2>
+<p>客户资金归集之后，原充值地址余额已无法反映客户权益。平台方需要维护内部账簿，记录每次入账、客户余额及与链上记录的对应关系。Fireblocks 提供查询、通知和对账所需的数据，客户账簿由业务系统维护。</p>

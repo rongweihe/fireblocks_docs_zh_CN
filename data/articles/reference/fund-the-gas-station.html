@@ -1,0 +1,51 @@
+
+<p>Gas Station 资金账户需要保持足够的基础资产，否则手续费不足的金库账户发起的交易将持续失败，直至补充资金。</p>
+<p>Gas Station罐是<strong>设置</strong> &gt; <strong>Gas Station 坦克</strong>中指定的金库账户或钱包池罐，通过将每个网络的资产号基数(例如Ethereum号ETH号)转入罐中，Gas Station号用这资产号燃料为金库账户号汽车燃料，Gas号燃料用于交易号出口。</p>
+<p>如果坦克是钱包池，为其成员金库账户提供资金。见<a href="https://developers.fireblocks.com/docs/wallet-pools.md#use-cases">钱包池</a>。</p>
+<hr/>
+<h2 id="funding-with-the-api">注资与API</h2>
+<p>呼叫<a href="https://developers.fireblocks.com/api-reference/transactions/create-a-new-transaction.md">创建一个新的交易端点</a>,输入<strong>VAULT_ACCOUNT</strong> 目标物体的<strong>类型</strong> 字段和<strong>id</strong> 字段的金库账户 ID 坦克，然后输入<strong>assetId</strong> 字段的适当基地资产(为 <a href="https://developers.fireblocks.com/api-reference/blockchains-&amp;-assets/list-assets-legacy.md">Fireblocks 定义</a>)。</p>
+<p>转账 0.5 ETH下面的例子从金库账户ID 1到金库账户 ID 2的Gas Station坦克。</p>
+<pre><code class="language-typescript">const fundGasStationTank = async (
+  payload: TransactionRequest,
+): Promise&lt;CreateTransactionResponse | undefined&gt; =&gt; {
+  try {
+    const result = await fireblocks.transactions.createTransaction({
+      transactionRequest: payload,
+    });
+    console.log(JSON.stringify(result.data, null, 2));
+    return result.data;
+  } catch (e) {
+    console.error(e);
+  }
+};
+
+fundGasStationTank({
+  assetId: "ETH", // update the assetId
+  source: {
+    type: TransferPeerPathType.VaultAccount,
+    id: "1", // update to your funding vault account ID
+  },
+  destination: {
+    type: TransferPeerPathType.VaultAccount,
+    id: "2", // update to your Gas Station tank vault account ID
+  },
+  amount: "0.5",
+  note: "Gas Station tank funding",
+});
+</code></pre>
+<pre><code class="language-python">from fireblocks.models.transaction_request import TransactionRequest
+
+def fund_gas_station_tank(asset_id: str, amount: str, funding_vault_id: str, tank_vault_id: str):
+    transaction_request = TransactionRequest.from_dict({
+        "assetId": asset_id,
+        "source": {"type": "VAULT_ACCOUNT", "id": funding_vault_id},
+        "destination": {"type": "VAULT_ACCOUNT", "id": tank_vault_id},
+        "amount": amount,
+        "note": "Gas Station tank funding",
+    })
+    result = fireblocks.transactions.create_transaction(transaction_request=transaction_request).result()
+    print(result.data)
+
+fund_gas_station_tank("ETH", "0.5", "1", "2")
+</code></pre>

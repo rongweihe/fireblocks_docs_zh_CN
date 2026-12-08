@@ -1,0 +1,457 @@
+
+<p>Fireblocks 能够检索和刷新与您金库账户中列出的所有不可调试代币 (NFTs) 相关的数据。 这使得想要在平台上显示 NFTs 的建筑商可以直接使用 Fireblocks 数据库中的数据，无需查询外部节点或 IPFS 元数据或介质。</p>
+<p>鉴于可互换资产和NFT的特性不同，列出由你的金库拥有的NFT使用其他端点，而不是用来列出可互换的资产。</p>
+<h2 id="managing-nfts">NFTs 管理</h2>
+<p>本地 NFT 列表用于执行 <code>blockchainDescriptor</code> 参数所接受的区块链2 标准的代币或 ERC-1155。 被接受的描述符列在 API 引用的 <a href="https://developers.fireblocks.com/api-reference/nfts/refresh-vault-account-tokens.md">刷新金库账户的代币</a> 和 <a href="https://developers.fireblocks.com/api-reference/nfts/list-all-owned-tokens-paginated.md">列出所有自有代币</a> 页面上。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>Ethereum个Goerli和Polygon个孟买测试网已经退役，所以在测试时使用测试网个电流，如Ethereum个Sepolia(<code>ETH_TEST5</code>个)或Polygon个Amoy(<code>AMOY_POLYGON_TEST</code>个)。详情见<a href="https://support.fireblocks.io/hc/en-us/articles/13537304275868-Polygon-s-Mumbai-Testnet-deprecation-April-2024">Polygon ' s Mumbai 测试网折旧</a>个。</p>
+</aside>
+<h2 id="initial-account-synchronization">初始账户同步</h2>
+<p>现有Fireblocks 金库账户的客户可以使用刷新功能将其金库与尚未存储在Fireblocks数据库中的NFTs同步。</p>
+<pre><code class="language-javascript">// Get vaults
+const vaultAccounts = await fireblocks.getVaultAccountsWithPageInfo({});
+
+console.log(inspect(vaultAccounts, false, null, true));
+
+// Extract vault account ids
+const vaultAccountsIds = vaultAccounts.accounts.map((va: any) =&gt; va.id);
+console.log(inspect(vaultAccountsIds, false, null, true));
+
+// Refresh tokens metadata per vault
+for (const vaId of vaultAccountsIds) {
+  try {
+    await fireblocks.refreshNftOwnershipByVault({
+      vaultAccountId: vaId,
+      blockchainDescriptor: "ETH_TEST5",
+    });
+  } catch (e) {
+    console.log(`Could not refresh vault vtId=${vtId}`);
+  }
+}
+</code></pre>
+<pre><code class="language-python"># Get vaults
+vault_accounts = fireblocks.get_vault_accounts_with_page_info(
+    PagedVaultAccountsRequestFilters()
+)
+
+# Extract vault account ids
+vault_accounts_ids = [va.get("id") for va in vault_accounts.get("accounts")]
+print(vault_accounts_ids)
+
+# Refresh tokens metadata per vault
+for va_id in vault_accounts_ids:
+    try:
+        fireblocks.refresh_nft_ownership_by_vault(
+            vault_account_id=va_id,
+            blockchain_descriptor="ETH_TEST5",
+        )
+    except FireblocksApiException:
+        print(f"Could not refresh vault {vt_id=}")
+</code></pre>
+<h2 id="listing-nfts">列出 NFT</h2>
+<p>用户可以列出并检索其金库账户中存储的NFT元数据。</p>
+<pre><code class="language-javascript">const getNFTsList = async (
+  blockchainDescriptor?: GetOwnershipTokensBlockchainDescriptorEnum,
+  pageSize?: number,
+): Promise&lt;GetOwnershipTokens200Response | undefined&gt; =&gt; {
+  try {
+    let nextPage: boolean = true;
+    let pageCursor: string | undefined = "";
+
+    // Fetch all owned tokens in workspace with their corresponding balance
+    const ownedNFTs: GetOwnershipTokens200Response = (
+      await fireblocks.nfts.getOwnershipTokens({
+        blockchainDescriptor: blockchainDescriptor,
+        pageSize: pageSize,
+        pageCursor: pageCursor,
+      })
+    ).data;
+    pageCursor = ownedNFTs.paging?.next;
+    // iterate over all pages to fetch all NTFs
+    while (nextPage) {
+      const nextPageNFTs: GetOwnershipTokens200Response = (
+        await fireblocks.nfts.getOwnershipTokens({
+          blockchainDescriptor: blockchainDescriptor,
+          pageSize: pageSize,
+          pageCursor: pageCursor,
+        })
+      ).data;
+      if (!nextPageNFTs.paging) {
+        nextPage = false;
+      } else {
+        pageCursor = nextPageNFTs.paging?.next;
+        nextPageNFTs.data?.forEach((item) =&gt; {
+          ownedNFTs.data?.push(item);
+        });
+      }
+    }
+    console.log(
+      JSON.stringify(ownedNFTs.data, null, 2),
+      "\nNumber of NFTs: ",
+      ownedNFTs.data?.length,
+    );
+    return ownedNFTs;
+  } catch (e) {
+    console.log(e);
+  }
+};
+getNFTsList(); // add blockchainDescriptorEnum and/or pageSize to filter the response and set the results per page size
+</code></pre>
+<pre><code class="language-javascript">// Get vaults
+const vaultAccounts = await fireblocks.getVaultAccountsWithPageInfo({});
+
+// Extract vault account ids
+const vaultAccountsIds = vaultAccounts.accounts.map((va: any) =&gt; va.id);
+console.log(inspect(vaultAccountsIds, false, null, true));
+
+// Fetch all owned tokens in tenant with their corresponding balance
+const ownedNFTs = await fireblocks.getOwnedNFTs({
+  vaultAccountIds: vaultAccountsIds,
+  blockchainDescriptor: "AMOY_POLYGON_TEST",
+});
+
+console.log(inspect(ownedNFTs, false, null, true));
+</code></pre>
+<pre><code class="language-python"># Get vaults
+vault_accounts = fireblocks.get_vault_accounts_with_page_info(
+    PagedVaultAccountsRequestFilters()
+)
+
+# Extract vault account ids
+vault_accounts_ids = [va.get("id") for va in vault_accounts.get("accounts")]
+print(vault_accounts_ids)
+
+# Fetch all owned tokens in tenant with their corresponding balance
+print(
+    fireblocks.get_owned_nfts(
+        vault_account_ids=vault_accounts_ids,
+        blockchain_descriptor="AMOY_POLYGON_TEST",
+    )
+)
+</code></pre>
+<h2 id="refreshing-a-tokens-metadata">正在更新代币的元数据</h2>
+<p>某些 NFT 元数据可能会随时间变化。 要确定 NFT 有最新的元数据，请调用 <code>refreshNFTMetadata</code> 函数</p>
+<pre><code class="language-javascript">const refreshNFTsMetada = async (
+  TokensBlockchainDescriptorEnum?: GetOwnershipTokensBlockchainDescriptorEnum,
+) =&gt; {
+  try {
+    const ownedNFTs: GetOwnershipTokens200Response | undefined = (
+      await fireblocks.nfts.getOwnershipTokens({
+        blockchainDescriptor: TokensBlockchainDescriptorEnum,
+      })
+    ).data;
+
+    // Extract NFT ids
+    const nftIds: any[] | undefined =
+      ownedNFTs.data?.map((nft: { id: string }) =&gt; nft.id) ?? [];
+
+    // Refresh metadata for every ids
+    for (const nftId of nftIds) {
+      try {
+        await fireblocks.nfts.refreshNFTMetadata(nftId);
+      } catch (error) {
+        console.log(`Could not refresh NFT metadata for ${nftId}`);
+      }
+    }
+    console.log(`NFTs metadata was updated successfully!`);
+  } catch (e) {
+    console.error(e);
+  }
+};
+
+refreshNFTsMetada(); // add TokensBlockchainDescriptorEnum to update the metada of NFTs only on a specific chain.
+</code></pre>
+<pre><code class="language-javascript">// Get vaults
+const vaultAccounts = await fireblocks.getVaultAccountsWithPageInfo({});
+
+// Filter for ids
+const vaultAccountsIds = vaultAccounts.accounts.map((va: any) =&gt; va.id);
+console.log(inspect(vaultAccountsIds, false, null, true));
+
+// Fetch all owned tokens in tenant with their corresponding balance
+const ownedNFTs = await fireblocks.getOwnedNFTs({
+  vaultAccountIds: vaultAccountsIds,
+  blockchainDescriptor: "AMOY_POLYGON_TEST",
+});
+
+// Extract NFT ids
+const nftIds: string[] = ownedNFTs.data?.map((nft: { id: string; }) =&gt; nft.id) ?? [];
+
+// Refresh metadata for every ids
+for (const nftId of nftIds) {
+  try {
+    await fireblocks.refreshNFTMetadata(nftId);
+  } catch (error) {
+    console.log(`Could not refresh NFT metadata for ${nftId}`);
+  }
+}
+</code></pre>
+<pre><code class="language-python"># Get vaults
+vault_accounts = fireblocks.get_vault_accounts_with_page_info(
+    PagedVaultAccountsRequestFilters()
+)
+
+# Extract vault account ids
+vault_accounts_ids = [va.get("id") for va in vault_accounts.get("accounts")]
+
+# Fetch all owned tokens in tenant with their corresponding balance
+nfts_data = fireblocks.get_owned_nfts(
+    vault_account_ids=vault_accounts_ids,
+    blockchain_descriptor="ETH_TEST5",
+)
+
+# Extract NFT ids
+nft_ids = [nft_id.get("id") for nft_id in nfts_data.get("data", [])]
+
+# Refresh metadata for every ids
+for nft_id in nft_ids:
+    try:
+        fireblocks.refresh_nft_metadata(id=nft_id)
+    except FireblocksApiException:
+        print(f"Could not refresh NFT metadata for {nft_id=}")
+</code></pre>
+<h2 id="nft-webhook-examples">NFT Webhook 示例</h2>
+<p><code>TRANSACTION_CREATED</code> Webhook显示，已经建立了一个NFT 交易，其中包括所有有关交易的细节。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>该Webhook没有表明NFT本身是创建的，而只是用指定的NFT创建了交易。</p>
+</aside>
+<pre><code class="language-json">{
+  "type": "TRANSACTION_CREATED",
+  "tenantId": "00...00",
+  "timestamp": 1685537055712,
+  "data": {
+    "id": "00...00",
+    "createdAt": 1685537045477,
+    "lastUpdated": 1685537045477,
+    "assetId": "ETH_TEST5",
+    "source": {
+      "id": "34",
+      "type": "VAULT_ACCOUNT",
+      "name": "Vault 2",
+      "subType": ""
+    },
+    "destination": {
+      "id": "",
+      "type": "ONE_TIME_ADDRESS",
+      "name": "N/A",
+      "subType": ""
+    },
+    "amount": 0,
+    "netAmount": 0,
+    "sourceAddress": "",
+    "destinationAddress": "0x...00",
+    "destinationAddressDescription": "",
+    "destinationTag": "",
+    "status": "SUBMITTED",
+    "txHash": "",
+    "subStatus": "",
+    "signedBy": [],
+    "createdBy": "00...00",
+    "rejectedBy": "",
+    "amountUSD": null,
+    "addressType": "",
+    "note": "Created by ",
+    "exchangeTxId": "",
+    "requestedAmount": 0,
+    "feeCurrency": "ETH_TEST5",
+    "operation": "CONTRACT_CALL",
+    "amountInfo": {
+      "amount": "0",
+      "requestedAmount": "0",
+      "netAmount": "0"
+    },
+    "feeInfo": {},
+    "externalTxId": null,
+    "blockInfo": {},
+    "contractCallDecodedData": {
+      "contractName": "SampleERC1155",
+      "functionCalls": [
+        {
+          "name": "safeTransferFrom",
+          "params": [
+            {
+              "name": "from",
+              "type": "address",
+              "value": "0x...00"
+            },
+            {
+              "name": "to",
+              "type": "address",
+              "value": "0x...00"
+            },
+            {
+              "name": "id",
+              "type": "uint256",
+              "value": "676"
+            },
+            {
+              "name": "amount",
+              "type": "uint256",
+              "value": "3"
+            },
+            {
+              "name": "data",
+              "type": "bytes",
+              "value": "0x00"
+            }
+          ],
+          "payloadSuffix": ""
+        }
+      ]
+    },
+    "extraParameters": {
+      "contractCallData": "0x...00"
+    }
+  }
+}
+</code></pre>
+<p><code>TRANSACTION_STATUS_UPDATED</code> Webhook显示NFT 交易在交易流动中的最新地位。</p>
+<pre><code class="language-json">{
+  "type": "TRANSACTION_STATUS_UPDATED",
+  "tenantId": "00...00",
+  "timestamp": 1685537118476,
+  "data": {
+    "id": "00...00",
+    "createdAt": 1685537045477,
+    "lastUpdated": 1685537108198,
+    "assetId": "ETH_TEST5",
+    "source": {
+      "id": "34",
+      "type": "VAULT_ACCOUNT",
+      "name": "Vault 2",
+      "subType": ""
+    },
+    "destination": {
+      "id": "",
+      "type": "ONE_TIME_ADDRESS",
+      "name": "N/A",
+      "subType": ""
+    },
+    "amount": 0,
+    "networkFee": 0.004458229302275784,
+    "netAmount": 0,
+    "sourceAddress": "",
+    "destinationAddress": "0x...00",
+    "destinationAddressDescription": "",
+    "destinationTag": "",
+    "status": "COMPLETED",
+    "txHash": "0x...00",
+    "subStatus": "CONFIRMED",
+    "signedBy": [],
+    "createdBy": "00...00",
+    "rejectedBy": "",
+    "amountUSD": 0,
+    "addressType": "",
+    "note": "Created by ",
+    "exchangeTxId": "",
+    "requestedAmount": 0,
+    "feeCurrency": "ETH_TEST5",
+    "operation": "CONTRACT_CALL",
+    "numOfConfirmations": 3,
+    "amountInfo": {
+      "amount": "0",
+      "requestedAmount": "0",
+      "netAmount": "0",
+      "amountUSD": null
+    },
+    "feeInfo": {
+      "networkFee": "0.004458229302275784",
+      "gasPrice": "76.16217886899999"
+    },
+    "externalTxId": null,
+    "blockInfo": {
+      "blockHeight": "0...0",
+      "blockHash": "00...00"
+    },
+    "contractCallDecodedData": {
+      "contractName": "SampleERC1155",
+      "functionCalls": [
+        {
+          "name": "safeTransferFrom",
+          "params": [
+            {
+              "name": "from",
+              "type": "address",
+              "value": "0x...00"
+            },
+            {
+              "name": "to",
+              "type": "address",
+              "value": "0x...00"
+            },
+            {
+              "name": "id",
+              "type": "uint256",
+              "value": "676"
+            },
+            {
+              "name": "amount",
+              "type": "uint256",
+              "value": "3"
+            },
+            {
+              "name": "data",
+              "type": "bytes",
+              "value": "0x00"
+            }
+          ],
+          "payloadSuffix": ""
+        }
+      ]
+    },
+    "networkRecords": [
+      {
+        "source": {
+          "id": "34",
+          "type": "VAULT_ACCOUNT",
+          "name": "Vault 2",
+          "subType": ""
+        },
+        "destination": {
+          "id": "",
+          "type": "ONE_TIME_ADDRESS",
+          "name": "N/A",
+          "subType": ""
+        },
+        "txHash": "0x...00",
+        "networkFee": "0.004458229302275784",
+        "assetId": "NFT-00...00",
+        "netAmount": "3",
+        "isDropped": false,
+        "type": "CONTRACT_CALL",
+        "destinationAddress": "0x...00",
+        "amountUSD": null
+      },
+      {
+        "source": {
+          "id": "34",
+          "type": "VAULT_ACCOUNT",
+          "name": "Vault 2",
+          "subType": ""
+        },
+        "destination": {
+          "id": "",
+          "type": "ONE_TIME_ADDRESS",
+          "name": "N/A",
+          "subType": ""
+        },
+        "txHash": "0x...00",
+        "networkFee": "0.004458229302275784",
+        "assetId": "ETH_TEST5",
+        "netAmount": "0.000000000000000000",
+        "isDropped": false,
+        "type": "CONTRACT_CALL",
+        "destinationAddress": "0x...00",
+        "amountUSD": "0.00"
+      }
+    ],
+    "signedMessages": [],
+    "extraParameters": {
+      "contractCallData": "0x...00"
+    },
+    "assetType": "BASE_ASSET"
+  }
+}
+</code></pre>

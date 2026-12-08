@@ -1,0 +1,25 @@
+
+<p>此文章列出了API 联合签名器的维护操作。 步骤因平台不同而有所不同，因此要遵循您的联合签名器类型的维护页面。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>由于Google Cloud机密空间联合签名器的飞地结构，只能通过 Google Dloud 门户网站或<code>gcloud</code> 进行维护操作。</p>
+</aside>
+<p>联合签名器维护包括:</p>
+<ul>
+<li>查看日志</li>
+<li>观察状态</li>
+<li>列出已配对的 API 用户</li>
+<li>取回公钥(用于回调处理程序 JWT 身份验证)</li>
+<li>停止联合签名器</li>
+<li>重启联合签名器</li>
+<li>获取运行中的版本</li>
+<li>更新联合签名器</li>
+<li>迁移到新主机</li>
+<li>配置代理服务器</li>
+<li>配置通信协议</li>
+</ul>
+<p>使用 <a href="https://support.fireblocks.io/hc/en-us/articles/17923671680540-The-Co-signer-management-tab">联合签名器管理标签</a> 观察联合签名器的在线或离线状态和配对 API 用户列表。 当新版本可用时，同一标签显示并打开安装脚本和升级指令。 该标签不升级联合签名器。 见 <a href="https://developers.fireblocks.com/cosigners/operations/api-cosigner-newer-version.md">检查新版联合签名器</a>。</p>
+<p>每个平台的维护页面上都有日志、重新启动、升级和上述其他操作。</p>
+<h2 id="check-co-signer-status-via-api">通过 API 检查联合签名器状态</h2>
+<p>为了检查联合签名器是在线还是离线程序，请将 <a href="https://developers.fireblocks.com/api-reference/cosigners/get-api-user.md">获取 API 密钥</a> 与联合签名器配对的 API 键调用。 从响应中的 <code>lastSeen</code> 时间戳中推断联合签名器的地位—— 最近值显示联合签名器是在线的。</p>
+<p>为了找到<code>cosignerId</code>和配对的<code>apiKeyId</code>,使用<a href="https://developers.fireblocks.com/api-reference/cosigners/get-all-cosigners.md">查询全部联合签名器</a>和<a href="https://developers.fireblocks.com/api-reference/cosigners/get-all-api-users.md">获取全部 API 密钥</a>。</p>

@@ -1,0 +1,146 @@
+
+<blockquote>
+<p>从您的商家服务器中整合 Fireblocks x402 调试器。 包括支付处理 API、 转账机制和定价模式。</p>
+</blockquote>
+<p>本页涵盖如何将促进者连接到一个商业服务器上:中间软件模式、四个付款处理API的端点、何时结算、四个转账机制以及如何对产品进行定价。 对于高级概念和一个快速启动的陷阱，请见<a href="https://developers.fireblocks.com/docs/x402-facilitator-overview.md">概览</a>。</p>
+<h2 id="integrating-from-your-merchant-server">从您的商家服务器中整合</h2>
+<p>您的服务器继续提供自己的流量。 您可以添加中间软件( Express, Next.js, Hono, 或任何等效软件—— 与 Coinbase x402 SDK 软件包相同的模式), 它可以做两件事:</p>
+<ol>
+<li>每次请求时，请检查输入的路径。 如果路径是付款标记且缺少 <code>payment-signature</code> 信头，请用 JSON 身体返回 <strong>402</strong>。 您的中间软件根据您配置中申报的产品构建此选项。</li>
+<li>如果请求带有 <code>payment-signature</code> 信头，请调用此促进者的 <code>POST /api/payments/verify</code> 检查签名，然后 <code>POST /api/payments/settle</code> 运行链上交易。 如果两者都成功，请为您的资源服务。</li>
+</ol>
+<p>您的中间器械发送请求给主持人:</p>
+<pre><code class="language-bash">curl -X POST https://facilitator.example.com/api/payments/verify \
+  -H "Authorization: Bearer $MERCHANT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "paymentPayload":      { /* the client-signed payload */ },
+    "paymentRequirements": { /* what you advertised in the 402 */ }
+  }'
+</code></pre>
+<p><code>POST /api/payments/settle</code>的形状是一样的</p>
+<p>主持人从未看到最终用户的HTTP请求。 它只处理加密核查和 Fireblocks <code>CONTRACT_CALL</code>。</p>
+<h2 id="the-payment-processing-api">支付处理 API</h2>
+<p>这些是您给它一个 API 密钥之后的端点您的商业服务器( 或任何机器客户端)。 <code>/api/payments/*</code> 下的所有端点都用您通过 <code>x402 keys create</code> 或 <code>POST /api/admin/tokens</code> 配置的 API 金鑰认证，除了 <code>/api/payments/supported</code> 以外，这是公开的。</p>
+<h3 id="get-apipaymentssupported"><code>GET /api/payments/supported</code></h3>
+<p>公共发现端点。 返回方案、 网络和扩展此促进者接受。</p>
+<h3 id="post-apipaymentscreate"><code>POST /api/payments/create</code></h3>
+<p>返回产品402 <code>PaymentRequired</code> 有效载荷，但不在402流后锁定。对于真正请求之前想要报价的客户来说有用。</p>
+<pre><code class="language-bash">curl -X POST https://facilitator.example.com/api/payments/create \
+  -H "Authorization: Bearer $MACHINE_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"product_id":"prod_7Lm3nOp"}'
+</code></pre>
+<h3 id="post-apipaymentsverify"><code>POST /api/payments/verify</code></h3>
+<p>在不移动资金的情况下验证 EIP-712 签名链下B。 使用它作为廉价的飞行前确认签名是完善的，授权涵盖已公布的价格，付款人签署了预期的有效载荷。</p>
+<pre><code class="language-bash">curl -X POST https://facilitator.example.com/api/payments/verify \
+  -H "Authorization: Bearer $MERCHANT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "paymentPayload":      { /* signed payload from the client */ },
+    "paymentRequirements": { /* what you advertised in the 402 */ }
+  }'
+</code></pre>
+<p>反应形状:</p>
+<pre><code class="language-json">{ "isValid": true, "payer": "0x...", "invalidReason": null }
+</code></pre>
+<h3 id="post-apipaymentssettle"><code>POST /api/payments/settle</code></h3>
+<p>验证签名，然后通过Fireblocks提交链上转账。 请求体与<code>/verify</code>匹配。 调解人在投票确认前坚持Fireblocks 交易 ID, 因此重新启动程序永远不会失去飞行中解决的轨道。</p>
+<pre><code class="language-json">{ "success": true, "txHash": "0x...", "networkId": "base-mainnet" }
+</code></pre>
+<h3 id="when-to-settle">何时解决</h3>
+<p>您的中间软件控制着命令:</p>
+<ul>
+<li><strong>乐观的解决方案</strong>——首先为响应服务，在背景中调用<code>/settle</code>。更简单一些，如果资源是幂等或便宜的话。</li>
+<li><strong>定居第一</strong>——在服务前同步拨打<code>/settle</code>。 在不实际退款的情况下，单枪匹马、昂贵的交货更安全。</li>
+</ul>
+<p><code>/api/payments/settle</code> 选择何时援引它是一个中间事项，而不是调解者问题。</p>
+<h2 id="transfer-mechanisms">转账机制</h2>
+<p>每个资产在调解人登记时都宣布<code>transfer_mechanism</code>。机制控制着签名的验证方式和链上转账的执行方式。产品可以在多个机制下提供相同的资产;促进者在402答复中每个定价行发布一个<code>accepts[]</code>条目。</p>
+<table>
+<thead>
+<tr>
+<th>机制</th>
+<th>使用它时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>eip-3009</code></td>
+<td>代币本地支持<code>transferWithAuthorization()</code>(特别是USDC)。 单交易，没有帮助合同。 USC 默认。</td>
+</tr>
+<tr>
+<td><code>permit2</code></td>
+<td>您需要通用的ERC-20路径，该路径并不取决于代币执行3009。 通过Uniswap-部署的<a href="https://github.com/Uniswap/permit2">许可证2</a>合同通过<code>x402ExactPermit2Proxy</code>解决。</td>
+</tr>
+<tr>
+<td><code>upto-permit2</code></td>
+<td>商人需要在客户签字的上限内收取一个可变数额——例如，在最后计费的API次电话，由调解人收取实际费用，最多不超过所签最高数额。</td>
+</tr>
+<tr>
+<td><code>erc7710</code></td>
+<td>付款人是一个聪明的账户(或EOA通过 <a href="https://eips.ethereum.org/EIPS/eip-7702">EIP-7702</a>通过MetaMask代表团框架授权。 <code>DelegationManager.redeemDelegations()</code>.</td>
+</tr>
+</tbody>
+</table>
+<aside class="callout">
+<strong>警告</strong>
+<p><code>upto-permit2</code> 允许促进者选择实际收费额，最多不超过用户签名的最高额。 您的定价逻辑只负责维持在上限之内，并负责支付人预期的收费金额。 协议级别上限没有低于签名的最高额。</p>
+</aside>
+<h3 id="picking-a-mechanism">选择一个机制</h3>
+<ul>
+<li>如果您接受USDC 和您的客户持有标准USCC, 请选择<code>eip-3009</code>。</li>
+<li>如果您接受其他 ERC - 20s, 或者您想要一个运行于代币的单一代码路径，请选择 <code>permit2</code>。</li>
+<li>如果您的计费模式基于计量或使用，请选择 <code>upto-permit2</code>。</li>
+<li>如果客户通过智能账户交易或需要基于委托的授权，请选择 <code>erc7710</code>。</li>
+</ul>
+<p>协助者对<code>/verify</code>和<code>/settle</code>执行所选择的机制。客户无法通过运输不同有效载荷形状从<code>eip-3009</code>升级到<code>permit2</code>——如果溶解机制不在产品<code>pricing[]</code>中，则请求返回<code>400 unsupported_scheme</code>。请求丢失的<code>extra.productId</code>(即不是来自<code>/api/payments/create</code>的要求)被拒绝。</p>
+<h2 id="pricing-modes">定价模式</h2>
+<p>每个产品都有一份<code>pricing[]</code>表格，其中列出每个被接受的资产的一个条目。</p>
+<ul>
+<li><strong>土生土长</strong> - <code>amount</code>设好，客户收取资产个基本单位的<code>amount</code>个，不论汇率如何。如果直接用密码计费，则有用。</li>
+<li><strong>USD - 转换</strong> - <code>amount</code>是无效的。产品<code>usd_price</code>(折合美元)在提出要求时使用<code>PriceProvider</code>转换为资产。</li>
+</ul>
+<h3 id="mixing-both-on-one-product">将两种产品混合在一起</h3>
+<p>产品可以混合本地条目和USD - 转换条目，在相同的<code>pricing[]</code>中:</p>
+<pre><code class="language-jsonc">{
+  "usd_price": 0.10,
+  "pricing": [
+    { "asset_id": "USDC_BASE" },                       // convert $0.10 → USDC
+    { "asset_id": "USDC_POLYGON", "amount": 90000 },   // override: pay 0.09 USDC on Polygon
+    { "asset_id": "ETH_BASE" }                         // convert $0.10 → ETH at the current rate
+  ]
+}
+</code></pre>
+<h3 id="multiple-transfer-mechanisms-on-the-same-asset">在同一资产上建立多个转账机制</h3>
+<p>每个定价行都接受可选的 <code>transfer_mechanism</code> 超标。 当现在，它优先于资产自己的 <code>transfer_mechanism</code> —— 因此可以同时在多个机制下提供单一的资产，402 允许每行发布一个 <code>accepts[]</code> 条目。</p>
+<pre><code class="language-jsonc">{
+  "usd_price": 0.10,
+  "pricing": [
+    { "asset_id": "USDC_BASE" },                                     // inherit → eip-3009
+    { "asset_id": "USDC_BASE", "transfer_mechanism": "permit2" },    // same asset, permit2
+    { "asset_id": "USDC_BASE", "transfer_mechanism": "erc7710" }     // same asset, MDF delegation
+  ]
+}
+</code></pre>
+<h3 id="priceprovider">PriceProvider</h3>
+<p>捆绑的<code>PriceProvider</code>堆叠是<code>CompositePriceProvider</code>, 试图:</p>
+<ol>
+<li><code>StableOnlyPriceProvider</code> - 资产标有<code>stable: true</code>，按 1:1 美元报价，无需网络调用。</li>
+<li><code>CoinGeckoPriceProvider</code> - 使用资产的 <code>price_symbol</code> (例如 <code>ethereum</code>、<code>weth</code>、<code>matic-network</code> ) 查询 CoinGecko <code>/simple/price</code>TO。 30秒模拟缓存; 如果现场通话失败，则提供5分钟以下的固定价格。 准用户可以设置 <code>COINGECKO_API_KEY</code>。</li>
+</ol>
+<p>使用<code>PriceProvider</code>接口(<code>src/services/pricing/PriceProvider.ts</code>），也可实现相同接口以改用 Pyth、Chainlink 或商家自己的预言机，并在启动时将其传入<code>PricingService</code>。</p>
+<p>完全无法定价的资产(没有<code>stable</code>旗帜，没有<code>price_symbol</code>,有线提供商倒下)是<strong>从402反应中被删除</strong>,没有被拒绝——客户仍然可以使用其他公认的资产。</p>
+<h3 id="gas-cost-placeholder-today">Gas 费用——今天的占位</h3>
+<p>在 Ethereum 主网完成一笔结算的 Gas 费可能达到或超过 1 美元，同样的交易在 Base 上可能不到 1 美分。如果商家的报价为 0.10 美元，按此金额接受主网付款可能因结算手续费导致亏损。</p>
+<p><code>GasCostEstimator</code>个接口和<code>NoopGasCostEstimator</code>个接口今天被连接到定价管道中，但每条链子上返回<code>0</code>个。 当你准备启用链式定价时，执行<code>GasCostEstimator.estimate(chainId, mechanism)</code>个(使用你的RPC个链条Gas个信箱，或Fireblocks个收费估计数)并选择<code>GasCostPolicy</code>个:</p>
+<ul>
+<li><code>ignore</code>——当前的默认值。</li>
+<li><code>add-to-quote</code>——客户收费毛额增加，因此商业收入不变。</li>
+<li><code>reject-if-above-pct</code>——从<code>accepts[]</code>中删除不经济的链条。</li>
+</ul>
+<p>在接口的回购中见<code>src/services/pricing/GasCostEstimator.ts</code>。</p>
+<h2 id="what-to-read-next">延伸阅读</h2>
+<ul>
+<li><a href="https://developers.fireblocks.com/docs/x402-facilitator-operations.md">运维与生产部署</a> - 配置文件、认证模型、管理API、CLI参考、支付指示完整性、生产部署和操作者责任。</li>
+</ul>

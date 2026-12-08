@@ -1,0 +1,69 @@
+<p>转账、合约调用和链下签名等操作都可从<a href="/api-reference/transactions/create-a-new-transaction">创建交易</a>进入，使用 <code>operation</code> 指定操作类型，缺省为 <code>TRANSFER</code>。创建请求返回 Fireblocks 交易记录，后续处理由策略、签名和目标网络共同决定。</p>
+<h2 id="anatomy-of-a-request">请求体包含哪些字段</h2>
+<table><thead><tr><th>字段</th><th>用途</th></tr></thead><tbody>
+<tr><td><code>assetId</code></td><td>Fireblocks 资产 ID，需与目标网络匹配，例如 Sepolia 的 <code>ETH_TEST5</code>。</td></tr>
+<tr><td><code>amount</code></td><td>以资产单位表示的十进制字符串，例如 <code>"0.001"</code>。</td></tr>
+<tr><td><code>source</code></td><td>资金或签名的来源，例如指定金库账户。</td></tr>
+<tr><td><code>destination</code> / <code>destinations</code></td><td>单个目的地或受支持的批量收款列表。</td></tr>
+<tr><td><code>operation</code></td><td>操作类型，决定需要哪些额外字段。</td></tr>
+<tr><td><code>note</code></td><td>工作区内可见的备注，不写入链上。</td></tr>
+<tr><td><code>externalTxId</code></td><td>业务系统为同一交易意图保存的唯一标识。</td></tr>
+<tr><td><code>extraParameters</code></td><td>操作专属数据，例如合约 calldata 或待签消息。</td></tr>
+</tbody></table>
+<p>具体操作允许使用的对象类型见<a href="/reference/transaction-sources-destinations">交易来源与目的地</a>，全部字段及约束以接口页为准。</p>
+<h2 id="choose-an-interface">选择调用方式</h2>
+<ul><li><strong>SDK。</strong> 使用<a href="/reference/typescript-sdk">TypeScript</a>、<a href="/reference/new-python-sdk">Python</a> 或 <a href="/reference/java-sdk">Java</a> 客户端。旧版接口参见<a href="/reference/sdk-migration-guide">SDK 迁移指南</a>。</li>
+<li><strong>REST。</strong> 向工作区对应服务地址发送 <code>POST /v1/transactions</code>。<code>X-API-Key</code> 标识 API 用户，<code>Authorization</code> 携带为本次路径与请求体生成的 JWT。参见<a href="/reference/signing-a-request-jwt-structure">请求签名</a>。</li>
+<li><strong>CLI。</strong> 使用 <code>fireblocks transactions create-transaction</code>，凭据可来自环境变量或已保存的配置。参见<a href="/docs/cli-authentication">CLI 认证</a>。</li></ul>
+<h3 id="set-up-your-client">准备客户端</h3>
+<p>先检查工作区与凭据的环境是否一致。美国主网和测试网 API 地址为 <code>https://api.fireblocks.io/v1</code>，美国开发者沙盒为 <code>https://sandbox-api.fireblocks.io/v1</code>，EU 和 EU2 分别为 <code>https://eu-api.fireblocks.io/v1</code> 和 <code>https://eu2-api.fireblocks.io/v1</code>。</p>
+<p>例如在开发者沙盒中初始化 TypeScript SDK，以下变量只用于向服务端应用提供密钥位置及 API 用户标识。</p>
+<pre><code class="language-typescript">import { readFileSync } from "node:fs";
+import { BasePath, Fireblocks } from "@fireblocks/ts-sdk";
+
+const keyPath = process.env.FIREBLOCKS_SECRET_KEY_PATH;
+const apiKey = process.env.FIREBLOCKS_API_KEY;
+if (!apiKey || !keyPath) throw new Error("缺少沙盒凭据配置");
+
+const fireblocks = new Fireblocks({
+  basePath: BasePath.Sandbox,
+  apiKey,
+  secretKey: readFileSync(keyPath, "utf8")
+});</code></pre>
+<h2 id="your-first-transaction">发送第一笔测试转账</h2>
+<p>原指南以两个金库之间转移 <code>0.001</code> Sepolia ETH 为例。先确认测试工作区支持该资产，来源金库已有测试余额，目的金库属于预期测试账户。准备以下 JSON，将 ID 占位符替换为自己的测试标识。</p>
+<pre><code class="language-json">{
+  "operation": "TRANSFER",
+  "assetId": "ETH_TEST5",
+  "amount": "0.001",
+  "source": { "type": "VAULT_ACCOUNT", "id": "&lt;来源金库 ID&gt;" },
+  "destination": { "type": "VAULT_ACCOUNT", "id": "&lt;目的金库 ID&gt;" },
+  "externalTxId": "&lt;已持久化的业务单号&gt;",
+  "note": "测试网金库转账"
+}</code></pre>
+<p>使用 REST 时，应对最终要发送的 JSON 字节签名。使用 SDK 时，以 <code>transactionRequest</code> 传入相同字段调用 <code>fireblocks.transactions.createTransaction</code>。CLI 可以先通过 <code>--dry-run</code> 预览。其他收款对象见<a href="/transactions/transfers">转账</a>。</p>
+<h2 id="after-you-submit">提交后跟踪状态</h2>
+<p>创建成功后保存返回的交易 ID 与初始状态。审批、签名、广播与确认仍可能失败或被拒绝。使用<a href="/reference/webhooks-overview">Webhook</a>订阅状态变化，并将后续事件关联原业务单。详见<a href="/reference/monitoring-transaction-status">交易状态监控</a>及<a href="/reference/statuses">状态说明</a>。</p>
+<h2 id="secure-and-scale-transaction-creation">生产环境的交易处理</h2>
+<h3 id="make-requests-idempotent">保持交易幂等</h3>
+<p>对每次业务意图分配稳定的 <code>externalTxId</code>。遇到网络超时，先<a href="/api-reference/transactions/get-a-specific-transaction-by-external-transaction-id">按外部 ID 查询</a>。同一标识重复创建会被拒绝，直接生成新 ID 重试可能重复付款。<a href="/reference/api-idempotency">通用 Idempotency-Key 请求头</a>适用于其他支持它的操作。</p>
+<h3 id="control-what-can-be-sent">约束可发起的交易</h3>
+<p>不论通过 API 还是控制台创建，均受<a href="/docs/set-transaction-authorization-policy">工作区策略</a>约束。对白名单与一次性地址分别制定规则。适用旅行规则时，将所需对手资料按要求附在交易中。</p>
+<h3 id="automate-signing">自动签名</h3>
+<p><a href="/cosigners/overview/cosigner-architecture-overview">API 联合签名器</a>可按策略参与审批与签名。可用独立<a href="/cosigners/callback-handler/create-api-co-signer-callback-handler">回调服务</a>核实真实付款意图。高可用部署应确保备用实例已配对且能接收相应签名请求。</p>
+<h3 id="scale-throughput">扩大吞吐量</h3>
+<p>同一金库的大量请求可能排队，<a href="/docs/wallet-pools">钱包池</a>可用作来源 <code>WALLET_POOL</code> 来分散操作。UTXO 网络可采用多目的地付款并在适当时合并输出。在 EVM 上可用 Gas Station 补给执行账户，并按需使用池作为补给来源。不同网络的容量条件见<a href="/docs/manage-withdrawals-at-scale">大规模提现</a>。</p>
+<h3 id="handle-fees-and-stuck-transactions">处理费用和停滞交易</h3>
+<p>用 <code>feeLevel</code> 或受支持的显式费用参数指定费率，可在提交前<a href="/reference/estimate-transaction-fee">估费</a>。等待过久时先核对原交易，按链的能力选择<a href="/docs/boost-transactions">加速或替换</a>。适用的 ATC 环境可用 <code>transaction.alert.stuck</code> 告警定位交易。</p>
+<h3 id="stay-within-rate-limits">遵守限流</h3>
+<p>批量作业与重试共享工作区请求配额。安排请求速率、退避与次数上限，并优先从通知获取状态更新。参见<a href="/reference/rate-limiting">限流</a>。</p>
+<h2 id="explore-transaction-types">按操作类型选择指南</h2>
+<table><thead><tr><th>operation</th><th>用途</th></tr></thead><tbody>
+<tr><td><code>TRANSFER</code></td><td><a href="/transactions/transfers">转账</a>，支持的链可批量付款。</td></tr>
+<tr><td><code>CONTRACT_CALL</code></td><td><a href="/transactions/contract-calls">调用 EVM 合约方法</a>。</td></tr>
+<tr><td><code>PROGRAM_CALL</code></td><td><a href="/transactions/solana-program-calls">调用 Solana 程序</a>。</td></tr>
+<tr><td><code>TYPED_MESSAGE</code> / <code>RAW</code></td><td><a href="/transactions/typed-messages">签署类型化消息</a>或<a href="/transactions/raw-signing">签署原始数据</a>。</td></tr>
+<tr><td><code>MINT</code> / <code>BURN</code></td><td>对支持的 Stellar、Ripple 或 EVM 资产增发或销毁。Fireblocks 部署的 ERC-20F 等 EVM 模板应按<a href="/reference/operational-guide-for-erc20f-token">代币合约操作流程</a>直接调用方法。</td></tr>
+<tr><td><code>APPROVE</code></td><td>授权其他地址在限额内支配代币。</td></tr>
+<tr><td><code>ENABLE_ASSET</code></td><td>平台可在添加特定资产时产生的链上启用操作。实际钱包创建和费用行为按链与资产而定。</td></tr></tbody></table>
+<p>读取交易和通知时还会遇到从其他专用接口产生的操作，例如通过<a href="/docs/stake-assets">质押 API</a>发起的 <code>STAKE</code>。</p>

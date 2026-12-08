@@ -1,0 +1,427 @@
+
+<blockquote>
+<p>创建 TYPED_MESSAGE 交易签署链下 EIP-191、 EIP-712、 TIP-191 或 Bitcoin 条带金库账户密钥的信息。</p>
+</blockquote>
+<p>本页上的例子假设您有一个在 <a href="https://developers.fireblocks.com/transactions/create-transactions.md#choose-an-interface">选择接口</a> 中所描述的初始客户端。 输入的信件签名是通过 <code>operation</code> 到 <code>TYPED_MESSAGE</code> 的 <a href="https://developers.fireblocks.com/reference/createtransaction.md">创建交易</a> 端点进行，结果是一个可读信件而不是链上转账上的签名。 关于打印信件背后的概念以及如何启用您的工作区中的特性，请参见 <a href="https://developers.fireblocks.com/docs/typed-message-signing-1.md">输入信件签名</a>。</p>
+<h2 id="request-structure">请求结构</h2>
+<p>任何打印信件签名请求都需要以下字段。</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>operation</code></td>
+<td>交易操作类型，即用于打印信件签名的 <code>TYPED_MESSAGE</code>。</td>
+</tr>
+<tr>
+<td><code>assetId</code></td>
+<td>Ethereum个网络和其他EVM个网络的签名为<code>ETH</code>个，Tron为<code>TRX</code>个，Bitcoin个网络为<code>BTC</code>个。在测试网个网络上，您可以使用测试网资产 ID个匹配，例如<code>ETH_TEST5</code>个网络。</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>金库账户的密钥标记了消息。</td>
+</tr>
+<tr>
+<td><code>extraParameters</code></td>
+<td>包含 <code>rawMessageData</code> 的对象，该对象持有 <code>messages</code> 数组。在数组中，每个条目设置 <code>content</code> 签名和信件 <code>type</code>。</td>
+</tr>
+</tbody>
+</table>
+<p>每个邮件的 <code>type</code> 是 <code>EIP191</code>、<code>EIP712</code>、<code>TIP191</code>或<code>BTC_MESSAGE</code>中的一个。</p>
+<table>
+<thead>
+<tr>
+<th><code>type</code></th>
+<th>用于</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>EIP191</code></td>
+<td>Ethereum和EVM个人信息。</td>
+</tr>
+<tr>
+<td><code>EIP712</code></td>
+<td>Ethereum和EVM打字结构化数据。</td>
+</tr>
+<tr>
+<td><code>TIP191</code></td>
+<td>特伦个人信息。</td>
+</tr>
+<tr>
+<td><code>BTC_MESSAGE</code></td>
+<td>Bitcoin条个人信息。</td>
+</tr>
+</tbody>
+</table>
+<aside class="callout">
+<strong>说明</strong>
+<p>您无需在信件提交到 API 之前添加前缀。 唯一的要求是，对于<code>EIP712</code> 以外的任何类型的信件，<code>content</code> 必须以十六进制格式提交，而对于 <code>EIP712</code> 则 <code>content</code> 是输入的数据对象本身。</p>
+</aside>
+<p><code>rawMessageData</code> 个字段的完整清单见 <a href="https://developers.fireblocks.com/reference/raw-signing-objects.md#rawmessagedata">原始签名对象</a>,所有请求和回复方案见 <a href="https://developers.fireblocks.com/reference/createtransaction.md">创建交易</a> API 个参考。为避免在重试个字段中出现重复请求，为每项请求设定了独特的 <code>externalTxId</code> 个，如 <a href="https://developers.fireblocks.com/reference/api-idempotency.md#transaction-idempotency">交易幂等性</a> 个请求中描述的那样。</p>
+<h2 id="sign-an-eip-191-personal-message">签名 EIP-191 个人信息</h2>
+<p>这个例子标记了金库账户在Sepolia 测试网的<code>Hello, Ethereum!</code>信息，即该信息以xx字符串形式提交。</p>
+<details open="">
+<summary>SDK</summary>
+<pre><code class="language-typescript">import { TransactionOperation, TransferPeerPathType } from "@fireblocks/ts-sdk";
+
+const response = await fireblocks.transactions.createTransaction({
+  transactionRequest: {
+    operation: TransactionOperation.TypedMessage,
+    assetId: "ETH_TEST5",
+    source: {
+      type: TransferPeerPathType.VaultAccount,
+      id: "&lt;SOURCE_VAULT_ACCOUNT_ID&gt;",
+    },
+    note: "EIP-191 message", // Optional - Free-text note shown in your workspace, not sent to the blockchain
+    extraParameters: {
+      rawMessageData: {
+        messages: [
+          {
+            content: Buffer.from("Hello, Ethereum!").toString("hex"), // Hex-encoded message
+            type: "EIP191",
+          },
+        ],
+      },
+    },
+    externalTxId: "&lt;YOUR_UNIQUE_ID&gt;", // Optional - Your unique ID; Fireblocks rejects later requests with the same value
+  },
+});
+console.log(response.data);
+</code></pre>
+<pre><code class="language-python">from fireblocks.models.transaction_request import TransactionRequest
+from fireblocks.models.transaction_operation import TransactionOperation
+from fireblocks.models.source_transfer_peer_path import SourceTransferPeerPath
+from fireblocks.models.transfer_peer_path_type import TransferPeerPathType
+from fireblocks.models.extra_parameters import ExtraParameters
+
+transaction_request = TransactionRequest(
+    operation=TransactionOperation.TYPED_MESSAGE,
+    asset_id="ETH_TEST5",
+    source=SourceTransferPeerPath(
+        type=TransferPeerPathType.VAULT_ACCOUNT,
+        id="&lt;SOURCE_VAULT_ACCOUNT_ID&gt;",
+    ),
+    note="EIP-191 message",  # Optional - Free-text note shown in your workspace, not sent to the blockchain
+    extra_parameters=ExtraParameters(
+        raw_message_data={
+            "messages": [
+                {
+                    "content": "Hello, Ethereum!".encode().hex(),  # Hex-encoded message
+                    "type": "EIP191",
+                }
+            ]
+        }
+    ),
+    external_tx_id="&lt;YOUR_UNIQUE_ID&gt;",  # Optional - Your unique ID; Fireblocks rejects later requests with the same value
+)
+
+future = fireblocks.transactions.create_transaction(
+    transaction_request=transaction_request,
+)
+print(future.result().data)
+</code></pre>
+<pre><code class="language-java">import com.fireblocks.sdk.model.*;
+import java.util.List;
+import java.util.Map;
+
+TransactionRequest transactionRequest = new TransactionRequest()
+    .operation(TransactionOperation.TYPED_MESSAGE)
+    .assetId("ETH_TEST5")
+    .source(new SourceTransferPeerPath()
+        .type(TransferPeerPathType.VAULT_ACCOUNT)
+        .id("&lt;SOURCE_VAULT_ACCOUNT_ID&gt;"))
+    .note("EIP-191 message") // Optional - Free-text note shown in your workspace, not sent to the blockchain
+    .extraParameters(new ExtraParameters().rawMessageData(Map.of(
+        "messages", List.of(Map.of(
+            "content", "48656c6c6f2c20457468657265756d21", // Hex-encoded "Hello, Ethereum!"
+            "type", "EIP191")))))
+    .externalTxId("&lt;YOUR_UNIQUE_ID&gt;"); // Optional - Your unique ID; Fireblocks rejects later requests with the same value
+
+CreateTransactionResponse transaction = fireblocks.transactions()
+    .createTransaction(
+        transactionRequest,
+        null, // Optional - xEndUserWalletId (UUID), only for end-user wallet operations
+        null) // Optional - Not used for transactions; use externalTxId in the request body
+    .get()
+    .getData();
+System.out.println(transaction);
+</code></pre>
+</details>
+<details open="">
+<summary>API</summary>
+<pre><code class="language-http">POST /v1/transactions
+</code></pre>
+<pre><code class="language-json">{
+  "operation": "TYPED_MESSAGE",
+  "assetId": "ETH_TEST5",
+  "source": { "type": "VAULT_ACCOUNT", "id": "&lt;SOURCE_VAULT_ACCOUNT_ID&gt;" },
+  "note": "EIP-191 message",
+  "extraParameters": {
+    "rawMessageData": {
+      "messages": [
+        { "content": "48656c6c6f2c20457468657265756d21", "type": "EIP191" }
+      ]
+    }
+  },
+  "externalTxId": "&lt;YOUR_UNIQUE_ID&gt;"
+}
+</code></pre>
+<p>使用 JWT 签名请求; 见 <a href="https://developers.fireblocks.com/reference/signing-a-request-jwt-structure.md">签署请求</a>。</p>
+</details>
+<details open="">
+<summary>CLI</summary>
+<pre><code class="language-bash"># Preview the request without sending it
+fireblocks transactions create-transaction \
+  --data '{"operation":"TYPED_MESSAGE","assetId":"ETH_TEST5","source":{"type":"VAULT_ACCOUNT","id":"&lt;SOURCE_VAULT_ACCOUNT_ID&gt;"},"extraParameters":{"rawMessageData":{"messages":[{"content":"48656c6c6f2c20457468657265756d21","type":"EIP191"}]}},"externalTxId":"&lt;YOUR_UNIQUE_ID&gt;"}' \
+  --dry-run
+
+# Execute
+fireblocks transactions create-transaction \
+  --data '{"operation":"TYPED_MESSAGE","assetId":"ETH_TEST5","source":{"type":"VAULT_ACCOUNT","id":"&lt;SOURCE_VAULT_ACCOUNT_ID&gt;"},"extraParameters":{"rawMessageData":{"messages":[{"content":"48656c6c6f2c20457468657265756d21","type":"EIP191"}]}},"externalTxId":"&lt;YOUR_UNIQUE_ID&gt;"}' \
+  --no-confirm
+</code></pre>
+</details>
+<h2 id="sign-an-eip-712-typed-data-message">签名 EIP-712 键入的数据电文</h2>
+<p>对 <code>EIP712</code> 来说，<code>content</code> 是打印的数据对象，由 <code>types</code>、 <code>primaryType</code>、 <code>domain</code> 和 <code>message</code> 组成，而不是十六进制字符串。 以下示例用占位符地址标出 <code>Permit</code> 条消息，用您自己的值替换。</p>
+<details open="">
+<summary>SDK</summary>
+<pre><code class="language-typescript">import { TransactionOperation, TransferPeerPathType } from "@fireblocks/ts-sdk";
+
+const eip712Message = {
+  types: {
+    EIP712Domain: [
+      { name: "name", type: "string" },
+      { name: "version", type: "string" },
+      { name: "chainId", type: "uint256" },
+      { name: "verifyingContract", type: "address" },
+    ],
+    Permit: [
+      { name: "holder", type: "address" },
+      { name: "spender", type: "address" },
+      { name: "nonce", type: "uint256" },
+      { name: "expiry", type: "uint256" },
+      { name: "allowed", type: "bool" },
+    ],
+  },
+  primaryType: "Permit",
+  domain: {
+    name: "&lt;TOKEN_NAME&gt;",
+    version: "1",
+    chainId: 11155111, // Sepolia; use the chain ID of the EVM network you are signing for
+    verifyingContract: "&lt;CONTRACT_ADDRESS&gt;",
+  },
+  message: {
+    holder: "&lt;HOLDER_ADDRESS&gt;",
+    spender: "&lt;SPENDER_ADDRESS&gt;",
+    nonce: 123,
+    expiry: 1655467980,
+    allowed: true,
+  },
+};
+
+const response = await fireblocks.transactions.createTransaction({
+  transactionRequest: {
+    operation: TransactionOperation.TypedMessage,
+    assetId: "ETH_TEST5",
+    source: {
+      type: TransferPeerPathType.VaultAccount,
+      id: "&lt;SOURCE_VAULT_ACCOUNT_ID&gt;",
+    },
+    note: "EIP-712 message", // Optional - Free-text note shown in your workspace, not sent to the blockchain
+    extraParameters: {
+      rawMessageData: {
+        messages: [{ content: eip712Message, type: "EIP712" }],
+      },
+    },
+    externalTxId: "&lt;YOUR_UNIQUE_ID&gt;", // Optional - Your unique ID; Fireblocks rejects later requests with the same value
+  },
+});
+console.log(response.data);
+</code></pre>
+<pre><code class="language-python">from fireblocks.models.transaction_request import TransactionRequest
+from fireblocks.models.transaction_operation import TransactionOperation
+from fireblocks.models.source_transfer_peer_path import SourceTransferPeerPath
+from fireblocks.models.transfer_peer_path_type import TransferPeerPathType
+from fireblocks.models.extra_parameters import ExtraParameters
+
+eip712_message = {
+    "types": {
+        "EIP712Domain": [
+            {"name": "name", "type": "string"},
+            {"name": "version", "type": "string"},
+            {"name": "chainId", "type": "uint256"},
+            {"name": "verifyingContract", "type": "address"},
+        ],
+        "Permit": [
+            {"name": "holder", "type": "address"},
+            {"name": "spender", "type": "address"},
+            {"name": "nonce", "type": "uint256"},
+            {"name": "expiry", "type": "uint256"},
+            {"name": "allowed", "type": "bool"},
+        ],
+    },
+    "primaryType": "Permit",
+    "domain": {
+        "name": "&lt;TOKEN_NAME&gt;",
+        "version": "1",
+        "chainId": 11155111,  # Sepolia; use the chain ID of the EVM network you are signing for
+        "verifyingContract": "&lt;CONTRACT_ADDRESS&gt;",
+    },
+    "message": {
+        "holder": "&lt;HOLDER_ADDRESS&gt;",
+        "spender": "&lt;SPENDER_ADDRESS&gt;",
+        "nonce": 123,
+        "expiry": 1655467980,
+        "allowed": True,
+    },
+}
+
+transaction_request = TransactionRequest(
+    operation=TransactionOperation.TYPED_MESSAGE,
+    asset_id="ETH_TEST5",
+    source=SourceTransferPeerPath(
+        type=TransferPeerPathType.VAULT_ACCOUNT,
+        id="&lt;SOURCE_VAULT_ACCOUNT_ID&gt;",
+    ),
+    note="EIP-712 message",  # Optional - Free-text note shown in your workspace, not sent to the blockchain
+    extra_parameters=ExtraParameters(
+        raw_message_data={
+            "messages": [{"content": eip712_message, "type": "EIP712"}]
+        }
+    ),
+    external_tx_id="&lt;YOUR_UNIQUE_ID&gt;",  # Optional - Your unique ID; Fireblocks rejects later requests with the same value
+)
+
+future = fireblocks.transactions.create_transaction(
+    transaction_request=transaction_request,
+)
+print(future.result().data)
+</code></pre>
+<pre><code class="language-java">import com.fireblocks.sdk.model.*;
+import java.util.List;
+import java.util.Map;
+
+Map&lt;String, Object&gt; eip712Message = Map.of(
+    "types", Map.of(
+        "EIP712Domain", List.of(
+            Map.of("name", "name", "type", "string"),
+            Map.of("name", "version", "type", "string"),
+            Map.of("name", "chainId", "type", "uint256"),
+            Map.of("name", "verifyingContract", "type", "address")),
+        "Permit", List.of(
+            Map.of("name", "holder", "type", "address"),
+            Map.of("name", "spender", "type", "address"),
+            Map.of("name", "nonce", "type", "uint256"),
+            Map.of("name", "expiry", "type", "uint256"),
+            Map.of("name", "allowed", "type", "bool"))),
+    "primaryType", "Permit",
+    "domain", Map.of(
+        "name", "&lt;TOKEN_NAME&gt;",
+        "version", "1",
+        "chainId", 11155111, // Sepolia; use the chain ID of the EVM network you are signing for
+        "verifyingContract", "&lt;CONTRACT_ADDRESS&gt;"),
+    "message", Map.of(
+        "holder", "&lt;HOLDER_ADDRESS&gt;",
+        "spender", "&lt;SPENDER_ADDRESS&gt;",
+        "nonce", 123,
+        "expiry", 1655467980,
+        "allowed", true));
+
+TransactionRequest transactionRequest = new TransactionRequest()
+    .operation(TransactionOperation.TYPED_MESSAGE)
+    .assetId("ETH_TEST5")
+    .source(new SourceTransferPeerPath()
+        .type(TransferPeerPathType.VAULT_ACCOUNT)
+        .id("&lt;SOURCE_VAULT_ACCOUNT_ID&gt;"))
+    .note("EIP-712 message") // Optional - Free-text note shown in your workspace, not sent to the blockchain
+    .extraParameters(new ExtraParameters().rawMessageData(Map.of(
+        "messages", List.of(Map.of("content", eip712Message, "type", "EIP712")))))
+    .externalTxId("&lt;YOUR_UNIQUE_ID&gt;"); // Optional - Your unique ID; Fireblocks rejects later requests with the same value
+
+CreateTransactionResponse transaction = fireblocks.transactions()
+    .createTransaction(
+        transactionRequest,
+        null, // Optional - xEndUserWalletId (UUID), only for end-user wallet operations
+        null) // Optional - Not used for transactions; use externalTxId in the request body
+    .get()
+    .getData();
+System.out.println(transaction);
+</code></pre>
+</details>
+<details open="">
+<summary>API</summary>
+<pre><code class="language-http">POST /v1/transactions
+</code></pre>
+<pre><code class="language-json">{
+  "operation": "TYPED_MESSAGE",
+  "assetId": "ETH_TEST5",
+  "source": { "type": "VAULT_ACCOUNT", "id": "&lt;SOURCE_VAULT_ACCOUNT_ID&gt;" },
+  "note": "EIP-712 message",
+  "extraParameters": {
+    "rawMessageData": {
+      "messages": [
+        {
+          "type": "EIP712",
+          "content": {
+            "types": {
+              "EIP712Domain": [
+                { "name": "name", "type": "string" },
+                { "name": "version", "type": "string" },
+                { "name": "chainId", "type": "uint256" },
+                { "name": "verifyingContract", "type": "address" }
+              ],
+              "Permit": [
+                { "name": "holder", "type": "address" },
+                { "name": "spender", "type": "address" },
+                { "name": "nonce", "type": "uint256" },
+                { "name": "expiry", "type": "uint256" },
+                { "name": "allowed", "type": "bool" }
+              ]
+            },
+            "primaryType": "Permit",
+            "domain": {
+              "name": "&lt;TOKEN_NAME&gt;",
+              "version": "1",
+              "chainId": 11155111,
+              "verifyingContract": "&lt;CONTRACT_ADDRESS&gt;"
+            },
+            "message": {
+              "holder": "&lt;HOLDER_ADDRESS&gt;",
+              "spender": "&lt;SPENDER_ADDRESS&gt;",
+              "nonce": 123,
+              "expiry": 1655467980,
+              "allowed": true
+            }
+          }
+        }
+      ]
+    }
+  },
+  "externalTxId": "&lt;YOUR_UNIQUE_ID&gt;"
+}
+</code></pre>
+<p>使用 JWT 签名请求; 见 <a href="https://developers.fireblocks.com/reference/signing-a-request-jwt-structure.md">签署请求</a>。</p>
+</details>
+<details open="">
+<summary>CLI</summary>
+<pre><code class="language-bash"># Preview the request without sending it
+fireblocks transactions create-transaction \
+  --data '{"operation":"TYPED_MESSAGE","assetId":"ETH_TEST5","source":{"type":"VAULT_ACCOUNT","id":"&lt;SOURCE_VAULT_ACCOUNT_ID&gt;"},"extraParameters":{"rawMessageData":{"messages":[{"type":"EIP712","content":{"types":{"EIP712Domain":[{"name":"name","type":"string"},{"name":"version","type":"string"},{"name":"chainId","type":"uint256"},{"name":"verifyingContract","type":"address"}],"Permit":[{"name":"holder","type":"address"},{"name":"spender","type":"address"},{"name":"nonce","type":"uint256"},{"name":"expiry","type":"uint256"},{"name":"allowed","type":"bool"}]},"primaryType":"Permit","domain":{"name":"&lt;TOKEN_NAME&gt;","version":"1","chainId":11155111,"verifyingContract":"&lt;CONTRACT_ADDRESS&gt;"},"message":{"holder":"&lt;HOLDER_ADDRESS&gt;","spender":"&lt;SPENDER_ADDRESS&gt;","nonce":123,"expiry":1655467980,"allowed":true}}}]}},"externalTxId":"&lt;YOUR_UNIQUE_ID&gt;"}' \
+  --dry-run
+
+# Execute by re-running the same command with --no-confirm instead of --dry-run
+</code></pre>
+</details>
+<h2 id="network-specific-guides">具体网络指南</h2>
+<p>每个网络都有自己的信息格式和签名结构，以下各页详细覆盖。</p>
+<ul>
+<li><a href="https://developers.fireblocks.com/reference/sign-typed-messages-for-ethereum-and-evm-networks.md">Ethereum和EVM个网络的签名打字信息</a>覆盖<code>EIP191</code>和<code>EIP712</code>。对于除Ethereum以外的任何EVM-兼容网络来说，通过<code>assetId</code>的仍然是<code>ETH</code>。</li>
+<li><a href="https://developers.fireblocks.com/reference/signing-typed-messages-in-tron.md">在 TRON 上签署消息</a>涵盖<code>TIP191</code>。</li>
+<li><a href="https://developers.fireblocks.com/reference/signing-typed-messages-in-bitcoin.md">在比特币上签署消息</a>涵盖<code>BTC_MESSAGE</code>。</li>
+</ul>
+<p>请求成立后，您可从交易中提取签名，如<a href="https://developers.fireblocks.com/reference/monitoring-transaction-status.md">监测交易状态</a>所述。</p>

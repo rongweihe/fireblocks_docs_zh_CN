@@ -1,0 +1,169 @@
+
+<h2 id="authenticating-the-callback-handler-response-object">认证回调处理程序响应对象</h2>
+<p>当为与联合签名器配对的 API 用户建立回调处理程序服务器时，您可以在五个选项之间选择，以确保它们之间的通信。</p>
+<p>这一选择决定了联合签名器向回调处理程序服务器发送的POST请求的有效载荷结构，还确定了回调处理程序如何验证该请求。</p>
+<aside class="callout">
+<strong>警告</strong>
+<p>从控制台配置回调处理程序只支持选项1 和选项2。 如果您在控制台B 中提供公钥，联合签名器使用选项1。 如果您提供了证书，则联合签名器使用了选项2 并输入了该证书。 控制台不将证书配置为 Rot- CA 证书，也不将公钥和证书合并。</p>
+<p>选项3、4和5目前只通过联合签名器主机上的联合签名器脚本的本地配置支持。 见<a href="https://developers.fireblocks.com/cosigners/operations/api-cosigner-operate.md#co-signer-command-line-operations">联合签名器命令行操作</a>。</p>
+</aside>
+<hr/>
+<h2 id="option-1-public-key-authentication">备选案文1: 公钥身份验证</h2>
+<p>在此选项中，联合签名器和回调处理程序交换 JSON Web 代币 (JWT) 编码了信息，每个信件都与各自的私钥签名。 联合签名器对回调处理程序服务器的POST 请求以及回调处理程序对联合签名器的回应使用相应的公钥进行认证。</p>
+<h3 id="jwt-encoded-signed-request">JWT 编码签名请求</h3>
+<ul>
+<li>联合签名器作为回调处理程序服务器的客户端，发出POST请求并使用其私钥签署JWT编码的信件。</li>
+<li>回调处理程序利用联合签名器的公钥来验证信息，并确保其来源于联合签名器。</li>
+<li>你可以直接从联合签名器(<a href="https://developers.fireblocks.com/cosigners/operations/api-cosigner-maintenance.md">看见向导了</a>)取回联合签名器的公钥。</li>
+</ul>
+<aside class="callout">
+<strong>说明</strong>
+<p>相同的联合签名器私钥用于签名发送给回调处理程序服务器的请求信件，给配有此联合签名器的所有 API 用户。</p>
+</aside>
+<h3 id="jwt-encoded-signed-response">JWT 编码签名回复</h3>
+<ul>
+<li>回调处理程序用JWT编码的电文和私钥签了名</li>
+<li>联合签名器利用回调处理程序的公钥来验证信息并确保其来源于此。</li>
+<li>您在安装期间或在为该 API 用户配置回调处理程序时向联合签名器提供 API 用 AS XD 的回调处理程序公钥。 此公钥对应于回调处理程序在 JWT 编码响应信息上签名所用的私钥。</li>
+</ul>
+<p>跟随这些步骤生成一对私人- 公钥，用于签署 JWT 编码回复。 这样联合签名器就可以使用相应的公钥认证您的回调处理程序响应:</p>
+<ol>
+<li>生成私钥。 您可以使用 RSA 2048 -bit 密钥，或者联合签名器版本 2026.08.19 或以后使用 ECDSA P-256 密钥:</li>
+</ol>
+<pre><code class="language-bash">openssl genrsa -out callback_private.pem 2048
+</code></pre>
+<pre><code class="language-bash">openssl ecparam -name prime256v1 -genkey -noout -out callback_private.pem
+</code></pre>
+<ol start="2">
+<li>从您生成的私钥导出公钥:</li>
+</ol>
+<pre><code class="language-bash">openssl rsa -in callback_private.pem -outform PEM -pubout -out callback_public.pem
+</code></pre>
+<pre><code class="language-bash">openssl ec -in callback_private.pem -outform PEM -pubout -out callback_public.pem
+</code></pre>
+<aside class="callout">
+<strong>说明</strong>
+<p>以匹配您的密钥的算法签名 JWT - encod 响应: RSA 密钥 <code>RS256</code>, ECDSA P-256 密钥 <code>ES256</code>。 联合签名器拒绝与任何其他算法签名的响应。</p>
+</aside>
+<ol start="3">
+<li>使用此公钥配置指定 API 用户的联合签名器的回调处理程序。</li>
+<li>使用由信任的证书管理局( CA) 签署的证书将回调处理程序设置为 HTTPS 服务器。 在 URL 中配置回调处理程序端点到 <strong>包括</strong> 的 <code>/v2</code> 前缀:</li>
+</ol>
+<p><code>https://your_callback_base_url/v2/tx_sign_request</code>或<code>https://your_callback_base_url/v2/config_change_sign_request</code></p>
+<h3 id="communication-channel-security">通信频道安全</h3>
+<p>联合签名器与回调处理程序服务器之间的TLS次通信要求回调处理程序次服务器作为HTTPS次服务器运行，证书由受信任的验证局签署(CA)。</p>
+<hr/>
+<h2 id="option-2-self-signed-certificate-based-communication-certificate-pinning">备选案文2:自签证书通讯(证书标记)</h2>
+<p>在此选项中，自签证书或由可信赖证书管理局签署的证书(CA)用于建立联合签名器至回调处理程序之间基于证书的安全通信。 TLS证书身份验证是在SSL谈判过程中发生的，其依据是您向联合签名器提供的证书。</p>
+<p>在安装期间或为API个特定用户配置回调处理程序个用户时，向联合签名器个用户提供证书。在此设置中，对回调处理程序个服务器的联合签名器个“POST”请求和服务器的答复都是JSON个格式，而不是使用签名的JWTs。</p>
+<p>创建证书并亲自签名或由信任的 CA 签名; 设置 HTTPS 服务器并配置您的回调处理程序端点来响应<strong>不包括</strong> a <code>/v2</code> 前缀的请求:</p>
+<p><code>https://your_callback_base_url/tx_sign_request</code>或<code>https://your_callback_base_url/config_change_sign_request</code></p>
+<hr/>
+<h2 id="option-3-root-ca-certificate-based-communication">备选办法3:基于证书的根-CA通信</h2>
+<aside class="callout">
+<strong>说明</strong>
+<p>这一特性得到SGX 联合签名器 2025.12.11或以后版本和AWS Nitro 联合签名器 22026.08.19 或以后版本的支持。</p>
+</aside>
+<p>在此选项中，将使用根CA证书来建立联合签名器和回调处理程序之间基于证书的安全通信。 TLS证书身份验证是在SSL谈判期间发生的，其依据是提供给联合签名器的根CA证书。</p>
+<p>在安装期间或为特定API用户配置回调处理程序时，向联合签名器提供根CA证书。在TLS证书认证期间，回调处理程序需要向联合签名器提供由根CA签署的证书。</p>
+<p>在此设置中，联合签名器对回调处理程序服务器的 POST 请求和服务器的反应都是 JSON 格式，而不是使用签名的 JWT 格式。</p>
+<p>创建证书，并由 Rot- CA 签名; 设置 HTTPS 服务器并配置您的回调处理程序端点来响应<strong>不包括</strong> a <code>/v2</code> 前缀的要求:</p>
+<p><code>https://your_callback_base_url/tx_sign_request</code>或<code>https://your_callback_base_url/config_change_sign_request</code></p>
+<hr/>
+<h2 id="option-4-hybrid-public-key-authentication-with-certificate-pinning">备选案文4:混合型 - 公钥身份验证带有证书标记</h2>
+<aside class="callout">
+<strong>说明</strong>
+<p>这一特性得到SGX 联合签名器 2025.12.11或以后版本和AWS Nitro 联合签名器 22026.08.19 或以后版本的支持。</p>
+</aside>
+<p>这个混合选项将选项1(公钥身份验证)的信息安全级别与选项2(证书钉)的运输安全级别结合起来。</p>
+<p>在此配置中:</p>
+<ul>
+<li><strong>TLS 图层</strong>: 安全 TLS 连接是按选项2所述与自签证书或由受信任的验证局(CA)签署的证书连接而建立的。</li>
+<li><strong>信件图层</strong>:通信信息是作为与私钥签署的JWT编码信件而交换的，完全如备选案文1所述。</li>
+</ul>
+<p>这种办法提供了双重保障:</p>
+<ol>
+<li>TLS 握手验证回调处理程序服务器使用被绑定的证书</li>
+<li>JWT 签名使用公钥加密认证个人信息</li>
+</ol>
+<h3 id="configuration-steps">配置步骤:</h3>
+<ol>
+<li>
+<p>创建证书并自己签名或由信任的 CA 签名</p>
+</li>
+<li>
+<p>在安装期间或为特定API用户配置回调处理程序时向联合签名器提供证书</p>
+</li>
+<li>
+<p>生成和配置选项1所述的 JWT 签名密钥:</p>
+<ol>
+<li>为回调处理程序制作一对私人公钥</li>
+<li>向联合签名器提供公钥，用于JWT核查</li>
+</ol>
+</li>
+<li>
+<p>配置您的回调处理程序端点以包含 / v2 前缀( 如选项 1):</p>
+<blockquote>
+<p><code>https://your_callback_base_url/v2/tx_sign_request</code>或<code>https://your_callback_base_url/v2/config_change_sign_request</code></p>
+</blockquote>
+</li>
+<li>
+<p>执行您的回调处理程序以:</p>
+<ol>
+<li>接受来自联合签名器的JWT编码请求</li>
+<li>以您的私钥签名的 JWT 编码信件回复</li>
+</ol>
+</li>
+</ol>
+<hr/>
+<h2 id="option-5-hybrid-public-key-authentication-with-root-ca-certificate">选项5:混合 - 公钥身份验证与根-CA证书</h2>
+<aside class="callout">
+<strong>说明</strong>
+<p>这一特性得到SGX 联合签名器 2025.12.11或以后版本和AWS Nitro 联合签名器 22026.08.19 或以后版本的支持。</p>
+</aside>
+<p>这一混合选项将选项1(公钥身份验证)的信息安全级别与选项3(Rooot-CA证书验证)的运输安全级别结合起来。</p>
+<p>在此配置中:</p>
+<ul>
+<li><strong>TLS 图层</strong>:安全 TLS 连接是按选项3所述使用根-CA证书验证确定的。</li>
+<li><strong>信件图层</strong>:通信信息是作为与私钥签署的JWT编码信件而交换的，完全如备选案文1所述。</li>
+</ul>
+<p>这种办法提供了双重保障:</p>
+<ol>
+<li>使用 Rot- CA 证书验证的 TLS 握手认证回调处理程序服务器</li>
+<li>JWT 签名使用公钥加密认证个人信息</li>
+</ol>
+<h3 id="configuration-steps-1">配置步骤:</h3>
+<ol>
+<li>
+<p>创建证书并有您的 Rot- CA 签名</p>
+</li>
+<li>
+<p>在安装期间或为特定 API 用户配置回调处理程序时向联合签名器提供根 CA 证书</p>
+</li>
+<li>
+<p>生成和配置选项1所述的 JWT 签名密钥:</p>
+<ol>
+<li>为回调处理程序制作一对私人公钥</li>
+<li>向联合签名器提供公钥，用于JWT核查</li>
+</ol>
+</li>
+<li>
+<p>配置您的回调处理程序端点以包含 <code>/v2</code> 前缀( 如选项 1):</p>
+<blockquote>
+<p><code>https://your_callback_base_url/v2/tx_sign_request</code>或<code>https://your_callback_base_url/v2/config_change_sign_request</code></p>
+</blockquote>
+</li>
+<li>
+<p>执行您的回调处理程序以:</p>
+<ol>
+<li>接受来自联合签名器的JWT编码请求</li>
+<li>以您的私钥签名的 JWT 编码信件回复</li>
+</ol>
+</li>
+</ol>
+<aside class="callout">
+<strong>说明</strong>
+<p>当将回调处理程序 URL 添加到联合签名器时，您应该只通过基准 URL+ 自定义的相对路径。 <code>/v2/tx_sign_request</code> 或 <code>/v2/config_change_sign_request</code> 相对路径将根据联合签名器每次请求自动添加。</p>
+<p>例如，如果您在以下路径中曝光回调处理程序 URL: <code>https://subdomain.example.com/fireblocks/callback_handler/v2/tx_sign_request</code></p>
+<p>您应该在联合签名器中配置以下 URL: <code>https://subdomain.example.com/fireblocks/callback_handler</code></p>
+</aside>

@@ -1,0 +1,245 @@
+
+<blockquote>
+<p>设定超时，启动自动筛选，并通过 Fireblocks API 提交 ACCEPT 或 REJECT 个判决。</p>
+</blockquote>
+<p>将您的自动筛选显示为交易匹配进出的 <code>ACCEPT</code> 或 <code>REJECT</code>, 依据是您选择的: 手动审查、 您自己的风险逻辑、 或Fireblocks 供应商无法与本地整合。 如果在您超时前没有做出任何裁决，Fireblocks 拒绝交易，拒绝无法逆转。 这是早期存取作为附加溢价，可在开发者沙盒、 测试网和主网工作区上查阅; 联系您的客户成功管理者加入。 在 API 中，它被称为 BYORK 亮。</p>
+<h2 id="what-you-can-do-through-the-api">API 支持的操作</h2>
+<table>
+<thead>
+<tr>
+<th>任务</th>
+<th>控制台</th>
+<th>API</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>读取配置</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/get-byork-light-configuration"><code>GET /screening/byork/config</code></a></td>
+</tr>
+<tr>
+<td>设定超时</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/set-byork-light-timeouts"><code>PUT /screening/byork/config/timeouts</code></a></td>
+</tr>
+<tr>
+<td>激活</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/activate-byork-light"><code>POST /screening/byork/config/activate</code></a></td>
+</tr>
+<tr>
+<td>取消活动</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/deactivate-byork-light"><code>POST /screening/byork/config/deactivate</code></a></td>
+</tr>
+<tr>
+<td>提交判决</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/set-byork-light-verdict"><code>POST /screening/byork/verdict</code></a></td>
+</tr>
+<tr>
+<td>检查一下判决</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/get-byork-light-verdict"><code>GET /screening/byork/verdict?txId={txId}</code></a></td>
+</tr>
+<tr>
+<td>配置触发器( 预选规则)</td>
+<td>No</td>
+<td>否: 打开支持票</td>
+</tr>
+</tbody>
+</table>
+<h2 id="how-it-works">工作原理</h2>
+<ol>
+<li>您的触发器( 预检规则) 决定是否为您的判决而保留交易 (<code>SCREEN</code>) 或跳过此步骤( <code>PASS</code> )。</li>
+<li>被搁置的交易在<code>PENDING_AML_SCREENING</code>等待。没有关于这一步骤的专门通知:对交易进行民意调查或观察下一次<code>transaction.status.updated</code>活动。</li>
+<li>提交 <code>ACCEPT</code> 或 <code>REJECT</code>。 <code>ACCEPT</code> 继续交易; <code>REJECT</code> 或一次超时拒绝 <code>subStatus</code> <code>REJECTED_AML_SCREENING</code> 或 <code>AUTO_FREEZE</code>,如果你的策略冻结。</li>
+</ol>
+<h2 id="setup">配置</h2>
+<ol>
+<li><strong>启用功能</strong> 由您的客户成功管理器。</li>
+<li><strong>设置你的超时。</strong>为您的团队或系统留出足够的空间以做出可靠反应。</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>默认</th>
+<th>最小值</th>
+<th>最大值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>incomingTimeoutSeconds</code></td>
+<td>3600</td>
+<td>10</td>
+<td>604800(7天)</td>
+</tr>
+<tr>
+<td><code>outgoingTimeoutSeconds</code></td>
+<td>3600</td>
+<td>10</td>
+<td>你的访问令牌的剩余寿命减去1800秒</td>
+</tr>
+</tbody>
+</table>
+<ol start="3">
+<li>
+<p>包含至少一个字段。 读取、 激活和禁用响应总是显示<code>timeoutRangeOutgoing.maxSeconds</code>为604800, 是一个静态上层框; 对设定超时的响应显示执行的最大限制。</p>
+</li>
+<li>
+<p><strong>配置您的触发器( 预筛选规则)</strong>,开张支持票;见<a href="#trigger-fields">触发字段</a>。</p>
+</li>
+<li>
+<p><strong>交易音轨</strong>通过投票或收听<code>transaction.status.updated</code>。</p>
+</li>
+<li>
+<p><strong>在沙盒工作区的测试</strong>,包括您的整合如何处理超时。</p>
+</li>
+<li>
+<p><strong>启动。</strong> 匹配的交易从那时起一直保持。 禁用该步骤时不会删除您的配置; 而不活动时，每个交易都会跳过它。</p>
+</li>
+</ol>
+<p>留意一下你对超时的判断有多长</p>
+<p>配置返回:</p>
+<pre><code class="language-json">{
+  "active": false,
+  "incomingTimeoutSeconds": 3600,
+  "outgoingTimeoutSeconds": 3600,
+  "provider": "BYORK_LITE",
+  "lastUpdate": "2026-03-01T00:00:00.000Z",
+  "timeoutRangeIncoming": { "minSeconds": 10, "maxSeconds": 604800 },
+  "timeoutRangeOutgoing": { "minSeconds": 10, "maxSeconds": 604800 }
+}
+</code></pre>
+<h2 id="submit-verdicts">提交判决</h2>
+<p>使用 <code>Idempotency-Key</code> 信头以避免提交文件的重复。</p>
+<pre><code class="language-ts">const { data } = await fireblocks.compliance.setByorkVerdict({
+  byorkVerdictRequest: { txId, verdict: "ACCEPT" },
+  idempotencyKey: `verdict-${txId}`,
+});
+console.log(data.status, data.message); // "COMPLETED", "Verdict ACCEPT applied"
+</code></pre>
+<p>你可以在交易到达等候阶段之前提交裁决，例如当AML/KYT仍在运行时。Fireblocks将它作为<code>PRE_ACCEPTED</code>储存，并在交易抵达后应用。</p>
+<table>
+<thead>
+<tr>
+<th>判决状况</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PRE_ACCEPTED</code></td>
+<td>在交易之前提交，达到等候阶段;在等待时适用。</td>
+</tr>
+<tr>
+<td><code>PENDING</code></td>
+<td>交易正在等待你的判决</td>
+</tr>
+<tr>
+<td><code>RECEIVED</code></td>
+<td>你的判决是最终的正在执行中</td>
+</tr>
+<tr>
+<td><code>COMPLETED</code></td>
+<td>你的裁决被适用，和交易继续。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="trigger-fields">触发字段</h2>
+<p>对规则进行顺序评估; 第一次匹配决定。 输出字段匹配任何值。 Fireblocks 支持配置它们。</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>action</code></td>
+<td>需要。 <code>SCREEN</code>持有交易; <code>PASS</code>跳过此步。</td>
+</tr>
+<tr>
+<td><code>direction</code></td>
+<td><code>INBOUND</code>还是<code>OUTBOUND</code>?</td>
+</tr>
+<tr>
+<td><code>sourceType</code>, <code>sourceSubType</code>, <code>sourceId</code>, <code>sourceAddress</code></td>
+<td>匹配源，例如<code>sourceType</code> <code>VAULT_ACCOUNT</code>或<code>EXCHANGE</code>。</td>
+</tr>
+<tr>
+<td><code>destType</code>, <code>destSubType</code>, <code>destId</code>, <code>destAddress</code></td>
+<td>目标匹配。</td>
+</tr>
+<tr>
+<td><code>sourceWorkspaceName</code></td>
+<td>源代码工作区名称，来源交易。</td>
+</tr>
+<tr>
+<td><code>destWorkspaceName</code></td>
+<td>目的地工作区名称，发送交易。</td>
+</tr>
+<tr>
+<td><code>asset</code></td>
+<td>资产 ID,例如<code>BTC</code>。</td>
+</tr>
+<tr>
+<td><code>amount</code></td>
+<td><code>{ "range": { "min": "1000", "max": "50000" }, "currency": "USD" }</code>. <code>currency</code>是<code>USD</code>或<code>NATIVE</code>;<code>min</code>和<code>max</code>是可选的。</td>
+</tr>
+<tr>
+<td><code>operation</code></td>
+<td>交易操作类型。</td>
+</tr>
+<tr>
+<td><code>isDefault</code></td>
+<td><code>true</code> 用于在没有其他规则匹配时适用的规则。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="errors">错误</h2>
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th>含义</th>
+<th>怎么办?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>400</code></td>
+<td>此功能未启用，或请求无效。</td>
+<td>检查启动和请求体。</td>
+</tr>
+<tr>
+<td><code>404</code></td>
+<td>这个交易没有判决(只检查一项判决)。</td>
+<td>检查<code>txId</code>, 并且交易已经达到了这一步。</td>
+</tr>
+<tr>
+<td><code>409</code></td>
+<td>已经提交了判决，筛选已经完成，或者甄别状态暂时不一致。</td>
+<td>如果裁决存在或放映完成，不要重试: 这是最终的。 否则，在短时间后重试。</td>
+</tr>
+<tr>
+<td><code>425</code></td>
+<td>还没有发现交易;筛查尚未开始。</td>
+<td>短时间后重试。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="limitations">限制</h2>
+<ul>
+<li><strong>判决是终审判决</strong>和超时拒绝是无法逆转的</li>
+<li><strong>没有控制台流动;</strong> 触发器(预检规则)由 Fireblocks 支持设定。</li>
+<li>BYORK超级光线上的<strong>早期整合</strong>使用 <a href="https://developers.fireblocks.com/api-reference/compliance/set-aml-verdict-byork-super-light"><code>POST /screening/aml/verdict/manual</code></a>, 它只覆盖已进入的交易，当超级光时将失效。 使用 BYORk Light 进行新的整合。</li>
+<li>运入转账的<strong>A REJECT判决</strong>冻结资金;运出转账时，它拒绝交易。</li>
+<li><strong>已配置 AML/ KYT</strong>, 只有AML/KYT绕过、接受或提醒的交易才能到达此检查。 触发器不能取决于 AML/ KYT 结果。 每个交易都有一个决定，也有几个目的地。 超时暂停被否决，不能撤销。</li>
+</ul>
+<h2 id="on-the-help-center">帮助中心</h2>
+<p>概念概述见<a href="https://support.fireblocks.io/hc/en-us/articles/30614347120156-About-Bring-Your-Own-Screening">接入自有筛查系统概览</a>。</p>

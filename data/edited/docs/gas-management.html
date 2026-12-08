@@ -1,0 +1,17 @@
+<h2 id="overview">Gas 管理概览</h2>
+<p>在以太坊和 Solana 等网络上，链上操作需要支付网络费。转账的资产可能是代币，而手续费通常使用网络原生资产。Fireblocks 提供费用代付与自动补充 Gas 两种机制，两者对实际承担费用的账户有不同影响。</p>
+<h2 id="which-should-you-use">根据使用场景选择</h2>
+<p>如果来源金库只发送受支持的代币，希望它无需持有原生币，可选择 <a href="/docs/gasless-transactions">Gas 费代付</a>。对于 TRON 等代付服务未覆盖的情形，或需要由来源金库发送原生资产的业务，使用 <a href="/docs/work-with-gas-station">Gas Station</a> 向来源账户补充原生币。可按金库及操作组合使用这两种方式。</p>
+<h2 id="how-they-differ">谁支付手续费</h2>
+<table><thead><tr><th>比较项</th><th>Gas 费代付</th><th>Gas Station 自动补给</th></tr></thead><tbody>
+<tr><td>费用来源</td><td>中继金库或指定手续费付款账户支付。</td><td>预先给来源金库补给，最后仍由来源金库支付。</td></tr>
+<tr><td>来源金库余额</td><td>符合条件的操作无需预存原生 Gas 资产。</td><td>持有并使用原生资产，通过阈值触发补给。</td></tr>
+<tr><td>原生资产转账</td><td>本指南的代付服务面向支持的代币或调用场景。</td><td>可以支持来源金库发送原生资产的流程。</td></tr>
+<tr><td>支持网络</td><td>支持的 EVM（EIP-7702）及 Solana（fee payer）。</td><td>支持的 EVM 网络及 TRON。</td></tr>
+<tr><td>控制台入口</td><td>Settings → Initiate gasless transactions。</td><td>Settings → Gas Station tank。</td></tr></tbody></table>
+<h2 id="scale-the-account-that-pays">扩展付款账户的处理能力</h2>
+<p>单个 EVM 金库有一条 nonce 序列。当多个来源共用同一中继或 tank 时，高峰期可能集中排队。可在支持的配置中选择<a href="/docs/wallet-pools">钱包池</a>作为中继或资金来源，并分别管理每个成员的原生余额。</p>
+<h2 id="in-this-section">按机制继续阅读</h2>
+<ul><li><a href="/docs/evm-gasless">EVM 代付</a>说明中继、工作区策略和 <code>useGasless</code>。</li><li><a href="/docs/solana-gasless">Solana 代付</a>说明如何用另一个金库支付费用。</li><li><a href="/docs/configure-gas-station-values">Gas Station 参数</a>说明阈值、补给上限与最高费率。</li></ul>
+<h2 id="related">相关操作</h2>
+<p>提交前可<a href="/reference/estimate-transaction-fee">估算交易手续费</a>。低费率交易等待过久时，应先核对交易状态，再参考<a href="/docs/boost-transactions">加速交易</a>。</p>

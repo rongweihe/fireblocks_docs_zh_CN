@@ -1,0 +1,61 @@
+
+<p>Fireblocks零售演示应用程序的结构概览，包括数据库模型和商业-逻辑服务。</p>
+<h2 id="database-models">数据库模型</h2>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/319f75dbbf3a97e9.png"/></p>
+<h3 id="user">用户</h3>
+<p>代表应用程序的用户。</p>
+<p><strong>列数</strong>:ID (PK),电子邮件，姓名，googleId,githubId,密码，钱包(FK)</p>
+<h3 id="wallet">钱包</h3>
+<p>代表用户的钱包。</p>
+<p><strong>列数</strong>: id (PK), 名称，用户 (FK), 资产 (FK), 交易 (FK), assetBalances (FK), 说明</p>
+<h3 id="asset">资产</h3>
+<p>代表一种加密货币资产。</p>
+<p><strong>列数</strong>:ID(PK),assetId,assetName,地址，isSwept,余额，vaultAccount(FK),钱包(FK)</p>
+<h3 id="transaction">交易</h3>
+<p>代表一种加密货币交易。</p>
+<p><strong>列数</strong>: id (PK), assetId, status, fireblocksTxId, txHash, endal, isSweeping, 钱包 (FK), sourceVaultAccount (FK), destinationVaultAccount (FK), sourceExternalAddress, destinationExternalAddress,  out, createdAt</p>
+<h3 id="vaultaccount">VaultAccount</h3>
+<p>代表Fireblocks 金库账户。</p>
+<p><strong>列数</strong>: id (PK), fireblocksVaultId, 名称，资产 (FK), 余额，sourceTransactions (FK), destinationTransactions (FK)</p>
+<h3 id="walletassetbalance">WalletAssetBalance</h3>
+<p>代表钱包中资产的余额。</p>
+<p><strong>列数</strong>:id (PK), 钱包 (FK), assetId, totalBalance, incomingPendingBalance, outgoingPendingBalance</p>
+<h3 id="supportedassets">SupportedAssets</h3>
+<p>代表得到演示申请支持的资产名单。</p>
+<p><strong>列数</strong>: id (PK), explorerUrl, fireblocksAssetId, depositCounter, 姓名</p>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/efbf3dd9e787a2bd.png"/></p>
+<h2 id="services">服务</h2>
+<h3 id="authservice"><a href="https://github.com/fireblocks/retail-demo/blob/main/backend/src/service/auth.service.ts">AuthService</a></h3>
+<p>处理用户身份验证和创建。</p>
+<p><strong>说明</strong>: AuthService提供用户身份验证功能，并用电子邮件和密码登录 / GoogleOAuth2/ GitHub userId.</p>
+<h3 id="assetservice"><a href="https://github.com/fireblocks/retail-demo/blob/main/backend/src/service/asset.service.ts">AssetService</a></h3>
+<p>处理用户的资产记录和轨道的平衡更新，资产已被扫描到全局。</p>
+<h3 id="walletservice"><a href="https://github.com/fireblocks/retail-demo/blob/main/backend/src/service/wallet.service.ts">WalletService</a></h3>
+<p>管理与钱包有关的操作。</p>
+<h3 id="vaultservice"><a href="https://github.com/fireblocks/retail-demo/blob/main/backend/src/service/vault.service.ts">VaultService</a></h3>
+<p>与Fireblocks 金库账户的互动。</p>
+<h3 id="transactionservice"><a href="https://github.com/fireblocks/retail-demo/blob/main/backend/src/service/transaction.service.ts">TransactionService</a></h3>
+<p>处理与交易有关的操作并更新数据库中的用户交易记录。</p>
+<h3 id="apiclient"><a href="https://github.com/fireblocks/retail-demo/blob/main/backend/src/service/fireblocks/api.client.ts">ApiClient</a></h3>
+<p>使用环境变量处理 Fireblocks API 客户端的初始化。</p>
+<p><strong>说明</strong>:此服务处理 Fireblocks API 客户端的创建，应用程序使用该客户端来与Fireblocks ATI 门户进行互动。<br/>关于SDK 初始化的更多信息，请查看 <a href="https://developers.fireblocks.com/reference/typescript-sdk.md#your-first-fireblocks-typescript-code-example">指南 TypeScript SDK</a>.<br/>在与Fireblocks API合作时，ApiClient还介绍了两个重要概念:<br/>
+a. <a href="https://developers.fireblocks.com/reference/api-idempotency.md">幂等请求 </a><br/>
+b. <a href="https://developers.fireblocks.com/reference/rate-limiting.md">利率限制</a></p>
+<h3 id="fireblockstransactionservice"><a href="https://github.com/fireblocks/retail-demo/blob/main/backend/src/service/fireblocks/transaction.service.ts">FireblocksTransactionService</a></h3>
+<p>与 Fireblocks API 进行互动，以创建和处理交易。<br/>
+<strong>说明</strong>:此服务覆盖 Fireblocks SDK 的主要端点，为演示应用程序提供所需的交易相关功能。<br/>有关端点的更多信息，请查看 <a href="https://developers.fireblocks.com/reference/gettransactions.md">交易区域</a> 我们的API文件。<br/>它还提出了《公约》的重要概念。 <em>externalTxId</em> 参数，该参数用于唯一的交易识别并确保交易永远是幂等。<br/>学习更多 <a href="https://developers.fireblocks.com/docs/manage-withdrawals-at-scale.md#idempotent-transactions">管理提现指南</a>.</p>
+<h3 id="fireblocksvaultaccountservice"><a href="https://github.com/fireblocks/retail-demo/blob/main/backend/src/service/fireblocks/vaultAccount.service.ts">FireblocksVaultAccountService</a></h3>
+<p>与Fireblocks API进行金库账户相关业务的互动。<br/>
+<strong>说明</strong>: 这个服务覆盖 FireblocksSDSDK 中的若干端点，为演示应用程序提供金库账户相关功能。 它管理金库账户的创建和更新，以及资产钱包和充值地址的创建，用于 FireblocksZ 工作区上的用户。<br/>有关端点的更多信息，请查看 <a href="https://developers.fireblocks.com/reference/createvaultaccount.md">金库区域</a> 我们的API文件。<br/>另外，您关于金库结构的有用信息可以在 <a href="https://developers.fireblocks.com/docs/manage-deposits-at-scale.md">管理充值指南</a>.</p>
+<h3 id="consolidationservice"><a href="https://github.com/fireblocks/retail-demo/blob/main/backend/src/service/consolidation.service.ts">ConsolidationService</a></h3>
+<p>管理 UTXO 资产充值，监测它们的计算，并在 GUP 金库账户中启动 UTXO 合并<br/>
+<strong>说明</strong>: 此服务将处理所有 UTXO 资产充值整合功能。 它将更新每个支持的 UTXO 资产B 的充值对每个充值，并触发一个合并的 Tx, 在 GUP 钱包上燃烧少量未使用的输入，以便让用户能够大量使用提现。 此外，该服务有一个自动操作，定期运行，作为充值触发程序的备份，防止超过 250 UTXO 在 USD 组合中存储的情况。<br/>更多信息，请查看 <a href="https://developers.fireblocks.com/reference/consolidate-utxos.md">合并 UTXO 指南</a>.</p>
+<h3 id="feeservice"><a href="https://github.com/fireblocks/retail-demo/blob/main/backend/src/service/fee.service.ts">FeeService</a></h3>
+<p>处理从Fireblocks API获得Tx费用估算的功能，并计算提现 Tx所需的费用。<br/>更多信息，请查看 <a href="https://developers.fireblocks.com/reference/estimate-transaction-fee.md">估计交易收费指南</a>.</p>
+<h3 id="sweepingservice"><a href="https://github.com/fireblocks/retail-demo/blob/main/backend/src/service/sweeping.service.ts">SweepingService</a></h3>
+<p>将归集账户模型资产充值的功能从中间充值金库账户处理到总括金库账户。<br/>
+<strong>说明</strong>:这项服务是定期运行的工作，对为用户创建的中间值充值金库账户的余额进行检查。一旦找到超过归集门槛值的余额，将触发归集 Tx,将账户模型资产的充值所有用户积累到金库账户的总括值中。<br/>更多信息，请查看 <a href="https://developers.fireblocks.com/reference/sweep-to-omnibus-1.md">浏览到总括导航</a>.</p>
+<h3 id="webhookservice"><a href="https://github.com/fireblocks/retail-demo/blob/main/backend/src/service/webhook.service.ts">WebhookService</a></h3>
+<p>根据Fireblocks发送的 Webhooks 事件处理用户充值的平衡更新。<br/>了解更多Fireblocks Webhooks在 <a href="https://developers.fireblocks.com/reference/webhooks-gettingstarted-configuringwebhooks.md">配置 Webhooks 指南</a>.</p>
+<h3 id="websocketservice"><a href="https://github.com/fireblocks/retail-demo/blob/main/backend/src/service/websocket.service.ts">WebSocketService</a></h3>
+<p>管理与前端的实时通信。</p>

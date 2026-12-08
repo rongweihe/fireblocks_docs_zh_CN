@@ -1,0 +1,173 @@
+
+<p>Fireblocks JSON-RPC是一个指令线路服务器，利用Fireblocks API号服务器促进与Ethereum个虚拟机器(EVM)链路的互动，使用户能够通过JSON-RPC个接口进行区块链个操作，开发该服务器是为了简化Fireblocks ' 安全钱包个基础设施与区块链个应用程序的整合。</p>
+<p>在本条中，您将找到安装指令、代码示例以及关于如何利用Fireblocks JSON RPC和其他框架(如Brownie、Foundry)进行智能合约开发和互动的指导。</p>
+<h2 id="getting-started">开始使用 Fireblocks</h2>
+<h2 id="web3py-integration">Web3.py 整合</h2>
+<p><a href="https://github.com/fireblocks/fireblocks-json-rpc">泽萨·杰森-吕茨</a>帮助天衣无缝地将Fireblocks融入 Web3.py 开发堆。</p>
+<p>您可以使用它部署合约，签署信息，并发送交易。</p>
+<h3 id="installation">安装</h3>
+<pre><code class="language-bash">npm install -g @fireblocks/fireblocks-json-rpc
+pip install web3
+</code></pre>
+<h3 id="setup">配置</h3>
+<p>设置 <a href="https://github.com/fireblocks/fireblocks-json-rpc/blob/main/.env.example">环境变量</a>。</p>
+<p>创建 <code>example.py</code>:</p>
+<pre><code class="language-python">import json
+import os
+from datetime import datetime
+from web3 import Web3
+
+web3 = Web3(Web3.IPCProvider(os.environ['FIREBLOCKS_JSON_RPC_ADDRESS'], 60000*180))
+web3.eth.defaultAccount = web3.eth.accounts[0]
+CONTRACT_ADDRESS = Web3.toChecksumAddress("0x8A470A36a1BDE8B18949599a061892f6B2c4fFAb")
+GREETER_ABI = json.loads('[{"inputs":[{"internalType":"string","name":"_greeting","type":"string"}],"stateMutability":"nonpayable","type":"constructor"},{"inputs":[],"name":"greet","outputs":[{"internalType":"string","name":"","type":"string"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"string","name":"_greeting","type":"string"}],"name":"setGreeting","outputs":[],"stateMutability":"nonpayable","type":"function"}]')
+GREETING = "Hello web3! By " + web3.eth.defaultAccount + " at " + str(datetime.now())
+
+if __name__ == '__main__':
+    print('last block number: ', web3.eth.blockNumber)
+    for account in web3.eth.accounts:
+        print('account: ', account)
+        print('account balance: ', web3.fromWei(web3.eth.getBalance(account), "ether"), ' ETH\n')
+
+    print('Greeter contract: https://sepolia.etherscan.io/address/' + CONTRACT_ADDRESS)
+
+    contract = web3.eth.contract(address=CONTRACT_ADDRESS, abi=GREETER_ABI)
+
+    print('Current greeting:', contract.functions.greet().call())
+
+    print('Setting greeting to:', GREETING)
+    tx_hash = contract.functions.setGreeting(GREETING).transact({'from':web3.eth.defaultAccount})
+    print('Transaction signed and broadcasted: https://sepolia.etherscan.io/tx/' + tx_hash.hex())
+    print('Waiting for transaction to be mined...')
+    web3.eth.wait_for_transaction_receipt(tx_hash)
+
+    print('Current greeting:', contract.functions.greet().call())
+</code></pre>
+<h3 id="usage">用法</h3>
+<pre><code class="language-bash">fireblocks-json-rpc -- python example.py
+</code></pre>
+<p>现在您可以使用 <code>web3</code> 对象与通常一样!</p>
+<h2 id="ethereum-smart-contract-development">Ethereum 智能合约开发公司</h2>
+<h2 id="using-brownie">使用布朗尼</h2>
+<p>使用<a href="https://github.com/fireblocks/fireblocks-json-rpc">泽萨·杰森-吕茨</a>与Brownie在Fireblocks上进行无缝合作。</p>
+<h2 id="installation-1">安装</h2>
+<h3 id="step-1-brownie-installation">步骤1 - 布朗尼安装:</h3>
+<p>请跟随布朗官方的<a href="https://eth-brownie.readthedocs.io/en/stable/install.html">文档</a>安装</p>
+<h3 id="step-2-install-fireblocks-json-rpc-server">步骤2 - 安装 Fireblocks JSON  RPC 服务器:</h3>
+<pre><code class="language-bash">npm install -g @fireblocks/fireblocks-json-rpc
+</code></pre>
+<h2 id="setup-1">配置</h2>
+<h3 id="step-1-create-a-new-example-brownie-project">步骤1 - 创建一个新的Brownie项目示例:</h3>
+<pre><code class="language-bash">brownie bake token
+cd token
+</code></pre>
+<h3 id="step-2-set-environment-variables">步骤2 - 设置环境变量:</h3>
+<p>设置 <a href="https://github.com/fireblocks/fireblocks-json-rpc/blob/main/.env.example">环境变量</a></p>
+<h3 id="step-3-add-fireblocks-sepolia-network-to-brownie">步骤3 - 将Fireblocks Sepolia网络添加到布朗尼:</h3>
+<pre><code class="language-bash">brownie networks add Fireblocks fireblocks-sepolia name="Sepolia (Fireblocks)" chainid=11155111 host='http://127.0.0.1:8545/${FIREBLOCKS_API_KEY}' timeout=600
+</code></pre>
+<h3 id="step-4-configure-brownie-configyaml-file">步骤4 - 配置布朗尼- config. yaml 文件:</h3>
+<p>将 <em><strong>Dotenv:. env</strong></em> 参数添加到配置 aml 文件。</p>
+<p>示例</p>
+<pre><code class="language-yaml"># exclude SafeMath when calculating test coverage
+# https://eth-brownie.readthedocs.io/en/v1.10.3/config.html#exclude_paths
+reports:
+  exclude_contracts:
+    - SafeMath
+dotenv: .env
+</code></pre>
+<h2 id="usage-1">用法:</h2>
+<pre><code class="language-bash">fireblocks-json-rpc -- brownie run --network fireblocks-sepolia scripts/token.py
+</code></pre>
+<h2 id="using-foundry">使用 Foundry</h2>
+<h2 id="installing-foundry">安装 Foundry</h2>
+<p>如果您已经安装或跟随 <a href="https://book.getfoundry.sh/getting-started/installation">Foundry 安装指南</a>和<a href="https://book.getfoundry.sh/projects/creating-a-new-project">Foundry 新项目指南</a> 在Foundry网站上的所有细节，您可以跳过此部分。</p>
+<p>为了方便起见，我们给你们一个非常基本的过程:</p>
+<pre><code class="language-bash">curl -L https://foundry.paradigm.xyz | bash
+foundryup
+forge init hello_foundry
+cd hello_foundry
+forge build
+forge test
+</code></pre>
+<p>在你完成这些步骤后，你将有一个新的Foundry项目。</p>
+<h2 id="foundry-integration">Foundry个整合</h2>
+<p><a href="https://github.com/fireblocks/fireblocks-json-rpc">Fireblocks 本地 JSON-RPC</a>帮助将Fireblocks无缝地融入你的<a href="https://book.getfoundry.sh/">Foundry</a>开发堆。</p>
+<p>您可以使用它部署合约，签署信息，并发送交易。</p>
+<h3 id="installation-2">安装</h3>
+<pre><code class="language-bash">npm install -g @fireblocks/fireblocks-json-rpc
+</code></pre>
+<h3 id="configuration">配置</h3>
+<p>配置可以通过命令行标记或环境变量设置。</p>
+<p>命令行标记:</p>
+<ul>
+<li>不使用沙盒环境时忽略 apiBaseUrl</li>
+</ul>
+<pre><code class="language-bash">fireblocks-json-rpc --apiKey &lt;key&gt; --privateKey &lt;path_or_contents&gt; --chainId &lt;chainId&gt; --apiBaseUrl https://sandbox-api.fireblocks.io
+</code></pre>
+<p>环境变量:</p>
+<ul>
+<li>不使用沙盒环境时忽略 FIREBLOCKS_API_BASE_URL</li>
+</ul>
+<pre><code class="language-bash">FIREBLOCKS_API_KEY=&lt;key&gt; \
+FIREBLOCKS_API_PRIVATE_KEY_PATH=&lt;path_or_contents&gt; \
+FIREBLOCKS_CHAIN_ID=&lt;chainId&gt; \
+FIREBLOCKS_API_BASE_URL=https://sandbox-api.fireblocks.io
+fireblocks-json-rpc
+</code></pre>
+<p>删除与您的 Foundry 锅炉模板相伴的文件:</p>
+<pre><code class="language-bash">rm test/Counter.t.sol script/Counter.s.sol src/Counter.sol
+</code></pre>
+<h2 id="deploy-contract-using-forge-script">部署合约 - 使用“ Forge 脚本”</h2>
+<p>现在，你有一个Foundry个项目设置，在项目文件夹中创建智能合约 <code>src/Hello.sol</code>, 然后将它安装到Sepolia Ethereum 测试网。</p>
+<h3 id="step-1-create-and-compile-the-solidity-file">第1步:创建和汇编“ Solidity”文件</h3>
+<pre><code class="language-solidity">pragma solidity ^0.8.17;
+
+contract HelloWorld {
+    string public greet = "Hello World!";
+}
+</code></pre>
+<p>运行以下命令来编译它:</p>
+<pre><code class="language-bash">forge build
+</code></pre>
+<h3 id="step-2-create-the-deployment-script">步骤2:创建部署脚本</h3>
+<p>创建部署脚本 <code>script/Hello.s.sol</code>:</p>
+<pre><code class="language-solidity">pragma solidity ^0.8.17;
+
+import "forge-std/Script.sol";
+import "../src/Hello.sol";
+
+contract MyScript is Script {
+    function run() external {
+        vm.startBroadcast();
+
+        HelloWorld hello = new HelloWorld();
+
+        vm.stopBroadcast();
+    }
+}
+</code></pre>
+<h3 id="step-3-deploy-smart-contract">步骤3:部署智能合约</h3>
+<p>将您的合约部署到 Ethereum Sepolia 测试网 (建议您在伪造脚本命令中使用 <code>--slow</code> 参数，特别是当脚本正在按顺序处理少量交易时):</p>
+<pre><code class="language-bash">FIREBLOCKS_API_KEY=12345678-1234-1234-1234-123456789abc \
+FIREBLOCKS_API_PRIVATE_KEY_PATH=/path/to/secret.key \
+FIREBLOCKS_CHAIN_ID=11155111 \
+fireblocks-json-rpc --http -- \
+forge script script/Hello.s.sol:MyScript \
+--sender &lt;sender_address&gt; --slow --broadcast --unlocked --rpc-url {}
+</code></pre>
+<ul>
+<li>
+<p><code>sender_address</code>可以在你的Fireblocks 工作区中找到，通过Fireblocks API或直接使用JSON RPC。</p>
+<p>获取金库账户 0的地址:</p>
+</li>
+</ul>
+<pre><code class="language-bash">FIREBLOCKS_API_KEY=12345678-1234-1234-1234-123456789abc \
+FIREBLOCKS_API_PRIVATE_KEY_PATH=/path/to/secret.key \
+FIREBLOCKS_CHAIN_ID=11155111 \
+fireblocks-json-rpc --http --vaultAccountIds 0 -- curl {} \
+  -X POST \
+  -H "Content-Type: application/json" \
+  --data '{"method":"eth_accounts","id":1,"jsonrpc":"2.0"}'
+</code></pre>
+<p>这需要几分钟时间运行如果一切都是正确配置的。</p>

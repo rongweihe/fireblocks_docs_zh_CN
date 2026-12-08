@@ -1,0 +1,23 @@
+
+<blockquote>
+<p>区块链确认书对于维持区块链的安全和完整性至关重要。这一过程确保交易得到安全核查，从而防止欺诈和双重支出。然而，确认书的数量也直接影响钱包完成交易所需的时间和在钱包获得资金的时间。要求的确认书数量越多，获得转移数额的时间就越长。</p>
+</blockquote>
+<p>不论您的目的是通过减少确认的数量来加快交易的流量，还是通过增加这些确认或增强安全性来加速交易的流动，都遵循以下关于有效设置的建议。</p>
+<h2 id="when-to-reduce-the-number-of-confirmations">何时减少确认数目</h2>
+<p>只能为来自众所周知和可信赖来源的交易确定少量区块链确认。 如果交易的来源是你的连接交易所账户、一个可信任的对手，或甚至是金库账户在工作区内的两个金库账户之间的一个交易的话，这是明智之举。</p>
+<h2 id="when-to-increase-the-number-of-confirmations">何时增加确认数目</h2>
+<p>低数量区块链确认书应 <em>没有</em> 设置用于交易从未知的外部地址抵达，或从您不控制或不与您建立良好、可信赖的商业关系的地址抵达。</p>
+<h2 id="fireblocks-deposit-control-confirmation-policy">Fireblocks 充值控制与确认策略</h2>
+<p>充值控制和确认策略允许您指定区块链个网络确认书的号码，以便接收和发送交易进行清关，确保其资金贷记到钱包个网络确认。</p>
+<p>在交易清关后，钱包的现有余额计入了钱包的充值数额。 此外，对于以UTXO为基地的区块链网络，交易的产出可立即使用。</p>
+<h3 id="default-confirmation-policy">默认确认策略</h3>
+<p>Fireblocks年中的工作区个都有一个默认配置策略个，规定每区块链个需要多少确认才能完成交易个，并在钱包年中提供资金。</p>
+<p>要了解每个支持的区块链的默认值，请参考此 <a href="https://support.fireblocks.io/hc/en-us/articles/29217252948892-Deposit-Control-and-Confirmation-Policy">帮助中心的文章</a></p>
+<h3 id="custom-confirmation-policy">自定义确认策略</h3>
+<p>您可以根据您的组织的业务需求来定义您自己的确认策略。 在此 <a href="https://support.fireblocks.io/hc/en-us/articles/29217315805724-Build-a-custom-Deposit-Control-and-Confirmation-Policy">帮助中心的文章</a> 中了解更多关于海关确认策略的信息。</p>
+<h2 id="dynamically-overriding-the-required-number-of-confirmations">动态压倒所需确认数目</h2>
+<p>Fireblocks 允许您手动/动态确认交易并取消工作区的策略号确认为交易号。 这将立即更新您 Fireblocks 工作区中的交易状态号到已完成。</p>
+<ul>
+<li>要通过控制台手动完成，请参考<a href="https://support.fireblocks.io/hc/en-us/articles/360015491419-Confirming-transactions-manually">帮助中心的文章</a>。</li>
+<li>要通过API这样做，请参见<a href="https://developers.fireblocks.com/reference/settransactionconfirmationthreshold.md">指南</a>。</li>
+</ul>

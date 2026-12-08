@@ -1,0 +1,10 @@
+
+<blockquote>
+<p>您可以使用 Fireblocks API 来配置Fireblocks Gas Station个阀值，Gas个阀值Gas个上限，以及区块链个网络的资产个基数Gas 价格个上限。</p>
+</blockquote>
+<ul>
+<li><strong>触发阈值（gasThreshold）：</strong> Gas门槛值是金库账户汽车燃料中允许的最低基数资产平衡值，如果余额低于Gas门槛值，Gas Station门槛值则自动从Gas Station罐燃料中燃料金库账户，直至Gas上限。</li>
+<li><strong>补充上限（gasCap）：</strong> 表示启用自动补充 Gas 的金库账户在补充后最多持有多少基础资产。</li>
+<li><strong>Gas 价格上限（maxGasPrice）：</strong> 最高 Gas 价格允许您限制 Gas Station 交易的交易最高费用。 注资交易将发送格韦，最高值为 Gas 价格或以下。最高值为 Gas 价格的无效值表示费用将无限制地以任何费用支付。如果您更改了最高值 Gas 价格设置并想要恢复到默认的无效设置，您可以输入空字符串为 <code>""</code>。</li>
+</ul>
+<p>检测到代币入账或出账后，Gas Station 会检查金库账户的 Gas 余额。如果余额低于最低阈值，就会从 Gas Station 资金账户补充基础资产，直至设定上限。配置方式见 Fireblocks Gas Station <a href="https://developers.fireblocks.com/reference/set-the-gas-station-values">开发者指南</a>。</p>

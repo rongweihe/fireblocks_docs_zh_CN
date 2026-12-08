@@ -1,0 +1,394 @@
+
+<p>Fireblocks 允许您在API 联合签名器签署前验证ETH 交易。 您可以配置您的工作区来接收ETH 交易的原始数据，作为寄给回调处理程序的有效载荷的一部分。</p>
+<p>我们将在文章中论述如何核查Ethereum件原子弹交易件。</p>
+<h2 id="eth-callback-handler-payload-structure">ETH - 回调处理程序有效载荷结构</h2>
+<p>首先，让我们看看从联合签名器运到回调处理程序的载荷(详细规格可以找到<a href="https://developers.fireblocks.com/cosigners/callback-handler/approve-transactions.md">这里</a>):</p>
+<pre><code class="language-json">{
+  "txId": "9c794cee-7e27-46c9-9e9a-ed68295ff06b",
+  "operation": "TRANSFER",
+  "sourceType": "VAULT",
+  "sourceId": "0",
+  "destType": "VAULT",
+  "destId": "1",
+  "asset": "ETH",
+  "amount": 0.01,
+  "amountStr": "0.010000000000000000",
+  "requestedAmount": 0.01,
+  "requestedAmountStr": "0.01",
+  "fee": "0.000597803762241000",
+  "destAddressType": "WHITELISTED",
+  "destAddress": "0x5dC69B1Fbb13Bafd09af88a782F0F285772Ad5f8",
+  "destinations": [
+    {
+      "amountNative": 0.01,
+      "amountNativeStr": "0.01",
+      "amountUSD": 18.74292937,
+      "dstAddressType": "WHITELISTED",
+      "dstId": "1",
+      "dstWalletId": "",
+      "dstName": "Network Deposits",
+      "dstSubType": "",
+      "dstType": "VAULT",
+      "displayDstAddress": "0x5dC69B1Fbb13Bafd09af88a782F0F285772Ad5f8",
+      "action": "ALLOW",
+      "actionInfo": {
+        "capturedRuleNum": 5,
+        "rulesSnapshotId": 8164,
+        "byGlobalPolicy": false,
+        "byRule": true,
+        "capturedRule": "{\"type\":\"TRANSFER\",\"transactionType\":\"TRANSFER\",\"asset\":\"*\",\"amount\":0,\"operators\":{\"wildcard\":\"*\"},\"applyForApprove\":true,\"action\":\"ALLOW\",\"src\":{\"ids\":[[\"*\"]]},\"dst\":{\"ids\":[[\"*\"]]},\"dstAddressType\":\"*\",\"amountCurrency\":\"USD\",\"amountScope\":\"SINGLE_TX\",\"periodSec\":0}"
+      }
+    }
+  ],
+  "rawTx": [
+    {
+      "keyDerivationPath": "[ 44, 60, 0, 0, 0 ]",
+      "rawTx": "02ef0104843b9aca008506a0c1987d825208945dc69b1fbb13bafd09af88a782f0f285772ad5f8872386f26fc1000080c0",
+      "payload": "77b4e74099ce90c08503c0e0bb6e672dbe1c5e3e127ce333bf22eb581cd3f6ce"
+    }
+  ],
+  "players": [
+    "21926ecc-4a8a-4614-bbac-7c591aa7efdd",
+    "27900737-46f6-4097-a169-d0ff45649ed5",
+    "f89cac50-c656-4e74-879f-041aff8d01b5"
+  ],
+  "requestId": "9c794cee-7e27-46c9-9e9a-ed68295ff06b"
+}
+</code></pre>
+<p>上面的载荷包含许多信息但我们只关注其中的某些部分:</p>
+<ol>
+<li>
+<p>数额(<code>destinations[0].amountNative</code>)</p>
+</li>
+<li>
+<p>目的地地址( <code>destinations[0].displayDstAddress</code>)</p>
+</li>
+<li>
+<p>Raw 交易数组 (<code>rawTx</code>)</p>
+<p>RLP 编码有效载荷(<code>rawTx.rawTx</code>原交易的散列( A)<code>rawTx.payload</code>)</p>
+</li>
+</ol>
+<p>请注意，RLP编码有效载荷(<code>rawTx.rawTx</code>)是您正在签字的实际有效载荷，或者确切地说，签名是在RLP编号有效载荷的keccak256散列上完成的，而这恰恰是<code>rawTx.payload</code>属性中提供的散列。</p>
+<hr/>
+<h2 id="creating-the-callback-handler-application">创建回调处理程序应用程序</h2>
+<p>在跳入ETH 交易进程验证之前，让我们先旋转我们的回调处理程序服务器。 在这个例子中，我要使用Express.js 框架:</p>
+<p>安装快递: <code>npm i express</code></p>
+<p>我们还需要安装一些额外的软件包:<code>npm i jsonwebtoken fs body-parser @ethereumjs/tx</code></p>
+<p>启动应用程序:</p>
+<pre><code class="language-javascript">const port = 8080;
+const app = express();
+</code></pre>
+<p>让我们设置我们的中间工具(我们在这里使用人体采集器访问寄到我们的POST 端点的生体，我们将很快添加):</p>
+<pre><code class="language-javascript">const bodyParser = require("body-parser");
+
+const app = express();
+app.use(bodyParser.urlencoded({ extended: true }));
+app.use(bodyParser.json())
+app.use( (req) =&gt; {
+    req.rawBody = "";
+    req.setEncoding("utf8");
+    req.on("data", (chunk) =&gt; {
+      req.rawBody += chunk;
+    });
+    req.on("end", () =&gt; {
+      req.next();
+    });
+  }
+);
+</code></pre>
+<p>确定<code>/v2/tx_sign_request</code> 端点的路线:</p>
+<pre><code class="language-javascript">app.post("/v2/tx_sign_request", (req, res) =&gt; {
+    console.log("The raw body of the HTTP request:", req.rawBody)
+}
+</code></pre>
+<p>为了了解HTTP请求的<code>rawBody</code>是如何获得的，</p>
+<p><strong>通过已签署的JWTs进行相互身份验证:</strong></p>
+<ul>
+<li>Fireblocks API 联合签名器没有用纯文本传输有效载荷，而是使用身份验证个机制，使用JSON个已签名的Web 代币(JWTs)进行安全通信。</li>
+<li>联合签名器向回调处理程序提出的每一项要求都包括在请求体中签字的JWT。 这个JWT是使用联合签名器申请的私钥签字的。</li>
+<li>同样，回调处理程序对联合签名器的任何答复也必须使用回调处理程序的私钥签字。</li>
+</ul>
+<p><strong>关键交换要求:</strong></p>
+<ul>
+<li>为了能够相互交换身份验证，回调处理程序和联合签名器必须交换各自的公钥。</li>
+<li>回调处理程序应有权:<ul>
+<li>它自己的私钥签署答复。</li>
+<li>联合签名器的公钥来核查收到的请求</li>
+</ul>
+</li>
+<li>联合签名器要求:<ul>
+<li>其私钥签署申请。</li>
+<li>回调处理程序的公钥来验证回应。</li>
+</ul>
+</li>
+</ul>
+<p><strong>先决条件:</strong></p>
+<p>假设您已经完成了身份验证个设置，并可获得所需的密钥:</p>
+<ul>
+<li>回调处理程序的私人和公钥。</li>
+<li>联合签名器号公钥号</li>
+</ul>
+<p>通过确保这些钥匙到位，回调处理程序可以安全地核实和回应请求，同时保持与联合签名器的沟通的完整性。</p>
+<p>装载回调处理程序的私钥和联合签名器的公钥:</p>
+<pre><code class="language-javascript">const fs = require("fs");
+
+// Read the callback handler private key
+const privateKey = fs.readFileSync("callback_private.pem");
+
+// Read the cosigner public key (you can get it by running: ./cosigner print-public-key on the cosigner machine)
+const cosignerPubKey = fs.readFileSync("cosigner_public.pem");
+</code></pre>
+<p>以我们为例，HTTP请求的原始体实际上会是这样:</p>
+<pre><code class="language-text">&lt;JWT_HEADER&gt;.&lt;JWT_PAYLOAD&gt;.&lt;JWT_SIGNATURE&gt;
+</code></pre>
+<aside class="callout">
+<strong>说明</strong>
+<p>《JWT》的签名部分被混淆为一种安全最佳做法。</p>
+</aside>
+<p>如果你把这个JWT用jwt.io来分析，你会得到与指南开头相同的文本 JSON有效载荷。</p>
+<hr/>
+<h2 id="jwt-verification">JWT 校验</h2>
+<p>那么，我们应该如何对待这个JWT?我们需要通过使用联合签名器公钥来验证它的签名。 我们需要把它解码给JSON:</p>
+<pre><code class="language-javascript">const jwt = require("jsonwebtoken");
+const bodyParser = require("body-parser");
+
+const app = express();
+app.use(bodyParser.urlencoded({ extended: true }));
+app.use(bodyParser.json())
+app.use( (req) =&gt; {
+    req.rawBody = "";
+    req.setEncoding("utf8");
+    req.on("data", (chunk) =&gt; {
+      req.rawBody += chunk;
+    });
+    req.on("end", () =&gt; {
+      req.next();
+    });
+  }
+);
+
+app.post("/v2/tx_sign_request", (req, res) =&gt; {
+
+    try {
+        // jwt.verify returns the decoded payload on successful verification
+        const tx = jwt.verify(req.rawBody, cosignerPubKey);
+    } catch(e) {
+        console.error(e)
+        res.sendStatus(401).send();
+    }
+}
+</code></pre>
+<hr/>
+<h2 id="building-the-eth-transaction-object">建立 ETH 交易对象</h2>
+<p>现在我们设置了认证，如果代币被验证，我们实际上可以继续到交易验证部分。 让我们定义一个新的功能，validateETHTransaction. 它会获得普通文本有效载荷，然后从 RLP 编码的十六进制到 ETH 交易个对象:</p>
+<pre><code class="language-javascript">const { FeeMarketEIP1559Transaction } = require('@ethereumjs/tx');
+
+const validateETHTransaction = (payload) =&gt; {
+
+  try {
+    // Decode RLP
+    const unsignedTx = FeeMarketEIP1559Transaction.fromSerializedTx(
+    Buffer.from(
+      payload.rawTx[0].rawTx,
+      "hex"
+    ))
+  } catch(e) {
+    console.log("Error:", e)
+  }
+
+}
+</code></pre>
+<p>使用<code>FeeMarketEIP1559Transaction</code>类建造交易对象，</p>
+<p>如果我们打印unsignedTx个对象，我们就会得到:</p>
+<pre><code class="language-json">{
+  "chainId": "0x1",
+  "nonce": "0x4",
+  "maxPriorityFeePerGas": "0x4d4ea640",
+  "maxFeePerGas": "0x7c4b19ac5",
+  "gasLimit": "0x5208",
+  "to": "0x5dc69b1fbb13bafd09af88a782f0f285772ad5f8",
+  "value": "0x2386f26fc10000",
+  "data": "0x",
+  "accessList": []
+}
+</code></pre>
+<hr/>
+<h2 id="verifying-the-transaction-parameters">校验交易参数</h2>
+<p>现在，我们可以实际检查目的地和解码的交易中的数量是否与有效载荷的JSON值相符:</p>
+<pre><code class="language-javascript">const { FeeMarketEIP1559Transaction } = require('@ethereumjs/tx');
+
+const validateETHTransaction = (payload) =&gt; {
+
+  try {
+    // Decode RLP
+    const unsignedTx = FeeMarketEIP1559Transaction.fromSerializedTx(
+      Buffer.from(
+        payload.rawTx[0].rawTx,
+        "hex"
+      ))
+
+    return (
+      parseFloat(unsignedTx.value, 16) / 1e18 === payload.destinations[0].amountNative
+      &amp;&amp;
+      unsignedTx.to.toString("hex") === payload.destinations[0].displayDstAddress.toLowerCase()
+    )
+
+  } catch (e) {
+    console.log("Error:", e)
+  }
+
+}
+</code></pre>
+<aside class="callout">
+<strong>说明</strong>
+<p>有效载荷中的地址是校验和格式所以我们需要小写一下</p>
+</aside>
+<p>我们可以再加一个检查 - 核实unsignedTx的散列与有效载荷中提供的散列相符:</p>
+<pre><code class="language-javascript">const { FeeMarketEIP1559Transaction } = require('@ethereumjs/tx');
+
+const validateETHTransaction = (payload) =&gt; {
+
+  try {
+    // Decode RLP
+    const unsignedTx = FeeMarketEIP1559Transaction.fromSerializedTx(
+      Buffer.from(
+        payload.rawTx[0].rawTx,
+        "hex"
+      ))
+
+    return (
+      parseFloat(unsignedTx.value, 16) / 1e18 === payload.destinations[0].amountNative
+      &amp;&amp;
+      unsignedTx.to.toString("hex") === payload.destinations[0].displayDstAddress.toLowerCase()
+      &amp;&amp;
+      unsignedTx.getMessageToSign(true).toString("hex") == providedHash
+    )
+
+  } catch (e) {
+    console.log("Error:", e)
+  }
+
+}
+</code></pre>
+<p>以上代码从联合签名器提供的有效载荷中提取大麻，并将其与<code>unsignedTx.getMessageToSign(true)</code>的结果进行比较。这种方法返回未签名的交易的大麻，预计会签字。</p>
+<hr/>
+<h2 id="callback-handler-response">回调处理程序反应</h2>
+<p>回调处理程序的答复应采用以下格式(用回调处理程序 ' 私钥的<code>RS256</code>算法签名):</p>
+<pre><code class="language-json">{
+    action: 'APPROVE' OR 'REJECT' OR 'IGNORE',
+    requestId: 'The unique identifier of the call that was received in the approval request',
+    rejectionReason: (Optional) 'Free text of the rejection reason for logging purposes'
+}
+</code></pre>
+<p>让我们再添加一个功能，产生回调处理程序应该发送的签名回复:</p>
+<pre><code class="language-javascript">const generateSignedResponse = (action) =&gt; {
+
+    const signedRes = jwt.sign(
+        action,
+        privateKey,
+        { algorithm: "RS256" }
+    );
+
+    return signedRes
+}
+</code></pre>
+<hr/>
+<h2 id="piecing-all-the-parts-together">将所有部件拼凑在一起</h2>
+<pre><code class="language-javascript">const fs = require("fs");
+const express = require("express");
+const jwt = require("jsonwebtoken");
+const bodyParser = require("body-parser");
+const { FeeMarketEIP1559Transaction } = require('@ethereumjs/tx');
+
+// Read the callback handler private key
+const privateKey = fs.readFileSync("private.pem");
+
+// Read the cosigner public key (you can get it by running: ./cosigner print-public-key on the cosigner machine)
+const cosignerPubKey = fs.readFileSync("cosigner_public.pem");
+
+// Start express app and set middleware
+const port = 8080;
+const app = express();
+
+const app = express();
+app.use(bodyParser.urlencoded({ extended: true }));
+app.use(bodyParser.json())
+app.use( (req) =&gt; {
+    req.rawBody = "";
+    req.setEncoding("utf8");
+    req.on("data", (chunk) =&gt; {
+      req.rawBody += chunk;
+    });
+    req.on("end", () =&gt; {
+      req.next();
+    });
+  }
+);
+
+// Generate JWT response
+const generateSignedResponse = (action) =&gt; {
+
+    const signedRes = jwt.sign(
+        action,
+        privateKey,
+        { algorithm: "RS256" }
+    );
+
+    return signedRes
+}
+
+// Verify that the params of the rawTx match the payload
+const validateETHTransaction = (payload) =&gt; {
+
+  try {
+    // Decode RLP
+    const unsignedTx = FeeMarketEIP1559Transaction.fromSerializedTx(
+      Buffer.from(
+        payload.rawTx[0].rawTx,
+        "hex"
+      ))
+
+    return (
+      parseFloat(unsignedTx.value, 16) / 1e18 === payload.destinations[0].amountNative
+      &amp;&amp;
+      unsignedTx.to.toString("hex") === payload.destinations[0].displayDstAddress.toLowerCase()
+      &amp;&amp;
+      unsignedTx.getMessageToSign(true).toString("hex") == providedHash
+    )
+
+  } catch (e) {
+    console.log("Error:", e)
+  }
+
+}
+
+// Tx Sign Request endpoint
+app.post("/v2/tx_sign_request", (req, res) =&gt; {
+
+    try {
+        let response;
+        const tx = jwt.verify(req.rawBody, cosignerPubKey);
+        if (validateETHTransaction(tx)) {
+            response = generateSignedResponse({
+                action: "APPROVE",
+                requestId: tx.requestId
+            })
+       } else {
+            response = generateSignedResponse({
+                action: "REJECT",
+                requestId: tx.requestId,
+                rejectionReason: `Failed to validate ETH transaction`
+            })
+       }
+
+        res.status(200).send(response);
+
+    } catch(e) {
+        console.error(e)
+        res.sendStatus(401).send();
+    }
+});
+
+console.log(`Callback is running on http://localhost:${port}`)
+app.listen(port);
+</code></pre>

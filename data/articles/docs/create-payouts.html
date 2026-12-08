@@ -1,0 +1,27 @@
+
+<aside class="callout">
+<strong>警告</strong>
+<p><strong>折旧通知</strong></p>
+<p>Payout Service API于2026年1月11日被撤销，计划于2027年1月1日关闭，至今仍在运作。关于端点的详情，见<a href="https://developers.fireblocks.com/api-reference/payments--payout/create-a-payout-instruction-set.md">创建付款指令集</a>、<a href="https://developers.fireblocks.com/api-reference/payments--payout/get-the-status-of-a-payout-instruction-set.md">查询付款指令集状态</a>和<a href="https://developers.fireblocks.com/api-reference/payments--payout/execute-a-payout-instruction-set.md">执行付款指令集</a>。</p>
+</aside>
+<aside class="callout">
+<strong>说明</strong>
+<p>Fireblocks项仅提供技术基础设施，本页所述的所有支付和金融服务均由客户根据自己的管理许可证提供。 Fireblocks项服务没有提供EEA项监管服务。</p>
+</aside>
+<p>Payout Service API 允许您创建和执行 payout 指令集。</p>
+<p>一套付款指示说明了如何将付款从一个付款账户分配给多个收款人账户。</p>
+<ul>
+<li><strong>付款账户:</strong> 任何有效的 Fireblocks - 支持金库账户，交易所账户或 faiat 账户。</li>
+<li><strong>收款人账户:</strong> 是Fireblocks接收资金的有效地址。 可以是金库账户、 交易所账户、 白名单内的地址、 fiat 账户或商业账户。</li>
+</ul>
+<p>支付程序只有在支付账户有足够的余额来支付整个支付指令时才能执行。 如果支付账户没有足够的余额，支付余额将维持不足状态，直到支付账户有足够的资金来支付指令。 不足余额状态的Payouts在UTC午夜到期，并转入失败状态。</p>
+<p>支付指令集只能执行一次。 重新执行支付指令集会导致错误。</p>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/5f2d9c6c260117e8.png"/></p>
+<h2 id="payouts-flow">Payouts 流动</h2>
+<p>当用户想向一名或多名商人付款时，他们可以使用Payout Service API从他们的交易所账户发送付款。</p>
+<p>流动包括3个主要步骤:</p>
+<ol>
+<li><a href="https://developers.fireblocks.com/reference/executing-payouts.md#creating-a-payout-instruction-set">创建支付指令集</a></li>
+<li><a href="https://developers.fireblocks.com/reference/executing-payouts.md#executing-a-payout-instruction-set">执行付款指令集</a></li>
+<li><a href="https://developers.fireblocks.com/reference/executing-payouts.md#executing-a-payout-instruction-set">监测 Payouts</a></li>
+</ol>

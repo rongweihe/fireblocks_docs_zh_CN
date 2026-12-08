@@ -1,0 +1,233 @@
+
+<blockquote>
+<p>连接 Notabene, 然后验证、 加密，并通过 Fireblocks API 将旅行规则数据附加到发送的交易B 上。</p>
+</blockquote>
+<p>Notabene 是一个旅行规则个提供者。 Fireblocks 个支持使开发者沙盒，测试网和主网工作区成为附加值。 您在控制台个中连接和构建策略个数据，并通过 Fireblocks API 发送旅行规则个数据。 Fireblocks 不永久存储旅行规则个数据并且不持有解密密密钥。</p>
+<h2 id="what-you-can-do-through-the-api">API 支持的操作</h2>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>任务</th>
+<th>控制台</th>
+<th>API</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>获取您的 VASP 细节</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/travel-rule/get-vasp-details.md">查询 VASP 详情</a></td>
+</tr>
+<tr>
+<td>1</td>
+<td>注册您的 PII 加密密钥</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/travel-rule/add-jsondidkey-to-vasp-details"><code>PUT /screening/travel_rule/vasp/update</code></a></td>
+</tr>
+<tr>
+<td>1</td>
+<td>指定或删除金库账户的 VASP DID</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/travel-rule/assign-vasp-to-vault.md">为金库分配 VASP</a></td>
+</tr>
+<tr>
+<td>1</td>
+<td>把VASP DID分到金库账户分局</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/travel-rule/get-assigned-vasp-to-vault.md">查询金库已分配的 VASP</a></td>
+</tr>
+<tr>
+<td>1</td>
+<td>连接 Notabene</td>
+<td>是</td>
+<td>No</td>
+</tr>
+<tr>
+<td>2</td>
+<td>构建触发器( 加速策略 ) 和结果( 加速后策略 )</td>
+<td>是</td>
+<td>No</td>
+</tr>
+<tr>
+<td>3</td>
+<td>在你的系统中设置 Fireblocks SDK</td>
+<td>No</td>
+<td>无需调用 API，安装 TypeScript SDK 即可。</td>
+</tr>
+<tr>
+<td>4</td>
+<td>验证交易的旅行规则数据</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/travel-rule/validate-full-travel-rule-transaction"><code>POST /screening/travel_rule/transaction/validate/full</code></a></td>
+</tr>
+<tr>
+<td>4</td>
+<td>搜索 Notabeene VASP 目录</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/travel-rule/get-all-vasps"><code>GET /screening/travel_rule/vasp</code></a></td>
+</tr>
+<tr>
+<td>4</td>
+<td>将旅行规则信息附加到一个交易</td>
+<td>No</td>
+<td><a href="https://developers.fireblocks.com/api-reference/transactions/create-a-new-transaction"><code>POST /transactions</code></a>分之<code>travelRuleMessage</code></td>
+</tr>
+</tbody>
+</table>
+<p>要读取交易的 Notabene 结果，请使用 <code>tr</code> 字段; 见 <a href="https://developers.fireblocks.com/docs/transaction-screening-operations.md">交易筛查操作</a>。</p>
+<h2 id="step-1-connect-notabene">步骤1:连接 Notabene</h2>
+<p>您需要一个 Notabene 账户。 默认情况下，您的 Nobeen 生产环境会连接到您的 Fireblocks 生产工作区，您的 Notabeen 沙盒和您 Fireblocks 工作区; 对于任何其他配对，请联系 Fireblocks支持。</p>
+<ol>
+<li>拿到你的VASP DID,你的分权识别器在诺丁网络，得到VASP的细节。</li>
+<li>与 Notabene CLI 创建 Ed25519 DID 密钥。 其他 VASP 使用公钥加密发送到您的 PII 密钥。 见 <a href="https://devx.notabene.id/docs/using-notabene-and-fireblocks">Notabeene 的 Fireblocks 整合文档</a>。</li>
+<li>在您的 VASP 细节中注册密钥。</li>
+<li>将 VASP DID 分配给每个接收者金库账户。 没有指定 DID 的交易到金库账户接收者不能被筛查。</li>
+<li>在控制台中，连接 Notabene 和您的 Noabeen API 密钥，秘密和 VASP DID。 一旦连接被批准，您将收到电子邮件。</li>
+<li>在你的 Notabene仪表板上设定 Notabeen 状态交易必须达到Fireblocks 才能将筛选视为完整。</li>
+</ol>
+<p>要切换到API个新密钥，请提供一张Fireblocks个支持的票，新密钥API个，密钥VASP DID个。</p>
+<h2 id="step-2-build-the-policy">步骤2:构建策略</h2>
+<p>在控制台中构建触发器和结果; 默认规则在您创建自己的规则之前适用。 请在帮助中心看到 <a href="https://support.fireblocks.io/hc/en-us/articles/30614346879900-Notabene">Notabene 集成</a>。</p>
+<p>Notabene 支持每一项结果行动: 接受、拒绝、 警告、 冻结、 等待和取消。 成果规则对 Notabeen 的地位:</p>
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>已完成数</td>
+<td>筛选成功完成。</td>
+</tr>
+<tr>
+<td>待决</td>
+<td>还在进行中。 接受交易原样，或者在自动取消结果前等待最多四个小时。</td>
+</tr>
+<tr>
+<td>拒绝</td>
+<td>受益人VASP未获承认，或拒绝申请。</td>
+</tr>
+<tr>
+<td>失败</td>
+<td>筛选无法完成，例如由于旅行规则数据不完整或 Notabene错误。</td>
+</tr>
+<tr>
+<td>屏蔽时间过期</td>
+<td>持有交易的时间配置已用完。</td>
+</tr>
+<tr>
+<td>已取消</td>
+<td>筛选已取消。 对于正在输出的交易，您仍然可以选择是否继续。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="step-3-set-up-the-fireblocks-sdk">步骤3:设置 Fireblocks SDK</h2>
+<p>在您的系统中安装 Fireblocks SDK; 旅行规则数据已被验证，并从您的代码中附加。 见<a href="https://developers.fireblocks.com/reference/typescript-sdk.md">TypeScript SDK</a>。</p>
+<h2 id="step-4-send-an-outgoing-transaction">步骤4:发送一个输出的交易</h2>
+<p>一个没有<code>travelRuleMessage</code>的输出交易绕过旅行规则筛选。</p>
+<ol>
+<li><strong>校验旅行规则数据</strong> 配有完整的验证端点，传递交易详细信息以及发端人和受益人的数据。 明确设置 <code>notation</code> 查询参数: 它默认为 <code>notabene</code>, 默认将改为 <code>fireblocks</code>，后者会自动转换资产代码和金额。基本版旅行规则交易验证接口</li>
+</ol>
+<pre><code class="language-json">{
+  "transactionAsset": "ETH",
+  "transactionAmount": "10000000000000000000",
+  "originatorVASPdid": "did:ethr:0x44957e75d6ce4a5bf37aae117da86422c848f7c2",
+  "beneficiaryVASPdid": "did:ethr:0x47463999eb42dc2aaacb29624c512603221227a1",
+  "transactionBlockchainInfo": { "destination": "0xDB6A31EC49D5FB35EF6BA6CE0A3B071C8BA7F7F0" },
+  "originator": {},
+  "beneficiary": {}
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>反应领域</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>isValid</code></td>
+<td>当所有所需数据都存在时，<code>true</code>。</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td><code>BELOW_THRESHOLD</code>、 <code>TRAVELRULE</code> 或 <code>NON_CUSTODIAL</code>。如果 <code>BELOW_THRESHOLD</code>, 您不需要旅行规则数据。</td>
+</tr>
+<tr>
+<td><code>beneficiaryAddressType</code></td>
+<td><code>HOSTED</code>,<code>UNHOSTED</code>,或<code>UNKNOWN</code>。</td>
+</tr>
+<tr>
+<td><code>addressSource</code></td>
+<td>如何确定受益地址，例如<code>ADDRESS_GRAPH</code>. <code>UNKNOWN</code>(如果不是的话)。</td>
+</tr>
+<tr>
+<td><code>beneficiaryVASPdid</code>, <code>beneficiaryVASPname</code></td>
+<td>被确认的受益对象VASP。</td>
+</tr>
+<tr>
+<td><code>warnings</code></td>
+<td>缺少并需要收集的受益数据。</td>
+</tr>
+</tbody>
+</table>
+<ol start="2">
+<li>
+<p>如果无法自动找到 <strong>确定受益人VASP</strong>: 搜索 VASP 目录，例如 <code>?search=Fireblocks</code>, 并将其 DID 传送为 <code>beneficiaryVASPdid</code>。</p>
+</li>
+<li>
+<p><code>warnings</code>所列<strong>收集缺失的数据</strong>,带有 Notabene的部件或API,并再次验证，直到<code>isValid</code>为<code>true</code>。见<a href="https://devx.notabene.id/docs/validation-api">诺贝恩的验证文件</a>。</p>
+</li>
+<li>
+<p><strong>加密 PII</strong>与<a href="https://devx.notabene.id/v1.0/recipes/using-the-pii-sdk-and-fireblocks-api">诺贝内 PII SDK</a>:端对端，只有VASP对手才能解密，或混合，诺丁也可以解密。</p>
+</li>
+<li>
+<p><strong>创建交易</strong> 加密信件为 <code>travelRuleMessage</code>:</p>
+</li>
+</ol>
+<pre><code class="language-ts">const { data } = await fireblocks.transactions.createTransaction({
+  transactionRequest: {
+    assetId: "ETH",
+    amount: "10",
+    source: { type: "VAULT_ACCOUNT", id: "0" },
+    destination: {
+      type: "ONE_TIME_ADDRESS",
+      oneTimeAddress: { address: "0xDB6A31EC49D5FB35EF6BA6CE0A3B071C8BA7F7F0" },
+    },
+    travelRuleMessage: {
+      originatorVASPdid: "did:ethr:0x44957e75d6ce4a5bf37aae117da86422c848f7c2",
+      beneficiaryVASPdid: "did:ethr:0x47463999eb42dc2aaacb29624c512603221227a1",
+      originator: encryptedOriginator,   // from the Notabene PII SDK
+      beneficiary: encryptedBeneficiary, // from the Notabene PII SDK
+    },
+  },
+});
+</code></pre>
+<h2 id="incoming-transactions">来袭交易</h2>
+<p>Fireblocks 发送收件人地址、 金额和 VASP DID 指定给收件人金库账户。 如果附加了旅行规则条信息，Fireblocks 创建了一个空白信息，这样交易条信息仍然可以被筛选。 您无法创建或解决: 与 Sumsub 和 GTR 条信息不同，Nobeen 不使用旅行规则条信息您管理 API 条信息。</p>
+<h2 id="multiple-legal-entities">多个法律实体</h2>
+<p>绘制每个金库账户到合适的法律实体的地图，将作为VASP网关的实体与附属VASP连接起来:</p>
+<ol>
+<li>在诺贝内创建实体。</li>
+<li>要求诺贝内建立网关和辅助关系。</li>
+<li>生成共享加密密钥。</li>
+<li>将每个金库账户派到其VASP。</li>
+</ol>
+<p>每张金库账户地图都精确地显示一份VASP;一个VASP可以覆盖许多金库账户。</p>
+<h2 id="testing">测试</h2>
+<p>使用 Notabene 的测试 VASP (RoboVASPs)、 测试环境和 Postman 收藏。 见 <a href="https://devx.notabene.id/docs/fireblocks-testing">测试交易</a> 和 <a href="https://www.postman.com/notabene/workspace/fireblocks-notabene-integration/overview">Fireblocks - Notabene Postman 收藏</a>。 有些 Notabeen 文档有密码保护; 访问时，请联系您的客户成功管理器。</p>
+<h2 id="limitations">限制</h2>
+<ul>
+<li><strong>未筛选路径:</strong> 金库对金库、金库对交换、ZX A对Gas Station、Gas Station对工作区和非托管钱包在同一工作区内。</li>
+<li>同一个工作区的<strong>无法在 Sumsub 或 GTR 旁边运行</strong></li>
+<li><strong>资产:</strong> Fireblocks 支持资产个 Notabene 支持的子集( 大部分为 CoinGecko - 列表资产 ) 测试网: <code>BTC_TEST</code>、 <code>ETH_TEST5</code>、 <code>XRP_TEST</code>。 如要请求更多，请联系 Fireblocks 支持。</li>
+<li>从Fireblocks P2P 网络连接默认到 " 无支持资产 " 状态的转账连接。</li>
+<li>断开 Notabeene 不删除已在 Notabeen 地址簿中注册的地址。</li>
+</ul>
+<h2 id="on-the-help-center">帮助中心</h2>
+<p>在控制台连接 Notabene 或设置旅行规则策略的方法，见<a href="https://support.fireblocks.io/hc/en-us/articles/30614346879900-Notabene">Notabene 集成</a>。</p>

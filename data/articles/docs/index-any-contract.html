@@ -1,0 +1,138 @@
+
+<blockquote>
+<p>启用任何链接的 EVM 智能合约的链上D 数据索引，然后通过代币化 API 查询已解码的转账、 平衡、 供应历史和 RBAC 角色。</p>
+</blockquote>
+<p>Fireblocks可以对任何链接的EVM 智能合约事件进行指数化链上事件，然后通过代币化 API的角色，暴露了转账的编码、平衡、供应历史和基于作用的出入控制(RBAC)。</p>
+<h2 id="on-chain-data">链上数据</h2>
+<p>每当智能合约做某事时，它就会向区块链写下记录。通过它们的活动，合同创造了一些事件，将链上作为交易的日志储存起来，触发了这些事件。例如，ERC-20合同在每一个薄荷、燃烧和转账上创建了一个<code>Transfer</code>事件，以及当持有者授权使用时一个<code>Approval</code>事件。执行RBAC的合同产生了诸如<code>RoleGranted</code>和<code>RoleRevoked</code>等事件。您可以通过<a href="https://developers.fireblocks.com/reference/webhooks-structures-eventtypes-tokenization.md">代币化链上数据 Webhooks</a>接收这些事件。</p>
+<p>日志是合同本身记录发生的情况和时间。读取合同的当前状态( 以<code>balanceOf</code>为地址，或以<code>totalSupply</code>) 告诉你现在的状况。 日志告诉你他们是如何到达那里的: 上个月谁持有代币，当供应发生变化时，地址被赋予角色，在哪个区块中。</p>
+<p>原始日志无法直接使用。 每个日志都是一套散列的话题和包装的十六进制数据，获取完整历史意味着从节点中用块块块来请求日志，然后根据合同的应用程序二进制接口( ABI ) 解码它们。 回答一个问题，比如“ 6月 30th 这个地址的余额是多少 ”, 意味着自合约部署以来每转账次重放一次触碰过的日志。</p>
+<p>Fireblocks从链条上读取合同日志，使用ABI解码，储存结果以便直接查询:转账、某个时间点的余额、供应历史和积极作用。</p>
+<h2 id="coverage">覆盖面</h2>
+<p>Fireblocks支持在<a href="#supported-networks">支持的网络</a>上为任何<a href="https://developers.fireblocks.com/api-reference/tokenization/link-a-contract.md">链接</a> EVM 智能合约编制链上数据索引，而不仅仅是Fireblocks参考智能合约(ERC20F,存取登记系统)。一旦启用了合同索引，您可以通过代币化 API查询已解码的转账事件、平衡、历史平衡、总供应和RBAC作用。</p>
+<h2 id="how-it-works">工作原理</h2>
+<p>根据Fireblocks 控制台的每项合同启用索引，然后通过下面的<a href="#api-surface">API 端点</a>读取。</p>
+<ul>
+<li>为合同( <em>扫描</em>) 备份历史的链上事件，因此历史查询返回完整数据，而不是只从您启用索引的那一刻起返回事件。</li>
+<li>开始不断跟踪新事件:转账起，供应变化、冻结、角色赠款、所有权转账起，以及跨链桥事件(例如LayerZero起Omnicle Fungable 代币 (OFT)起)。</li>
+</ul>
+<aside class="callout">
+<strong>说明</strong>
+<p><strong>审计线索:</strong>索引还记录了合同升级、授权(RBAC)变化和跨链连接，作为同一事件反馈的一部分。 这为您提供了链上活动的审计线索，而Fireblocks并非源于Fireblocks, 这对于根据自己的记录核对带回(BYO) 代币合同很有用。</p>
+</aside>
+<h2 id="enable-indexing-for-a-contract">启用合同索引</h2>
+<p>索引是按合同设置的，由控制台管理:</p>
+<p><strong>1. 打开合同</strong></p>
+<p>打开代币或控制台中合同的细节页。</p>
+<p><strong>2. 开放链上数据</strong></p>
+<p>从合同信头中选择 <strong>链上数据</strong>。</p>
+<p><strong>3. 启用索引</strong></p>
+<p>启用 <strong>事件索引</strong>。可选择使用 <strong>Webhook 通知</strong> 将合同包括在您的工作区的代币化 Webhook 通知中。</p>
+<p><strong>4. 扫描历史</strong></p>
+<p>在 <strong>扫描历史</strong> 下选择 <strong>扫描</strong> 以补足历史事件。 这可能需要几分钟到几天的时间，取决于合同的活动量。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>如果扫描在结束前停止，同样的模式显示它有多远，让您重新启动它。</p>
+</aside>
+<p>使用以下端点号或工作区号<a href="https://developers.fireblocks.com/reference/webhooks-structures-eventtypes-tokenization.md">代币化 Webhook</a>号来确定合同何时完成了初步扫描并具备了数据。</p>
+<h2 id="api-surface">API 表面</h2>
+<p>在为代币份合同启用索引后，可提供以下端点份。 <code>{id}</code>份合同为Fireblocks 代币链接 ID。</p>
+<h3 id="transfers">转账</h3>
+<pre><code class="language-http">GET /v1/tokenization/tokens/{id}/transfers
+</code></pre>
+<p>返回为代币合同而生成的 ERC-20 转账事件。 支持按日期范围、 发件人地址和接收人地址进行过滤。</p>
+<p>见<a href="https://developers.fireblocks.com/api-reference/tokenization/get-onchain-transfers-for-a-token.md">查询代币的链上转账</a>. 答复类型:<code>OnchainTransfersPagedResponse</code>.</p>
+<h3 id="transactions-and-events">交易和事件</h3>
+<pre><code class="language-http">GET /v1/tokenization/tokens/{id}/transactions
+</code></pre>
+<p>返回代币合同的已加密链上交易B, 可按日期范围过滤。 这是控制台 <strong>活动</strong> 标签中显示的解码事件种子，包括转账、 供应变化、 冻结、 角色授予、 所有权转账和跨链桥事件。</p>
+<p>见<a href="https://developers.fireblocks.com/api-reference/tokenization/get-onchain-transactions-for-a-token.md">查询代币的链上交易</a>. 答复类型:<code>OnchainTransactionsPagedResponse</code>.</p>
+<h3 id="balances-all-holders">余额(所有持有者)</h3>
+<pre><code class="language-http">GET /v1/tokenization/tokens/{id}/balances
+</code></pre>
+<p>返回每个持有代币的独特地址的最新余额。</p>
+<p>见<a href="https://developers.fireblocks.com/api-reference/tokenization/get-latest-balances-for-all-holders-of-a-token.md">查询代币全部持有人的最新余额</a>. 答复类型:<code>AddressBalancePagedResponse</code>.</p>
+<h3 id="balance-single-account">余额(单一账户)</h3>
+<pre><code class="language-http">GET /v1/tokenization/tokens/{id}/balances/{accountAddress}
+</code></pre>
+<p>返回特定账户地址的最新余额。</p>
+<p>见<a href="https://developers.fireblocks.com/api-reference/tokenization/get-the-latest-balance-for-a-specific-account.md">查询指定账户的最新余额</a>. 答复类型:<code>AddressBalanceItemDto</code>.</p>
+<h3 id="balance-history">平衡历史</h3>
+<pre><code class="language-http">GET /v1/tokenization/tokens/{id}/balances/{accountAddress}/history
+</code></pre>
+<p>返回一个账户的平衡历史。支持时间间隔过滤和间距拆解。</p>
+<p>见<a href="https://developers.fireblocks.com/api-reference/tokenization/get-balance-history-for-a-specific-account.md">查询指定账户的历史余额</a>. 答复类型:<code>BalanceHistoryPagedResponse</code>.</p>
+<h3 id="total-supply">供应总额</h3>
+<pre><code class="language-http">GET /v1/tokenization/tokens/{id}/total_supply
+</code></pre>
+<p>返回被粘贴的总供给历史。支持时间间隔过滤和间距拆解。</p>
+<p>见<a href="https://developers.fireblocks.com/api-reference/tokenization/get-historical-total-supply-for-a-token.md">查询代币的历史总供应量</a>. 答复类型:<code>TotalSupplyPagedResponse</code>.</p>
+<h3 id="roles-rbac">角色(RBAC)</h3>
+<pre><code class="language-http">GET /v1/tokenization/tokens/{id}/rbac
+</code></pre>
+<p>返回代币合同当前有效角色列表。</p>
+<p>见<a href="https://developers.fireblocks.com/api-reference/tokenization/get-active-rbac-roles-for-a-token.md">查询代币的有效 RBAC 角色</a>. 答复类型:<code>ActiveRolesResponse</code>.</p>
+<h2 id="supported-networks">支持的网络</h2>
+<table>
+<thead>
+<tr>
+<th>链条</th>
+<th>主网</th>
+<th>测试网</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Arbitrum</td>
+<td><code>arbitrum-mainnet</code></td>
+<td><code>arbitrum-sepolia</code></td>
+</tr>
+<tr>
+<td>Avalanche</td>
+<td><code>avalanche-mainnet</code></td>
+<td><code>avalanche-fuji</code></td>
+</tr>
+<tr>
+<td>Base</td>
+<td><code>base-mainnet</code></td>
+<td><code>base-sepolia</code></td>
+</tr>
+<tr>
+<td>BNB 链条</td>
+<td><code>bnbchain-mainnet</code></td>
+<td><code>bnbchain-testnet</code></td>
+</tr>
+<tr>
+<td>Ethereum</td>
+<td><code>ethereum-mainnet</code></td>
+<td><code>ethereum-sepolia</code>, <code>ethereum-hoodi</code></td>
+</tr>
+<tr>
+<td>神经衰竭</td>
+<td><code>gnosis-mainnet</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>乐观主义</td>
+<td><code>optimism-mainnet</code></td>
+<td><code>optimism-sepolia</code></td>
+</tr>
+<tr>
+<td>Polygon</td>
+<td><code>polygon-mainnet</code></td>
+<td><code>polygon-amoy</code></td>
+</tr>
+<tr>
+<td>修饰</td>
+<td><code>monad-mainnet</code></td>
+<td><code>monad-testnet</code></td>
+</tr>
+<tr>
+<td>弧</td>
+<td>—</td>
+<td><code>arc-testnet</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="scope">范围</h2>
+<p>链上指数化涵盖上述网络上的任何连接的EVM 智能合约，包括BYO 代币合同，这些合同约占代币化引擎合同的40%。这也为任何ERC-20合同的代币管理经验以及即将出现的功能如Yield Payer打开了大门。</p>

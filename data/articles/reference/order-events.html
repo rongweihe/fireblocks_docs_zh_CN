@@ -1,0 +1,972 @@
+
+<p>本页涵盖所有可触发 Webhook 通知号命令的事件及其相关的数据对象，用于 Webhooks v2 号服务。</p>
+<h2 id="orders-event-types">订单事件类型</h2>
+<p>要接收特定事件，请将其<code>eventType</code>列入Webhook的通知对象。</p>
+<table>
+<thead>
+<tr>
+<th>事件类型</th>
+<th>返回的数据对象</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>order.updated</code></td>
+<td>orderDetails</td>
+</tr>
+</tbody>
+</table>
+<h2 id="data-objects">数据对象</h2>
+<p>orderDetails是第Webhook号命令中返回的主要物体，只有在与顺序类型和生命周期阶段相关时，才包括嵌套物体。</p>
+<h2 id="orderdetails">orderDetails</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td><code>string</code></td>
+<td>顺序的独特标识符</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>orderStatus</code></td>
+<td>命令的现状</td>
+</tr>
+<tr>
+<td><code>createdAt</code></td>
+<td><code>string</code></td>
+<td>ISO 8601 命令创建时的时间戳</td>
+</tr>
+<tr>
+<td><code>updatedAt</code></td>
+<td><code>string</code></td>
+<td>ISO 8601 上次更新订单的时间戳( 可选)</td>
+</tr>
+<tr>
+<td><code>executionResponseDetails</code></td>
+<td><code>executionResponseDetails</code></td>
+<td>命令执行细节</td>
+</tr>
+<tr>
+<td><code>executionSteps</code></td>
+<td>executionSteps个阵列</td>
+<td>以其状态排列执行步骤</td>
+</tr>
+<tr>
+<td><code>paymentInstructions</code></td>
+<td><code>paymentInstructions</code></td>
+<td>上/下坡道订单付款说明(可选)</td>
+</tr>
+<tr>
+<td><code>receipt</code></td>
+<td><code>receipt</code></td>
+<td>转账交易回执信息(可选)</td>
+</tr>
+<tr>
+<td><code>settlement</code></td>
+<td><code>settlement</code></td>
+<td>结算细节</td>
+</tr>
+<tr>
+<td><code>via</code></td>
+<td><code>via</code></td>
+<td>账户访问信息</td>
+</tr>
+<tr>
+<td><code>customerInternalReferenceId</code></td>
+<td><code>string</code></td>
+<td>客户内部参考ID份订单(可选)</td>
+</tr>
+<tr>
+<td><code>note</code></td>
+<td><code>string</code></td>
+<td>提供关于订单的补充信息的说明(可选)</td>
+</tr>
+<tr>
+<td><code>expiresAt</code></td>
+<td><code>string</code></td>
+<td>ISO 8601 命令到期时的时间戳( 可选)</td>
+</tr>
+<tr>
+<td><code>failure</code></td>
+<td><code>failure</code></td>
+<td>命令失败时的失败信息</td>
+</tr>
+<tr>
+<td><code>createdBy</code></td>
+<td><code>string</code></td>
+<td>创建订单的用户或服务的标识符</td>
+</tr>
+<tr>
+<td><code>generalFees</code></td>
+<td>收费数组</td>
+<td>与订单有关的费用排序</td>
+</tr>
+</tbody>
+</table>
+<h2 id="orderstatus">orderStatus</h2>
+<table>
+<thead>
+<tr>
+<th>值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CREATED</td>
+<td>秩序已经建立但尚未启动</td>
+</tr>
+<tr>
+<td>PENDING_USER_ACTION</td>
+<td>订单正在等待用户动作，如策略检查或批准</td>
+</tr>
+<tr>
+<td>AWAITING_PAYMENT</td>
+<td>正在等待付款开始</td>
+</tr>
+<tr>
+<td>AWAITING_INFORMATION</td>
+<td>命令正在等待提供补充资料</td>
+</tr>
+<tr>
+<td>PROCESSING</td>
+<td>正在处理订单</td>
+</tr>
+<tr>
+<td>CANCELLED</td>
+<td>顺序被取消</td>
+</tr>
+<tr>
+<td>COMPLETED</td>
+<td>秩序已成功完成</td>
+</tr>
+<tr>
+<td>FAILED</td>
+<td>顺序失败。 请检查失败字段的细节</td>
+</tr>
+</tbody>
+</table>
+<h2 id="executionresponsedetails">executionResponseDetails</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code></td>
+<td><code>string</code></td>
+<td>执行类型可能值: QUOTE, MARKET</td>
+</tr>
+<tr>
+<td><code>quoteId</code></td>
+<td><code>string</code></td>
+<td>引用 ID。 类型为 QUOTE 需要的</td>
+</tr>
+<tr>
+<td><code>reQuote</code></td>
+<td><code>boolean</code></td>
+<td>是否重引用。 如果类型是 QUOTE, 则需要重新引用</td>
+</tr>
+<tr>
+<td><code>side</code></td>
+<td><code>string</code></td>
+<td>顺序侧。 可能的值: BUY、 SELL</td>
+</tr>
+<tr>
+<td><code>baseAmount</code></td>
+<td><code>string</code></td>
+<td>要转换的数额</td>
+</tr>
+<tr>
+<td><code>quoteAmount</code></td>
+<td><code>string</code></td>
+<td>引用金额。 可选，但如果类型是 QUOTE 则需要</td>
+</tr>
+<tr>
+<td><code>baseAssetId</code></td>
+<td><code>string</code></td>
+<td>源代码资产标识符</td>
+</tr>
+<tr>
+<td><code>quoteAssetId</code></td>
+<td><code>string</code></td>
+<td>目标资产标识符</td>
+</tr>
+<tr>
+<td><code>baseAssetRail</code></td>
+<td><code>string</code></td>
+<td>基础资产铁路标识符( 可选)</td>
+</tr>
+<tr>
+<td><code>quoteAssetRail</code></td>
+<td><code>string</code></td>
+<td>引用资产铁路标识符( 可选)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="executionsteps">executionSteps</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code></td>
+<td><code>string</code></td>
+<td>步骤类型可能值: APPROVE, DELIVERY, EXECUTE, SETTLEMENT</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>string</code></td>
+<td>可能值: WAITING, PROCESSING, COMPLETED, FAILED, CANCELLED</td>
+</tr>
+<tr>
+<td><code>fee</code></td>
+<td><code>fee</code></td>
+<td>与这一步骤相关的费用(可选择)</td>
+</tr>
+<tr>
+<td><code>txId</code></td>
+<td><code>string</code></td>
+<td>主要工作区范围内的交易 ID(可选)</td>
+</tr>
+<tr>
+<td><code>txHash</code></td>
+<td><code>string</code></td>
+<td>区块链交易哈希(可选)</td>
+</tr>
+<tr>
+<td><code>error</code></td>
+<td><code>string</code></td>
+<td>步骤失败时出错信息。 可能值: INTERNAL_ERROR( 可选)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="paymentinstructions">paymentInstructions</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code></td>
+<td><code>string</code></td>
+<td>可能值: IBAN, SWIFT, ACH, WIRE, SPEI, PIX, LOCAL_BANK_TRANSFER, EUROPEAN_SEPA, MOBILE_MONEY, 区块链</td>
+</tr>
+<tr>
+<td><code>referenceId</code></td>
+<td><code>string</code></td>
+<td>付款指示(可选)参考文件ID</td>
+</tr>
+<tr>
+<td><code>address</code></td>
+<td><code>object</code></td>
+<td>具体针对付款类型的地址</td>
+</tr>
+</tbody>
+</table>
+<h2 id="receipt">交易回执个</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code></td>
+<td><code>string</code></td>
+<td>交易回执型，可能值:区块链，FIAT</td>
+</tr>
+<tr>
+<td><code>txHash</code></td>
+<td><code>string</code></td>
+<td>区块链交易哈希类型为区块链时需要的</td>
+</tr>
+<tr>
+<td><code>amount</code></td>
+<td><code>string</code></td>
+<td>转账数额</td>
+</tr>
+<tr>
+<td><code>referenceId</code></td>
+<td><code>string</code></td>
+<td>第转账条(可选),参考ID</td>
+</tr>
+</tbody>
+</table>
+<h2 id="settlement">结算</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code></td>
+<td><code>string</code></td>
+<td>定居类型:可能值:PREFUNDED、DVP</td>
+</tr>
+<tr>
+<td><code>destinationAccount</code></td>
+<td><code>accountReference</code></td>
+<td>目标账户参考</td>
+</tr>
+<tr>
+<td><code>sourceAccount</code></td>
+<td><code>settlementSourceAccount</code></td>
+<td>源账户(可选择的PREFUNDED)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="accountreference">accountReference</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>accountId</code></td>
+<td><code>string</code></td>
+<td>账户ID. ONE_TIME_ADDRESS可选</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td><code>string</code></td>
+<td>账户类型:可能值:VAULT_ACCOUNT、EXCHANGE_ACCOUNT、UNMANAGED_WALLET、FIAT_ACCOUNT、CONNECTED_ACCOUNT、ONE_TIME_ADDRESS</td>
+</tr>
+<tr>
+<td><code>address</code></td>
+<td><code>string</code></td>
+<td>一次性地址账户地址。 ONE_TIME_ADDRESS名用户需要地址</td>
+</tr>
+<tr>
+<td><code>tag</code></td>
+<td><code>string</code></td>
+<td>一次性地址账户标签或备忘录( 可选)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="settlementsourceaccount">settlementSourceAccount</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code></td>
+<td><code>string</code></td>
+<td>账户类型:可能值:EXTERNAL、VAULT_ACCOUNT、EXCHANGE_ACCOUNT、CONNECTED_ACCOUNT</td>
+</tr>
+<tr>
+<td><code>accountId</code></td>
+<td><code>string</code></td>
+<td>账户ID. EXTERNAL可选</td>
+</tr>
+</tbody>
+</table>
+<h2 id="via">通过</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code></td>
+<td><code>string</code></td>
+<td>账户访问类型。 PROVIDER_ACCOUNT</td>
+</tr>
+<tr>
+<td><code>accountId</code></td>
+<td><code>string</code></td>
+<td>账户的ID</td>
+</tr>
+<tr>
+<td><code>providerId</code></td>
+<td><code>string</code></td>
+<td>地点或提供者的ID个(可选)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="failure">失败</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>reason</code></td>
+<td><code>string</code></td>
+<td>失败原因. 可能值: INSUFFICIENT_FUNDS, UNKNOWN_REASON, INITIATE_PAYMENT_FAILURE, POLICY_REJECTION, TRANSACTION_FAILED, ACCOUNT_NOT_ACTIVE, ACCOUNT_NOT_FOUND, BAD_REQUEST, QUOTE_NOT_READY, INVALID_DATA, UNSUPPORTED_CONVERSION, REFUNDED, FAILED_BY_PROVIDER, ORDER_EXPIRED, TRANSACTION_CANCELLED, TRANSACTION_REJECTED, TRANSACTION_BLOCKED</td>
+</tr>
+<tr>
+<td><code>failureInfo</code></td>
+<td><code>object</code></td>
+<td>附加失败信息作为配对关键值</td>
+</tr>
+</tbody>
+</table>
+<h2 id="fee">收费</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>feeType</code></td>
+<td><code>string</code></td>
+<td>收费类型:可能值:ORDER、NETWORK、SPREAD、REBATE</td>
+</tr>
+<tr>
+<td><code>assetId</code></td>
+<td><code>string</code></td>
+<td>收费的资产标识符</td>
+</tr>
+<tr>
+<td><code>amountType</code></td>
+<td><code>string</code></td>
+<td>数量类型，可能值:FIXED、BPS</td>
+</tr>
+<tr>
+<td><code>amount</code></td>
+<td>字符串或数字</td>
+<td>收费数额。 FIXED 是一个字符串值。 BPS 是数值值，其中 1 等于 0.01%, 10,000 等于 100%</td>
+</tr>
+</tbody>
+</table>
+<h2 id="iban">IBAN</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>accountHolder</code></td>
+<td><code>accountHolderDetails</code></td>
+<td>账户持有人信息</td>
+</tr>
+<tr>
+<td><code>iban</code></td>
+<td><code>string</code></td>
+<td>国际银行账户编号</td>
+</tr>
+</tbody>
+</table>
+<h2 id="swift">SWIFT</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>accountHolder</code></td>
+<td><code>accountHolderDetails</code></td>
+<td>账户持有人信息</td>
+</tr>
+<tr>
+<td><code>swiftCode</code></td>
+<td><code>string</code></td>
+<td>SWIFT 或 BIC 代码识别银行</td>
+</tr>
+<tr>
+<td><code>routingNumber</code></td>
+<td><code>string</code></td>
+<td>识别银行账户的运行号</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ach">ACH</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>accountHolder</code></td>
+<td><code>accountHolderDetails</code></td>
+<td>账户持有人信息</td>
+</tr>
+<tr>
+<td><code>bankName</code></td>
+<td><code>string</code></td>
+<td>银行名称( 可选)</td>
+</tr>
+<tr>
+<td><code>bankAccountNumber</code></td>
+<td><code>string</code></td>
+<td>ACH 转账的银行帐号</td>
+</tr>
+<tr>
+<td><code>routingNumber</code></td>
+<td><code>string</code></td>
+<td>识别银行账户的运行号</td>
+</tr>
+<tr>
+<td><code>accountType</code></td>
+<td><code>string</code></td>
+<td>银行账户类型。 可能的值: CHECKING, SAVINGS</td>
+</tr>
+</tbody>
+</table>
+<h2 id="wire">WIRE</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>accountHolder</code></td>
+<td><code>accountHolderDetails</code></td>
+<td>账户持有人信息</td>
+</tr>
+<tr>
+<td><code>bankName</code></td>
+<td><code>string</code></td>
+<td>银行名称( 可选)</td>
+</tr>
+<tr>
+<td><code>bankAccountNumber</code></td>
+<td><code>string</code></td>
+<td>转账线的银行帐号</td>
+</tr>
+<tr>
+<td><code>routingNumber</code></td>
+<td><code>string</code></td>
+<td>识别银行账户的运行号</td>
+</tr>
+<tr>
+<td><code>bankAddress</code></td>
+<td><code>bankAddress</code></td>
+<td>银行地址( 可选)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="spei">SPEI</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>accountHolder</code></td>
+<td><code>accountHolderDetails</code></td>
+<td>账户持有人信息</td>
+</tr>
+<tr>
+<td><code>bankName</code></td>
+<td><code>string</code></td>
+<td>银行名称( 可选)</td>
+</tr>
+<tr>
+<td><code>bankAccountNumber</code></td>
+<td><code>string</code></td>
+<td>SPEI 转账的银行账户号</td>
+</tr>
+</tbody>
+</table>
+<h2 id="pix">PIX</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>accountHolder</code></td>
+<td><code>accountHolderDetails</code></td>
+<td>账户持有人信息</td>
+</tr>
+<tr>
+<td><code>pixKey</code></td>
+<td><code>string</code></td>
+<td>PIX 密钥标识符</td>
+</tr>
+<tr>
+<td><code>keyType</code></td>
+<td><code>string</code></td>
+<td>PIX个关键类型，可能值:CPF、CNPJ、EMAIL、PHONE、RANDOM</td>
+</tr>
+<tr>
+<td><code>bankName</code></td>
+<td><code>string</code></td>
+<td>银行名称( 可选)</td>
+</tr>
+<tr>
+<td><code>bankCode</code></td>
+<td><code>string</code></td>
+<td>银行代码标识符( 可选)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="local_bank_transfer">LOCAL_BANK_TRANSFER</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>accountHolder</code></td>
+<td><code>accountHolderDetails</code></td>
+<td>账户持有人信息</td>
+</tr>
+<tr>
+<td><code>accountNumber</code></td>
+<td><code>string</code></td>
+<td>银行帐号</td>
+</tr>
+<tr>
+<td><code>bankName</code></td>
+<td><code>string</code></td>
+<td>银行名称</td>
+</tr>
+<tr>
+<td><code>bankCode</code></td>
+<td><code>string</code></td>
+<td>银行代码标识符</td>
+</tr>
+</tbody>
+</table>
+<h2 id="european_sepa">EUROPEAN_SEPA</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>accountHolder</code></td>
+<td><code>accountHolderDetails</code></td>
+<td>账户持有人信息</td>
+</tr>
+<tr>
+<td><code>iban</code></td>
+<td><code>string</code></td>
+<td>国际银行账户编号</td>
+</tr>
+<tr>
+<td><code>bic</code></td>
+<td><code>string</code></td>
+<td>银行识别码( 可选)</td>
+</tr>
+<tr>
+<td><code>bankName</code></td>
+<td><code>string</code></td>
+<td>银行名称( 可选)</td>
+</tr>
+<tr>
+<td><code>bankBranch</code></td>
+<td><code>string</code></td>
+<td>银行分支信息( 可选)</td>
+</tr>
+<tr>
+<td><code>bankAddress</code></td>
+<td><code>string</code></td>
+<td>银行地址( 可选)</td>
+</tr>
+<tr>
+<td><code>purposeCode</code></td>
+<td><code>string</code></td>
+<td>转账的目的代码( 可选)</td>
+</tr>
+<tr>
+<td><code>taxId</code></td>
+<td><code>string</code></td>
+<td>税收识别号码(可选)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="mobile_money">MOBILE_MONEY</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>accountHolder</code></td>
+<td><code>accountHolderDetails</code></td>
+<td>账户持有人信息</td>
+</tr>
+<tr>
+<td><code>mobilePhoneNumber</code></td>
+<td><code>string</code></td>
+<td>E.164格式的移动电话号码</td>
+</tr>
+<tr>
+<td><code>provider</code></td>
+<td><code>string</code></td>
+<td>可能的价值:MPESA、AIRTEL、MTN、TIGO、ORANGE</td>
+</tr>
+<tr>
+<td><code>beneficiaryDocumentId</code></td>
+<td><code>string</code></td>
+<td>受益文件ID(可选)</td>
+</tr>
+<tr>
+<td><code>beneficiaryRelationship</code></td>
+<td><code>string</code></td>
+<td>与受益人的关系(可选)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="accountholderdetails">AccountHolderDetails</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td><code>string</code></td>
+<td>账户持有人全名</td>
+</tr>
+<tr>
+<td><code>address</code></td>
+<td><code>string</code></td>
+<td>街道地址(可选)</td>
+</tr>
+<tr>
+<td><code>city</code></td>
+<td><code>string</code></td>
+<td>居住城市(可选择)</td>
+</tr>
+<tr>
+<td><code>country</code></td>
+<td><code>string</code></td>
+<td>ISO 3166-1 Alpha-2格式的国家代码(可选)</td>
+</tr>
+<tr>
+<td><code>subdivision</code></td>
+<td><code>string</code></td>
+<td>ISO 3166-2格式的行政细分(可选)</td>
+</tr>
+<tr>
+<td><code>postalCode</code></td>
+<td><code>string</code></td>
+<td>邮政或ZIP代码(可选)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="bankaddress">bankAddress</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>streetName</code></td>
+<td><code>string</code></td>
+<td>街道名称( 可选)</td>
+</tr>
+<tr>
+<td><code>buildingNumber</code></td>
+<td><code>string</code></td>
+<td>建筑物编号(可选)</td>
+</tr>
+<tr>
+<td><code>postalCode</code></td>
+<td><code>string</code></td>
+<td>邮政或ZIP代码(可选)</td>
+</tr>
+<tr>
+<td><code>city</code></td>
+<td><code>string</code></td>
+<td>城市( 可选)</td>
+</tr>
+<tr>
+<td><code>subdivision</code></td>
+<td><code>string</code></td>
+<td>ISO 3166-2格式的行政细分(可选)</td>
+</tr>
+<tr>
+<td><code>district</code></td>
+<td><code>string</code></td>
+<td>市内地区(可选)</td>
+</tr>
+<tr>
+<td><code>country</code></td>
+<td><code>string</code></td>
+<td>ISO 3166-1 Alpha-2格式的国家代码(可选)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="example-of-events">事件实例</h2>
+<pre><code class="language-json">{
+  "event": {
+    "type": "order.updated",
+    "data": {
+      "id": "ramp-abc123def456",
+      "status": "PROCESSING",
+      "createdAt": "2024-01-15T10:30:00.000Z",
+      "updatedAt": "2024-01-15T10:35:00.000Z",
+      "executionResponseDetails": {
+        "type": "QUOTE",
+        "quoteId": "quote-xyz789",
+        "reQuote": false,
+        "side": "BUY",
+        "baseAmount": "1000.00",
+        "quoteAmount": "950.50",
+        "baseAssetId": "USD",
+        "quoteAssetId": "BTC",
+        "baseAssetRail": "FIAT",
+        "quoteAssetRail": "BLOCKCHAIN"
+      },
+      "executionSteps": [
+        {
+          "type": "APPROVE",
+          "status": "COMPLETED",
+          "txId": "tx-approve-001"
+        },
+        {
+          "type": "EXECUTE",
+          "status": "PROCESSING",
+          "txId": "tx-execute-002"
+        },
+        {
+          "type": "SETTLEMENT",
+          "status": "WAITING"
+        }
+      ],
+      "paymentInstructions": {
+        "type": "IBAN",
+        "referenceId": "ref-123456",
+        "address": {
+          "accountHolder": {
+            "name": "John Doe",
+            "address": "123 Main Street",
+            "city": "New York",
+            "country": "US",
+            "subdivision": "NY",
+            "postalCode": "10001"
+          },
+          "iban": "GB82WEST12345698765432"
+        }
+      },
+      "receipt": {
+        "type": "BLOCKCHAIN",
+        "txHash": "0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef",
+        "amount": "0.025"
+      },
+      "settlement": {
+        "type": "DVP",
+        "sourceAccount": {
+          "accountId": "vault-account-123",
+          "type": "VAULT_ACCOUNT"
+        },
+        "destinationAccount": {
+          "accountId": "exchange-account-456",
+          "type": "EXCHANGE_ACCOUNT"
+        }
+      },
+      "via": {
+        "type": "PROVIDER_ACCOUNT",
+        "accountId": "provider-account-789",
+        "providerId": "provider-coinbase"
+      },
+      "customerInternalReferenceId": "customer-ref-001",
+      "note": "Monthly crypto purchase",
+      "expiresAt": "2024-01-15T11:30:00.000Z",
+      "createdBy": "user-12345",
+      "generalFees": [
+        {
+          "feeType": "ORDER",
+          "assetId": "USD",
+          "amountType": "FIXED",
+          "amount": "10.00"
+        },
+        {
+          "feeType": "NETWORK",
+          "assetId": "BTC",
+          "amountType": "BPS",
+          "amount": 50
+        }
+      ]
+    }
+  }
+}
+</code></pre>

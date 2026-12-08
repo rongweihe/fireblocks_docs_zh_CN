@@ -1,0 +1,33 @@
+<p>Fireblocks 资金管理支持冷热钱包、交易所、DeFi 和交易对手方连接，可用于机构的资金保管和日常调拨。</p>
+<h2 id="what-is-treasury-management">什么是资金管理？</h2>
+<p>将钱包、已连接的交易场所和法币服务商的资产放在同一视图中，有助于评估整体流动性和运营风险。</p>
+<p><a href="https://www.fireblocks.com/developer-sandbox-sign-up/">申请开发者沙盒</a></p>
+<h2 id="set-up-maintain-and-scale-your-fund-operations-through-fireblocks-treasury-management">建立、维护和扩展资金运营流程</h2>
+<ul><li><strong>保护资金。</strong> 使用多层安全控制保存代币和 NFT，并访问交易所或法币账户。</li>
+<li><strong>配置治理规则。</strong> 按业务要求设置交易授权策略，为参与者分配角色和审批层级，并自动流转审批。</li>
+<li><strong>跟踪资金。</strong> 汇总查看冷热钱包中的资产，跟踪内部调拨并生成报告。</li>
+<li><strong>使用链上资金。</strong> 将资金用于 DeFi、质押或代币化基金，通过 Gas Station 或代付手续费交易管理网络费用。</li>
+<li><strong>连接交易对手方。</strong> 使用 Fireblocks Network 的地址解析和传输机制，降低地址录入错误和中间人攻击的风险。</li>
+<li><strong>管理交易账户。</strong> 自动在交易所账户之间调拨资金、调整配置，管理对交易所的交易对手风险敞口。</li></ul>
+<p><a href="https://www.fireblocks.com/blog/the-4-pillars-of-great-treasury-management-in-web3/">了解 Web3 资金管理</a>。</p>
+<h2 id="guides">开发指南</h2>
+<h3 id="raw-message-signing">原始消息签名</h3>
+<p>应用可以针对更多链和操作构造待签内容，再通过 RAW 签名生成 ECDSA 或 EdDSA 签名。 <a href="/docs/raw-signing">原始签名</a>。</p>
+<h3 id="typed-message-signing">类型化消息签名</h3>
+<p>按指定标准对消息进行编码和签名，签名输入包含该格式规定的前缀。指南涵盖 ETH_MESSAGE 和 EIP712。 <a href="/docs/typed-message-signing-1">类型化消息签名格式</a>。</p>
+<h3 id="creating-vaults-and-wallets">创建金库账户和钱包</h3>
+<p>使用 Fireblocks API 或 SDK 批量创建金库账户和资产钱包。接口支持账户模型资产和 UTXO 模型资产。 <a href="/docs/create-direct-custody-wallets">创建直接托管钱包</a>。</p>
+<h3 id="whitelisting-external-wallets">将外部钱包加入白名单</h3>
+<p>通过 API 注册并批准外部钱包地址，以便在涉及该地址的转账中引用它。 <a href="/docs/whitelist-addresses">外部钱包地址白名单</a>。</p>
+<h3 id="gas-station-setup-and-usage">配置和使用 Gas Station</h3>
+<p>Gas Station 为 EVM 链上的金库账户自动补充支付手续费所需的原生资产，适用于综合金库的费用管理。 <a href="/docs/enabling-the-gas-station-1">自动补充 Gas</a>。</p>
+<h3 id="gasless-transactions">使用代付手续费交易</h3>
+<p>源金库钱包可以在未持有原生资产的情况下转出代币，由中继金库账户支付费用。 两种手续费方案的差异见<a href="/docs/gas-management">Gas 管理概览</a>。 <a href="/docs/gasless-transactions">代付手续费交易</a>。</p>
+<h3 id="creating-a-transaction">创建交易</h3>
+<p>通过交易 API 发起转账、铸造、销毁、合约调用、RAW 签名等操作。 <a href="/transactions/create-transactions">创建交易</a>。</p>
+<h3 id="monitoring-transaction-statuses">监控交易状态</h3>
+<p>订阅交易状态和子状态的 Webhook 通知，跟踪交易在各处理阶段的进度。 <a href="/reference/monitoring-transaction-status">监控交易状态</a>。</p>
+<h3 id="exchange-transfers">交易所账户转账</h3>
+<p>通过创建交易接口管理资金转入或转出已关联交易所账户的流程。 <a href="/docs/connect-to-exchanges-and-fiat-providers">连接交易所和法币服务商</a>。</p>
+<h2 id="developer-community">开发者社区</h2>
+<p>可在 <a href="https://community.fireblocks.com/">Fireblocks 开发者社区</a>与产品专家及其他开发者交流。</p>

@@ -1,0 +1,366 @@
+
+<p>从单项 Solana 交易的 Fireblocks 金库中收集签名个信号。 最初金库个信号以只签名模式返回一个部分签名的有效载荷，之后的金库个信号是相同的有效载荷。 交易字节在最后一次请求之前每签名个累积遵循正常的广播路径。</p>
+<p>这种模式符合工作流程，即两个或多个金库拥有的密钥必须签名相同的电文——例如，列出多个签名者的多式安排或指示。</p>
+<p>以下示例使用 TypeScript、Solana JavaScript 客户端和 Fireblocks TypeScript SDK。使用其他语言、生成的客户端或通过 HTTPS 直接访问 Fireblocks 和 Solana RPC 时，API 调用顺序及交易字段相同。</p>
+<h2 id="what-you-need">需要什么吗?</h2>
+<ul>
+<li>Fireblocks API 凭证，从一个秘密管理器上装入。 从不承诺 API 个密钥或签名密钥到源控制。</li>
+<li>一个Solana个图书馆或RPC个客户可以建造交易个，设置付费人和最近的flushash(或nonce个),</li>
+<li>REST或SDK次访问 Fireblocks 交易端点，支持Solana个程序呼叫参数。</li>
+<li>金库账户的链上地址匹配你给交易的每个签名者地址</li>
+</ul>
+<h2 id="resolve-each-signers-solana-public-key">确定每签名者 ' Solana 公钥</h2>
+<p>对于将签名的金库人，使用金库账户个识别码、资产 ID 和工作区个生产用途的衍生参数，解决Solana 公钥至Fireblocks人的问题，使键子与策略和路由要求相符。</p>
+<pre><code class="language-typescript">import type { FireblocksResponse, PublicKeyInformation } from "@fireblocks/ts-sdk";
+import { PublicKey } from "@solana/web3.js";
+
+const pubkeyA: FireblocksResponse&lt;PublicKeyInformation&gt; =
+  await fireblocks.vaults.getPublicKeyInfoForAddress({
+    vaultAccountId: vaultAccountIdA,
+    assetId: "SOL",
+    change: 0,
+    addressIndex: 0,
+  });
+const pubkeyB: FireblocksResponse&lt;PublicKeyInformation&gt; =
+  await fireblocks.vaults.getPublicKeyInfoForAddress({
+    vaultAccountId: vaultAccountIdB,
+    assetId: "SOL",
+    change: 0,
+    addressIndex: 0,
+  });
+const pubkeyASolana = new PublicKey(hexToBuffer(assertPublicKeyHex(pubkeyA.data, "vault A")));
+const pubkeyBSolana = new PublicKey(hexToBuffer(assertPublicKeyHex(pubkeyB.data, "vault B")));
+</code></pre>
+<p>在构建链上的公钥对象之前，将 Xx 编码为公钥文件从 API 响应中解码成原始字节。 从响应中拒绝空白或缺失关键字段。</p>
+<pre><code class="language-typescript">import type { PublicKeyInformation } from "@fireblocks/ts-sdk";
+
+function hexToBuffer(hexString: string): Buffer {
+  const cleanHex = hexString.startsWith("0x") ? hexString.slice(2) : hexString;
+  return Buffer.from(cleanHex, "hex");
+}
+
+function assertPublicKeyHex(info: PublicKeyInformation, label: string): string {
+  const pk = info.publicKey;
+  if (!pk) {
+    throw new Error(`Fireblocks response missing publicKey (${label})`);
+  }
+  return pk;
+}
+</code></pre>
+<h2 id="build-the-instruction-so-every-fireblocks-signer-appears-in-the-message">构建指令，让每个Fireblocks 签名者都出现在信息中</h2>
+<p>典型的转账 - 风格指令将发件人标记为签名者。 当两个不同的密钥必须同时签名时，公钥个密钥中的每一个都必须以签名者个标记出现在指令的账户列表中。 如果在编译的电文中地址不是签名者个，则链条和 Fireblocks 都不按交易的要求处理。</p>
+<p>片段使用简单的转账系统，并将第二个方块标为签名者，仅用于插图——用真正的指令取代账户和程序布局。</p>
+<pre><code class="language-typescript">import { SystemProgram, Transaction } from "@solana/web3.js";
+
+const transaction = new Transaction();
+const transferInstruction = SystemProgram.transfer({
+  fromPubkey: pubkeyASolana,
+  toPubkey: pubkeyBSolana,
+  lamports: 100_000,
+});
+transferInstruction.keys.push({
+  pubkey: pubkeyBSolana,
+  isSigner: true,
+  isWritable: true,
+});
+transaction.add(transferInstruction);
+</code></pre>
+<p>设置手续费支付方个签名账户支付集束费。 这是第一个签名者的公钥个账户。</p>
+<pre><code class="language-typescript">transaction.feePayer = pubkeyASolana;
+</code></pre>
+<h2 id="set-the-recent-blockhash-and-serialize-for-partial-signing">设置最近的块块并序列化为部分签名</h2>
+<p>打开 RPC 会话到 Solana 群集，并获取最近的块块。 如果您使用耐久的 nonce 工作流程，请取回 nonce。</p>
+<pre><code class="language-typescript">const { blockhash } = await connection.getLatestBlockhash();
+transaction.recentBlockhash = blockhash;
+const serializedTx = transaction
+  .serialize({ requireAllSignatures: false })
+  .toString("base64");
+</code></pre>
+<p>除非完全依赖耐久的 nonce 流，最近的块块必须序列化交易。 如果第一个 Fireblocks 个只签名的请求被配置为可应用耐久的 nonce, 该平台可以输入 nonce 个指令，并将信件与 nonce 状态相匹配，作为处理的一部分。</p>
+<p>序列化必须允许在现阶段丢失签名; 否则，在任何签名存在之前，图书馆拒绝输出字节。</p>
+<h2 id="durable-nonce-timing">持续nonce个时间</h2>
+<p>耐久型nonce取代了近期的短片，这样交易可以在签署时有效，策略项批准完成。 Solana项标准短片通常在大约60至90秒后失效，而多段金库项签名通常太短，除非您使用nonce项。</p>
+<aside class="callout">
+<strong>警告</strong>
+<p>当第一个只签名请求选择耐久 nonce 处理时，部分签名的有效载荷将被绑在 nonce 个账户状态上。 如果在第一个请求中大约 <strong>10分钟</strong> 个未在达到完全签名状态的大约交易个账户内播放，该平台可以推进 nonce 个窗口，且您持有的字节无效。 刷新 nonce 个窗口的状态，并在出现这种情况时重复前签名者个账户的签名。</p>
+</aside>
+<h2 id="first-fireblocks-request-sign-only-with-the-first-vault">第一项Fireblocks要求: 仅用第一个金库签名</h2>
+<p>创建操作类型为 Solana 程序调用的 Fireblocks 交易。将 Base64 编码的部分签名交易作为调用载荷，并标记为仅签名，使第一个金库加上签名而不在此步骤提交链上交易。</p>
+<pre><code class="language-typescript">import {
+  TransactionOperation,
+  TransferPeerPathType,
+  type TransactionRequest,
+} from "@fireblocks/ts-sdk";
+
+const signOnlyRequest: TransactionRequest = {
+  operation: TransactionOperation.ProgramCall,
+  assetId: "SOL",
+  source: { type: TransferPeerPathType.VaultAccount, id: vaultAccountIdA },
+  extraParameters: {
+    programCallData: serializedTx,
+    signOnly: true,
+    useDurableNonce: true,
+  },
+};
+
+const createRes = await fireblocks.transactions.createTransaction({
+  transactionRequest: signOnlyRequest,
+});
+</code></pre>
+<p>将交易号投到 SIGNED 号状态。 如果平台报告 FAILED, BLOCKED 号或民意测验超过您配置的重试预算，则退出时出错。</p>
+<h2 id="second-fireblocks-request-reuse-the-partially-signed-payload-from-the-first-response">第二次Fireblocks请求:重新使用第一次反应中部分签字的有效载荷</h2>
+<p>第一个请求达到 SIGNED 状态后，从交易详情端点读取已部分签名的程序调用载荷。其中包含平台处理（如 durable nonce 调整）和首个签名。将其作为新请求的程序调用载荷再次提交，来源选择拥有下一个待签名人的金库。</p>
+<p>一些客户端库从生成的模型中省略了此响应字段; 如果您的打字还没有列出，请将其作为不透明的基础 64 从 API 中处理。</p>
+<pre><code class="language-typescript">const signedData = signedPoll.data.signedProgramCallData;
+if (!signedData) {
+  throw new Error("Expected signedProgramCallData after SIGNED status");
+}
+
+const broadcastRequest: TransactionRequest = {
+  operation: TransactionOperation.ProgramCall,
+  assetId: "SOL",
+  source: { type: TransferPeerPathType.VaultAccount, id: vaultAccountIdB },
+  extraParameters: {
+    programCallData: signedData,
+  },
+};
+
+const tx2 = await fireblocks.transactions.createTransaction({
+  transactionRequest: broadcastRequest,
+});
+</code></pre>
+<p>将第一个签名连接到第二个金库符号之前的同一个交易字节。 在此第二个签名步骤之后，该平台会遵循一个已完成的程序呼叫通常的广播路径。 要连结三个或更多的金库，请将每个请求都标记为只显示一个符号。</p>
+<h2 id="checklist">核对表</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">详细信息</th>
+<th style="text-align:left">为什么重要?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">每个共同签名地址都标记为编译信件中的签名者。</td>
+<td style="text-align:left">否则，链条上只有一个签名者，另外金库没有任何有效的签名。</td>
+</tr>
+<tr>
+<td style="text-align:left">手续费支付方号是您控制的签名账户</td>
+<td style="text-align:left">手续费支付方必须签署交易号保持路线与金库支付的费用一致</td>
+</tr>
+<tr>
+<td style="text-align:left">客户序列化允许在中间步骤丢失签名。</td>
+<td style="text-align:left">否则，图书馆在签署前拒绝输出字节。</td>
+</tr>
+<tr>
+<td style="text-align:left">中间Fireblocks要求只签字。</td>
+<td style="text-align:left">这把中间步骤保留为“添加签名” 而不是最终提交。</td>
+</tr>
+<tr>
+<td style="text-align:left">每项后续请求都从API反应中重新使用最新的程序呼叫有效载荷域。</td>
+<td style="text-align:left">这保证了每个金库都标出相同的信息，包括以前的签名。</td>
+</tr>
+<tr>
+<td style="text-align:left">每一个Fireblocks要求的金库来源与下一个失踪的签名者相符。</td>
+<td style="text-align:left">签名顺序必须遵循信件要求的签名槽。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="end-to-end-example">端到端示例</h2>
+<p>下面的列表是一个单一文件 TypeScript 插图，您可以复制到您自己的项目布局中。 装入 API 凭证和从您环境或秘密管理器中签名的材料，永远不要将其嵌入源控制中。 <code>console.log</code> 调用仅用于开发时观察结果，集成到生产代码时应移除。</p>
+<pre><code class="language-typescript">import { readFileSync } from "fs";
+
+import {
+  Fireblocks,
+  TransactionOperation,
+  TransactionStateEnum,
+  TransferPeerPathType,
+  type CreateTransactionResponse,
+  type FireblocksResponse,
+  type PublicKeyInformation,
+  type TransactionRequest,
+  type TransactionResponse,
+} from "@fireblocks/ts-sdk";
+import {
+  Connection,
+  PublicKey,
+  SystemProgram,
+  Transaction,
+} from "@solana/web3.js";
+
+type TransactionResponseWithProgramCall = TransactionResponse &amp; {
+  signedProgramCallData?: string;
+};
+
+const PRIMARY_TRANSACTION_STATUS_SIGNED = "SIGNED" as const;
+
+function requiredEnv(name: string): string {
+  const v = process.env[name];
+  if (!v) {
+    throw new Error(`Missing required environment variable: ${name}`);
+  }
+  return v;
+}
+
+function hexToBuffer(hexString: string): Buffer {
+  const cleanHex = hexString.startsWith("0x")
+    ? hexString.slice(2)
+    : hexString;
+  return Buffer.from(cleanHex, "hex");
+}
+
+function assertPublicKeyHex(info: PublicKeyInformation, label: string): string {
+  const pk = info.publicKey;
+  if (!pk) {
+    throw new Error(`Fireblocks response missing publicKey (${label})`);
+  }
+  return pk;
+}
+
+function sleep(ms: number): Promise&lt;void&gt; {
+  return new Promise((resolve) =&gt; setTimeout(resolve, ms));
+}
+
+async function main(): Promise&lt;void&gt; {
+  const apiSecret = readFileSync(
+    requiredEnv("FIREBLOCKS_SECRET_KEY_PATH"),
+    "utf8"
+  );
+  const apiKey = requiredEnv("FIREBLOCKS_API_KEY");
+  const basePath =
+    process.env.FIREBLOCKS_BASE_PATH ?? "https://api.fireblocks.io/v1";
+
+  const fireblocks = new Fireblocks({
+    apiKey,
+    basePath,
+    secretKey: apiSecret,
+  });
+
+  const vaultAccountIdA = requiredEnv("FIREBLOCKS_VAULT_A");
+  const vaultAccountIdB = requiredEnv("FIREBLOCKS_VAULT_B");
+  const solanaRpc =
+    process.env.SOLANA_RPC_URL ?? "https://api.mainnet-beta.solana.com";
+
+  const pubkeyA: FireblocksResponse&lt;PublicKeyInformation&gt; =
+    await fireblocks.vaults.getPublicKeyInfoForAddress({
+      vaultAccountId: vaultAccountIdA,
+      assetId: "SOL",
+      change: 0,
+      addressIndex: 0,
+    });
+  const pubkeyB: FireblocksResponse&lt;PublicKeyInformation&gt; =
+    await fireblocks.vaults.getPublicKeyInfoForAddress({
+      vaultAccountId: vaultAccountIdB,
+      assetId: "SOL",
+      change: 0,
+      addressIndex: 0,
+    });
+
+  const pubkeyA_buffer = hexToBuffer(assertPublicKeyHex(pubkeyA.data, "vault A"));
+  const pubkeyB_buffer = hexToBuffer(assertPublicKeyHex(pubkeyB.data, "vault B"));
+
+  const connection = new Connection(solanaRpc, "confirmed");
+
+  const pubkeyASolana = new PublicKey(pubkeyA_buffer);
+  const pubkeyBSolana = new PublicKey(pubkeyB_buffer);
+
+  const transaction = new Transaction();
+  const transferInstruction = SystemProgram.transfer({
+    fromPubkey: pubkeyASolana,
+    toPubkey: pubkeyBSolana,
+    lamports: 100_000,
+  });
+  transferInstruction.keys.push({
+    pubkey: pubkeyBSolana,
+    isSigner: true,
+    isWritable: true,
+  });
+  transaction.add(transferInstruction);
+
+  transaction.feePayer = pubkeyASolana;
+
+  const { blockhash } = await connection.getLatestBlockhash();
+  transaction.recentBlockhash = blockhash;
+
+  console.log("Blockhash: ", blockhash);
+
+  const serializedTx = transaction
+    .serialize({ requireAllSignatures: false })
+    .toString("base64");
+  console.log("Serialized TX: ", serializedTx);
+
+  const signOnlyRequest: TransactionRequest = {
+    operation: TransactionOperation.ProgramCall,
+    assetId: "SOL",
+    source: { type: TransferPeerPathType.VaultAccount, id: vaultAccountIdA },
+    extraParameters: {
+      programCallData: serializedTx,
+      signOnly: true,
+      useDurableNonce: true,
+    },
+  };
+
+  const createRes: FireblocksResponse&lt;CreateTransactionResponse&gt; =
+    await fireblocks.transactions.createTransaction({
+      transactionRequest: signOnlyRequest,
+    });
+
+  const initialTxId = createRes.data.id;
+  if (!initialTxId) {
+    throw new Error("createTransaction did not return a transaction id");
+  }
+
+  let signedPoll: FireblocksResponse&lt;TransactionResponseWithProgramCall&gt; | null =
+    null;
+  for (let i = 0; i &lt; 20; i++) {
+    await sleep(5000);
+    signedPoll = await fireblocks.transactions.getTransaction({
+      txId: initialTxId,
+    });
+    const status = signedPoll.data.status;
+    console.log(`tx ${initialTxId} status: ${status}`);
+    if (status === PRIMARY_TRANSACTION_STATUS_SIGNED) {
+      break;
+    }
+    if (
+      status === TransactionStateEnum.Failed ||
+      status === TransactionStateEnum.Blocked ||
+      i === 19
+    ) {
+      process.exit(1);
+    }
+  }
+
+  if (!signedPoll) {
+    throw new Error("Polling did not load transaction state");
+  }
+
+  console.log(JSON.stringify(signedPoll.data));
+
+  const signedData = signedPoll.data.signedProgramCallData;
+  if (!signedData) {
+    throw new Error(
+      "Expected signedProgramCallData on SIGNED PROGRAM_CALL transaction"
+    );
+  }
+
+  const broadcastRequest: TransactionRequest = {
+    operation: TransactionOperation.ProgramCall,
+    assetId: "SOL",
+    source: { type: TransferPeerPathType.VaultAccount, id: vaultAccountIdB },
+    extraParameters: {
+      programCallData: signedData,
+    },
+  };
+
+  const tx2 = await fireblocks.transactions.createTransaction({
+    transactionRequest: broadcastRequest,
+  });
+
+  console.log("Tx2: ", tx2);
+}
+
+main().catch((err: unknown) =&gt; {
+  console.error(err);
+  process.exit(1);
+});
+</code></pre>

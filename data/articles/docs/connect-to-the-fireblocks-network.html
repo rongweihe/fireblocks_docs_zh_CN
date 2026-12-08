@@ -1,0 +1,40 @@
+
+<blockquote>
+<p>Fireblocks网络是一个同行、机构流动性和转账网络，由1,500+流动性提供者、贷款服务台和贸易对口方组成。 成员可以快速、方便和可靠地使用网络成员只能使用的特点发现、连接和与其他Fireblocks个网络成员结算。</p>
+</blockquote>
+<h2 id="fireblocks-network-features">Fireblocks 网络功能</h2>
+<p>要使用配对方的 Fireblocks 网络功能，在网络上连接到对方。 无论您是否愿意让您的网络配置文件被发现，您都可以以多种方式与其他成员连接。</p>
+<p>可发现的成员在搜索连接时出现。 然后您可以请求从搜索结果中添加它们作为连接。 要与无法找到的网络成员连接，您需要知道他们独特的网络 ID。 如果您的配置文件无法被发现，您仍然可以搜索其它可发现的成员并要求与他们连接。 您的管理员 Quorum 以及您的对应方的管理员  quorum 必须批准新的网络连接。</p>
+<p>当你在Fireblocks网络上做转账时，你会从这些网络功能中受益:</p>
+<h2 id="automated-address-authentication-aaa">自动地址身份验证 (AAA )</h2>
+<p>Fireblocks 网络转账路径都经过了安全硬件飞地的加密隧道。 在 AAA 中，您不必以安全性差和容易出错的方式存储或共享充值地址，比如信使应用程序或复制和粘贴，这意味着您可以:</p>
+<ul>
+<li><strong>转账速度更快:</strong> 避免像手动列出新的充值地址、发送测试转账以及查找、复制和粘贴充值地址以发送或接收数字资产转账这样的耗时过程。</li>
+<li><strong>预防错误:</strong> 避免手动、 容易出错的过程，如追踪、 复制和粘贴地址，导致您的资产或对手的资产到错误的地址。</li>
+<li><strong>安全转账:</strong> 防止“ 中人” 和 “ 地址” 攻击，黑客使用恶意软件替换被感染设备上的地址，拦截并替换地址，同时通过信使应用程序或复制和粘贴共享这些地址。 在 AAA 中，您不需要手动管理或分享充值地址。</li>
+<li><strong>未来防患于未然的连接:</strong> 与 AAA 连接，即使您的充值地址更改，连接对应方也会保持连接。 AAA 会自动重新绘制它而不重新共享或重新连接。</li>
+</ul>
+<h2 id="flexible-network-routing">灵活的网络运行</h2>
+<p>当您添加新的网络连接时，您可以定义如何选择正在输入的充值路径。 您可以以两种方式为网络充值的加密和断层定制路径</p>
+<ul>
+<li><strong>按网络配置的路径:</strong> 从连接到您的网络配置文件的充值发送到指定的金库账户、 交易所账户或您在工作区中的 Fiat 账户。</li>
+<li><strong>通过连接的路线:</strong> 定制每个连接的路径。 每个连接的充值可以转到自己指定的金库账户、 交易所账户或faiat 账户。</li>
+</ul>
+<p>您也可以使用 Fireblocks API 执行所有灵活的网络运行配置动作。在为转账网络选择路径和管理充值地址时，您可以更快和更容易地利用Fireblocks 网络的更多机会。</p>
+<h2 id="automatic-address-rotation">自动地址旋转</h2>
+<p>当您使用Fireblocks网络连接的转账 Bitcoin 或其他基于 UTXO 的代币时，您的充值地址可以自动旋转每个输入转账。 对于某些代币，每个网络转账都旋转一个不同的标识符，而不是旋转地址。</p>
+<ul>
+<li>对于网络上的Ripple 转账，充值地址保持不变，但唯一的 XRP 标签是旋转每个转账。</li>
+<li>对于EOS, Hedera, 和Stellar 转账在网络上，充值地址保持不变，但独特的备忘录ID 是旋转每个转账。</li>
+</ul>
+<p>对于以账户为基础的转账网络，比如Ethereum,自动地址旋转不支持，也没有其他唯一的标识符。您可以在 Fireblocks 网络上使用转账账户的资产。 但是，您无法为每个转账创建像充值地址、标记或备忘识别符等独特的标识符，用于在区块链上的伪名词。</p>
+<p>网络转账也使用自动地址身份验证，您不必跟踪或共享新地址。 这样您就可以:</p>
+<ul>
+<li>保护区块链的隐私，防止交易的历史被某个寻找充值地址的人轻易发现。</li>
+<li>避免手动地址旋转中的错误，比如忘记在跟踪或共享时更新与您新地址的连接或复制和粘贴错误。</li>
+</ul>
+<aside class="callout">
+<strong>说明</strong>
+<p>学习如何在网络控制台<a href="https://support.fireblocks.io/hc/en-us/articles/6107078528540-Configuring-your-Fireblocks-Network-profile">这里</a>上连接Fireblocks网络。</p>
+</aside>
+<p>关于API的详细情况，请参见Fireblocks API参考的 <a href="https://developers.fireblocks.com/reference/getnetworkconnections.md">Fireblocks 网络API</a>。</p>

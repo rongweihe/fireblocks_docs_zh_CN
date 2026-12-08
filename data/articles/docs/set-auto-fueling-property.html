@@ -1,0 +1,31 @@
+
+<p>启用 Gas Station，并在<strong>设置</strong> &gt; <strong>Gas Station 坦克</strong>号车中指定了<a href="https://developers.fireblocks.com/docs/enabling-the-gas-station-1.md#designate-the-gas-station-tank">Gas Station 坦克</a>辆汽车。 控制台号车内任何金库账户辆有Gas Station名警徽的车都可参加Gas Station次服务。</p>
+<ul>
+<li>启用了自动补充 Gas 的金库账户收到代币且该入账交易完成时，Fireblocks 会从 Gas Station 资金账户转入相应的基础资产。要触发补充，目标金库账户在对应网络上必须持有余额非零的代币。</li>
+<li>启用了自动补充 Gas 的金库账户完成一笔出账交易后，Fireblocks 会检查代币和手续费资产的余额。如果代币余额大于 0.00001 且基础资产余额低于设定阈值，系统会补充基础资产，为后续代币转出支付网络费用。</li>
+</ul>
+<h2 id="enabling-auto-fueling-in-the-console">在控制台启用自动补充 Gas</h2>
+<p>对于新的金库账户，当创建账户时选择 <strong>交易完成输入后Gas的自动燃料</strong>。</p>
+<p>对于现有的金库账户，转到<strong>我的基金</strong> &gt; <strong>账户</strong>, 找到合适的金库账户，然后选择 <strong>更多动作</strong> (<strong>...</strong>) &gt; <strong>启用自动燃料</strong> &gt; <strong>启用</strong>。 完成后，Gas Station 徽章将出现在金库账户的名称旁边。</p>
+<h2 id="disabling-auto-fueling-in-the-console">在控制台关闭自动补充 Gas</h2>
+<p>在 Fireblocks 控制台中，转到 <strong>我的基金</strong> &gt; <strong>账户</strong>, 找到合适的金库账户，然后选择 <strong>更多动作</strong> (<strong>...</strong> ) &gt; <strong>禁用自动燃料</strong> &gt; <strong>禁用</strong>。 完成后，Gas Station 徽章将被删除。</p>
+<h2 id="enabling-auto-fueling-via-the-api">通过 API 启用自动补充 Gas</h2>
+<p>创建新金库账户时，调用 <a href="https://developers.fireblocks.com/reference/createvaultaccount.md">创建一个新的金库账户端点</a> 并设置 <strong>真实</strong> 的 <strong>autoFuel</strong> 字段。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p><a href="https://developers.fireblocks.com/api-reference/vaults/bulk-creation-of-new-vault-accounts.md">批量创建金库账户</a> 端点不接受 <strong>autoFuel</strong> 字段。批量创建任务完成后，可按下文针对已有金库账户的步骤启用自动补充 Gas。</p>
+</aside>
+<p>对于现有的金库账户:</p>
+<ol>
+<li>调用<a href="https://developers.fireblocks.com/reference/getpagedvaultaccounts.md">清单金库账户(已涂抹) 端点</a> 找到金库账户的ID</li>
+<li>调用 <a href="https://developers.fireblocks.com/reference/setvaultaccountautofuel.md">启用或关闭金库账户自动补充 Gas</a>, 在 <strong>vaultAccountId</strong> 字段中输入金库账户的 ID, 然后将 <strong>autoFuel</strong> 字段设为 <strong>真实</strong>。</li>
+</ol>
+<h2 id="disabling-auto-fueling-via-the-api">通过 API 关闭自动补充 Gas</h2>
+<ol>
+<li>调用<a href="https://developers.fireblocks.com/reference/getpagedvaultaccounts.md">清单金库账户(已涂抹) 端点</a> 找到金库账户的ID</li>
+<li>调用 <a href="https://developers.fireblocks.com/reference/setvaultaccountautofuel.md">启用或关闭金库账户自动补充 Gas</a>, 在 <strong>vaultAccountId</strong> 字段中输入金库账户的 ID, 然后将 <strong>autoFuel</strong> 字段设为 <strong>错误</strong>。</li>
+</ol>
+<aside class="callout">
+<strong>说明</strong>
+<p>检查 Gas Station <a href="https://developers.fireblocks.com/reference/enable-auto-fueling">开发者指南</a> 的 API 代码示例。</p>
+</aside>

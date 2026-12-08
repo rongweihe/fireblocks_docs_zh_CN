@@ -1,0 +1,27 @@
+<p>将钱包集成到自己的应用，让用户持有、存储和交易数字资产。Fireblocks Wallet-as-a-Service（WaaS）通过 API 提供 MPC 钱包和相关管理能力。</p>
+<h2 id="what-is-wallet-as-a-service">什么是钱包即服务？</h2>
+<p>WaaS 提供面向终端用户的钱包创建、管理与保护接口。应用可以通过 API 生成 ECDSA 或 EdDSA 签名来签署相应交易，底层钱包安全能力由 Fireblocks 基础设施提供。</p>
+<p><a href="https://www.fireblocks.com/developer-sandbox-sign-up/">申请开发者沙盒</a></p>
+<h2 id="manage-your-digital-assets-with-fireblocks-waas">通过 WaaS 管理数字资产</h2>
+<p>你可以将 Fireblocks 的自托管钱包能力接入产品，让用户存储数字资产，或向用户提供加密资产买卖和交易功能。</p>
+<ul><li><strong>面向规模化业务。</strong> 使用 MPC 钱包为大量终端用户创建钱包、管理存款。</li>
+<li><strong>适用于多类机构。</strong> 使用场景覆盖零售服务、Web3 公司、金融服务与银行、交易平台及金融市场基础设施。</li>
+<li><strong>多链支持。</strong> 官方说明原生支持超过 150 条区块链。对于尚未原生支持的链，可考虑使用 RAW 签名处理相应资产操作。</li>
+<li><strong>监控交易进度。</strong> 通过交易状态 API、Webhook 及交易历史获取进展并处理待办事项。</li>
+<li><strong>策略引擎。</strong> 可针对内部串通、人工操作失误和外部攻击设置交易管控规则。</li></ul>
+<p>用 API 管理工作空间、自动化交易流程，用 Webhook 订阅工作空间事件，也可以通过控制台跟踪交易和审计记录。<a href="https://www.fireblocks.com/platforms/mpc-wallet/">了解 Fireblocks WaaS</a>。</p>
+<h2 id="guides">开发指南</h2>
+<h3 id="deploying-an-nft-collection">部署 NFT 系列</h3>
+<p>使用 ERC-721 标准创建 NFT 系列，通过 Fireblocks Hardhat 插件部署合约。 <a href="/reference/deploy-an-nft-collection">部署 NFT 系列</a>。</p>
+<h3 id="creating-vaults-and-wallets">创建金库账户和钱包</h3>
+<p>使用 Fireblocks API 或 SDK 批量创建金库账户和资产钱包。接口支持账户模型资产和 UTXO 模型资产。 <a href="/docs/create-direct-custody-wallets">创建直接托管钱包</a>。</p>
+<h3 id="minting-an-nft">铸造 NFT</h3>
+<p>使用 Fireblocks Hardhat 插件或 Web3 Provider 为 NFT 系列铸造并验证非同质化代币。 <a href="/reference/mint-an-nft">铸造与验证 NFT</a>。</p>
+<h3 id="raw-message-signing">原始消息签名</h3>
+<p>应用可以针对更多链和操作构造待签内容，再通过 RAW 签名生成 ECDSA 或 EdDSA 签名。 <a href="/docs/raw-signing">原始签名</a>。</p>
+<h3 id="typed-message-signing">类型化消息签名</h3>
+<p>按指定标准对消息进行编码和签名，签名输入包含该格式规定的前缀。指南涵盖 ETH_MESSAGE 和 EIP712。 <a href="/docs/typed-message-signing-1">类型化消息签名格式</a>。</p>
+<h3 id="creating-a-transaction">创建交易</h3>
+<p>通过交易 API 发起转账、铸造、销毁、合约调用、RAW 签名等操作。 <a href="/transactions/create-transactions">创建交易</a>。</p>
+<h2 id="developer-community">开发者社区</h2>
+<p>可在 <a href="https://community.fireblocks.com/">Fireblocks 开发者社区</a>与产品专家及其他开发者交流。</p>

@@ -1,0 +1,249 @@
+
+<blockquote>
+<p>Fireblocks CLI 的命令、旗帜、示例和错误处理。</p>
+</blockquote>
+<h2 id="command-pattern">命令模式</h2>
+<p>每一个Fireblocks API 操作都可以作为在命名空间下组织的命令:</p>
+<pre><code class="language-bash">fireblocks &lt;namespace&gt; &lt;action&gt; [flags]
+</code></pre>
+<p>命名空间对应Fireblocks API资源组(例如<code>vaults</code>、<code>transactions</code>、<code>assets</code>、<code>staking</code>)。</p>
+<pre><code class="language-bash">fireblocks vaults get-paged-vault-accounts
+fireblocks transactions create-transaction --data '...' --no-confirm
+fireblocks staking get-chains
+</code></pre>
+<h2 id="discover-commands">发现命令</h2>
+<h3 id="full-command-index">完整命令索引</h3>
+<pre><code class="language-bash">fireblocks help-index
+</code></pre>
+<h3 id="list-actions-in-a-namespace">在命名空间中列出动作</h3>
+<pre><code class="language-bash">fireblocks vaults --help
+</code></pre>
+<h3 id="show-all-flags-for-a-command">显示命令的全部旗帜</h3>
+<pre><code class="language-bash">fireblocks vaults get-vault-account --help
+</code></pre>
+<h3 id="preview-a-request">预览请求</h3>
+<p>在任何命令上使用 <code>--dry-run</code> 查看发送的确切请求—— 未执行:</p>
+<pre><code class="language-bash">fireblocks transactions create-transaction \
+  --data '{"assetId":"BTC","amount":"0.001"}' \
+  --dry-run
+</code></pre>
+<p>输出:</p>
+<pre><code class="language-json">{
+  "method": "POST",
+  "url": "https://api.fireblocks.io/v1/transactions",
+  "body": { "assetId": "BTC", "amount": "0.001" }
+}
+</code></pre>
+<h2 id="flags">旗帜</h2>
+<h3 id="path-parameters">路径参数</h3>
+<p>OpenAPI 路径参数(例如<code>{vaultAccountId}</code>) 成为需要的带有 kebab- case 名称的标志:</p>
+<pre><code class="language-bash"># GET /v1/vault/accounts/{vaultAccountId}
+fireblocks vaults get-vault-account --vault-account-id 0
+</code></pre>
+<h3 id="query-parameters">查询参数</h3>
+<p>查询参数变成相同的 kebab- case 转换的可选标记:</p>
+<pre><code class="language-bash"># GET /v1/vault/accounts/paged?limit=50&amp;namePrefix=hot
+fireblocks vaults get-paged-vault-accounts --limit 50 --name-prefix hot
+</code></pre>
+<h3 id="request-body">请求体</h3>
+<p>书写操作(POST/PUT/PATCH/DELETE)通过 <code>--data</code> 接收 JSON 请求体:</p>
+<pre><code class="language-bash">fireblocks transactions create-transaction \
+  --data '{"assetId":"ETH","amount":"0.1","source":{"type":"VAULT_ACCOUNT","id":"0"},"destination":{"type":"VAULT_ACCOUNT","id":"1"}}' \
+  --no-confirm
+</code></pre>
+<h3 id="global-flags">全球旗帜</h3>
+<p>每个命令都有这些旗帜:</p>
+<table>
+<thead>
+<tr>
+<th>旗帜</th>
+<th>信封Var</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--api-key</code></td>
+<td><code>FIREBLOCKS_API_KEY</code></td>
+<td>Fireblocks API 密钥</td>
+</tr>
+<tr>
+<td><code>--secret-key</code></td>
+<td><code>FIREBLOCKS_SECRET_KEY</code> / <code>FIREBLOCKS_SECRET_KEY_PATH</code></td>
+<td>RSA 私钥 - PEM 内容或文件路径</td>
+</tr>
+<tr>
+<td><code>--base-url</code></td>
+<td><code>FIREBLOCKS_BASE_URL</code></td>
+<td>覆盖 API 基础 URL</td>
+</tr>
+<tr>
+<td><code>--profile</code></td>
+<td></td>
+<td>使用名为证书的配置文件</td>
+</tr>
+<tr>
+<td><code>--dry-run</code></td>
+<td></td>
+<td>预览请求而不执行</td>
+</tr>
+<tr>
+<td><code>--no-confirm</code></td>
+<td></td>
+<td>跳过写入操作确认提示</td>
+</tr>
+<tr>
+<td><code>--debug</code></td>
+<td></td>
+<td>日志请求和对 Stderr 的答复细节</td>
+</tr>
+<tr>
+<td><code>-o, --output</code></td>
+<td></td>
+<td>产出格式:<code>json</code>(默认)或<code>yaml</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="write-operations">写入操作</h2>
+<p>POST、PUT、PATCH和DELETE命令在执行前要立即确认:</p>
+<pre><code class="language-text">About to execute POST /v1/transactions. Continue? (y/N)
+</code></pre>
+<p>跳过脚本和自动化的提示—— 要么通过 <code>--no-confirm</code>, 要么从非 TTY 来源跳出管道:</p>
+<pre><code class="language-bash">fireblocks transactions create-transaction --data '...' --no-confirm
+</code></pre>
+<h3 id="idempotency-keys">幂等性键</h3>
+<p>支持幂等性的端点接受 <code>--idempotency-key</code>。 在写作操作中安全重试使用它，这样每个请求最多可以运行一次:</p>
+<pre><code class="language-bash">fireblocks vaults create-vault-account \
+  --data '{"name":"Treasury"}' \
+  --idempotency-key "$(uuidgen)" \
+  --no-confirm
+</code></pre>
+<aside class="callout">
+<strong>警告</strong>
+<p>不要使用 <code>--idempotency-key</code> 和 <code>transactions create-transaction</code>。 24 小时后，幂等性键到期键，因此在交易窗口后再创建两次。 相反，在 <code>--data</code> 体中设置一个独特的 <code>externalTxId</code> 键，因为 Fireblocks 将它永久保存，并拒绝任何以后的交易键，其值相同。 见 <a href="https://developers.fireblocks.com/reference/api-idempotency.md#transaction-idempotency">交易幂等性</a>。</p>
+</aside>
+<pre><code class="language-bash">fireblocks transactions create-transaction \
+  --data '{"assetId":"ETH","amount":"1.0","externalTxId":"&lt;YOUR_UNIQUE_ID&gt;","source":{"type":"VAULT_ACCOUNT","id":"0"},"destination":{"type":"ONE_TIME_ADDRESS","oneTimeAddress":{"address":"0xABC"}}}' \
+  --no-confirm
+</code></pre>
+<h2 id="output">输出</h2>
+<ul>
+<li><strong>标准</strong> - 仅JSON反应数据</li>
+<li><strong>标准</strong> - 警告，测试阶段份通知、错误和调试日志</li>
+</ul>
+<h3 id="debug-logging">调试日志</h3>
+<p>通过 <code>--debug</code> 登录请求和响应细节到 stderr:</p>
+<pre><code class="language-bash">fireblocks vaults get-vault-account --vault-account-id 0 --debug
+</code></pre>
+<pre><code class="language-text">[DEBUG] GET https://api.fireblocks.io/v1/vault/accounts/0
+[DEBUG] Response: 200
+[DEBUG] Request-ID: a1b2c3d4-...
+</code></pre>
+<h3 id="beta-commands">测试阶段个命令</h3>
+<p>有些命令被标记为测试阶段。 它们在执行前打印警告:</p>
+<pre><code class="language-text">Warning: This command is in beta and may change in future releases.
+</code></pre>
+<p>这是信息——命令仍然运行并产生在 stdout 上的输出。</p>
+<h2 id="exit-codes">退出代码</h2>
+<table>
+<thead>
+<tr>
+<th>代码</th>
+<th>含义</th>
+<th>追回资产</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code></td>
+<td>成功</td>
+<td></td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td>客户错误( 400 / 409 /422)</td>
+<td>检查请求体或参数</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td>用法错误( 丢失或无效的旗帜)</td>
+<td>检查国旗名称和类型</td>
+</tr>
+<tr>
+<td><code>3</code></td>
+<td>认证错误( 401 / 403)</td>
+<td>核对凭证和 <code>fireblocks whoami</code></td>
+</tr>
+<tr>
+<td><code>4</code></td>
+<td>未找到(404)</td>
+<td>校验资源 ID 存在</td>
+</tr>
+<tr>
+<td><code>5</code></td>
+<td>费率有限(429)</td>
+<td>错误后等待 <code>retry_after</code> 秒 JSON, 然后重试</td>
+</tr>
+<tr>
+<td><code>6</code></td>
+<td>服务器错误 (5xx)</td>
+<td>短暂延迟后重试</td>
+</tr>
+<tr>
+<td><code>7</code></td>
+<td>超时 (30s)</td>
+<td>重试; 超时无法配置</td>
+</tr>
+</tbody>
+</table>
+<h2 id="error-format">错误格式</h2>
+<p>错误被写成 JSON 到 <strong>标准</strong>:</p>
+<pre><code class="language-json">{
+  "code": 5,
+  "status": 429,
+  "message": "Rate limit exceeded",
+  "request_id": "a1b2c3d4-5678-...",
+  "retry_after": 30
+}
+</code></pre>
+<p><code>request_id</code>和<code>retry_after</code>仅在适用时列入。</p>
+<h2 id="examples">示例</h2>
+<pre><code class="language-bash"># List vault accounts
+fireblocks vaults get-paged-vault-accounts
+
+# Get a specific vault
+fireblocks vaults get-vault-account --vault-account-id 0
+
+# Create a transaction
+fireblocks transactions create-transaction \
+  --data '{"assetId":"BTC","amount":"0.001","source":{"type":"VAULT_ACCOUNT","id":"0"},"destination":{"type":"VAULT_ACCOUNT","id":"1"}}' \
+  --no-confirm
+
+# Idempotent transaction with retry safety (externalTxId, never --idempotency-key)
+fireblocks transactions create-transaction \
+  --data '{"assetId":"ETH","amount":"1.0","externalTxId":"&lt;YOUR_UNIQUE_ID&gt;","source":{"type":"VAULT_ACCOUNT","id":"0"},"destination":{"type":"ONE_TIME_ADDRESS","oneTimeAddress":{"address":"0xABC"}}}' \
+  --no-confirm
+
+# Preview a request without executing
+fireblocks transactions create-transaction \
+  --data '{"assetId":"BTC","amount":"0.001"}' \
+  --dry-run
+
+# Use the sandbox environment
+fireblocks vaults get-paged-vault-accounts \
+  --base-url https://sandbox-api.fireblocks.io
+
+# Debug a failing request
+fireblocks vaults get-vault-account --vault-account-id 0 --debug
+
+# Pipe output to jq
+fireblocks vaults get-paged-vault-accounts | jq '.accounts[].name'
+</code></pre>
+<h2 id="shell-autocomplete">弹壳自动完整</h2>
+<p>CLI 支持 Bash 和 Zsh 的制表符补全。 为您的 shell 运行自动完整的命令，并遵循打印的设置指令:</p>
+<pre><code class="language-bash"># Bash
+fireblocks autocomplete bash
+
+# Zsh
+fireblocks autocomplete zsh
+</code></pre>

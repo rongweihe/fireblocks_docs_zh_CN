@@ -1,0 +1,119 @@
+
+<p>一旦联合签名器与您的工作区连接，您可以通过控制台或 API 来管理它。 这包括发送命令，如对齐额外的 API用户或为配对的 ANI 用户配置回调处理程序。</p>
+<p>对于所有类型的SGX 联合签名器和AWS Nitro 联合签名器，所有操作都可以通过联合签名器主机上的指挥线接口(CLI)进行。</p>
+<p>然而，由于Google Cluud机密空间联合签名器的飞地结构，这类联合签名器的所有操作必须完全通过控制台或API进行。 GoogleCloud机密空间联合签名器只能连接到一个工作区，配置也保留在工作区。</p>
+<h2 id="co-signer-api-operations">联合签名器 API 业务</h2>
+<p>使用 Fireblocks API 进行联合签名器操作时，请参考 <a href="https://developers.fireblocks.com/reference/getcosigners.md">Fireblocks 联合签名器 API (美国国际新闻社)</a>。</p>
+<p>这些行动包括:</p>
+<ul>
+<li>把所有联合签名器和工作区连接起来</li>
+<li>获取与工作区有关的具体联合签名器的细节</li>
+<li>重命名联合签名器</li>
+<li>获取与联合签名器配对的所有 API 用户列表</li>
+<li>获取与联合签名器配对的特定 API 用户的细节</li>
+<li>给工作区增加一个联合签名器</li>
+<li>添加一个带有联合签名器的 API 用户</li>
+<li>取消来自联合签名器的 API 用户</li>
+<li>更新配对的 API 用户的回调处理程序</li>
+</ul>
+<aside class="callout">
+<strong>说明</strong>
+<p><strong>标有 ⁇ 的操作将只与联合签名器合作，使用以下版本:</strong></p>
+<ul>
+<li>SGX 联合签名器:版本3.7.1或以后</li>
+<li>AWS Nitro 联合签名器:版本2.0.5或以后</li>
+<li>Google Cloud 机密空间联合签名器: 版本为0.9.4或以后</li>
+</ul>
+</aside>
+<h3 id="track-pending-callback-handler-and-pairing-changes">音轨等待回调处理程序和配对修改</h3>
+<p>调和 API 用户、 解开 API ( API) 用户以及更新回调处理程序是无序命令。 Fireblocks 接受 <a href="https://developers.fireblocks.com/api-reference/cosigners/update-api-user-callback-handler.md">更新 API 密钥回调处理程序</a> 请求，并使用 HTTP <code>202</code>B 返回新请求的 <code>Location</code> 页眉。 更改只能在请求完成后生效。</p>
+<p>为检查进展情况，请拨<a href="https://developers.fireblocks.com/api-reference/cosigners/get-api-user-request-status.md">获取请求状态</a>。 答复包括第<code>type</code>号命令(<code>PAIR_API_KEY</code>、<code>UPDATE_CALLBACK_HANDLER</code>或<code>UNPAIR_API_KEY</code>)和第<code>status</code>号命令:</p>
+<ul>
+<li><code>WAITING_FOR_APPROVAL</code>:修改正等待批准。</li>
+<li><code>APPROVED</code>:这一修改获得批准。</li>
+<li><code>COMPLETED</code>:应用了这一修改。</li>
+<li><code>REJECTED</code>或<code>CANCELLED</code>:这一改动没有适用。</li>
+</ul>
+<p>如果您收到一个错误，显示对回调处理程序的更改已经未定，则该 API 用户的早期更改尚未完成。 等到前一请求达到最终状态后，然后提交您的新更改。</p>
+<hr/>
+<h2 id="co-signer-console-operations">联合签名器控制台业务</h2>
+<p>你管理了API个用户和回调处理程序个用户从控制台的<strong>联合签名器</strong>个标签。</p>
+<h3 id="configure-the-callback-handler">配置回调处理程序</h3>
+<ol>
+<li>在控制台，去<strong>开发者中心</strong> &gt; <strong>联合签名器</strong>。</li>
+<li>展开联合签名器。 在 <strong>回调处理程序</strong> 列中，请选择 <strong>+</strong>。</li>
+<li>选择 <strong>配置回调处理程序</strong>。</li>
+<li>输入回调处理程序 URL 和身份验证参数。 见 <a href="https://developers.fireblocks.com/cosigners/callback-handler/create-api-co-signer-callback-handler.md">配置联合签名器回调</a>。选择 <strong>更新</strong>。</li>
+</ol>
+<aside class="callout">
+<strong>说明</strong>
+<p>从控制台配置回调处理程序需要支持平台命令的联合签名器版本。 见 <a href="#co-signer-api-operations">联合签名器 API 业务</a> 中的版本列表。</p>
+</aside>
+<aside class="callout">
+<strong>警告</strong>
+<p>控制台只支持<a href="https://developers.fireblocks.com/cosigners/callback-handler/cosigner-callbackhandler-secure-communication-authentication.md">保障回调通信安全</a>的备选1(公钥身份验证)和2(证书定额),3、4和5(Root-CA和混合选项)目前仅支持<a href="#co-signer-command-line-operations">本地配置</a>和联合签名器脚本。</p>
+</aside>
+<h3 id="see-when-a-newer-version-is-available">查看新版本何时可用</h3>
+<p><strong>联合签名器</strong> 标签显示新版本的 API 联合签名器可用时。 它打开安装脚本和升级指令，然后在主机上运行升级。 见 <a href="https://developers.fireblocks.com/cosigners/operations/api-cosigner-newer-version.md">检查新版联合签名器</a>。</p>
+<p>关于控制台的其他联合签名器业务，如改名为联合签名器或配对API用户，请见帮助中心的<a href="https://support.fireblocks.io/hc/en-us/articles/17923671680540-The-Co-signer-management-tab">联合签名器管理标签</a>。</p>
+<hr/>
+<h2 id="co-signer-command-line-operations">联合签名器命令行操作</h2>
+<p>本节涵盖与联合签名器管理有关的操作，包括添加和配置API用户。对于诸如查看日志等维护操作，更新联合签名器以及更多内容，请参见<a href="https://developers.fireblocks.com/cosigners/operations/api-cosigner-maintenance.md">联合签名器维护</a>文章。</p>
+<h3 id="list-the-paired-api-users">列出已配对的 API 用户</h3>
+<p>要列出各已连接工作空间中与联合签名器配对的所有 API 用户，请执行以下命令：</p>
+<pre><code class="language-bash">./cosigner list-users
+</code></pre>
+<p>输出列出已配对的 API 用户，以及各自所在的工作空间、API 用户 ID（API Key）和关联的回调处理程序服务 URL（如已配置）。</p>
+<h3 id="add-api-user">添加 API 用户</h3>
+<p>您可以运行以下命令，将另外的 API 用户与您的联合签名器实例配对:</p>
+<pre><code class="language-bash">./cosigner add-user
+</code></pre>
+<aside class="callout">
+<strong>说明</strong>
+<p>此命令只在联合签名器安装期间对第一个 API 用户进行配对后才有效。</p>
+</aside>
+<p>您将被提示提供 API 用户配对令牌，可以从控制台中检索。 如果您选择将这个 API 用回调处理程序连接，您也必须提供回调处理程序的 URL 及其公钥或证书。 更多信息，请参见 <strong>配置联合签名器回调</strong> 文章。</p>
+<h3 id="setup-and-update-callback-handler-for-api-user">为 API 用户设置和更新回调处理程序</h3>
+<p>设置或更新使用您的联合签名器的 API 用户的回调处理程序，请运行:</p>
+<pre><code class="language-bash">./cosigner callback-update [API user ID]
+</code></pre>
+<p>如果只有一个 API 用户与您的联合签名器配对，您就不必指定 <code>API user ID</code>, 这是它的 API 按键。</p>
+<p>回调处理程序的 URL 和身份验证方法的提示，然后对于公钥、 证书或 root CA 的证书，方法要求。</p>
+<p>根CA证书和混合身份验证方法(备选3、4和<a href="https://developers.fireblocks.com/cosigners/callback-handler/cosigner-callbackhandler-secure-communication-authentication.md">保障回调通信安全</a>中的5)可在SGX 联合签名器版2025.12.11及以后和AWS Nitro 联合签名器版2026.08.19及以后获得，较早版本仅提供公钥和身份验证。</p>
+<p>命令应用以下每个值:</p>
+<table>
+<thead>
+<tr>
+<th>设置</th>
+<th><code>callback-update</code>会做什么?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>回调处理程序網址</td>
+<td>总是更新它。 现有的 URL 无法被清除。</td>
+</tr>
+<tr>
+<td>公钥 (JWT 身份验证 )</td>
+<td>仅当 API 用户没有配置公钥时才设置它。 保留了已有的公钥。</td>
+</tr>
+<tr>
+<td>根 CA 证书</td>
+<td>仅当 API 用户没有配置 root CA 证书时设定此项。 保存已有的 rootCA 证书。</td>
+</tr>
+<tr>
+<td>粘贴证书</td>
+<td>仅当 API 用户没有回调处理程序 URL 且未配置定点证书时设置它。 保存已有的定点证书。</td>
+</tr>
+</tbody>
+</table>
+<p>根 CA 证书和被绑定的证书不能同时使用。 设置 root CA 证明可以删除被绑定证书，并设定被绑定证明可以删除 rootCA 证书。</p>
+<aside class="callout">
+<strong>警告</strong>
+<p>命令保留已有值时不显示错误。 如果您为已经拥有了 API 的用户输入新的公钥、 证书或根 CA 证书，则命令会完成，但联合签名器会保留现有值。</p>
+</aside>
+<p>要更改已经配置的公钥或被绑定的证书，请使用 API 或控制台。 API和控制台不接受根 CA 证书，所以要更改已有的 root CA 证明，取消 apair (重新加入) API 用 <code>add-user</code> 命令将其与联合签名器重新配对。 再调试也为其它任何设置工作。 如果只有一个 API用户与您的联合签名器对齐，解调它将导致一个完整的联合签名器设置。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>要配置回调处理程序的公钥或使用 API 或通过控制台的证书，您的联合签名器应满足对联合签名器平台命令的要求，如 <a href="https://developers.fireblocks.com/cosigners/operations/api-cosigner-operate.md#co-signer-api-operations">联合签名器 API业务科</a> 在本篇文章中描述的那样。</p>
+</aside>

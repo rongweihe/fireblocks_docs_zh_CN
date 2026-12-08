@@ -1,0 +1,127 @@
+
+<p>Bitcoin 键入信件签名，通常称为“Bitcoin个人信件签名”,是用户通过与该地址相关的私钥签名来证明对 Bitcoins 地址的所有权的一种方式。</p>
+<p>Bitcoin生态系统中广泛使用这一功能来核查所有权，而不需要交易或透露私钥。这里是该过程的详细分类，包括要签名的信息的结构、使用的前缀以及签名的结构。</p>
+<p>当用 Bitcoin 签名信件时，用户通常会输入简单的文本信息。</p>
+<p>然而，实际签名的邮件包括一个标准前缀，以防止某些类型的攻击，并将这些个人信件与可能与Bitcoin 键(如交易)签名的其他类型数据区分开来。使用的前缀不是该信件本身的一部分，而是在签名过程中添加到信件中，以创建将要签名的完整散列。标准的前缀是:<code>"\x18Bitcoin Signed Message:\n"</code></p>
+<h2 id="process-of-signing-a-message">信件签名过程</h2>
+<ul>
+<li><strong>召集人:</strong> 签名的实际文本是前缀和信件的组合。 具体地说，这是前缀，后面是信件的长度( 作为单字节或换行符), 然后是信件本身。</li>
+<li><strong>散列:</strong> 在签署前，使用 SHA-256 (SHA-256d) 将连接的字符串散列两次。 这种双散列是Bitcoin增加安全的一种常见做法。</li>
+<li><strong>签名:</strong> 然后使用与Bitcoin地址有关的私钥个邮件的双倍<code>SHA-256</code>个散列签名，按照Bitcoin中使用的ECDSA(Elliptic个曲线数字签名阿尔哥里特姆)标准签名。</li>
+</ul>
+<hr/>
+<h2 id="bitcoin-typed-message-signing-in-fireblocks">Bitcoin 在 Fireblocks 中输入信件签名:</h2>
+<p>下面是关于如何在 Bitcoin 中执行打印信件签名( 个人信件) 的 TypeScript SDK 代码示例。 在此示例中，我们具体展示了如何签署<a href="https://www.coinbase.com/blog/introducing-the-travel-rule-universal-solution-technology-trust">TRUST个平台</a>兼容的信件:</p>
+<pre><code class="language-javascript">const transactionPayload = {
+  operation: TransactionOperation.TypedMessage,
+  assetId: "BTC",
+  source: {
+    type: TransferPeerPathType.VaultAccount,
+    id: "0", // The vault account ID represnting the address used to sign
+  },
+  note: "Bitcoin Message",
+  extraParameters: {
+    rawMessageData: {
+      messages: [
+        {
+          content: "", // Content remains blank and is replaced by the message built when signing the TX
+          type: "BTC_MESSAGE",
+        },
+      ],
+    },
+  },
+};
+const getWalletAddress = async (): Promise&lt;VaultWalletAddress | any&gt; =&gt; {
+  try {
+    const addressResponse =
+      await fireblocks.vaults.getVaultAccountAssetAddressesPaginated({
+        vaultAccountId: transactionPayload.source.id,
+        assetId: transactionPayload.assetId,
+      });
+    if (addressResponse.data.addresses.length === 0) {
+      throw new Error("No wallet addresses found");
+    }
+    return addressResponse.data;
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+const getTxStatus = async (txId: string): Promise&lt;TransactionResponse&gt; =&gt; {
+  try {
+    let response: FireblocksResponse&lt;TransactionResponse&gt; =
+      await fireblocks.transactions.getTransaction({ txId });
+    let tx: TransactionResponse = response.data;
+    let messageToConsole: string = `Transaction ${tx.id} is currently at status - ${tx.status}`;
+
+    console.log(messageToConsole);
+    while (tx.status !== TransactionStateEnum.Completed) {
+      await new Promise((resolve) =&gt; setTimeout(resolve, 3000));
+
+      response = await fireblocks.transactions.getTransaction({ txId });
+      tx = response.data;
+
+      switch (tx.status) {
+        case TransactionStateEnum.Blocked:
+        case TransactionStateEnum.Cancelled:
+        case TransactionStateEnum.Failed:
+        case TransactionStateEnum.Rejected:
+          throw new Error(
+            `Signing request failed/blocked/cancelled: Transaction: ${tx.id} status is ${tx.status}`,
+          );
+        default:
+          console.log(messageToConsole);
+          break;
+      }
+    }
+    while (tx.status !== TransactionStateEnum.Completed);
+    return tx;
+  } catch (error) {
+    throw error;
+  }
+};
+
+const signArbitraryMessage = async (): Promise&lt;
+  TransactionResponse | undefined
+&gt; =&gt; {
+  const address = await getWalletAddress();
+  try {
+    // replacing payload message with the format required before creating the transaction
+    // message format is {vasp_prefix}{address}{UUID}
+    const message =
+      "tripleaio" + address + "975f0090-a88f-4be0-a123-d38484e8394d";
+    transactionPayload.extraParameters.rawMessageData.messages[0].content =
+      message;
+
+    const transactionResponse = await fireblocks.transactions.createTransaction(
+      {
+        transactionRequest: transactionPayload,
+      },
+    );
+    const txId = transactionResponse.data.id;
+    if (!txId) {
+      throw new Error("Transaction ID is undefined.");
+    }
+    txInfo = await getTxStatus(txId);
+    const signature = txInfo.signedMessages[0].signature;
+
+    const encodedSig =
+      Buffer.from([Number.parseInt(signature.v, 16) + 31]).toString("hex") +
+      signature.fullSig;
+    console.log(
+      "Encoded Signature:",
+      Buffer.from(encodedSig, "hex").toString("base64"),
+    );
+
+    return transactionResponse.data;
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+signArbitraryMessage();
+</code></pre>
+<h3 id="structure-of-the-signature">签名的结构:</h3>
+<p>Bitcoin电文签字产生的签名由下列组成:</p>
+<p>单字节恢复 ID <code>recid</code> - 这个字节有助于从签名和签名信息中恢复公钥 (并因此恢复地址)。</p>
+<p>两个32字节的数字代表ECDSA 签名组件 - <code>r</code>和<code>s</code>。签名在显示或传输时通常以<code>Base64</code>格式编码，从而更容易在网络接口和其他应用程序中处理。</p>

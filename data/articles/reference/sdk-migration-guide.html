@@ -1,0 +1,90 @@
+
+<p>学习如何迁移到最新版本的 Fireblocks SDK。</p>
+<p>我们升级了Fireblocks SDK, 以提高性能并简化整合。 为了确保不间断的功能，我们强烈建议尽快迁移到新的 SDK。 移动将允许您获取最新功能、 优化性能和持续支持。</p>
+<p>这份文件将有助于:</p>
+<ul>
+<li>了解最新特点和改进</li>
+<li>映射遗产和新 SDKs 之间的更改</li>
+<li>以可操作的步骤完成向新SDKs的迁移</li>
+</ul>
+<aside class="callout">
+<strong>警告</strong>
+<p><strong>现在迁移以避免中断，并保持对特征和最新消息的访问。</strong> 遗留的SDK正在分阶段折旧，随着时间的推移，其功能和辅助性会减少。</p>
+<ul>
+<li><strong>2025年2月15日:</strong> 遗留的 SDKs 输入维护模式。 不添加新的 API 端点，只提供关键错误修正。</li>
+<li><strong>2026年11月1日:</strong> 遗留的 SDKs 到达寿命结束( EOL)。 将不再提供更新、 错误修正或支持，SDK 将不再被积极维护。</li>
+</ul>
+</aside>
+<h2 id="key-improvements">主要改进</h2>
+<ul>
+<li><strong>已完全键入:</strong> 减少运行时错误，提高代码可靠性。</li>
+<li><strong>完成 API 对齐:</strong> 完全符合API规格。</li>
+<li><strong>内置指导:</strong> 为函数参数提供详细描述。</li>
+<li><strong>代码样本:</strong> 包括每个函数的实际示例。</li>
+<li><strong>综合文件:</strong> 明确和详细的资源，包括方法解释和HTTP请求结构。</li>
+</ul>
+<h2 id="key-actions-for-migration">移徙方面的关键行动</h2>
+<ol>
+<li><strong>更新环境:</strong>
+<ol>
+<li>更新您的 Python 到 <strong>3.8或更新</strong> 用于最新的 Pythons SDK</li>
+<li>升级至<strong>节点. Js v16 或更新</strong>,最近为TypeScript SDK。</li>
+</ol>
+</li>
+<li><strong>安装最新的 SDK 版本:</strong> 通过检查每个SDK的所有相关链接，确保您拥有最新的 SDK 软件包。<ol>
+<li><a href="https://developers.fireblocks.com/reference/typescript-sdk.md">TypeScript SDK</a>
+<ol>
+<li>请注意，新的TSSDK <em>NOT</em> 包括 PII 加密。</li>
+</ol>
+</li>
+<li><a href="https://developers.fireblocks.com/reference/java-sdk.md">Java SDK</a></li>
+<li><a href="https://developers.fireblocks.com/reference/new-python-sdk.md">Python SDK</a></li>
+</ol>
+</li>
+<li><strong>更新您的代码库:</strong> 用新的<a href="https://developers.fireblocks.com/reference/new-python-sdk.md">这里</a>取代过时的方法。</li>
+<li><strong>需要时获得支持:</strong> 联系客户成功管理者(CSM)或Fireblocks 支持，如果您遇到任何移民问题。</li>
+</ol>
+<h2 id="github-repository-mapping-legacy-to-new">GitHub 仓库映射: 遗产为新</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">遗产SDK</th>
+<th style="text-align:left">新建 SDK</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><a href="https://github.com/fireblocks/fireblocks-sdk-js">Fireblocks JSSDK(弹性)</a></td>
+<td style="text-align:left"><a href="https://github.com/fireblocks/ts-sdk">Fireblocks TypeScript SDK (单位:千美元)</a></td>
+</tr>
+<tr>
+<td style="text-align:left"><a href="https://github.com/fireblocks/fireblocks-sdk-py">Fireblocks Python SDK(弹性)</a></td>
+<td style="text-align:left"><a href="https://github.com/fireblocks/py-sdk">Fireblocks Python SDK (单位:千美元)</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="sdk-mapping-js-sdk-legacy-to-new-typescript-sdk">SDK 映射: JS SDK(位置)改为新 TypeScript SDK</h2>
+<p>of</p>
+<p>&lt;table&gt; &lt;thead&gt; &lt;tr/ &gt; &lt;/thead &gt;</p>
+<p>&lt;体积/ &gt; &lt;/表&gt;</p>
+<h2 id="sdk-mapping-python-legacy-to-new-python-sdk">SDK 映射: Python( Legacy) 到新Python SDK</h2>
+<p>of</p>
+<p>&lt;table&gt; &lt;thead&gt; &lt;tr/ &gt; &lt;/thead &gt;</p>
+<p>&lt;体积/ &gt; &lt;/表&gt;</p>
+<h2 id="faqs">FAQs</h2>
+<h3 id="why-are-the-current-sdks-being-deprecated">为什么现在的SDKs被贬低了?</h3>
+<p>传统SDK系统正在逐步淘汰，以便通过我们的新SDK提供更可靠、更有效和有利于开发的经验。 新版本已经完全打字，与我们的API系统更加一致，并包括改进了文档和内部指导。</p>
+<h3 id="can-i-continue-using-the-legacy-sdks-after-november-1-2026">我能继续使用2026年11月1日之后的SDK吗?</h3>
+<p>是的，但我们强烈反对。 SDK将不再维持下去，这可能导致安全风险、兼容性问题和缺乏支持，从而可能影响您的应用。</p>
+<h3 id="which-programming-languages-are-supported-in-the-new-sdks">在新的 SDK 中支持哪些编程语言?</h3>
+<p>我们为TypeScript、Python和Java提供SDK。 使用其他语言的开发者应该直接融入我们的API。</p>
+<h3 id="what-happens-if-i-dont-migrate-before-november-1-2026">如果我在2026年11月1日前不迁移怎么办?</h3>
+<p>如果你继续使用传统SDKs:</p>
+<ul>
+<li>它将不再接收更新或错误修正</li>
+<li>安全脆弱性可能随时间推移而产生</li>
+<li>无法提供新的 API 端点和特性</li>
+<li>Fireblocks支助将不再协助处理与SDKs遗留问题有关的问题</li>
+</ul>
+<h3 id="will-fireblocks-support-provide-extended-support-for-the-legacy-sdks">Fireblocks公司的支持是否会为SDK公司提供长期支持?</h3>
+<p>否，2026年11月1日之后将不再提供支援，为了避免任何中断，尽快迁移。</p>

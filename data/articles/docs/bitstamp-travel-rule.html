@@ -1,0 +1,104 @@
+
+<blockquote>
+<p>旅行规则 <code>piiData</code> 字段Bitstamp要求提现和充值，第一当事方和第三方，并举一例。</p>
+</blockquote>
+<p>Bitstamp要求旅行规则 <code>piiData</code> 用于提现和充值。 它的要求并不取决于管辖权:同样的字段适用于提现和充值，第一当事方和第三方。 对于如何建造、加密和发送有效载荷，见<a href="https://developers.fireblocks.com/docs/exchanges-travel-rule.md">交易所旅行规则概览</a>。</p>
+<h2 id="required-fields">需要的字段</h2>
+<p>每条路有<code>{party}</code>条，提现条为<code>beneficiary</code>条，充值条为<code>originator</code>条。</p>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>值</th>
+<th>必填条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data.{party}.participantRelationshipType</code></td>
+<td><code>FirstParty</code>, <code>ThirdParty</code></td>
+<td>总是</td>
+</tr>
+<tr>
+<td><code>data.{party}.entityType</code></td>
+<td><code>Individual</code>, <code>Business</code></td>
+<td>总是</td>
+</tr>
+<tr>
+<td><code>data.{party}.names[0].primaryName</code></td>
+<td>免费文本，加上<code>nameType</code> <code>Latin</code></td>
+<td><code>Individual</code></td>
+</tr>
+<tr>
+<td><code>data.{party}.names[0].secondaryName</code></td>
+<td>免费文本</td>
+<td><code>Individual</code></td>
+</tr>
+<tr>
+<td><code>data.{party}.dateOfBirth</code></td>
+<td>免费文本</td>
+<td><code>Individual</code></td>
+</tr>
+<tr>
+<td><code>data.{party}.company.name</code></td>
+<td>免费文本</td>
+<td><code>Business</code></td>
+</tr>
+<tr>
+<td><code>data.{party}.postalAddress.streetName</code></td>
+<td>免费文本</td>
+<td>总是</td>
+</tr>
+<tr>
+<td><code>data.{party}.postalAddress.buildingNumber</code></td>
+<td>免费文本</td>
+<td>总是</td>
+</tr>
+<tr>
+<td><code>data.{party}.postalAddress.city</code></td>
+<td>免费文本</td>
+<td>总是</td>
+</tr>
+<tr>
+<td><code>data.{party}.postalAddress.postalCode</code></td>
+<td>免费文本</td>
+<td>总是</td>
+</tr>
+<tr>
+<td><code>data.{party}.postalAddress.country</code></td>
+<td>免费文本</td>
+<td>总是</td>
+</tr>
+<tr>
+<td><code>data.beneficiaryVASP.vaspCode</code>(提现),<code>data.originatingVASP.vaspCode</code>(充值)</td>
+<td>VASP Bitstamp 列表中的值</td>
+<td>总是</td>
+</tr>
+</tbody>
+</table>
+<h2 id="identify-the-counterparty-vasp">确定对应方VASP</h2>
+<p>使用UUID的Bitstamp VASP身份证识别对应方VASP。 <code>beneficiaryVASP.vaspCode</code> 用于提现或 <code>originatingVASP.vaspCode</code> Bitstamp公布了它通过它支持的VASP的全部清单。 <a href="https://www.bitstamp.net/api/#tag/Travel-rule-public/operation/VaspList">VASP 名单端点</a>.</p>
+<h2 id="example">示例</h2>
+<pre><code class="language-json">{
+  "type": "exchange-service-travel-rule",
+  "typeVersion": "1.0.0",
+  "data": {
+    "beneficiary": {
+      "participantRelationshipType": "ThirdParty",
+      "entityType": "Individual",
+      "names": [{ "primaryName": "John", "secondaryName": "Doe", "nameType": "Latin" }],
+      "dateOfBirth": "2000-01-01",
+      "postalAddress": {
+        "streetName": "Oak street",
+        "buildingNumber": "1",
+        "city": "Boston",
+        "postalCode": "02001",
+        "country": "US"
+      }
+    },
+    "beneficiaryVASP": { "vaspCode": "914a9dae-4234-45d1-be83-fd40e818e381" }
+  }
+}
+</code></pre>
+<h2 id="on-the-help-center">帮助中心</h2>
+<p>提供控制台中的旅行规则数据，见<a href="https://support.fireblocks.io/hc/en-us/articles/30749966918556-Bitstamp-travel-rule">Bitstamp 旅行规则</a></p>

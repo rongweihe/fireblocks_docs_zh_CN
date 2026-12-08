@@ -1,0 +1,11 @@
+<p>充值入账前，应同时核对交易、金库余额和独立取得的链上状态。订阅 <a href="/reference/webhooks-structures-eventtypes-transaction"><code>transaction.status.updated</code></a> 获取交易和区块信息，并订阅 <a href="/reference/webhooks-structures-eventtypes-wallet"><code>vault_account.asset.balance_updated</code></a> 获取余额快照。</p>
+<p>交易通知的 <code>blockInfo</code> 可能包含 <code>blockHeight</code> 和 <code>blockHash</code>。余额通知含 <code>total</code>、<code>pending</code>、<code>frozen</code>、<code>lockedAmount</code>、<code>staked</code> 等字段，并在支持时提供相应区块数据。</p>
+<h2 id="reconcile-before-you-credit">入账前的核对顺序</h2>
+<ol><li>等待交易状态更新至 <code>COMPLETED</code>，记录所在网络、金库、资产、业务对应关系及交易区块高度。</li><li>查找同一金库和资产的余额快照，要求其区块高度大于或等于交易的区块高度。</li><li>按快照对应的高度与网络独立查询链上余额，匹配所比较字段的语义。核对一致后，再以幂等方式向所属客户入账。如有差异，保留待核对记录并调查。</li></ol>
+<p>部分资产不提供区块高度或哈希。可用事件的 <code>createdAt</code> 辅助排序，仍然需要独立核查链上余额。TRX 和 SOL 等资产的某些完成事件后可能没有新的余额通知，可按下文补查。</p>
+<h2 id="handle-balance-event-ordering">处理余额事件的顺序</h2>
+<ul><li>一次余额事件携带完整快照。用经过校验的较新快照更新当前状态，重复收到同一快照时不能再次累加余额。</li><li>区块高度较低的迟到事件不应覆盖较高区块的当前状态。同一高度可能出现冻结或解冻等多次更新，不能只按高度去重。</li><li>同高度的哈希发生变化可能表示重组，应重新确认规范链及对应业务记录，再进行调整。</li></ul>
+<p>接收端还需<a href="/reference/validating-webhooks">验证签名</a>，处理<a href="/reference/webhooks-gettingstarted-responsesretries">重复投递与重试</a>，并保存恢复进度。参见<a href="/reference/webhooks-best-practices">Webhook 最佳实践</a>。</p>
+<h2 id="when-to-poll">何时补查 API</h2>
+<p>对于没有 pending 过渡状态的资产，完成交易后可能没有余额推送。收到完成事件后，可调用一次 <a href="/api-reference/vaults/get-the-asset-balance-for-a-vault-account"><code>GET /vault/accounts/{vaultAccountId}/{assetId}</code></a> 取得当前快照，再与链上数据核对。</p>
+<p>消费者初次启动、新增订阅或离线后恢复时，也需读取余额基线。查询接口和余额事件来自同一数据源，两者相互吻合不能替代链上检查。补查时遵循工作区的<a href="/reference/rate-limiting">请求限额</a>。</p>

@@ -1,0 +1,30 @@
+
+<aside class="callout">
+<strong>警告</strong>
+<p>原始签名是一种不安全的签名方法，通常不推荐。 坏角色可以欺骗某人签署有效的交易信息并用它来窃取资金。</p>
+<p>因此，Raw Signing是一种需要额外购买的溢价特征，在工作区中无法默认使用。</p>
+<p>如果您对此功能感兴趣，并想知道您是否有资格使用此功能，请联系您的客户成功管理器。</p>
+<p>Fireblocks 沙盒工作区已默认启用 Raw 签名，以便用于测试目的。</p>
+</aside>
+<p>原始签名是Fireblocks内部一个强大的特征。 随着Web3世界继续快速发展，Fireblocks提供了支持其他链条和行动的选择，通过使用 Fireblocks 基础设施签署任意信息。 有了 Raw 签名API,用户可以生成ECDSA 和 EdDSA 签名来签署任何交易类型或信息，并解开几乎所有可能的用途案例，包括质押、代币化等等。</p>
+<p>我们的 WalletConnect 集成和 Fireblocks 铬扩展有时使用 Raw 签名来签署交易由 dApps 启动。 您需要添加策略条规则，用于这些 dApp 启动的原始交易条。 详情请参见 <a href="https://developers.fireblocks.com/transactions/raw-signing.md">Raw 签名开发者指南</a> 条。</p>
+<h2 id="what-are-the-use-cases-for-raw-message-signing">Raw 信件签名的用例是什么?</h2>
+<p>通常，Raw 信件签名用于以下情景:</p>
+<ul>
+<li>当您想要在区块链上签署交易或管理 Fireblocks目前不支持的区块链时</li>
+<li>当您想要执行一个我们目前不支持的区块链操作时( 例如，区块链对一个不太知名的区块链的质押)</li>
+<li>当您想要使用加密来验证和验证没有 <a href="https://developers.fireblocks.com/docs/typed-message-signing-1.md">输入信件签名</a> 支持的邮件(例如资产证据、 地址证明)</li>
+<li>当有人通过我们目前不支持的区块链寄钱到你的地址时，你就会想收回这笔钱</li>
+</ul>
+<h2 id="enabling-raw-signing">启用 Raw 签名</h2>
+<p>默认情况下，Raw 签名无法用于工作区生产。 请联系您的客户成功管理器以启用 Raw 签字。</p>
+<p>如果 Raw 签名在您的工作区中被禁用，您试图创建原始交易，它将会失败并显示 <strong>BLOCKED_BY_POLICY</strong> 子状态。</p>
+<h2 id="policy-rules-for-raw-signing">Raw 签名规则策略</h2>
+<p>策略默认拒绝所有 RAW 交易。在生产工作空间启用 RAW 签名后，还须添加策略规则，明确哪些用户可以从哪些金库账户发起、审批并签署 RAW 交易。</p>
+<p>您也可以使用您的策略规则来限制原始交易可用的导出路径范围，金库账户和资产。 除非在规则中另有明确定义，该规则与所有导出路径匹配。 当创建该规则时，请选择组和账户作为您的源代码，并输入 $ 金库。 然后您可以输入导出路径。</p>
+<p>签署时使用的衍生路径可以与签字请求同时通过两种方式之一:</p>
+<ul>
+<li><strong>明确:</strong> 通过签名算法和完整的衍生路径</li>
+<li><strong>隐含:</strong> 通过金库账户 ID, 资产 ID, 以及(可选) 更改和地址索引</li>
+</ul>
+<p>这些属性共同构成一个完整的 BIP44 类衍生路径。 通常，此方法用于创建所支持协议上的自定义交易。</p>

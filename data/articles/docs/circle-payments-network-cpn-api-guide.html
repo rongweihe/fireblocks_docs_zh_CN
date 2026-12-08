@@ -1,0 +1,510 @@
+
+<h2 id="overview">概览</h2>
+<p>圆支付网络(CPN)是一个基于账户的离网供应商，将USDC个转换为直线结算到智能合约个结算，该指南涵盖整个API个整合:发现要求、报价、订单创建、智能合约个结算签名、跟踪和需求(RFI个)流程。</p>
+<p>这些例子以USDC  ⁇  BRL 至 PIX 为具体参考，CPN个集成支持了所有资产个铁路和CPN个铁路:区块链 CPN个铁路的USDC个固定，CPN个全套菲亚特货币和支付铁路的CPN个。对于另一条走廊，可替代适当的<code>baseAssetId</code>个走廊(链上为USDC个)、<code>quoteAssetId</code>个、<code>quoteAssetRail</code>个和白名单内的个目的地;流动和请求结构是相同的。</p>
+<h2 id="requirements">要求</h2>
+<h3 id="fireblocks-workspace">Fireblocks 工作区</h3>
+<ul>
+<li>一家Fireblocks 工作区，与CPN有联系并获得核准的账户。</li>
+<li>A 金库账户持有USDC 有关区块链想要从(例如 Ethereum、 Polygon 或 Solana ) 定居。</li>
+<li>金库号公路上的土著区块链资产人，负责交易号定居地上的Gas 费人(例如ETH人、MATIC人或SOL人)。</li>
+<li>白名单内的外部钱包B 用于指定目的地。 钱包必须具有状态: <code>"APPROVED"</code> 才能按顺序使用。</li>
+</ul>
+<h3 id="api-user">API 用户</h3>
+<p>在控制台中创建 Fireblocks API 用户，下载 <code>.pem</code> 私钥，并注意 API 按键 UUID。 每份请求必须使用 RS256 签名为 JWT。 见 <a href="https://developers.fireblocks.com/reference/signing-a-request-jwt-structure.md">认证: 签署请求</a> 完整的 JWT结构。</p>
+<p>安装 SDK:</p>
+<pre><code class="language-bash">npm install @fireblocks/ts-sdk
+</code></pre>
+<p>初始化:</p>
+<pre><code class="language-typescript">import { Fireblocks, BasePath } from "@fireblocks/ts-sdk";
+import fs from "fs";
+
+const fireblocks = new Fireblocks({
+  apiKey: "&lt;your-api-key-uuid&gt;",
+  secretKey: fs.readFileSync("./fireblocks_secret.pem", "utf8"),
+  basePath: BasePath.US,
+});
+</code></pre>
+<p>所有交易业务的 SDK 命名空间: <code>fireblocks.trading.*</code></p>
+<h3 id="required-policy-rules">必要的策略条规则</h3>
+<p>在发出任何命令之前，在控制台中配置以下策略条规则。 设置 <strong>指定的签名者</strong> 个给特定用户; 在 API - 密钥启动的命令中使用 <strong>启动者</strong> 个将会导致签名请求被暂停，除非配置联合签名器个。</p>
+<table>
+<thead>
+<tr>
+<th>规则</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第策略号命令</td>
+<td>核准DVP项解决交易项，将USDC项从来源金库中移出</td>
+</tr>
+<tr>
+<td>核准(仅EVM项)</td>
+<td>许可2 搬迁 USDC. 每钱包 + 资产组合一次</td>
+</tr>
+<tr>
+<td>键入信件( 只输入 EVM)</td>
+<td>按顺序签署转账授权</td>
+</tr>
+<tr>
+<td>程序调用（仅限 Solana）</td>
+<td>授权 Solana 程序调用，无需单独执行授权步骤。</td>
+</tr>
+</tbody>
+</table>
+<p>CPN通过智能合约解决，因此不需要转账策略条规则;批准、输入信件以及程序呼叫规则授权资产次移动。</p>
+<h2 id="flow">流动</h2>
+<p>合并遵循此顺序: 发现要求  ⁇   ⁇  命令  ⁇  标志  ⁇  音轨。 如果该命令在任何时间进入 <code>AWAITING_INFORMATION</code>, 则需求( RFI ) 流程还有另一个阶段。</p>
+<h3 id="step-1-discover-cpns-pii-requirements">步骤1:发现CPN PII的要求</h3>
+<p>CPN要求确定参与者身份(PII),所需田地取决于目的地铁路;每条铁路(PIX、SEPA、WIRE、SPEI等)都有自己的PII要求。</p>
+<h4 id="up-front-via-the-providers-endpoint">在前面，通过提供商端点</h4>
+<p><code>GET /v1/trading/providers</code></p>
+<p>返回现有的供应商，对于CPN而言，则返回其每条铁路的能力和参与者身份要求。在请求报价之前，使用它来构建您的数据模型。见<a href="https://developers.fireblocks.com/api-reference/trading/get-providers.md">获取提供者参考</a>。</p>
+<h4 id="at-quote-time-via-the-quote-response">引用时，通过引用答复</h4>
+<p>引号回应(第2节)包括<code>requiredParticipantsIdentificationOnOrder</code>,这是一个JSON Schema字符串，描述该特定走廊所需的准确 PII 字段和数量。分析它以构建您的定购有效载荷。</p>
+<p>两个选项都描述相同的要求。 第一个选项允许您在引用前先准备一个 PII 收藏; 第二个选项给出了引用时的精确、 走廊和具体数量模式。</p>
+<h3 id="step-2-get-a-quote">步骤2:获得报价</h3>
+<p>引号返回转换的限时价格。 CPN在引号中要求最低PII值;只有实体类型和发端人和受益人的国家代码。</p>
+<p><code>POST /v1/trading/quotes</code></p>
+<p><strong>请求体</strong></p>
+<pre><code class="language-json">{
+  "scope": [
+    {
+      "providerId": "CPN",
+      "accountId": "&lt;your-cpn-account-id&gt;"
+    }
+  ],
+  "baseAssetId": "USDC_SEP",
+  "quoteAssetId": "BRL",
+  "quoteAssetRail": "PIX",
+  "baseAmount": "100.00",
+  "side": "SELL",
+  "participantsIdentification": {
+    "originator": {
+      "entityType": "INDIVIDUAL",
+      "postalAddress": { "country": "US" }
+    },
+    "beneficiary": {
+      "entityType": "INDIVIDUAL",
+      "postalAddress": { "country": "BR" }
+    }
+  }
+}
+</code></pre>
+<p><strong>实地说明:</strong></p>
+<ul>
+<li><code>scope</code>:将引文与你工作区的CPN账户联系起来。</li>
+<li><code>baseAssetId</code> / <code>quoteAssetId</code>:出售和接收资产. Solana使用 <code>SOL_USDC_JKVK</code>。</li>
+<li><code>quoteAssetRail</code>: <code>"PIX"</code>: BRL所需;告诉CPN通过PIX铁路。</li>
+<li><code>participantsIdentification</code>:CPN在报价时要求这样做，最低接受值是实体类型+国家。</li>
+</ul>
+<p><strong>预期反应(201)</strong></p>
+<pre><code class="language-json">{
+  "quotes": [
+    {
+      "id": "q_abc123...",
+      "type": "COMMITTED",
+      "via": { "providerId": "CPN", "accountId": "&lt;your-cpn-account-id&gt;" },
+      "baseAssetId": "USDC_SEP",
+      "quoteAssetId": "BRL",
+      "baseAmount": "100.00",
+      "quoteAmount": "520.00",
+      "expiresAt": "2025-01-01T12:05:00.000Z",
+      "requiredParticipantsIdentificationOnOrder": "{\"type\":\"object\",\"required\":[\"originator\",\"beneficiary\"],\"properties\":{...}}"
+    }
+  ],
+  "quoteFailures": []
+}
+</code></pre>
+<p><strong>密钥字段:</strong> <code>requiredParticipantsIdentificationOnOrder</code>: JSON Schema Boss-7 字符串，描述CPN在订购时需要的准确的 PII 字段。 在建立您的订单有效载荷前分析它; 计划可以因提供者、 走廊和数量而不同。 不要硬码 PII 结构; 从引号读取它。</p>
+<p><strong>需要证实什么:</strong></p>
+<ul>
+<li><code>quotes[0].type</code>是<code>"COMMITTED"</code>(公司、可执行价格)。</li>
+<li><code>quoteAmount</code>是一个非零BRL值。</li>
+<li><code>expiresAt</code>给了您一个时间窗口来设定订单(通常为30-60秒)。</li>
+<li><code>requiredParticipantsIdentificationOnOrder</code> 号是在场的，可分析为JSON Schema。</li>
+</ul>
+<h3 id="step-3-create-an-order">步骤3: 创建命令</h3>
+<p>使用上一个步骤的 <code>quoteId</code> 创建命令。 命令必须放在引号的 <code>expiresAt</code> 个时间戳之前。 此步骤要求对 <code>requiredParticipantsIdentificationOnOrder</code> 返回的 JSON Schema 的KYC PII 有效载荷进行全部验证。</p>
+<p><code>POST /v1/trading/orders</code></p>
+<p><strong>请求体</strong></p>
+<pre><code class="language-json">{
+  "via": {
+    "type": "PROVIDER_ACCOUNT",
+    "providerId": "CPN",
+    "accountId": "&lt;your-cpn-account-id&gt;"
+  },
+  "executionRequestDetails": {
+    "type": "QUOTE",
+    "quoteId": "&lt;quote-id-from-step-2&gt;"
+  },
+  "settlement": {
+    "type": "DVP",
+    "sourceAccount": {
+      "type": "VAULT_ACCOUNT",
+      "accountId": "&lt;your-source-vault-id&gt;"
+    },
+    "destinationAccount": {
+      "type": "UNMANAGED_WALLET",
+      "accountId": "&lt;your-whitelisted-brl-wallet-id&gt;"
+    }
+  },
+  "participantsIdentification": {
+    "originator": {
+      "entityType": "INDIVIDUAL",
+      "fullName": {
+        "firstName": "Jane",
+        "lastName": "Doe"
+      },
+      "postalAddress": {
+        "streetName": "Main Street",
+        "buildingNumber": "123",
+        "postalCode": "10001",
+        "city": "New York",
+        "country": "US"
+      },
+      "nationality": "US",
+      "phone": "+15550123456",
+      "dateOfBirth": "1990-01-01",
+      "externalReferenceId": "internal-user-id-001"
+    },
+    "beneficiary": {
+      "entityType": "INDIVIDUAL",
+      "fullName": {
+        "firstName": "John",
+        "lastName": "Silva"
+      },
+      "postalAddress": {
+        "streetName": "Rua das Flores",
+        "buildingNumber": "1",
+        "postalCode": "28990-001",
+        "city": "Rio de Janeiro",
+        "country": "BR"
+      },
+      "nationality": "BR",
+      "dateOfBirth": "1990-01-01",
+      "externalReferenceId": "internal-beneficiary-id-001",
+      "identificationDocuments": [
+        {
+          "id": "390.533.447-05",
+          "type": "NATIONAL_ID",
+          "expirationDate": "2030-12-31"
+        }
+      ]
+    }
+  },
+  "sourceOfFunds": {
+    "reasonForPayment": "PROPERTY_RENTAL"
+  },
+  "customerInternalReferenceId": "test-order-ref-001"
+}
+</code></pre>
+<p><strong>实地说明:</strong></p>
+<ul>
+<li>
+<p><code>via</code>:必须匹配报价范围中使用的提供者和账户。</p>
+</li>
+<li>
+<p><code>executionRequestDetails.type</code>: <code>"QUOTE"</code>: 将订单与预先牵引的报价挂钩。 数量已经被压缩到引号中，不要再次具体说明。</p>
+</li>
+<li>
+<p><code>settlement.sourceAccount</code>:金库持有USDC号要出售。</p>
+</li>
+<li>
+<p><code>settlement.destinationAccount</code>:白名单内的外部钱包，得到BRL付款。</p>
+</li>
+<li>
+<p><code>participantsIdentification</code>:完整的KYC。在引文中，所需的字段由<code>requiredParticipantsIdentificationOnOrder</code>方案界定。上面的例子包括CPN为这条走廊所需要的领域。</p>
+</li>
+<li>
+<p><code>sourceOfFunds.reasonForPayment</code>:CPN要求跨界合规。</p>
+<ul>
+<li><code>INVOICE_PAYMENT</code></li>
+<li><code>SERVICES_PAYMENT</code></li>
+<li><code>SOFTWARE_PAYMENT</code></li>
+<li><code>IMPORTED_GOODS_PAYMENT</code></li>
+<li><code>TRAVEL_SERVICES</code></li>
+<li><code>TRANSFER_TO_OWN_ACCOUNT</code></li>
+<li><code>LOAN_REPAYMENT</code></li>
+<li><code>PAYROLL</code></li>
+<li><code>PROPERTY_RENTAL</code></li>
+<li><code>INFORMATION_SERVICE_CHARGES</code></li>
+<li><code>ADVERTISING_AND_PUBLIC_RELATIONS</code></li>
+<li><code>INTELLECTUAL_PROPERTY_FEES</code></li>
+<li><code>FINANCIAL_SERVICE_FEES</code></li>
+<li><code>ADVISORY_AND_TECHNICAL_FEES</code></li>
+<li><code>REPRESENTATIVE_OFFICE_EXPENSES</code></li>
+<li><code>TAX_PAYMENT</code></li>
+<li><code>GOODS_TRANSPORTATION_FEES</code></li>
+<li><code>CONSTRUCTION_EXPENSES</code></li>
+<li><code>INSURANCE_PREMIUM</code></li>
+<li><code>GENERAL_GOODS_TRADE</code></li>
+<li><code>INSURANCE_CLAIMS_PAYMENT</code></li>
+<li><code>FAMILY_REMITTANCE</code></li>
+<li><code>EDUCATION_EXPENSES</code></li>
+<li><code>MEDICAL_TREATMENT</code></li>
+<li><code>DONATIONS</code></li>
+<li><code>MUTUAL_FUND_INVESTMENT</code></li>
+<li><code>CURRENCY_EXCHANGE</code></li>
+<li><code>ADVANCE_GOODS_PAYMENT</code></li>
+<li><code>MERCHANT_SETTLEMENT</code></li>
+<li><code>REPATRIATION_FUND_SETTLEMENT</code></li>
+</ul>
+</li>
+<li>
+<p><code>customerInternalReferenceId</code>:可选，但有助于将订单与内部记录联系起来。</p>
+</li>
+</ul>
+<p><strong>预期反应(202)</strong></p>
+<pre><code class="language-json">{
+  "id": "ord_xyz789...",
+  "status": "CREATED",
+  "via": { "providerId": "CPN", "accountId": "&lt;your-cpn-account-id&gt;" },
+  "createdAt": "2025-01-01T12:00:00.000Z",
+  "updatedAt": "2025-01-01T12:00:00.000Z",
+  "executionSteps": []
+}
+</code></pre>
+<p><strong>需要证实什么:</strong></p>
+<ul>
+<li>反应状态为<code>202 Accepted</code>。</li>
+<li>返回 <code>order.id</code>( UUID); 将此保存到跟踪步骤中。</li>
+<li><code>order.status</code>是 <code>"CREATED"</code>。</li>
+</ul>
+<h3 id="step-4-smart-contract-settlement-signing">第4步:智能合约协议的签署</h3>
+<p>定购单一经建立，指定的签名者将接受Fireblocks移动应用程序中的签名请求。</p>
+<p><strong>Ethereum / Polygon (EVM):</strong></p>
+<ul>
+<li><strong>许可2批准</strong>(首次使用，每钱包+资产组合):输入信息签名请求，允许CPN人通过许可证2合同将USDC人从源码钱包移动，这是一次性操作;随后对同一钱包和资产的订单将跳过这一步骤。</li>
+<li><strong>输入信件签名</strong>: 实际转账授权。 签名者批准在移动应用程序中为每个订单提供结构化 EIP-712 信息。</li>
+</ul>
+<p><strong>Solana:</strong></p>
+<ul>
+<li><strong>程序调用签名</strong>：签名人在移动应用中批准 Solana 程序指令。一次程序调用即可覆盖整笔转账，无需单独执行授权步骤。</li>
+</ul>
+<p>该订单在<code>PROCESSING</code>个签署请求待决时仍然处于状态，如果指定的签名者个未在策略个超时窗口内批准，则该订单将过渡到<code>FAILED</code>个。确保签名者个安装了Fireblocks个移动应用程序并启用了推动通知。</p>
+<h3 id="step-5-track-the-order">步骤5:跟踪顺序</h3>
+<p>将订单状态投放到达到终端状态(<code>COMPLETED</code>、<code>FAILED</code>或<code>CANCELED</code>),或进入需要RFI流程的<code>AWAITING_INFORMATION</code>(见下文步骤6)。</p>
+<p><code>GET /v1/trading/orders/{orderId}</code></p>
+<p><strong>示例</strong></p>
+<p><code>GET /v1/trading/orders/ord_xyz789...</code></p>
+<p><strong>预期反应(200):</strong></p>
+<pre><code class="language-json">{
+  "id": "ord_xyz789...",
+  "status": "PROCESSING",
+  "via": { "providerId": "CPN", "accountId": "&lt;your-cpn-account-id&gt;" },
+  "createdAt": "2025-01-01T12:00:00.000Z",
+  "updatedAt": "2025-01-01T12:00:30.000Z",
+  "executionSteps": [
+    {
+      "type": "BLOCKCHAIN_TRANSFER",
+      "status": "PROCESSING",
+      "txId": "tx_abc..."
+    }
+  ]
+}
+</code></pre>
+<p><strong>正常( 幸福路径) 流的顺序状态生命周期:</strong></p>
+<pre><code class="language-text">CREATED → PROCESSING → COMPLETED
+</code></pre>
+<p><strong>当触发 RFI 时，命令状态生命周期:</strong></p>
+<pre><code class="language-text">CREATED → PROCESSING → AWAITING_INFORMATION → PROCESSING → COMPLETED
+                                      ↑
+                            (submit RFI response)
+</code></pre>
+<p><strong>投票建议:</strong></p>
+<ul>
+<li>每5秒投一次球</li>
+<li>当状态为 <code>COMPLETED</code>、 <code>FAILED</code> 或 <code>CANCELED</code> 时自动停止</li>
+<li>状态为 <code>AWAITING_INFORMATION</code> 时暂停投票并进入 RFI 流</li>
+<li>在<code>FAILED</code>订单上，请检查<code>failure.reason</code>和<code>failure.failureInfo</code>对提供者错误细节的答复</li>
+</ul>
+<h3 id="step-6-handle-awaiting_information-rfi-flow">步骤6:处理AWAITING_INFORMATION(RFI流程)</h3>
+<p>在发布命令后，CPN可能要求提供补充资料，例如加强KYC文件记录或澄清资金来源，如果发生这种情况，命令地位将过渡到<code>AWAITING_INFORMATION</code>。</p>
+<p>RFI流程有三个分步骤:</p>
+<ol>
+<li>获取要求，以确定需要什么。</li>
+<li>上传任何需要的文件( 每个文件一个呼叫)。</li>
+<li>提交结构化数据有效载荷。</li>
+</ol>
+<h4 id="61-fetch-the-order-requirement">6.1 - 获取订单要求</h4>
+<p><code>GET /v1/trading/orders/{orderId}/requirement</code></p>
+<p><strong>示例</strong></p>
+<p><code>GET /v1/trading/orders/ord_xyz789.../requirement</code></p>
+<p><strong>预期反应(200)</strong></p>
+<pre><code class="language-json">{
+  "requirementId": "req_abc123...",
+  "dueBy": "2025-01-02T12:00:00.000Z",
+  "requiredData": "{\"type\":\"object\",\"required\":[\"sourceOfFunds\",\"verificationMethod\"],\"properties\":{\"sourceOfFunds\":{\"type\":\"string\",\"enum\":[\"SALARY\",\"SAVINGS\",\"BUSINESS_INCOME\"]},\"verificationMethod\":{\"type\":\"string\",\"enum\":[\"GOVERNMENT_ID\",\"BANK_STATEMENT\"]}}}",
+  "requiredFiles": [
+    {
+      "fileKey": "identity_document",
+      "description": "A government-issued photo ID (passport or national ID card).",
+      "allowedFileTypes": ["PDF", "PNG", "JPEG"]
+    }
+  ]
+}
+</code></pre>
+<p><strong>实地说明:</strong></p>
+<ul>
+<li><code>requirementId</code>: 此 RFI 实例的独特标识符。</li>
+<li><code>dueBy</code>:提交期限。如果逾期，命令有可能 <code>FAIL</code> 或为 <code>CANCELED</code> 过了不久。</li>
+<li><code>requiredData</code>: JSON Schema 草案-7 字符串。 分析该字符串是为了确定在提交数据时要发送的字段和值( 第6.3步)。</li>
+<li><code>requiredFiles</code>: 在提交数据前要上传的文件列表。 每个条目指定了 <code>fileKey</code>, 一个人类可读描述，并允许 MIME 类型。</li>
+</ul>
+<p><strong>错误</strong></p>
+<ul>
+<li><code>409 Conflict</code>: 命令存在，但不在 <code>AWAITING_INFORMATION</code> 中。 在调用此端点之前先检查当前命令状态。</li>
+<li><code>404 Not Found</code>: ID号命令无效</li>
+</ul>
+<h4 id="62-upload-required-files">6.2 - 上传所需文件</h4>
+<p>对于 <code>requiredFiles</code> 中的每个条目，使用 <code>multipart/form-data</code> 请求上传文件。每个文件调用一次此端点。</p>
+<p><code>POST /v1/trading/orders/{orderId}/requirement/file</code></p>
+<p><code>Content-Type: multipart/form-data</code></p>
+<p><strong>窗体字段:</strong></p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fileKey</code></td>
+<td>符合<code>fileKey</code>的要求(例如<code>identity_document</code>)</td>
+</tr>
+<tr>
+<td><code>file</code></td>
+<td>二进制文件内容</td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例( curl)</strong></p>
+<pre><code class="language-bash">BOUNDARY="----FormBoundary$(date +%s)"
+
+curl -X POST "https://&lt;base-url&gt;/v1/trading/orders/ord_xyz789.../requirement/file" \
+  -H "Authorization: Bearer &lt;jwt-token&gt;" \
+  -H "X-API-Key: &lt;api-key&gt;" \
+  -H "Content-Type: multipart/form-data; boundary=${BOUNDARY}" \
+  --data-binary $"--${BOUNDARY}\r\nContent-Disposition: form-data; name=\"fileKey\"\r\n\r\nidentity_document\r\n--${BOUNDARY}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"passport.pdf\"\r\nContent-Type: application/pdf\r\n\r\n$(cat /path/to/passport.pdf)\r\n--${BOUNDARY}--"
+</code></pre>
+<p>或者，使用<code>-F</code>(曲线自动处理边界):</p>
+<pre><code class="language-bash">curl -X POST "https://&lt;base-url&gt;/v1/trading/orders/ord_xyz789.../requirement/file" \
+  -H "Authorization: Bearer &lt;jwt-token&gt;" \
+  -H "X-API-Key: &lt;api-key&gt;" \
+  -F "fileKey=identity_document" \
+  -F "file=@/path/to/passport.pdf;type=application/pdf"
+</code></pre>
+<p><strong>预期反应:</strong> <code>202 Accepted</code>(空体)</p>
+<p>Fireblocks 加密文件并将其转发给CPN。 文件不以纯文本存储。 在提交数据有效载荷之前上传所有所需的文件。</p>
+<h4 id="63-submit-the-data-payload">6.3 - 提交数据有效载荷</h4>
+<p>在上传所有文件后，提交符合<code>requiredData</code> JSON Schema的结构性数据。</p>
+<p><code>POST /v1/trading/orders/{orderId}/requirement/data</code></p>
+<p><strong>请求体</strong></p>
+<pre><code class="language-json">{
+  "data": {
+    "sourceOfFunds": "SALARY",
+    "verificationMethod": "GOVERNMENT_ID"
+  }
+}
+</code></pre>
+<p>精确字段取决于第6.1步返回的<code>requiredData</code>图案。动态分析图案;不使用硬代码字段名称。</p>
+<p><strong>预期反应:</strong> <code>202 Accepted</code>(空体)</p>
+<p><strong>接下来会发生什么:</strong> CPN 迅速处理呈文。 提交成功后，继续投票 <code>GET /v1/trading/orders/{orderId}</code>, 直到命令离开<code>AWAITING_INFORMATION</code>。 在CPN 更新状态前期待15秒的宽限期。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>如果CPN需要多轮核查，命令可以多次进入<code>AWAITING_INFORMATION</code>。 每次重复步骤6.1至6.3。</p>
+</aside>
+<h2 id="order-history">顺序历史</h2>
+<p>列出您的工作区的全部命令，并带有可选过滤器。</p>
+<p><code>GET /v1/trading/orders</code></p>
+<p>支持的查询参数:<code>providerId</code>、<code>status</code>、<code>createdAfter</code>、<code>createdBefore</code>、<code>limit</code>、<code>next</code>(页数曲线)。</p>
+<h2 id="api-reference-summary">API 参考摘要</h2>
+<p>所有端点都以 <code>/v1</code> 前缀。 生产基 URL:</p>
+<table>
+<thead>
+<tr>
+<th>地区</th>
+<th>基础 URL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US</td>
+<td><code>https://api.fireblocks.io/v1</code></td>
+</tr>
+<tr>
+<td>EU</td>
+<td><code>https://eu-api.fireblocks.io/v1</code></td>
+</tr>
+<tr>
+<td>EU2</td>
+<td><code>https://eu2-api.fireblocks.io/v1</code></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>路径</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code></td>
+<td><code>/trading/providers</code></td>
+<td>列出供应商和相关账户;发现CPN每部PII的要求</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/trading/quotes</code></td>
+<td>创建报价</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/trading/orders</code></td>
+<td>从引用创建命令</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/trading/orders/{orderId}</code></td>
+<td>获取当前订单状态和细节</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/trading/orders</code></td>
+<td>列出订单( 粘贴+过滤器)</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/trading/orders/{orderId}/requirement</code></td>
+<td>获取 RFI 要求的细节</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/trading/orders/{orderId}/requirement/file</code></td>
+<td>上传 RFI 文件</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/trading/orders/{orderId}/requirement/data</code></td>
+<td>为 RFI 提交结构化数据</td>
+</tr>
+</tbody>
+</table>
+<p><strong>身份验证:</strong> 每项请求均要求:</p>
+<ul>
+<li><code>Authorization: Bearer &lt;jwt&gt;</code>:RS256 JWT与您的API 私钥签了字。</li>
+<li><code>X-API-Key: &lt;api-key-uuid&gt;</code>: 工作区 API键 ID。</li>
+</ul>
+<p><strong>所需权限:</strong></p>
+<ul>
+<li>引用+订单创建:所有者、管理者、非签名管理者、签名者，编辑</li>
+<li>顺序为:所有角色，包括批准者和查看者</li>
+<li>RFI 提交材料:所有者、管理者、非签字管理者、签名者，编辑</li>
+</ul>

@@ -1,0 +1,49 @@
+
+<blockquote>
+<p>在控制台中注册一个 API 联合签名器，复制配对令牌和安装脚本，然后安装在您的平台上。</p>
+</blockquote>
+<p>分三个阶段安装API 联合签名器:准备平台，在工作区登记联合签名器并复制配对令牌，然后运行该平台的安装脚本。</p>
+<h2 id="prepare-the-platform">准备平台</h2>
+<p>设置联合签名器所需要的资源，包括安装和操作所需的域的网络访问。 跟随您平台组中的 <strong>在 AWS Nitro 上安装</strong> 页面来进行这些步骤。</p>
+<h2 id="get-the-pairing-token">去拿配对令牌</h2>
+<p>为联合签名器创建一个新的 API 用户。 第一个配对需要使用 Fireblocks 控制台的管理员，而工作区所有者必须可用以批准配置更改。</p>
+<p>在安装过程中，您将从控制台中使用两个项目。 在您开始之前复制两个:</p>
+<ul>
+<li>API 用户的配对令牌</li>
+<li>与您的联合签名器类型相匹配的安装脚本的下载链接: Intel SGX, AWS Nitro 或 Google Cloud 机密空间</li>
+</ul>
+<h3 id="add-an-api-user">添加 API 用户</h3>
+<p>在控制台开发者中心的 <strong>API 用户</strong> 标签中添加一个 API 用户，或与 <a href="https://swagger.fireblocks.com/#/Api%20User/createApiUser">创建 API 用户</a> API一起添加。 这个 API 是联合签名器如何连接到工作区的。</p>
+<ul>
+<li>输入最多30个字符的名称</li>
+<li>选择 API 用户的作用</li>
+<li>附加 <a href="https://developers.fireblocks.com/docs/generate-a-csr-for-an-api-user.md">证书签名请求( CSR) 文件</a></li>
+</ul>
+<aside class="callout">
+<strong>说明</strong>
+<p>联合签名器连接工作空间时不使用 CSR。但同一 API 用户还可发起 API 请求，因此仍需提供 CSR。</p>
+</aside>
+<h3 id="add-the-co-signer-entry">添加联合签名器条目</h3>
+<p>在控制台开发商中心的<strong>联合签名器</strong>标签或<a href="https://swagger.fireblocks.com/#/Cosigners%20(Beta)">联合签名器 APIs (联合签名器) 动画片</a>标签中添加联合签名器。</p>
+<p>选择 <strong>添加联合签名器</strong>,然后:</p>
+<ul>
+<li>输入联合签名器的名称</li>
+<li>选择 <strong>在本地机器上安装新的联合签名器</strong>, 然后选择 <strong>继续</strong></li>
+<li>选择尚未配对联合签名器的 API 用户</li>
+<li>选择 <strong>添加</strong></li>
+</ul>
+<p>联合签名器显示在<strong>联合签名器</strong> 标签上，作为离线。 它只有在您完成安装后才能连接到工作区。</p>
+<h3 id="copy-the-pairing-token-and-the-installation-script">复制配对令牌和安装脚本</h3>
+<p>在新联合签名器上选择 <strong>配对 API 用户</strong>, 然后:</p>
+<ul>
+<li>复制 API 用户对齐代币。 代币一个小时有效。</li>
+<li>复制您在 <a href="https://console.fireblocks.io/v3/settings/general/api-co-signer"><strong>设置</strong> &gt; <strong>A. 概况</strong> &gt; <strong>API 联合签名器</strong></a> 下的联合签名器类型安装软件包的下载链接。 此链接有效期为七天。</li>
+</ul>
+<aside class="callout">
+<strong>说明</strong>
+<p>如果您在控制台 <a href="https://support.fireblocks.io/hc/en-us/requests/new">联系人 Fireblocks 支持</a> 中找不到安装脚本下载链接。</p>
+</aside>
+<h2 id="install-and-connect">安装和连接</h2>
+<p>在联合签名器机器上，从您复制的链接中下载安装软件包并运行安装脚本。 您平台的 <strong>在 AWS Nitro 上安装</strong> 页面含有命令和脚本所期望的资源。 您将在安装期间输入对齐代币。</p>
+<h2 id="designate-the-signer-in-a-policy-rule">在策略条规则中指定签名者</h2>
+<p>在联合签名器连接后，<a href="https://support.fireblocks.io/hc/en-us/articles/29211687914268-Policy-rule-parameters#h_01KYS72RFHKWNZVCZGAMX77KAK">指定配对的 API 用户</a>作为签名者或 <a href="https://support.fireblocks.io/hc/en-us/articles/29184395887772-About-Policies">第策略条</a> 的核准者。 当交易或配置更改与该规则匹配时，联合签名器和 API 用户签名或批准该规则。 见 <a href="https://developers.fireblocks.com/cosigners/overview/cosigner-architecture-overview.md#configuring-your-workspace-to-sign-or-approve-using-an-api-co-signer">角色和策略条规则与联合签名器条</a>。</p>

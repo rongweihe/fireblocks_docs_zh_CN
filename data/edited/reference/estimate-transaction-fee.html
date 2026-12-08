@@ -1,0 +1,15 @@
+<p>Fireblocks 可为交易自动估费，也可按链支持的参数设置费率。需要展示网络当前水平时，按资产查询网络报价。要估算某一笔转账的开销，则提交相应的交易参数进行模拟。费率会影响被打包的竞争力，任何档位都不能保证在指定时间内到账。</p>
+<h2 id="estimated-network-fee">按网络查询费率</h2>
+<p>调用<a href="/api-reference/transactions/estimate-the-required-fee-for-an-asset"><code>GET /estimate_network_fee</code></a> 并传入 <code>assetId</code>。服务端对这一结果缓存 30 秒，比缓存周期更频繁地查询不会获得更新的报价。返回结果分为 <code>low</code>、<code>medium</code>、<code>high</code> 三档。</p>
+<p>创建交易时可设 <code>feeLevel</code> 为 <code>LOW</code>、<code>MEDIUM</code> 或 <code>HIGH</code>，原指南所述默认档位为 <code>MEDIUM</code>。也可对支持的链使用显式参数。以太坊 EIP-1559 的 <code>priorityFee</code> 是每单位 Gas 的优先费，单位为 Gwei。设置它时还需传入 <code>maxFee</code>。在该场景下，后者是每单位 Gas 的总价格上限，不能当作整笔交易允许支出的 ETH。</p>
+<pre><code class="language-typescript">const { data: rates } = await fireblocks.transactions.estimateNetworkFee({
+  assetId: "ETH_TEST5"
+});
+const highPriorityFee = rates.high.priorityFee;</code></pre>
+<p>该片段只查询测试资产费率。手工设定上限时应结合基础费、优先费和业务预算，保留十进制字符串及原单位。</p>
+<h2 id="estimate-transaction-fee">按实际交易参数估费</h2>
+<p>调用<a href="/api-reference/transactions/estimate-transaction-fee"><code>POST /transactions/estimate_fee</code></a>。将拟执行交易的来源、目的地、资产、金额及相关操作参数一并提交。SDK 用法如下，<code>transactionRequest</code> 是已按目标工作区准备好的交易请求体。</p>
+<pre><code class="language-typescript">const { data: estimate } =
+  await fireblocks.transactions.estimateTransactionFee({ transactionRequest });
+const mediumQuote = estimate.medium;</code></pre>
+<p>不同网络返回的字段不完全相同。<code>gasLimit</code> 是可用 Gas 单位数；<code>gasPrice</code> 或 EIP-1559 价格参数描述单位 Gas 的价格；<code>networkFee</code> 在 ETH 与 BTC 等场景是整笔网络费，使用相应网络的主单位。比特币还要区分每虚拟字节费率和整笔 BTC 费用。估算与实际签名、广播时的输入、网络条件可能不同，应以最终交易记录及回执对账。参见<a href="/docs/verify-fee-effeciency">估费接口的选择与限制</a>。</p>

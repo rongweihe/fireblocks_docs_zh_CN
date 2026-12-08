@@ -1,0 +1,81 @@
+
+<p>本页涵盖所有能够触发 Webhook 通知的网络连接事件，以及用于 Webhooks v2 服务的相关数据对象。</p>
+<h2 id="network-connection-event-types">网络连接事件类型</h2>
+<p>接收特定事件，包括Webhook的<strong>eventType</strong> <a href="https://developers.fireblocks.com/reference/webhooks-structures-notificationstructure.md">通知对象</a>。</p>
+<table>
+<thead>
+<tr>
+<th>事件类型</th>
+<th>返回的数据对象</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>connection.added</code></td>
+<td><a href="https://developers.fireblocks.com/reference/webhooks-structures-eventtypes-networkconnection.md#networkconnection">NetworkConnection</a></td>
+</tr>
+<tr>
+<td><code>connection.removed</code></td>
+<td><a href="https://developers.fireblocks.com/reference/webhooks-structures-eventtypes-networkconnection.md#networkconnection">NetworkConnection</a></td>
+</tr>
+<tr>
+<td><code>connection.request.waiting_peer_approval</code></td>
+<td><a href="https://developers.fireblocks.com/reference/webhooks-structures-eventtypes-networkconnection.md#networkconnection">NetworkConnection</a></td>
+</tr>
+<tr>
+<td><code>connection.request.rejected_by_peer</code></td>
+<td><a href="https://developers.fireblocks.com/reference/webhooks-structures-eventtypes-networkconnection.md#networkconnection">NetworkConnection</a></td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="data-objects">数据对象</h2>
+<h3 id="networkconnection">NetworkConnection</h3>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td><code>string</code></td>
+<td>网络连接的 ID。</td>
+</tr>
+<tr>
+<td><code>localChannel</code></td>
+<td><a href="https://developers.fireblocks.com/reference/webhooks-structures-eventtypes-networkconnection.md#channel">频道</a></td>
+<td>本地频道 ID。</td>
+</tr>
+<tr>
+<td><code>remoteChannel</code></td>
+<td><a href="https://developers.fireblocks.com/reference/webhooks-structures-eventtypes-networkconnection.md#channel">频道</a></td>
+<td>远程频道ID。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="channel">频道</h3>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>networkId</code></td>
+<td><code>string</code></td>
+<td>频道8 -字符ID</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td><code>string</code></td>
+<td>频道的名称。</td>
+</tr>
+</tbody>
+</table>

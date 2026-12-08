@@ -1,0 +1,86 @@
+
+<p>首先，上传您最近几乎被损坏的 NFT 图像。 拆卸功能将接收它作为参数之一。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p><strong>图像主机选项</strong></p>
+<p>您可以使用任何图像托管网站上传您选中的图像。</p>
+<p>虽然本指南没有覆盖，但另一个选择是使用<a href="https://en.wikipedia.org/wiki/InterPlanetary_File_System">IPFS号协议</a>这样的系统存储您的图像链上作为一种分散式解决方案。</p>
+</aside>
+<p>然后我们呼吁这个功能，同时传递这些价值观。</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sender</code></td>
+<td>交易签名者地址( 您的地址)</td>
+</tr>
+<tr>
+<td><code>tokenId</code></td>
+<td>新铸造的 NFT 的ID 值</td>
+</tr>
+<tr>
+<td><code>uri</code></td>
+<td>NFT 的名称、 描述、 属性和图像位置</td>
+</tr>
+</tbody>
+</table>
+<p>现在，我们将用Hardhat来实际部署。 首先，我们需要确保它像<a href="https://developers.fireblocks.com/reference/hardhat-plugin.md">Fireblocks Hardhat 插件</a>指南中描述的那样妥善地建立起来，然后我们遵循本指南中描述的步骤。</p>
+<hr/>
+<h2 id="using-hardhat">使用 Hardhat</h2>
+<aside class="callout">
+<strong>说明</strong>
+<p><strong>需要 Hardhat 运行时环境</strong></p>
+<p>我们特别要求有Hardhat个运行环境。</p>
+<p>这是可选的，但对于在<code>node &lt;script&gt;</code>中独立运行脚本很有用。</p>
+<p>您也可以用 <code>npx hardhat run &lt;script&gt;</code> 运行一个脚本。 如果您运行该脚本，Hardhat 会编译您的合同，将 Hardhat Runtime Environment 的成员添加到全球范围，然后执行脚本。</p>
+</aside>
+<p>在脚本目录中，创建名为 <code>scripts/mint.js</code> 的新的拆分脚本</p>
+<pre><code class="language-javascript">const hre = require("hardhat");
+const DatauriParser = require('datauri/parser');
+const parser = new DatauriParser();
+
+async function main() {
+  const collectionAddress = "&lt;CONTRACT_ADDRESS&gt;";
+  const signer = await hre.ethers.getSigner()
+  const signerAdderss = await signer.getAddress()
+  const nftContract = await hre.ethers.getContractAt("&lt;COLLECTION_NAME&gt;", collectionAddress, signer);
+  const tokenData = {
+    "name": "&lt;NFT_NAME&gt;",
+    "image": "&lt;IMAGE_URL&gt;",
+  }
+
+  const tokenURI = parser.format('.json', JSON.stringify(tokenData)).content
+
+  const tx = await nftContract.safeMint(signerAdderss, tokenURI);
+  await tx.wait()
+
+  console.log("A new NFT has been minted to:", signerAdderss);
+  // console.log("tokenURI:", await nftContract.tokenURI(0))
+}
+
+// We recommend this pattern to be able to use async/await everywhere
+// and properly handle errors.
+main().catch((error) =&gt; {
+  console.error(error);
+  process.exitCode = 1;
+});
+</code></pre>
+<hr/>
+<h2 id="verify-your-nft">校验您的 NFT</h2>
+<p>现在，你有你自己的NFT收藏，核实它在你的Fireblocks 工作区和NFT市场<a href="https://rarible.com/">易读</a>。</p>
+<h2 id="in-your-fireblocks-workspace">在你的Fireblocks 工作区</h2>
+<p>登录到您的 Fireblocks 控制台B, 看看最后的交易是否成功完成。 这将是一个 <strong>合同联络</strong> 类型。</p>
+<h2 id="on-rarible">易读</h2>
+<ol>
+<li>使用以下 URL 访问 Rearble: <a href="https://testnet.rarible.com/user/your_wallet_address/owned">https://testnet.rarible.com/user/your_wallet_address/owned</a></li>
+<li>找寻你的NFT收藏在你的隐形账户。</li>
+</ol>
+<aside class="callout">
+<strong>说明</strong>
+<p><code>your_wallet_address</code>值是您用来接收NFT(部署合约的金库)的地址。</p>
+</aside>

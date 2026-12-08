@@ -1,0 +1,275 @@
+
+<p>建设Web3能力的区块链个选项通常以Ethereum个虚拟机器(EVM个)为基础，因此共享开发技术堆放。</p>
+<p>EVM 区块链的一些实例:</p>
+<ul>
+<li>Ethereum</li>
+<li>BNB链(BSC)</li>
+<li>Polygon</li>
+<li>Avalanche</li>
+<li>Arbitrum</li>
+</ul>
+<h2 id="convenience-libraries">便利图书馆</h2>
+<p>开发商通常使用<a href="https://web3js.readthedocs.io/">web3.js</a>和<a href="https://docs.ethers.io">ethers.js</a>等“便利库”与基于EVM的区块链互动。</p>
+<p>为了简化你的JavaScript发展经验，我们创建了<a href="https://github.com/fireblocks/fireblocks-web3-provider">Fireblocks Web3 提供者</a>, 方便地将<code>ethers.js</code>和<code>web3.js</code>连接到你的Fireblocks 工作区。</p>
+<h2 id="web3js-integration">Web3.js 整合</h2>
+<p><a href="https://github.com/fireblocks/fireblocks-web3-provider">Fireblocks Web3 提供者</a>帮助将Fireblocks无缝地融入到您的 <a href="https://web3js.readthedocs.io/"><code>web3.js</code></a> 开发堆中。 用它来部署合约、签名信息并发送交易。</p>
+<h3 id="installation">安装</h3>
+<pre><code class="language-bash">npm install @fireblocks/fireblocks-web3-provider web3
+</code></pre>
+<h3 id="setup">配置</h3>
+<pre><code class="language-javascript">import { FireblocksWeb3Provider, ChainId, ApiBaseUrl } from "@fireblocks/fireblocks-web3-provider";
+
+const eip1193Provider = new FireblocksWeb3Provider({
+    apiBaseUrl: ApiBaseUrl.Sandbox, // If using a sandbox workspace
+    privateKey: process.env.FIREBLOCKS_API_PRIVATE_KEY_PATH,
+    apiKey: process.env.FIREBLOCKS_API_KEY,
+    vaultAccountIds: process.env.FIREBLOCKS_VAULT_ACCOUNT_IDS,
+    chainId: ChainId.SEPOLIA,
+})
+</code></pre>
+<p>如果您不是使用沙盒环境，而是使用常规环境，请评论 apiBaseUrl 线。</p>
+<h3 id="usage">用法</h3>
+<pre><code class="language-javascript">import Web3 from "web3";
+
+const web3 = new Web3(eip1193Provider);
+</code></pre>
+<p>现在你可以和平常一样使用<code>web3</code>对象!</p>
+<h3 id="example">示例</h3>
+<p>在这个例子中，我们正在使用网络3.js和Fireblocks3提供商在塞波利亚执行<a href="https://sepolia.etherscan.io/address/0x94a9d9ac8a22534e3faca9f4e7f2e2cf85d5e4c8#writeContract">USDC</a>(ERC20) 代币的“批准”方法。</p>
+<pre><code class="language-javascript">const { FireblocksWeb3Provider, ChainId, ApiBaseUrl } = require("@fireblocks/fireblocks-web3-provider")
+const Web3 = require("web3");
+
+// Import the Sepolia USDC ABI
+const ABI = require("./USDC_SEPOLIA_ABI.json");
+
+// Sepolia USDC Contract Address
+const CONTRACT_ADDRESS = "0x94a9d9ac8a22534e3faca9f4e7f2e2cf85d5e4c8"
+
+const eip1193Provider = new FireblocksWeb3Provider({
+    privateKey: process.env.FIREBLOCKS_API_PRIVATE_KEY_PATH,
+    apiKey: process.env.FIREBLOCKS_API_KEY,
+    vaultAccountIds: process.env.FIREBLOCKS_VAULT_ACCOUNT_IDS,
+    chainId: ChainId.SEPOLIA,
+ // apiBaseUrl: ApiBaseUrl.Sandbox // If using a sandbox workspace
+});
+
+(async() =&gt; {
+
+    const web3 = new Web3(eip1193Provider);
+    const myAddr = await web3.eth.getAccounts()
+    const contract = new web3.eth.Contract(ABI, CONTRACT_ADDRESS);
+    const spenderAddr = "&lt;spender_address&gt;"
+
+    // 1 USDC to approve
+    const amount = 1e6
+
+    // Invoke approve method
+    console.log(
+        await contract.methods.approve(spenderAddr, amount).send({
+            from: myAddr[0]
+        })
+    )
+
+})().catch(error =&gt; {
+    console.log(error)
+});
+</code></pre>
+<h2 id="ethersjs-integration">醚的集成</h2>
+<p><a href="https://github.com/fireblocks/fireblocks-web3-provider">Fireblocks Web3 提供者</a>帮助将Fireblocks无缝地融入你的<a href="https://docs.ethers.io/"><code>ethers.js</code></a>开发堆。</p>
+<p>您可以使用它部署合约，签署信息，并发送交易。</p>
+<h3 id="installation-1">安装</h3>
+<pre><code class="language-bash">npm install @fireblocks/fireblocks-web3-provider ethers@5
+</code></pre>
+<h3 id="setup-1">配置</h3>
+<pre><code class="language-javascript">import { FireblocksWeb3Provider, ChainId, ApiBaseUrl } from "@fireblocks/fireblocks-web3-provider";
+
+const eip1193Provider = new FireblocksWeb3Provider({
+    apiBaseUrl: ApiBaseUrl.Sandbox, // If using a sandbox workspace
+    privateKey: process.env.FIREBLOCKS_API_PRIVATE_KEY_PATH,
+    apiKey: process.env.FIREBLOCKS_API_KEY,
+    vaultAccountIds: process.env.FIREBLOCKS_VAULT_ACCOUNT_IDS,
+    chainId: ChainId.SEPOLIA,
+})
+</code></pre>
+<p>如果您不是使用沙盒环境，而是使用常规环境，请评论 apiBaseUrl 线。</p>
+<h3 id="usage-1">用法</h3>
+<pre><code class="language-javascript">import * as ethers from "ethers"
+
+const provider = new ethers.providers.Web3Provider(eip1193Provider);
+</code></pre>
+<p>现在你可以和平常一样使用<code>provider</code>对象!</p>
+<h3 id="example-1">示例</h3>
+<p>在这个例子中，我们正在使用eaers.js和Fireblocks Web3 提供商在 Sepolia 上执行<a href="https://sepolia.etherscan.io/address/0x94a9d9ac8a22534e3faca9f4e7f2e2cf85d5e4c8#writeContract">USDC</a>(ERC20) 代币的“批准”方法。</p>
+<pre><code class="language-javascript">const { FireblocksWeb3Provider, ChainId, ApiBaseUrl } = require("@fireblocks/fireblocks-web3-provider")
+const ethers = require("ethers")
+
+// Import the Sepolia USDC ABI
+const ABI = require("./USDC_SEPOLIA_ABI.json");
+
+// Sepolia USDC Contract Address
+const CONTRACT_ADDRESS = "0x94a9d9ac8a22534e3faca9f4e7f2e2cf85d5e4c8"
+
+const eip1193Provider = new FireblocksWeb3Provider({
+    privateKey: process.env.FIREBLOCKS_API_PRIVATE_KEY_PATH,
+    apiKey: process.env.FIREBLOCKS_API_KEY,
+    vaultAccountIds: process.env.FIREBLOCKS_VAULT_ACCOUNT_IDS,
+    chainId: ChainId.SEPOLIA,
+ // apiBaseUrl: ApiBaseUrl.Sandbox // If using a sandbox workspace
+});
+
+(async() =&gt; {
+
+    const provider = new ethers.providers.Web3Provider(eip1193Provider);
+    const myContract = new ethers.Contract(CONTRACT_ADDRESS, ABI, provider.getSigner());
+    const spenderAddr = "&lt;spender_address&gt;"
+
+    // 1 USDC to approve
+    const amount = 1e6
+
+    // Invoke approve method
+    const tx = await myContract.approve(
+        spenderAddr,
+        amount
+    )
+
+    console.log(JSON.stringify(tx, null, 2))
+
+})().catch(error =&gt; {
+    console.log(error)
+});
+</code></pre>
+<h2 id="viem-integration">维埃姆融合</h2>
+<p><a href="https://github.com/fireblocks/fireblocks-web3-provider">Fireblocks Web3 提供者</a>帮助将Fireblocks无缝地融入你的<a href="https://viem.sh/">viem</a>开发堆。</p>
+<p>您可以使用它部署合约，签署信息，并发送交易。</p>
+<h3 id="installation-2">安装</h3>
+<pre><code class="language-bash">npm install @fireblocks/fireblocks-web3-provider viem
+</code></pre>
+<h3 id="setup-2">配置</h3>
+<pre><code class="language-javascript">import { FireblocksWeb3Provider, ChainId, ApiBaseUrl } from "@fireblocks/fireblocks-web3-provider";
+
+const eip1193Provider = new FireblocksWeb3Provider({
+    apiBaseUrl: ApiBaseUrl.Sandbox, // If using a sandbox workspace
+    privateKey: process.env.FIREBLOCKS_API_PRIVATE_KEY_PATH,
+    apiKey: process.env.FIREBLOCKS_API_KEY,
+    vaultAccountIds: process.env.FIREBLOCKS_VAULT_ACCOUNT_IDS,
+    chainId: ChainId.SEPOLIA,
+})
+</code></pre>
+<p>如果您不是使用沙盒环境，而是使用常规环境，请评论 apiBaseUrl 线。</p>
+<h3 id="usage-2">用法</h3>
+<pre><code class="language-javascript">const { createWalletClient, custom } = require("viem")
+const { sepolia } = require("viem/chains")
+
+const walletClient = createWalletClient({
+    chain: sepolia,
+    transport: custom(eip1193Provider),
+});
+</code></pre>
+<p>现在你可以和平常一样使用<code>walletClient</code>对象!</p>
+<h3 id="example-2">示例</h3>
+<p>在这个例子中，我们正使用<em>viem</em>和Fireblocks Web3提供商在塞波利亚实施<a href="https://sepolia.etherscan.io/address/0x94a9d9ac8a22534e3faca9f4e7f2e2cf85d5e4c8#writeContract">USDC</a>(ERC20) 代币的“批准”方法。</p>
+<pre><code class="language-javascript">const { sepolia } = require("viem/chains")
+const {
+  ChainId,
+  FireblocksWeb3Provider,
+  ApiBaseUrl
+} = require("@fireblocks/fireblocks-web3-provider")
+
+const {
+  createWalletClient,
+  custom,
+  createPublicClient,
+  http
+} = require("viem")
+
+// Import the Sepolia USDC ABI
+const ABI = require("./USDC_SEPOLIA_ABI.json");
+
+// Sepolia USDC Contract Address
+const CONTRACT_ADDRESS = '0x94a9d9ac8a22534e3faca9f4e7f2e2cf85d5e4c8'
+
+(async () =&gt; {
+
+  const spenderAddr = "&lt;spender_addr&gt;";
+
+  // 1 USDC to approve
+  const amount = 1e6;
+
+  const eip1193Provider = new FireblocksWeb3Provider({
+   // apiBaseUrl: ApiBaseUrl.Sandbox, // If using a sandbox workspace
+    privateKey: process.env.FIREBLOCKS_API_PRIVATE_KEY_PATH,
+    apiKey: process.env.FIREBLOCKS_API_KEY,
+    vaultAccountIds: process.env.FIREBLOCKS_VAULT_ACCOUNT_IDS,
+    chainId: ChainId.SEPOLIA
+  });
+
+  // Create wallet client instance
+  const walletClient = createWalletClient({
+    chain: sepolia,
+    transport: custom(eip1193Provider),
+  });
+
+  // Create public client instance
+  const publicClient = createPublicClient({
+    chain: sepolia,
+    transport: http()
+  })
+
+  // Get my account's address
+  const [ account ] = await walletClient.getAddresses();
+
+  // Simulate the 'approve' call
+  const { request } = await publicClient.simulateContract({
+    address: CONTRACT_ADDRESS,
+    abi: ABI,
+    functionName: 'approve',
+    args: [spenderAddr, amount],
+    account
+  })
+
+  // Execute approve call via Fireblocks
+  await walletClient.writeContract(request)
+})();
+</code></pre>
+<h2 id="ethereum-smart-contract-development">Ethereum 智能合约开发公司</h2>
+<p>智能合约发展框架使得在以EVM为基础的区块链上开发、测试和部署智能合约变得容易。</p>
+<h2 id="using-truffle">使用 Truffle</h2>
+<p>使用 <a href="https://github.com/fireblocks/fireblocks-web3-provider">Fireblocks Web3 提供者</a> 与 Truffle 在 Fireblocks 上进行无缝的工作。</p>
+<h3 id="installation-3">安装</h3>
+<pre><code class="language-bash">npm install -g truffle
+npm install @fireblocks/fireblocks-web3-provider
+</code></pre>
+<h2 id="configuration">配置</h2>
+<h3 id="step-1">步骤1:</h3>
+<p>设置 <a href="https://github.com/fireblocks/fireblocks-json-rpc/blob/main/.env.example">环境变量</a></p>
+<h3 id="step-2">步骤2:</h3>
+<p>初始化一个 Truffle NFT 项目实例:</p>
+<pre><code class="language-bash">truffle unbox nft-box
+</code></pre>
+<h3 id="step-3">步骤3:</h3>
+<p>编辑 <strong>truffle-config.js</strong> 文件:</p>
+<pre><code class="language-javascript">require('dotenv').config();
+const { FireblocksWeb3Provider, ChainId } = require("@fireblocks/fireblocks-web3-provider");
+
+module.exports = {
+  networks: {
+    sepolia: {
+      provider: () =&gt; new FireblocksWeb3Provider({
+        privateKey: process.env.FIREBLOCKS_API_PRIVATE_KEY_PATH,
+        apiKey: process.env.FIREBLOCKS_API_KEY,
+        vaultAccountIds: process.env.FIREBLOCKS_VAULT_ACCOUNT_IDS,
+        chainId: ChainId.SEPOLIA,
+      }),
+      network_id: ChainId.SEPOLIA,
+    },
+  },
+  compilers: {
+    solc: {
+      version: "0.8.13"
+    }
+  },
+};
+</code></pre>
+<h3 id="usage-3">用法:</h3>
+<pre><code class="language-bash">truffle migrate --network sepolia
+</code></pre>

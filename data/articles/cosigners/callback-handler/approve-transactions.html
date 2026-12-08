@@ -1,0 +1,294 @@
+
+<h2 id="transaction-signing-callback-handler">交易签名回调处理程序</h2>
+<p><code>POST /v2/tx_sign_request</code></p>
+<p>此请求用于交易签名和批准，并期望从回调处理程序获得 <a href="https://developers.fireblocks.com/cosigners/callback-handler/response-object.md">CallbackResponse</a> 对象。 <code>IGNORE</code> 仅适用于批准请求。 对于超时以及当回调处理程序无法到达时会发生什么，见 <a href="https://developers.fireblocks.com/cosigners/callback-handler/response-object.md#timeouts-and-connection-retries">超时和连接重试</a>。 如果您的回调处理程序需要更多的时间，请用 <a href="https://developers.fireblocks.com/cosigners/callback-handler/response-object#response-parameters"><code>RETRY</code></a> 响应。</p>
+<p>如果交易申请批准和签名，则一个回调处理这两个请求，但两个阶段不发送相同的有效载荷。下面仅显示在某一阶段的字段将标有<strong>只核准</strong>或<strong>仅签名</strong>;两个阶段都发送未标记的字段。</p>
+<hr/>
+<h2 id="request-parameters">请求参数</h2>
+<h3 id="identifiers">标识符</h3>
+<p><strong>txId</strong> <code>string</code></p>
+<p>交易号内部 ID号在Fireblocks号</p>
+<p><strong>requestId</strong> <code>string</code></p>
+<p>此请求的身份识别符。 请在回复中返回它。 对于交易来说，它等于 <code>txId</code>, 在批准和签名请求中是一样的。</p>
+<p>一些交易，如大型UTXO 交易，分几批签名。回调处理程序在整个交易中一次被调用，其答复适用于每批。<code>txId</code>和<code>requestId</code>将交易 ID搁置，没有批次后缀，而<code>rawTx</code>(如果包括的话)列出所有批次的有效载荷。</p>
+<p><strong>externalTxId</strong> <code>string</code></p>
+<p>一个可选但得到高度推荐的参数。 Fireblocks 将拒绝带有相同ID的未来交易。 您应该将此设置为代表交易的独特身份，以避免两次提交相同的交易。 这有助于处理由于互联网中断而提交交易有错误代码响应的案例，但交易实际上是被发送和处理的。 要验证交易是否已经处理过，请通过外部交易 ID 找到一个特定的交易. 这个参数不需要具体格式。</p>
+<h3 id="signers">签名者</h3>
+<p><strong>signerId</strong> <code>string</code></p>
+<p>(可选) Fireblocks API 用户 ID 与签名的联合签名器个装置相关。 这识别了联合签名器个，不一定是创建交易个装置的人。</p>
+<p><strong>玩家</strong> <code>array</code></p>
+<p>签署交易的联合签名器清单。 (两个Fireblocks SaaS和一个至少一个用户设备或一个API 联合签名器)。每个签名者都用一个设备代号表示。</p>
+<h3 id="transaction-details">交易细节</h3>
+<p><strong>操作</strong> <code>string</code></p>
+<p><a href="#transactionoperation">交易操作</a>类型。默认为 <code>TRANSFER</code>。</p>
+<p><strong>资产</strong> <code>string</code></p>
+<p>资产 ID在Fireblocks。</p>
+<p><strong>数额</strong> <code>number</code> <em>折旧</em></p>
+<p>使用 <strong>amountStr</strong> 字段来精确。 如果转账是交换的提现，则实际的转账金额。 否则，请求的金额。</p>
+<p><strong>amountStr</strong> <code>string</code></p>
+<p>字符串格式的转账数量。</p>
+<p><strong>requestedAmount</strong> <code>number</code> <em>折旧</em></p>
+<p>使用 <strong>requestedAmountStr</strong> 字段来精确。 请求的转账数额。 在毛额交易中，从这个数额中扣除交易费用。</p>
+<p><strong>requestedAmountStr</strong> <code>string</code></p>
+<p>要求的转账数额以字符串格式计算。在毛额交易中，从这一数额中扣除交易费用。</p>
+<p><strong>收费</strong> <code>string</code></p>
+<p>交易的估计费用完全没有包括在批准阶段的有效载荷中</p>
+<p><strong>changeIndex</strong> <code>number</code></p>
+<p>以 UTXO 为基础的区块链B 的更改输出指数，该数值返回到 Fireblocks 地址。</p>
+<p><strong>changeOutputCount</strong> <code>number</code></p>
+<p>(可选)交易中以UTXO为基地的区块链的变化输出数。这是产出总数减去目的地产出数。<code>0</code>表示交易没有变化输出。</p>
+<p><strong>注意</strong> <code>string</code></p>
+<p>在您的 Fireblocks 工作区中描述此交易的自定义便条。 该便条没有发送到区块链。</p>
+<p><strong>extraParameters</strong> <code>object</code></p>
+<p>某些交易操作类型和区块链网络特有的(可选)参数。学习更多的<a href="#transactionextraparameters">下图</a></p>
+<p><strong>rawTx</strong> <code>array</code></p>
+<p><a href="#rawtx">RawTX</a> 对象的数组。 包含一份发送到区块链B 的实际交易有效载荷列表。 请注意，一些签名请求代表多个交易。 发生这种情况时，此列表包含多个对象。</p>
+<p>这一领域包括以下区块链个环节:ADA个、BTC个、DASH个、DOGE个、LTC个、BSV个、BCH个、XEC个、ZEC个、810个、EVMs,全部Cosmos个基于链路、SOL个、XLM个、XTZ个、TRX个、NEAR个、XRP个和TON个。</p>
+<p>这是选中的功能。 请联系 <a href="https://support.fireblocks.io/hc/en-us/requests/new">Fireblocks 支持</a>, 在您的工作区中包含此特性。</p>
+<h3 id="source-and-destination">来源和目的地</h3>
+<p><strong>sourceType</strong> <code>string</code></p>
+<p>交易的<a href="https://developers.fireblocks.com/reference/transaction-sources-destinations.md">来源</a>号</p>
+<p><strong>sourceId</strong> <code>string</code></p>
+<p>交易的来源金库账户ID或交易所账户 UUID。</p>
+<p><strong>destType</strong> <code>string</code></p>
+<p>交易的目标类型:<code>VAULT</code>、<code>EXCHANGE</code>、<code>ONE_TIME</code>、<code>UNMANAGED</code>、<code>NETWORK_CONNECTION</code>、<code>COMPOUND</code>、<code>NONE</code>、<code>OEC_PARTNER</code>、<code>END_USER_WALLET</code>、<code>GLOBAL_WHITELIST</code>、<code>CONNECTED_ACCOUNT</code>或<code>LEGACY_TO_NEW_VAULT</code>。</p>
+<p><strong>destId</strong> <code>string</code></p>
+<p>目的地是金库账户 ID或交易所账户 UUID</p>
+<p><strong>destAddress</strong> <code>string</code></p>
+<p>交易的目的地地址。 总是在签署阶段出现; 只有在批准阶段当目的地有可解答的地址时才会出现。</p>
+<p><strong>destAddressType</strong> <code>string</code></p>
+<p>目的地地址类型:<code>WHITELISTED</code>(默认)或<code>ONE_TIME</code>。未包括在批准阶段的有效载荷中。</p>
+<p><strong>目的地</strong> <code>array</code></p>
+<p>包含所有目的地的所有细节的 <a href="#transactionrequestcallbackdestination">TransactionRequestCallbackDestination</a> 对象阵列。</p>
+<h3 id="virtual-sub-accounts">虚拟子账户</h3>
+<p>只有当交易的来源或目的地是金库账户的虚拟子账户时，才在批准阶段提出。</p>
+<p><strong>virtualSrcType</strong> <code>string</code></p>
+<p>交易源的虚拟(子账户)类型。</p>
+<p><strong>virtualSrcId</strong> <code>string</code></p>
+<p>交易源的虚拟(子账户)标识符。</p>
+<p><strong>virtualDstType</strong> <code>string</code></p>
+<p>交易目的地的虚拟(子账户)类型。</p>
+<p><strong>virtualDstId</strong> <code>string</code></p>
+<p>交易目的地的虚拟(子账户)标识符。</p>
+<h3 id="trading-account-and-third-party-routing">交易账户和第三方路线安排</h3>
+<p>只有在交易将Fireblocks网络路径元数据连在一起时，才在批准阶段出现。 未包括在签字阶段有效载荷中。</p>
+<p><strong>isThirdPartyRouting</strong> <code>boolean</code></p>
+<p>当交易上存在网络路径元数据时，即显示;当<code>true</code>路径通过第三方时。</p>
+<p><strong>underlyingSrcType</strong> <code>string</code></p>
+<p>(可选)第三方路由背后的源账户类型。</p>
+<p><strong>underlyingSrcId</strong> <code>string</code></p>
+<p>(可选)第三方路由背后的源账户标识符。</p>
+<p><strong>srcTradingAccount</strong> <code>string</code></p>
+<p>(可选)与交易源有关的非交换交易账户。</p>
+<p><strong>dstTradingAccount</strong> <code>string</code></p>
+<p>(可选)与交易目的地有关的非交换交易账户。</p>
+<h3 id="protected-tags">受保护标签</h3>
+<p>只有 <a href="https://developers.fireblocks.com/docs/tags.md#protected-tags-and-the-approval-flow">受保护标签</a> 到达回调。 标准标记不在此列。 用它们来使用不同的签名逻辑标记金库账户。</p>
+<p><strong>sourceTags</strong> <code>array</code></p>
+<p>(可选)交易来源所附受保护标签清单。</p>
+<p><strong>条目</strong></p>
+<p><strong>tagId</strong> <code>string</code></p>
+<p>标签的ID。</p>
+<p><strong>标签</strong> <code>string</code></p>
+<p>标签的标签。</p>
+<p><strong>颜色</strong> <code>string</code></p>
+<p>标签的颜色。</p>
+<p><strong>说明</strong> <code>string</code></p>
+<p>(可选)标签的描述。</p>
+<p><strong>tagType</strong> <code>string</code></p>
+<p>(可选)标签的类型。</p>
+<hr/>
+<h2 id="transactionoperation">TransactionOperation</h2>
+<p><strong>操作</strong> <code>string</code></p>
+<p><code>TRANSFER</code>: 默认。 转账从一个账户到另一个账户的资金。 UTXO 允许多输入和多输出的转账。 其他所有区块链都允许转账一个源地址和一个目的地地址。</p>
+<p><code>MINT</code>:Mints新代币.支持Stellar、Riple和基于EVM的区块链。</p>
+<p><code>BURN</code>: Burns 代币. 支持Stellar、Riple和基于EVM的区块链。</p>
+<p><code>CONTRACT_CALL</code>:在任何EVM 区块链上为Web3操作调用智能合约方法。建议将<a href="https://developers.fireblocks.com/reference/evm-web3-provider.md#convenience-libraries">Fireblocks 开发图书馆</a>用于建造合同，称为交易。</p>
+<p><code>TYPED_MESSAGE</code>: 链下条信息，以 Ethereum 个人信息或 EIP712 格式。 使用它来签名非实际交易。 <a href="https://developers.fireblocks.com/docs/typed-message-signing-1.md">学习更多关于已输入的信件</a>。</p>
+<p><code>RAW</code>: 一个没有预定义格式的链下消息。 使用它来用您的私钥签名任何信件，包括协议，如区块链和自定义的交易类型，但这些协议不由 Fireblocks <a href="https://developers.fireblocks.com/docs/raw-signing.md">更多了解原始签名交易</a> 支持。</p>
+<p><code>ENABLE_ASSET</code>:Algorand、DigitalBits、Solana和Stellar需要链上交易美元来创建资产钱包美元，并启用充值地址美元。这交易美元在区块链至金库账户美元上加上资产美元时自动创建。</p>
+<p><code>STAKE</code>:将资产指派给由质押验证员管理的质押人才库。<a href="https://developers.fireblocks.com/reference/staking-overview.md">更多了解质押交易和支持区块链</a>。在进行质押业务时，该交易自动创建。</p>
+<p><code>SUPPLY</code>、<code>REDEEM</code>、<code>APPROVE</code>、<code>ENTER_MARKET</code>、<code>EXIT_MARKET</code>:DeFi贷款-议定书业务。</p>
+<p><code>DEPLOYMENT</code>:部署智能合约。</p>
+<p><code>PROGRAM_CALL</code>: 呼叫Solana个方案。</p>
+<p><code>UPGRADE</code>: 升级已部署的方案或合同。</p>
+<p><code>OFFER_RESPONSE</code>:对交易报价的回应。</p>
+<h3 id="transactionextraparameters">TransactionExtraParameters</h3>
+<p><strong>inputsSelection</strong> <code>object</code></p>
+<p>对于 UTXO - 以区块链为基础的多输入选择，请使用 <code>inputsSelection</code> 字段，其值设定为 <a href="https://developers.fireblocks.com/reference/transaction-objects.md#inputsselection">InputsSelection个对象</a>。输入可以通过检索未用输入端点检索。</p>
+<p><strong>rawMessageData</strong> <code>object</code></p>
+<p>对于<code>RAW</code>项操作，使用rawMessageData项字段，其数值定为<a href="https://developers.fireblocks.com/reference/raw-signing-objects.md#rawmessagedata">RawMessageData个对象</a>。</p>
+<p><strong>contractCallData</strong> <code>string</code></p>
+<p>在<code>CONTRACT_CALL</code>项作业中，使用contractCallData个字段，价值定为Ethereum 智能合约个应用二元接口(ABI个)有效载荷，建议<a href="https://developers.fireblocks.com/reference/evm-web3-provider.md#convenience-libraries">Fireblocks 开发图书馆</a>字段。建议使用 Fireblocks 开发库构建合约调用交易。</p>
+<hr/>
+<h2 id="transactionrequestcallbackdestination">TransactionRequestCallbackDestination</h2>
+<p><strong>amountNative</strong> <code>number</code> <em>折旧</em></p>
+<p>（可选）发送到该目的地的金额，类型为数字。当该目的地在多目标转账中具有独立金额元数据时出现。需要精确金额时使用 amountNativeStr。</p>
+<p><strong>amountNativeStr</strong> <code>string</code></p>
+<p>(可选) 转到此目的地的金额以字符串表示。 存在条件与 <code>amountNative</code> 相同。</p>
+<p><strong>amountUSD</strong> <code>number</code></p>
+<p>(可选) 转账到此目的地的 USD 值。 存在条件与 <code>amountNative</code> 相同。</p>
+<p><strong>originalAmount</strong> <code>number</code></p>
+<p>(可选) 批准阶段。 此目的地的原始( 未上限) 请求金额，仅在数量超过内部显示上限时才存在。</p>
+<p><strong>originalAmountStr</strong> <code>string</code></p>
+<p><code>originalAmount</code>的字符串形式，条件相同。</p>
+<p><strong>dstAddressType</strong> <code>string</code></p>
+<p><code>WHITELISTED</code>还是<code>ONE_TIME</code>?</p>
+<p><strong>dstId</strong> <code>string</code></p>
+<p>目的地ID号</p>
+<p><strong>dstName</strong> <code>string</code></p>
+<p>目的地的名称。</p>
+<p><strong>dstWalletId</strong> <code>string</code></p>
+<p>(可选)钱包个集装箱中的ID个集装箱，如果目的地是未加管理的或dApp 钱包。</p>
+<p><strong>dstSubType</strong> <code>string</code></p>
+<p>具体交换、交易账户或未管理的钱包。</p>
+<p>对于交易所账户: <code>BINANCE</code>, <code>BINANCEUS</code>, <code>BITFINEX</code>, <code>BITHUMB</code>, <code>BITMEX</code>, <code>BITSO</code>, <code>BITSTAMP</code>, <code>BITTREX</code>, <code>BYBIT</code>, <code>CIRCLE</code>, <code>COINBASEEXCHANGE</code>, <code>COINBASEPRO</code>, <code>COINMETRO</code>, <code>COINSPRO</code>, <code>CRYPTOCOM</code>, <code>DERIBIT</code>, <code>GEMINI</code>, <code>HITBTC</code>, <code>HUOBI</code>, <code>INDEPENDENTRESERVE</code>, <code>KORBIT</code>, <code>KRAKEN</code>, <code>KRAKENINTL</code>, <code>KUCOIN</code>, <code>LIQUID</code>, <code>OKCOIN</code>, <code>OKEX</code>, <code>PAXOS</code>, <code>POLONIEX</code></p>
+<p>用于fifat账户:<code>BLINC</code></p>
+<p>用于未管理的钱包: <code>INTERNAL</code>, <code>EXTERNAL</code> 或 <code>CONTRACT</code></p>
+<p><strong>dstTag</strong> <code>string</code></p>
+<p>此目的地的区块链级目的标记或备忘录( 例如，Riple 目的标记)。 与下面持有受保护标记的<code>tags</code> 区别开来，而不是区块链备忘录。</p>
+<p><strong>dstType</strong> <code>string</code></p>
+<p><code>VAULT</code>、<code>EXCHANGE</code>、<code>ONE_TIME</code>、<code>UNMANAGED</code>、<code>NETWORK_CONNECTION</code>、<code>COMPOUND</code>、<code>NONE</code>、<code>OEC_PARTNER</code>、<code>END_USER_WALLET</code>、<code>GLOBAL_WHITELIST</code>、<code>CONNECTED_ACCOUNT</code>或<code>LEGACY_TO_NEW_VAULT</code>。</p>
+<p><strong>displayDstAddress</strong> <code>string</code></p>
+<p>(可选)该特定目的地的地址。</p>
+<p><strong>displayDstTag</strong> <code>string</code></p>
+<p>(可选) <code>dstTag</code> 的显示形式。</p>
+<p><strong>行动</strong> <code>string</code></p>
+<p>(可选择的)策略项对这个特定目的地的判决:<code>ALLOW</code>项、<code>BLOCK</code>项、<code>2-TIER</code>项、<code>SKIP</code>项、<code>BYPASS</code>项或<code>ALLOW_NO_AUTHORIZER_DEFINED</code>项。</p>
+<p><strong>actionInfo</strong> <code>object</code></p>
+<p>(可选择的) 与<code>action</code>一起提交. 有关作出判决的策略条规则的细节。</p>
+<p><strong>属性</strong></p>
+<p><strong>ruleType</strong> <code>string</code></p>
+<p>作出这一判决的策略人类型:<code>GLOBAL</code>人、<code>PRE_TENANT</code>人或<code>TENANT</code>人。</p>
+<p><strong>byGlobalPolicy</strong> <code>boolean</code></p>
+<p>相匹配的策略是否是全球工作区策略，而不是租户专用的。</p>
+<p><strong>byRule</strong> <code>boolean</code></p>
+<p>具体编号的规则( 而不是策略 - 类型级的匹配) 是否产生了此裁决。</p>
+<p><strong>capturedRuleV2</strong> <code>string</code></p>
+<p><code>byRule</code>是 <code>true</code>。 A JSON - encoded 字符串匹配规则，以当前 (v2) 策略引擎格式显示。</p>
+<p><strong>capturedRuleNumV2</strong> <code>string</code></p>
+<p><code>byRule</code>为 <code>true</code> 时即刻出现。 v2 策略引擎中匹配的规则索引为字符串。</p>
+<p><strong>rulesSnapshotId</strong> <code>string</code></p>
+<p><code>byRule</code>是<code>true</code>,策略条快照中的ID条与该规则相对应。</p>
+<p><strong>capturedRule</strong> <code>string</code></p>
+<p>(可选择的) JSON - 编码的匹配规则字符串，被翻译为用于后向兼容的遗迹 (v1) 策略格式。 并不总是存在，即使 <code>capturedRuleV2</code> 是。</p>
+<p><strong>capturedRuleNum</strong> <code>number</code></p>
+<p>(可选) 在遗留( v1)  策略矩阵中匹配的规则索引。 当找到 v1 等值的规则时，仅与 <code>capturedRule</code> 矩阵同时存在。</p>
+<p><strong>authorizationGroups</strong> <code>object</code></p>
+<p>(可选) 仅在 <code>action</code> 是 <code>2-TIER</code> 时才提交。 描述二级授权所需的批准者，包括 <code>logic</code> 字段( 组合组合的组合) 和 <code>groups</code> 组批准。 确切的形状有策略个版本，此处没有全部列出。</p>
+<p><strong>reverseAddressLookup</strong> <code>object</code></p>
+<p>(可选)在通过反向查找(例如链上命名服务)解决目的地地址时提交。</p>
+<p><strong>属性</strong></p>
+<p><strong>resolvedAddress</strong> <code>string</code></p>
+<p>(可选)确定目的地地址。</p>
+<p><strong>resolvedTag</strong> <code>string</code></p>
+<p>(可选)已解决的目的地标记。</p>
+<p><strong>txAdditionalDetails</strong> <code>object</code></p>
+<p>(可选)关于该目的地的转账是如何启动的额外背景。 注意电线字段名称是 <code>txAdditionalDetails</code>, 不是 <code>additionalDetails</code>。</p>
+<p><strong>属性</strong></p>
+<p><strong>originatingSessionToken</strong> <code>string</code></p>
+<p>(可选) 发端请求的届会代币。</p>
+<p><strong>partnerIntentId</strong> <code>string</code></p>
+<p>(可选) 启动转账的伴侣意图的识别码(如果适用)。</p>
+<p><strong>programCallDecoded</strong> <code>string</code></p>
+<p>(可选)<code>PROGRAM_CALL</code>操作中已解码的 Solana 程序调用。</p>
+<p><strong>networkTransferInfo</strong> <code>object</code></p>
+<p>(可选择的) 当此目的地通过 Fireblocks 网络连接。</p>
+<p><strong>属性</strong></p>
+<p><strong>concreteDstId</strong> <code>string</code></p>
+<p>(可选)混凝土(地下)目的地ID 网络路线。</p>
+<p><strong>concreteDstType</strong> <code>string</code></p>
+<p>(可选) 网络路径背后的混凝土(下方)目的地类型。</p>
+<p><strong>thirdPartyInfo</strong> <code>object</code></p>
+<p>(可选)仅供第三方网络转账使用。</p>
+<p><strong>属性</strong></p>
+<p><strong>warningTitle</strong> <code>string</code></p>
+<p>此第三方转账的警告标题。</p>
+<p><strong>warningDescription</strong> <code>string</code></p>
+<p>用于此第三方转账的警告描述。</p>
+<p><strong>enrichmentJson</strong> <code>object</code></p>
+<p>(可选) 浓缩数据已覆盖到此特定目的。 与上面的交易级 <a href="#trading-account-and-third-party-routing">交易账户和第三方路线</a> 字段( 它只暴露一个子集) 不同，这是完整、 未过滤的人均天体。</p>
+<p><strong>属性</strong></p>
+<p><strong>underlyingInfo</strong> <code>object</code></p>
+<p>(可选)</p>
+<p><strong>属性</strong></p>
+<p><strong>underlyingSrcType</strong> <code>string</code></p>
+<p>(可选)源账户的类型。</p>
+<p><strong>underlyingSrcId</strong> <code>string</code></p>
+<p>(可选择)ID个源账户。</p>
+<p><strong>underlyingDstType</strong> <code>string</code></p>
+<p>(可选)基本目的地账户的类型。</p>
+<p><strong>underlyingDstId</strong> <code>string</code></p>
+<p>(可选择)ID个基本目的地账户。</p>
+<p><strong>underlyingContext</strong> <code>string</code></p>
+<p>(可选)关于账户关系的补充上下文。</p>
+<p><strong>removeCollateralAddress</strong> <code>string</code></p>
+<p>(可选择的)地址抵押品正被释放给转账作为抵押释放。</p>
+<p><strong>removeCollateralAddressTag</strong> <code>string</code></p>
+<p>(可选) <code>removeCollateralAddress</code> 的目标标记。</p>
+<p><strong>removeCollateralAddressSignature</strong> <code>string</code></p>
+<p>(可选择的)签名批准担保品释放。</p>
+<p><strong>slaInfo</strong> <code>object</code></p>
+<p>提交转账份，签署截止日期为SLA份。</p>
+<p><strong>属性</strong></p>
+<p><strong>slaTimeout</strong> <code>number</code></p>
+<p>SLA个最后期限，在Unix时代。</p>
+<p><strong>slaStartTime</strong> <code>number</code></p>
+<p>(可选择的)当SLA年期开始时，在Unix时代。</p>
+<p><strong>slaDeviceSigners</strong> <code>array</code></p>
+<p>在SLA窗口内，设备标识将会签名。</p>
+<p><strong>oecInfo</strong> <code>object</code></p>
+<p>(可选) 提交非交换保管转账。</p>
+<p><strong>属性</strong></p>
+<p><strong>settlementId</strong> <code>string</code></p>
+<p>(备选)非交换结算 ID</p>
+<p><strong>wallet_connect_service</strong> <code>object</code></p>
+<p>显示 WalletConnect - 启动转账。 注意电线字段名称为 <code>wallet_connect_service</code>, 不像这个有效载荷中大多数其他字段的 camelCase。</p>
+<p><strong>属性</strong></p>
+<p><strong>dappUrl</strong> <code>string</code></p>
+<p>(可选) 连接 dApp 的 URL。</p>
+<p><strong>pairingTopic</strong> <code>string</code></p>
+<p>(可选)WalletConnect个配对专题。</p>
+<p><strong>srcTradingAccount</strong> <code>string</code></p>
+<p>(可选)与源有关的非交换交易账户，范围涵盖该目的地。</p>
+<p><strong>dstTradingAccount</strong> <code>string</code></p>
+<p>(可选)与该目的地有关的非交换交易账户。</p>
+<p><strong>swapId</strong> <code>string</code></p>
+<p>(可选)转账号交换中的ID号是适用情况下的一部分。</p>
+<p><strong>providerRampId</strong> <code>string</code></p>
+<p>(可选)开关/脱机提供商交易的代号(如果适用)。</p>
+<p><strong>rampPaymentTx</strong> <code>object</code></p>
+<p>(可选择的)提交供上/下付款的转账。</p>
+<p><strong>属性</strong></p>
+<p><strong>paymentId</strong> <code>string</code></p>
+<p>坡道服务商的付款是ID</p>
+<p><strong>transactionId</strong> <code>string</code></p>
+<p>斜坡供应商的交易 ID。</p>
+<p><strong>messageType</strong> <code>number</code></p>
+<p>斜坡支付信件类型。</p>
+<p><strong>esSignature</strong> <code>string</code></p>
+<p>签名通过斜坡的付款信息。</p>
+<p><strong>signedAtMs</strong> <code>number</code></p>
+<p>当斜坡支付信件签名时，以 Unix pep 毫秒计。</p>
+<p><strong>标签</strong> <code>array</code></p>
+<p>(可选)附于该目的地的受保护标签清单——顶级<code>sourceTags</code>的目标方对应方。</p>
+<p><strong>条目</strong></p>
+<p><strong>tagId</strong> <code>string</code></p>
+<p>标签的ID。</p>
+<p><strong>标签</strong> <code>string</code></p>
+<p>标签的标签。</p>
+<p><strong>颜色</strong> <code>string</code></p>
+<p>标签的颜色。</p>
+<p><strong>说明</strong> <code>string</code></p>
+<p>(可选)标签的描述。</p>
+<p><strong>tagType</strong> <code>string</code></p>
+<p>(可选)标签的类型。</p>
+<hr/>
+<h2 id="rawtx">RawTX</h2>
+<p><strong>rawTx</strong> <code>string</code></p>
+<p>向区块链发送的交易的毒码细节</p>
+<p><strong>keyDerivationPath</strong> <code>string</code></p>
+<p>加密密钥在客户的 <a href="https://support.fireblocks.io/hc/en-us/articles/360014330819-Fireblocks-Vault-HD-Derivation-Paths">HD 钱包 URL 网络</a> 中的位置用于签署此交易。</p>
+<p><strong>有效载荷</strong> <code>string</code></p>
+<p>签字有效载荷(通常为交易哈希)从<code>rawTx</code>计算。</p>
+<hr/>

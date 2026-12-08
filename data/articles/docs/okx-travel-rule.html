@@ -1,0 +1,108 @@
+
+<blockquote>
+<p>旅行规则 <code>piiData</code> 字段 OKX 需要提现托管人和私人钱包，举个例子。</p>
+</blockquote>
+<p>OKX需要旅行规则 <code>piiData</code> 来购买提现。 您发送的信息取决于目的地是主机钱包，在VASP或交换处，还是私人的钱包。 对于如何构建、加密和发送有效载荷，请见 <a href="https://developers.fireblocks.com/docs/exchanges-travel-rule.md">交易所旅行规则概览</a>。</p>
+<h2 id="required-fields-for-withdrawals">提现所需的字段</h2>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>值</th>
+<th>必填条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data.beneficiary.isHosted</code></td>
+<td><code>"true"</code>笔汇兑账户;<code>"false"</code>笔私人账户</td>
+<td>总是</td>
+</tr>
+<tr>
+<td><code>data.beneficiary.entityType</code></td>
+<td><code>Individual</code>, <code>Business</code></td>
+<td>总是</td>
+</tr>
+<tr>
+<td><code>data.beneficiary.names[0].primaryName</code></td>
+<td>免费文本，加上<code>nameType</code> <code>Latin</code></td>
+<td>主办国钱包，<code>Individual</code></td>
+</tr>
+<tr>
+<td><code>data.beneficiary.names[0].secondaryName</code></td>
+<td>免费文本</td>
+<td>主办国钱包，<code>Individual</code></td>
+</tr>
+<tr>
+<td><code>data.beneficiary.company.name</code></td>
+<td>免费文本</td>
+<td>主办国钱包，<code>Business</code></td>
+</tr>
+<tr>
+<td><code>data.beneficiary.postalAddress.streetName</code></td>
+<td>免费文本</td>
+<td>东道方钱包</td>
+</tr>
+<tr>
+<td><code>data.beneficiary.postalAddress.buildingNumber</code></td>
+<td>免费文本</td>
+<td>东道方钱包</td>
+</tr>
+<tr>
+<td><code>data.beneficiary.postalAddress.city</code></td>
+<td>免费文本</td>
+<td>东道方钱包</td>
+</tr>
+<tr>
+<td><code>data.beneficiary.postalAddress.postalCode</code></td>
+<td>免费文本</td>
+<td>东道方钱包</td>
+</tr>
+<tr>
+<td><code>data.beneficiary.postalAddress.subdivision</code></td>
+<td>免费文本</td>
+<td>东道方钱包</td>
+</tr>
+<tr>
+<td><code>data.beneficiary.postalAddress.country</code></td>
+<td>免费文本</td>
+<td>东道方钱包</td>
+</tr>
+<tr>
+<td><code>data.beneficiaryVASP.vaspCode</code></td>
+<td>来自 OKX VASP 列表的值</td>
+<td>东道方钱包</td>
+</tr>
+<tr>
+<td><code>data.beneficiaryVASP.vaspName</code></td>
+<td>免费文本</td>
+<td>托管的钱包和VASP不在 OKX VASP 列表中</td>
+</tr>
+</tbody>
+</table>
+<h2 id="identify-the-counterparty-vasp">确定对应方VASP</h2>
+<p>用于 <code>beneficiaryVASP</code>,使用 VASP's DID作为 <code>vaspCode</code>。VASP没有DID,设置 <code>vaspCode</code> to <code>"-2"</code> 和 <code>vaspName</code> OKX通过它公布它所支持的VASP的全部清单。 <a href="https://www.okx.com/docs-v5/en/#funding-account-rest-api-get-exchange-list-public">交换列表端点</a>.</p>
+<h2 id="example">示例</h2>
+<pre><code class="language-json">{
+  "type": "exchange-service-travel-rule",
+  "typeVersion": "1.0.0",
+  "data": {
+    "beneficiary": {
+      "isHosted": "true",
+      "entityType": "Individual",
+      "names": [{ "primaryName": "John", "secondaryName": "Doe", "nameType": "Latin" }],
+      "postalAddress": {
+        "streetName": "Oak",
+        "buildingNumber": "1",
+        "city": "Boston",
+        "postalCode": "11000",
+        "subdivision": "Massachusetts",
+        "country": "US"
+      }
+    },
+    "beneficiaryVASP": { "vaspCode": "-2", "vaspName": "ACME VASP" }
+  }
+}
+</code></pre>
+<h2 id="on-the-help-center">帮助中心</h2>
+<p>要在控制台中提供 OKX 旅行规则数据，请见 <a href="https://support.fireblocks.io/hc/en-us/articles/30750129326364-OKX-travel-rule">OKX 旅行规则</a>。</p>

@@ -1,0 +1,592 @@
+
+<p>本指南提供了使用 Fireblocks Trading API 至账户模型提供商执行各种订单操作的分步骤示例，要求您在交易前连接账户。 关于如何连接账户的指示，见 <a href="https://support.fireblocks.io/hc/en-us/articles/27221452097692-Connected-accounts-and-balances">Fireblocks 连接账户</a>。 本指南涵盖多个使用案例，包括 peramp( fiat to crypto)、 off- ramp( perpto to fait) 和 prypto ( chrypto to- chipto)。</p>
+<h2 id="prerequisites">前置条件</h2>
+<p>在开始之前，确保完成<a href="https://developers.fireblocks.com/docs/trading-api-overview.md">API贸易概览</a>中概述的先决条件:</p>
+<ul>
+<li>⁇  Fireblocks API 凭证配置</li>
+<li>安装了Fireblocks TypeScript SDK台(<code>@fireblocks/version 13.x or later</code>台)</li>
+<li>通过 Fireblocks 控制台与您所选择的提供者建立的连接账户( 参见 <a href="https://support.fireblocks.io/hc/en-us/articles/27221452097692-Connected-accounts-and-balances">Fireblocks 连接账户</a> 设置指令)</li>
+</ul>
+<h2 id="sdk-setup">SDK 设置</h2>
+<p>首先设置你的Fireblocks SDK客户端:</p>
+<pre><code class="language-typescript">import { Fireblocks } from '@fireblocks/ts-sdk';
+import * as fs from 'fs';
+
+// Initialize the Fireblocks SDK
+const fireblocks = new Fireblocks({
+  apiKey: 'your-api-key',
+  secretKey: fs.readFileSync('/path/to/your/secret.key', 'utf8'),
+  basePath: 'https://api.fireblocks.io',
+});
+</code></pre>
+<h2 id="provider-and-account-discovery">提供者和账户发现</h2>
+<p>在与账户模型个提供商进行交易之前，请先查清楚哪些提供商可用，您已经连接了哪些账户。 如果您还没有连接任何账户，请查看 <a href="https://support.fireblocks.io/hc/en-us/articles/27221452097692-Connected-accounts-and-balances">Fireblocks 连接账户</a> 个设置指令。</p>
+<h3 id="step-1-get-providers-and-connected-accounts">步骤1:获得提供者和连接账户</h3>
+<p>获取所有交易提供者。 对于账户模型个提供者，回复包括提供者和连接账户，允许您一次性提取 <code>providerId</code> 和 <code>accountId</code> 个。</p>
+<pre><code class="language-typescript">// Get all trading providers
+const response = await fireblocks.trading.getTradingProviders({ pageSize: 20 });
+
+// Filter for account-based providers
+const accountBasedProviders = response.data.data.filter(p =&gt; p.accountBased);
+
+// Access provider and account information
+for (const provider of accountBasedProviders) {
+  console.log(`Provider: ${provider.id} (${provider.name})`);
+  provider.accounts?.forEach(account =&gt; {
+    console.log(`  Account: ${account.id} (${account.name})`);
+  });
+}
+</code></pre>
+<h3 id="response-example">回应示例</h3>
+<pre><code class="language-json">{
+  "data": [
+    {
+      "id": "ALFREDPAY",
+      "name": "Alfred Pay",
+      "accountBased": true,
+      "connected": true,
+      "accounts": [
+        {
+          "id": "acc_5e9a2d1c4b7f3e8a",
+          "name": "My Alfred Pay Account"
+        }
+      ],
+      "manifest": {
+        "assetTypes": ["FIAT", "DIGITAL"],
+        "capabilities": ["TRADING"]
+      }
+    },
+    {
+      "id": "YELLOWCARD",
+      "name": "Yellow Card",
+      "accountBased": true,
+      "connected": true,
+      "accounts": [
+        {
+          "id": "acc_9f4e2d8b1c6a5e73",
+          "name": "Yellow Card Main Account"
+        }
+      ],
+      "manifest": {
+        "assetTypes": ["FIAT", "DIGITAL"],
+        "capabilities": ["TRADING"]
+      }
+    }
+  ],
+  "total": 2,
+  "next": null
+}
+</code></pre>
+<h3 id="key-fields-explained">解析密钥字段</h3>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>供应商的独特标识符( 在随后的 API 调用中使用<code>providerId</code>)</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>显示提供者的名称</td>
+</tr>
+<tr>
+<td><code>accountBased</code></td>
+<td><code>true</code>个账户提供商，<code>false</code>个直接接入提供商</td>
+</tr>
+<tr>
+<td><code>connected</code></td>
+<td>您是否至少有一个与此提供者连接的账户</td>
+</tr>
+<tr>
+<td><code>accounts</code></td>
+<td>对该提供者的连接账户进行排列。 每个账户都有 <code>id</code> (在随后的 API 调用中作为 <code>accountId</code>) 和 <code>name</code></td>
+</tr>
+</tbody>
+</table>
+<p>有关端点的更多细节，见<a href="https://developers.fireblocks.com/api-reference/trading/get-providers.md">获取提供者 API 引用</a>。</p>
+<h3 id="step-2-get-supported-trading-pairs">步骤2:获得支持的交易对等</h3>
+<p>对于每个连接的账户，发现支持哪对交易:</p>
+<pre><code class="language-typescript">// Get supported trading pairs for a specific connected account
+const response = await fireblocks.trading.getTradingPairs({
+  accountId: 'acc_9f4e2d8b1c6a5e73',
+});
+
+// Response data
+const tradingPairs = response.data;
+// tradingPairs = [
+//   {
+//     "id": "7c9e8f2a-4b5d-4e1c-9a3b-6f8d2e5c7a1b",
+//     "toAsset": "USDC",
+//     "fromAsset": "USD",
+//     "prefunded": false,
+//     "fromAssetRail": "ACH"
+//   }
+// ]
+</code></pre>
+<h3 id="step-3-get-indicative-rates">步骤3:获得指示性费率</h3>
+<p>获取价格预览的指示性利率( 这些不是可执行的报价):</p>
+<pre><code class="language-typescript">// Get indicative rates
+const response = await fireblocks.trading.getRates({
+  accountId: 'acc_9f4e2d8b1c6a5e73',
+  baseAssetId: 'USD',
+  quoteAssetId: 'BTC',
+});
+const rates = response.data;
+</code></pre>
+<aside class="callout">
+<strong>说明</strong>
+<p>利率为预览提供指示性价格，而引用可执行至到期的收益承诺率。</p>
+</aside>
+<h2 id="clarification-on-how-to-translating-user-intent-into-baseassetid-quoteassetid-side-and-baseamount">澄清如何将用户意向转化为baseAssetId、quoteAssetId和baseAmount</h2>
+<p>当创建 <strong>引文</strong> 或 <strong>顺序</strong> 时，</p>
+<ul>
+<li><code>baseAssetId</code>: 资产你 <strong>接收量</strong>对<strong>BUY</strong>对<strong>给</strong>对<strong>SELL</strong></li>
+<li><code>quoteAssetId</code>:用于<strong>薪资</strong>/<strong>接收量</strong>的资产柜台</li>
+<li><code>side</code>:
+<ul>
+<li><code>BUY</code>: 接收基数/ 工资报价</li>
+<li><code>SELL</code>: 给出基准/ 接收报价</li>
+</ul>
+</li>
+<li><code>baseAmount</code>:数额 <code>baseAssetId</code>
+<ul>
+<li><code>BUY</code>:实收基数</li>
+<li><code>SELL</code>:销售的基数</li>
+</ul>
+</li>
+</ul>
+<h3 id="examples">示例</h3>
+<table>
+<thead>
+<tr>
+<th>意图</th>
+<th>baseAssetId</th>
+<th>quoteAssetId</th>
+<th>侧面</th>
+<th>baseAmount</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>与USD人购买100 BTC</td>
+<td>BTC</td>
+<td>USD</td>
+<td>BUY</td>
+<td>100</td>
+</tr>
+<tr>
+<td>与BTC人购买100 USD</td>
+<td>USD</td>
+<td>BTC</td>
+<td>BUY</td>
+<td>100</td>
+</tr>
+<tr>
+<td>为USD出售100 BTC</td>
+<td>BTC</td>
+<td>USD</td>
+<td>SELL</td>
+<td>100</td>
+</tr>
+<tr>
+<td>为BTC出售100 USD</td>
+<td>USD</td>
+<td>BTC</td>
+<td>SELL</td>
+<td>100</td>
+</tr>
+</tbody>
+</table>
+<h2 id="participants-compliance">参加者和遵守情况</h2>
+<p>参加方的详细情况因提供者和铁路而异。<code>participantsIdentification</code>对象界定了订单所涉及的发端人和受益人。</p>
+<h3 id="example-structure">示例结构</h3>
+<pre><code class="language-json">{
+  "participantsIdentification": {
+    "originator": {
+      "externalReferenceId": "user_123",
+      "participantRelationshipType": "FirstParty",
+      "entityType": "INDIVIDUAL"
+    },
+    "beneficiary": {
+      "participantRelationshipType": "ThirdParty",
+      "fullName": {
+        "firstName": "Alice",
+        "lastName": "Lee"
+      }
+    }
+  }
+}
+</code></pre>
+<h3 id="key-concepts">主要概念</h3>
+<ul>
+<li><strong>第一当事方</strong>:为自我服务——提供者已经拥有KYC;所需的数据最少。</li>
+<li><strong>第三方</strong>:为另一个供应商服务——供应商可能需要完整的PII。</li>
+</ul>
+<p>所需PII数据的水平取决于提供者和关系类型(第一当事方对第三方)。</p>
+<h2 id="use-case-examples">使用实例</h2>
+<p>以下各节显示了账户模型家供应商的不同交易使用案例:</p>
+<h2 id="use-case-1-on-ramp-dvp-settlement-with-market-execution">使用案例1:在路边的-DVP 市场执行解决方案</h2>
+<p><strong>使用大小写:</strong> 转换 fiat 以市场价格加密。 用户创建订单，接收提供商的付款指示，充值资金，一旦付款得到确认，提供商执行并解决密码，确保交付与支付( DVP)。</p>
+<p><strong>定居类型:</strong> DVP( 交付与支付)<br/>
+<strong>执行类型:</strong> 市场</p>
+<h3 id="note-the-baseassetid-baseassetrail-quoteassetid-and-quoteassetrail-values-used-in-the-order-must-match-a-supported-trading-pair-returned-from-the-gettradingpairs-endpoint-see-step-2-in-getting-started-this-ensures-the-provider-supports-the-specific-asset-and-rail-combination-youre-requesting"><strong>说明:</strong> 顺序中使用的 <code>baseAssetId</code>、 <code>baseAssetRail</code>、 <code>quoteAssetId</code> 和 <code>quoteAssetRail</code> 等值必须匹配从 <code>getTradingPairs</code> 端点返回的辅助贸易对(见 " 启动 " 步骤 2 )。 这确保提供商支持您所要求的特定资产和铁路组合。</h3>
+<h3 id="step-1-create-the-order">步骤1: 创建顺序</h3>
+<pre><code class="language-typescript">// Create on-ramp order with DVP settlement and market execution
+const response = await fireblocks.trading.createOrder({
+  createOrderRequest: {
+    via: {
+      type: 'PROVIDER_ACCOUNT',
+      providerId: 'bridge-provider-001',
+      accountId: 'acc_9f4e2d8b1c6a5e73',
+    },
+    executionRequestDetails: {
+      type: 'MARKET',
+      side: 'BUY',
+      baseAmount: '1000',
+      baseAssetId: 'USD',
+      baseAssetRail: 'ACH',
+      quoteAssetId: 'USDC',
+      quoteAssetRail: 'BLOCKCHAIN',
+    },
+    settlement: {
+      type: 'DVP',
+      sourceAccount: {
+        type: 'EXTERNAL',
+      },
+      destinationAccount: {
+        type: 'ONE_TIME_ADDRESS',
+        address: '1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa',
+      },
+    },
+    participantsIdentification: {
+      originator: {
+        entityType: 'BUSINESS',
+        participantRelationshipType: 'FirstParty',
+      },
+      beneficiary: {
+        entityType: 'INDIVIDUAL',
+        participantRelationshipType: 'ThirdParty',
+        fullName: {
+          lastName: 'Johnson',
+          firstName: 'Alexander',
+        },
+        postalAddress: {
+          streetName: 'Fifth Avenue',
+          buildingNumber: '350',
+          postalCode: '10118',
+          city: 'New York',
+          subdivision: 'NY',
+          district: 'Manhattan',
+          country: 'US',
+        },
+        externalReferenceId: 'person_ref_7f3e2d1c4b8a5e9f',
+        dateOfBirth: '1985-03-15',
+      },
+    },
+    customerInternalReferenceId: '32e423',
+  },
+  idempotencyKey: `order-${Date.now()}`,
+});
+
+const order = response.data;
+</code></pre>
+<h3 id="step-2-handle-payment-instructions">步骤2:处理付款说明</h3>
+<p>由于结算类型为DVP,来源类型为EXTERNAL,资金将从Fireblocks之外转移。创建订单的回复将包括您选择的铁路付款指令(例如ACH、SEPA、电线):</p>
+<pre><code class="language-json">{
+  "paymentInstructions": {
+    "referenceId": "REF-ACH-001",
+    "type": "ACH",
+    "address": {
+      "accountHolder": {
+        "name": "Bridge Provider Ltd.",
+        "address": "123 Main Street",
+        "city": "New York",
+        "country": "US",
+        "subdivision": "NY",
+        "postalCode": "10001"
+      },
+      "bankName": "JPMorgan Chase Bank N.A.",
+      "bankAccountNumber": "9876543210",
+      "routingNumber": "021000021",
+      "accountType": "CHECKING"
+    }
+  }
+}
+</code></pre>
+<h3 id="considerations">考虑事项</h3>
+<ul>
+<li>对于第三方付款来说，如同例子中的一样，提供者必须收到受益人的详细资料(按提供者的要求是PII),在这种情况下，你是发端人——作为第一当事方行事，已经与提供者一起KYC'd。因此，所需要的唯一数据是设定<code>beneficiary.participantRelationshipType = "FirstParty"</code>。</li>
+<li>由于结算类型为DVP, 来源类型为EXTERNAL, 资金将从Fireblocks外部转移。 因此，订单创建回复将包括您选择的铁路付款指令( 例如 ACH, SEPA, 电线)。</li>
+</ul>
+<h2 id="use-case-2-on-ramp-prefunded-settlement-with-quote-execution">使用案例2:在路标上执行的预付结算</h2>
+<p><strong>使用大小写:</strong> 转换 Fiat 以锁定的费率从已承诺报价加密。 资金已经在账户中持有; 回复中没有回还付款指令，且提供商将执行并立即解决请求。</p>
+<p><strong>定居类型:</strong> 预先供资<br/>
+<strong>执行类型:</strong> 引文</p>
+<h3 id="step-1-create-a-quote">步骤1:创建引号</h3>
+<pre><code class="language-typescript">// Create a quote for on-ramp
+const quoteResponse = await fireblocks.trading.createQuote({
+  createQuote: {
+    scope: [
+      {
+        providerId: 'SCRYPT',
+        accountId: 'scrypt_acc_5e9a2d1c4b7f3e8a',
+      },
+    ],
+    side: 'BUY',
+    baseAssetId: 'USDT_ERC20',
+    quoteAssetId: 'TRX_USDT_S2UZ',
+    baseAmount: '15000',
+  },
+  idempotencyKey: `quote-${Date.now()}`,
+});
+
+const quote = quoteResponse.data.quotes[0];
+</code></pre>
+<p>在引文回应中，您将收到所有相关的元数据，包括引用 ID (<code>id</code>) 和过期时间 (<code>expiresAt</code> )。 然后在下一步使用引用 ID 来创建命令并执行交易。</p>
+<h3 id="step-2-execute-order-with-quote">步骤2: 执行引用的顺序</h3>
+<pre><code class="language-typescript">// Execute order using the quote from Step 1
+const response = await fireblocks.trading.createOrder({
+  createOrderRequest: {
+    via: {
+      type: 'PROVIDER_ACCOUNT',
+      accountId: 'acc_5e9a2d1c4b7f3e8a',
+      providerId: 'ALFREDPAY',
+    },
+    executionRequestDetails: {
+      type: 'QUOTE',
+      reQuote: {
+        type: 'MARKET',
+      },
+      quoteId: 'quote_8f2e4d1a9c5b7e3f',
+    },
+    settlement: {
+      type: 'PREFUNDED',
+      destinationAccount: {
+        type: 'VAULT_ACCOUNT',
+        accountId: 'vault_acc_9f3e2d1c4b8a7e5f',
+      },
+    },
+    participantsIdentification: {
+      originator: {
+        entityType: 'INDIVIDUAL',
+        participantRelationshipType: 'FirstParty',
+      },
+      beneficiary: {
+        entityType: 'INDIVIDUAL',
+        participantRelationshipType: 'FirstParty',
+      },
+    },
+  },
+  idempotencyKey: `order-${Date.now()}`,
+});
+
+const order = response.data;
+</code></pre>
+<h3 id="considerations-1">考虑事项</h3>
+<ul>
+<li>在此示例中，您为自己而不是第三方收件人执行一个挂号。 因此，发端人和受益人都使用<code>"participantRelationshipType": "FirstParty"</code>, 不需要额外的 PII 数据。</li>
+<li>在<code>POST /trading/quotes</code>调用中，<code>quoteId</code>调用返回的报价 ID 相同。</li>
+</ul>
+<h2 id="use-case-3-off-ramp-dvp-settlement-with-market-execution">使用例3:脱轨-DVP与市场执行的结算</h2>
+<p><strong>使用大小写:</strong> 将加密转换成市场价格。 提供商等待加密充值的确认，然后最后敲定结算，确保交付与付款( DVP )。</p>
+<p><strong>定居类型:</strong> DVP<br/>
+<strong>执行类型:</strong> 市场</p>
+<h3 id="note-the-baseassetid-baseassetrail-quoteassetid-and-quoteassetrail-values-used-in-the-order-must-match-a-supported-trading-pair-returned-from-the-gettradingpairs-endpoint-see-step-2-in-getting-started-this-ensures-the-provider-supports-the-specific-asset-and-rail-combination-youre-requesting-1"><strong>说明:</strong> 顺序中使用的 <code>baseAssetId</code>、 <code>baseAssetRail</code>、 <code>quoteAssetId</code> 和 <code>quoteAssetRail</code> 等值必须匹配从 <code>getTradingPairs</code> 端点返回的辅助贸易对(见 " 启动 " 步骤 2 )。 这确保提供商支持您所要求的特定资产和铁路组合。</h3>
+<h3 id="step-1-create-the-order-1">步骤1: 创建顺序</h3>
+<pre><code class="language-typescript">// Create off-ramp order with DVP settlement and market execution
+const response = await fireblocks.trading.createOrder({
+  createOrderRequest: {
+    via: {
+      type: 'PROVIDER_ACCOUNT',
+      providerId: 'YELLOWCARD',
+      accountId: 'acc_9f4e2d8b1c6a5e73',
+    },
+    executionRequestDetails: {
+      type: 'MARKET',
+      side: 'BUY',
+      baseAmount: '250',
+      baseAssetId: 'XOF',
+      baseAssetRail: 'LOCAL_BANK_TRANSFER_AFRICA',
+      quoteAssetId: 'USDT_ERC20',
+      quoteAssetRail: 'BLOCKCHAIN',
+    },
+    settlement: {
+      type: 'DVP',
+      sourceAccount: {
+        type: 'VAULT_ACCOUNT',
+        accountId: 'vault_acc_5e9a2d1c4b7f3e8a',
+      },
+      destinationAccount: {
+        type: 'EXTERNAL_WALLET',
+        accountId: 'fiat_whitelisted_acc_9f3e2d1c4b8a7e5f',
+      },
+    },
+    participantsIdentification: {
+      originator: {
+        entityType: 'INDIVIDUAL',
+        participantRelationshipType: 'FirstParty',
+      },
+      beneficiary: {
+        entityType: 'INDIVIDUAL',
+        participantRelationshipType: 'FirstParty',
+      },
+    },
+  },
+  idempotencyKey: `order-${Date.now()}`,
+});
+
+const order = response.data;
+</code></pre>
+<h3 id="considerations-2">考虑事项</h3>
+<ul>
+<li>在此示例中，您为自己而不是第三方收款人执行脱轨操作。 因此，发端人和受益人都使用<code>"participantRelationshipType": "FirstParty"</code>, 不需要额外的 PII 数据。</li>
+<li>在此示例中，您选择了使用白名单内的账户作为目的直线账户类型。 这样您就可以在 Fireblocks 内部直接注册和管理外部银行账户( 以及密码地址), 确保安全、 经核实的目的地能够安全地再用于未来的订单和交易。</li>
+<li>由于该订单的来源是金库账户，一旦提供者收到订单请求，将从您的金库自动创建转账请求给提供者。 然后您需要按照工作区的策略规则批准并签署转账，才能执行订单。</li>
+</ul>
+<h2 id="use-case-4-bridging-crypto-to-crypto-dvp-settlement-with-quote-execution">使用案例 4: 连接( Crypto- to-Crypto) - 用引号执行的DVP解决方案</h2>
+<p><strong>使用大小写:</strong> 通过提供商的连接账户执行跨链连接操作。 在这一流程中，用户使用其加密提供商的账户将USDT对Ethereum对USDT对USDT转换为Tron。</p>
+<p><strong>定居类型:</strong> DVP<br/>
+<strong>执行类型:</strong> 引文</p>
+<h3 id="step-1-create-a-quote-1">步骤1:创建引号</h3>
+<pre><code class="language-typescript">// Create a quote for crypto-to-crypto bridging
+const quoteResponse = await fireblocks.trading.createQuote({
+  createQuote: {
+    scope: [
+      {
+        providerId: 'SCRYPT',
+        accountId: 'scrypt_acc_5e9a2d1c4b7f3e8a',
+      },
+    ],
+    side: 'BUY',
+    baseAssetId: 'USDT_ERC20',
+    quoteAssetId: 'TRX_USDT_S2UZ',
+    baseAmount: '15000',
+  },
+  idempotencyKey: `quote-${Date.now()}`,
+});
+
+const quote = quoteResponse.data.quotes[0];
+</code></pre>
+<p>在引文回应中，您将收到所有相关的元数据，包括引用 ID (<code>id</code>) 和过期时间 (<code>expiresAt</code> )。 然后在下一步使用引用 ID 来创建命令并执行交易。</p>
+<h3 id="step-2-execute-order-with-quote-1">步骤2: 引用执行顺序</h3>
+<pre><code class="language-typescript">// Execute bridging order using the quote from Step 1
+const response = await fireblocks.trading.createOrder({
+  createOrderRequest: {
+    via: {
+      type: 'PROVIDER_ACCOUNT',
+      providerId: 'SCRYPT',
+      accountId: 'scrypt_acc_5e9a2d1c4b7f3e8a',
+    },
+    executionRequestDetails: {
+      type: 'QUOTE',
+      reQuote: {
+        type: 'MARKET',
+      },
+      quoteId: 'quote_khge4d1a9c5bmvby',
+    },
+    settlement: {
+      type: 'DVP',
+      sourceAccount: {
+        type: 'VAULT_ACCOUNT',
+        accountId: 'vault_acc_5e9a2d1c4b7f3e8a',
+      },
+      destinationAccount: {
+        type: 'VAULT_ACCOUNT',
+        accountId: 'vault_acc_5e9a2d1c4b7f3e8a',
+      },
+    },
+    participantsIdentification: {
+      originator: {
+        entityType: 'INDIVIDUAL',
+        participantRelationshipType: 'FirstParty',
+      },
+      beneficiary: {
+        entityType: 'INDIVIDUAL',
+        participantRelationshipType: 'FirstParty',
+      },
+    },
+  },
+  idempotencyKey: `order-${Date.now()}`,
+});
+
+const order = response.data;
+</code></pre>
+<h3 id="considerations-3">考虑事项</h3>
+<ul>
+<li>在此示例中，您通过连接账户为自己而不是第三方收款人进行连接。因此，发端人和受益人都使用<code>"participantRelationshipType": "FirstParty"</code>,不需要额外的PII数据。</li>
+<li>在<code>POST /trading/quotes</code>调用中，<code>quoteId</code>调用返回的报价 ID 相同。</li>
+<li>由于该订单的来源是金库账户，一旦提供者收到订单请求，转账将自动启动，从您的金库账户转到 Scrypt 上供应商的连接账户。 这转账受工作区  ' 转账策略调控，就像 Fireblocks 中的其他转账一样。</li>
+<li><strong>ReQuote 备选:</strong> 取代 <code>"type": "MARKET"</code>, 您可以使用 <code>"type": "RETRY"</code> 加上 <code>count</code> (1-10 重试尝试) 和可选 <code>slippageBps</code> (基点中的滑动容度) 自动引用重试的代号，如果原引号到期的话，使您对价格执行有更多的控制权。</li>
+</ul>
+<h2 id="order-tracking-monitoring">命令跟踪和监测</h2>
+<p>发布命令后，监测其执行状况，跟踪完成情况。</p>
+<h3 id="polling-for-order-status">顺序状态投票</h3>
+<pre><code class="language-typescript">// Get order status and details
+const response = await fireblocks.trading.getOrder({
+  orderId: 'order_id_here',
+});
+
+const order = response.data;
+// Check: order.status, order.executionSteps, order.createdAt, etc.
+</code></pre>
+<h3 id="order-status-values">顺序状态值</h3>
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CREATED</code></td>
+<td>秩序已经建立并正在处理中</td>
+</tr>
+<tr>
+<td><code>AWAITING_PAYMENT</code></td>
+<td>等待收到付款</td>
+</tr>
+<tr>
+<td><code>PENDING_USER_ACTION</code></td>
+<td>需要用户动作( 如控制台中的批准)</td>
+</tr>
+<tr>
+<td><code>PROCESSING</code></td>
+<td>命令正在执行中</td>
+</tr>
+<tr>
+<td><code>COMPLETED</code></td>
+<td>秩序已成功完成</td>
+</tr>
+<tr>
+<td><code>FAILED</code></td>
+<td>命令执行失败</td>
+</tr>
+<tr>
+<td><code>CANCELED</code></td>
+<td>秩序被取消</td>
+</tr>
+</tbody>
+</table>
+<h3 id="note-failed-completed-and-canceled-are-terminal-states"><strong>说明:</strong> FAILED、COMPLETED和CANCELED是终点。</h3>
+<h3 id="webhooks">Webhooks</h3>
+<p>通过Fireblocks Webhooks API订购最新事件。详情请见<a href="https://developers.fireblocks.com/index.md">Fireblocks Webhooks API文件</a>。</p>
+<h2 id="additional-resources">追加资源</h2>
+<ul>
+<li><a href="https://developers.fireblocks.com/docs/trading-api-overview.md">API贸易概览</a></li>
+<li><a href="https://developers.fireblocks.com/docs/swap-via-direct-access-providers-defi.md">通过直接接入提供者进行连接(DeFi)</a> - 使用 Unswap 等直接接入提供者进行加密到加密连接</li>
+<li>Fireblocks SDKs: <a href="https://pypi.org/project/fireblocks/">Python</a>  ⁇  <a href="https://www.npmjs.com/package/@fireblocks/ts-sdk">TypeScript</a>  ⁇  <a href="https://central.sonatype.com/artifact/com.fireblocks.sdk/fireblocks-sdk/overview">Java</a></li>
+<li><a href="https://developers.fireblocks.com/index.md">Fireblocks 开发者门户</a></li>
+</ul>
+<h2 id="support">支助</h2>
+<p>关于与贸易API有关的问题:</p>
+<ul>
+<li>联系您的 Fireblocks <a href="https://support.fireblocks.io/hc/en-us/requests/new?ticket_form_id=6947882197532">客户成功管理器</a></li>
+<li>电子邮件:<a href="mailto:CSM@fireblocks.com">CSM@fireblocks.com</a></li>
+<li>检查 <a href="https://developers.fireblocks.com/index.md">Fireblocks 开发者门户</a> 更新</li>
+</ul>

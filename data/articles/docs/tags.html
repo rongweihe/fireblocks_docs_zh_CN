@@ -1,0 +1,391 @@
+
+<blockquote>
+<p>通过 Fireblocks API 创建、附加和管理标签，包括受保护的标签、 法定人数批准流程以及按标记过滤金库账户。</p>
+</blockquote>
+<h2 id="overview">概览</h2>
+<p>新建标签吗? 请见帮助中心的 <a href="https://support.fireblocks.io/hc/en-us/articles/24809719517596">标记概览</a> 产品介绍和控制台步进，然后再使用此 API 指南。</p>
+<p>标记是您在金库账户中用于分类、过滤和管理您的金库库存的自定义标签。 两个字段决定标签的行为方式，<code>isProtected</code> 和 <code>type</code>:</p>
+<ul>
+<li><strong>标准标记</strong>(<code>isProtected: false</code>)是用于组织和过滤的，每个行动都立即适用。</li>
+<li><strong>受保护标签</strong>条(<code>isProtected: true</code>条)可在第策略条规则中引用，编辑、删除、附加和删除所有规则都需要获得法定人数批准才能生效。</li>
+<li><strong>钱包池牌</strong> (<code>isProtected: true</code>, <code>type: WALLET_POOL</code>)是受保护的标签，同时也作为交易的一个来源，按健康程度在成员金库账户之间移动。 <a href="https://developers.fireblocks.com/docs/wallet-pools.md">钱包池</a>.</li>
+</ul>
+<p>此指南覆盖 API 完整流: 创建标签，将其附加到金库账户上，用标签过滤您的金库库存，并管理标签生命周期。 它还包含保护标签引入的批准流，以及如何在创建时间标记金库账户。</p>
+<h2 id="requirements">要求</h2>
+<p>标记操作是按角色划分的，保护标签比标准标签更严格。</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>标准标记</th>
+<th>受保护标签</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>创建</td>
+<td>所有者、管理者、非签字管理者、签名者编辑、核准者</td>
+<td>所有者、 管理者、 非签名管理者，编辑</td>
+</tr>
+<tr>
+<td>更新、删除、附加、卸载</td>
+<td>所有者、管理者、非签字管理者、签名者编辑、核准者</td>
+<td>所有者、 管理者、 非签名管理者，编辑</td>
+</tr>
+<tr>
+<td>核准待决行动</td>
+<td>不详</td>
+<td>所有者、管理者、非签字管理者</td>
+</tr>
+</tbody>
+</table>
+<p>启动受保护标签操作和批准标签是单独的许可。 编辑器可以启动任何受保护标签操作，但不能批准; 批准必须来自所有者、 管理员或非签名管理者。</p>
+<p>Fireblocks移动应用程序或通过API 联合签名器批准，而不是通过这一API批准。 <strong>设置</strong> &gt; <strong>法定人数</strong> &gt; <strong>核准小组</strong>,它为受保护的标签提供了两个单独的组:一个包括编辑和删除，另一个包括附件和分隔。 <a href="https://support.fireblocks.io/hc/en-us/articles/27718237234972">保护标记</a> 用于如何配置它们。</p>
+<h2 id="api-flow">API 流量</h2>
+<p>集成遵循此顺序: 创建标记，将其附加到金库账户上，然后由它读取或过滤。</p>
+<pre><code class="language-mermaid">flowchart LR
+  A[Create a tag] --&gt; B[Attach to vault accounts]
+  B --&gt; C[Filter vault accounts]
+  B --&gt; D[Reference in Policy rules]
+</code></pre>
+<h3 id="step-1-create-a-tag">步骤1:创建标签</h3>
+<p>见<a href="https://developers.fireblocks.com/api-reference/tags/create-a-new-tag.md">创建标签</a>。</p>
+<p><code>POST /v1/tags</code></p>
+<p><strong>请求体</strong></p>
+<pre><code class="language-json">{
+  "label": "Treasury",
+  "description": "Vaults holding long-term reserves",
+  "color": "#FF5733",
+  "isProtected": true
+}
+</code></pre>
+<p><strong>回应</strong></p>
+<pre><code class="language-json">{
+  "id": "9b1c...",
+  "label": "Treasury",
+  "description": "Vaults holding long-term reserves",
+  "color": "#FF5733",
+  "isProtected": true,
+  "updatedAt": 1754827143000
+}
+</code></pre>
+<p><strong>实地说明:</strong></p>
+<ul>
+<li><code>label</code>: 需要。 2 至 30 个字符，字母数字加空格，连字符，下划线，并在工作区中独有。 重复标签返回 <code>409 Conflict</code>; 错误的标签返回 <code>400 Bad Request</code>。</li>
+<li><code>isProtected</code>: <strong>创造后不可改变。</strong> 您不能将标准标记转换为受保护的标记或反向标记。 如果您需要现有标记的保护版本，请创建第二个标记并重新附加。</li>
+<li><code>type</code>:设置为<code>WALLET_POOL</code>, 与<code>isProtected: true</code>一起创建<a href="https://developers.fireblocks.com/docs/wallet-pools.md">钱包池个</a>:一个标记，它也作为单一的交易来源，在成员金库中具有健康意识。</li>
+<li><code>description</code>: 可选，最多250个纯文本字符。 <code>color</code>: 可选择，一个有效的十六进制值。</li>
+</ul>
+<p>创建标签总是立即生效，包括受保护的标签。 批准仅适用于随后的操作。</p>
+<p>在本指南中，所有写入端点的都接受 <code>Idempotency-Key</code> 头，有效期为24小时。</p>
+<h3 id="step-2-attach-tags-to-vault-accounts">第2步:将标记附加到金库账户</h3>
+<p>一次调用即可批量关联或解除关联多个金库账户。详见<a href="https://developers.fireblocks.com/api-reference/vaults/attach-or-detach-tags-from-vault-accounts.md">为金库账户添加或移除标签</a>。</p>
+<p><code>POST /v1/vault/accounts/attached_tags</code></p>
+<p><strong>请求体</strong></p>
+<pre><code class="language-json">{
+  "vaultAccountIds": ["12", "13", "14"],
+  "tagIdsToAttach": ["9b1c...", "4d2f..."],
+  "tagIdsToDetach": ["7a3e..."]
+}
+</code></pre>
+<p>请求被评为笛卡尔产品:<code>tagIdsToAttach</code>中的每一个标签都应用到<code>vaultAccountIds</code>的每个账户。 结果产生的<code>(vaultAccountId, tagId, action)</code>的三倍都是独立解决的，并归还给三个桶中的一个。</p>
+<p><strong>回应</strong></p>
+<pre><code class="language-json">{
+  "appliedOperations": [
+    { "vaultAccountId": "12", "tagId": "4d2f...", "action": "ATTACH" }
+  ],
+  "pendingOperations": [
+    { "vaultAccountId": "12", "tagId": "9b1c...", "action": "ATTACH",
+      "approvalRequestId": "e81a..." }
+  ],
+  "rejectedOperations": [
+    { "vaultAccountId": "13", "tagId": "9b1c...", "action": "ATTACH",
+      "reason": "CAPACITY_EXCEEDED" }
+  ]
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>酒桶</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>appliedOperations</code></td>
+<td>立即应用，标准标记在这里降落</td>
+</tr>
+<tr>
+<td><code>pendingOperations</code></td>
+<td>正在等待法定人数批准 <code>approvalRequestId</code>投票保护标记在这里降落</td>
+</tr>
+<tr>
+<td><code>rejectedOperations</code></td>
+<td>没有应用也没有设计，使用机器可读<code>reason</code>。</td>
+</tr>
+</tbody>
+</table>
+<aside class="callout">
+<strong>警告</strong>
+<p><code>200 OK</code> 并不表示每次操作都成功。 部分失败在 <code>rejectedOperations</code> 中报告，不是通过状态代码。 总是检查所有三个桶，而不是只检查 HTTP 状态的分支。</p>
+</aside>
+<p>拒绝理由:</p>
+<table>
+<thead>
+<tr>
+<th>原因</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CAPACITY_EXCEEDED</code></td>
+<td>金库账户已经持有最多20个标签。</td>
+</tr>
+<tr>
+<td><code>ATTACHMENT_ALREADY_EXISTS</code></td>
+<td>标签已经附在金库账户上</td>
+</tr>
+<tr>
+<td><code>ATTACHMENT_DOES_NOT_EXIST</code></td>
+<td>要求拆卸一个未附加的标签。</td>
+</tr>
+<tr>
+<td><code>PENDING_REQUEST_EXISTS</code></td>
+<td>尚未解决的批准请求已包含此标签。</td>
+</tr>
+</tbody>
+</table>
+<p>您可以在一个请求中混合标准标签和受保护标签。 标准标签操作在被保护的标记上立即应用，而响应会将它们分离出来。 同样的标签 ID 不能同时出现在 <code>tagIdsToAttach</code> 和 <code>tagIdsToDetach</code> 中。</p>
+<h3 id="step-3-filter-vault-accounts-by-tag">第3步:用标签过滤金库账户</h3>
+<p>见<a href="https://developers.fireblocks.com/api-reference/vaults/get-vault-accounts-paginated.md">分页查询金库账户</a>。</p>
+<p><code>GET /v1/vault/accounts_paged?includeTagIds=9b1c...&amp;excludeTagIds=7a3e...</code></p>
+<p><strong>查询参数</strong></p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>includeTagIds</code></td>
+<td>返回带有<strong>任意</strong>的金库账户，多达50个标记ID。</td>
+</tr>
+<tr>
+<td><code>excludeTagIds</code></td>
+<td>过滤带有<strong>任意</strong>标记的金库账户。最多50个标记ID。</td>
+</tr>
+<tr>
+<td><code>tagIds</code></td>
+<td><strong>堕落。</strong>使用<code>includeTagIds</code>代替。</td>
+</tr>
+</tbody>
+</table>
+<p>两个过滤器都使用列表中的 OR 语义，所以<code>includeTagIds=A&amp;includeTagIds=B</code> 返回标有 A、 B 或两者的账户。 将这两个账户合并来表达“ 在这个组中，而不是这个组 ”, 例如每个不是 <code>Sanctioned</code> 的 <code>Treasury</code> 金库。</p>
+<p>响应中的每个 <code>VaultAccount</code> 都携带带有完整标记对象的 <code>tags</code> 数组，因此过滤列表也是当前附件的读数。 <a href="https://developers.fireblocks.com/api-reference/vaults/get-a-vault-account-by-id.md">按 ID 查询金库账户</a> 返回一个账户的相同的 <code>tags</code> 数组。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>标签过滤仅在金库账户上可用。 <code>GET /v1/vault/asset_wallets</code> 不接受标记参数，也不返回标记，所以在账户级别进行过滤并从那里解析钱包。</p>
+</aside>
+<h3 id="step-4-list-update-and-delete-tags">第4步:列出、更新和删除标记</h3>
+<p><strong>列表标签。</strong> 见<a href="https://developers.fireblocks.com/api-reference/tags/get-list-of-tags.md">列出标签</a>。</p>
+<p><code>GET /v1/tags</code></p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pageCursor</code>, <code>pageSize</code></td>
+<td>Cursor 页码。 回复返回 <code>next</code> 或 <code>null</code> 在最后一页。</td>
+</tr>
+<tr>
+<td><code>label</code></td>
+<td>匹配标签，标签以此前缀开头。</td>
+</tr>
+<tr>
+<td><code>tagIds</code></td>
+<td>将结果限制在特定标记标识上，最多100个。</td>
+</tr>
+<tr>
+<td><code>isProtected</code></td>
+<td>仅返回受保护的标签或标准标签。</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>通过标签类型过滤，例如 <code>WALLET_POOL</code>。</td>
+</tr>
+<tr>
+<td><code>includePendingApprovalsInfo</code></td>
+<td>在每个标签上弹出<code>pendingApprovalRequest</code>。</td>
+</tr>
+</tbody>
+</table>
+<p>要直接读取一个标签，请在 <code>GET /v1/tags/{tagId}</code> 使用 <a href="https://developers.fireblocks.com/api-reference/tags/get-a-tag.md">查询标签</a>。</p>
+<p><strong>更新标签。</strong> 见<a href="https://developers.fireblocks.com/api-reference/tags/update-a-tag.md">更新标签</a>。</p>
+<p><code>PATCH /v1/tags/{tagId}</code></p>
+<p>只有<code>label</code>、<code>description</code>和<code>color</code>是可变的。 <code>isProtected</code>和<code>type</code>在创建时被固定。 更新受保护的标签需要批准，且有未解决的审批请求的标签在该请求得到解决之前不能再次更新。</p>
+<p><strong>删除标签。</strong> 见<a href="https://developers.fireblocks.com/api-reference/tags/delete-a-tag.md">删除标签</a>。</p>
+<p><code>DELETE /v1/tags/{tagId}</code></p>
+<p>将标记先从每个金库账户中分离出来。 不能删除带有活动附件的标记。 删除受保护的标记需要批准。</p>
+<h2 id="protected-tags-and-the-approval-flow">保护标签和批准流程</h2>
+<p>受保护的标签操作是两个阶段。 API 调用阶段更改并返回 <code>approvalRequestId</code>; 只有在移动应用程序或联合签名器中的法定人数批准时才适用修改。</p>
+<p>照办，见<a href="https://developers.fireblocks.com/api-reference/tags/get-an-approval-request-by-id.md">按 ID 查询审批请求</a></p>
+<p><code>GET /v1/tags/approval_requests/{id}</code></p>
+<p><strong>回应</strong></p>
+<pre><code class="language-json">{
+  "id": "e81a...",
+  "type": "TAG_ATTACH_DETACH",
+  "state": "PENDING"
+}
+</code></pre>
+<p><code>type</code> 属于 <code>TAG_UPDATE</code>, <code>TAG_DELETE</code>,或: <code>TAG_ATTACH_DETACH</code>. <code>state</code> 属于:</p>
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PENDING</code></td>
+<td>正在等待法定人数批准。 该修改没有应用。</td>
+</tr>
+<tr>
+<td><code>APPROVED</code></td>
+<td>核准和适用。</td>
+</tr>
+<tr>
+<td><code>REJECTED</code></td>
+<td>被批准者拒绝。 没有修改。</td>
+</tr>
+<tr>
+<td><code>CANCELLED</code></td>
+<td>在决议之前撤回，未作改动。</td>
+</tr>
+<tr>
+<td><code>EXPIRED</code></td>
+<td>在达到法定人数之前超时。 提交新请求。</td>
+</tr>
+<tr>
+<td><code>FAILED</code></td>
+<td>已核准但无法适用。</td>
+</tr>
+</tbody>
+</table>
+<p>虽然请求是<code>PENDING</code>, 但同一标签上的进一步操作会以 <code>PENDING_REQUEST_EXISTS</code> 拒绝。 任何非 <code>PENDING</code> 状态都视为终端，并重读标记或金库账户来确认结果状态。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>这是API披露的唯一端点批准程序。 Fireblocks 控制台和 Mobile 应用程序仅提供待决请求清单、批准、拒绝和取消。 要扭转已经应用的操作，请提交反向操作，这本身需要批准。</p>
+</aside>
+<h2 id="tag-vault-accounts-at-creation">创建时标记金库账户</h2>
+<p><code>POST /v1/vault/accounts</code> 不接受标签。 要创建从一开始就贴上标记的金库账户，请使用带有 <code>tagIds</code> 矩阵的批量端点，该矩阵对它创建的每个账户都应用相同的标记。 见 <a href="https://developers.fireblocks.com/api-reference/vaults/bulk-creation-of-new-vault-accounts.md">批量创建金库账户</a>。</p>
+<p><code>POST /v1/vault/accounts/bulk</code></p>
+<p><strong>请求体</strong></p>
+<pre><code class="language-json">{
+  "count": 500,
+  "baseAssetIds": ["ETH", "BTC"],
+  "prefix": "deposit-",
+  "tagIds": ["9b1c..."]
+}
+</code></pre>
+<p><strong>回应</strong></p>
+<pre><code class="language-json">{
+  "jobId": "3f7d...",
+  "approvalRequestId": "e81a..."
+}
+</code></pre>
+<p><code>approvalRequestId</code> 只有在 <code>tagIds</code> 至少包含一个受保护标签时才返回; 账户仍然创建，标记附件一旦被批准就适用。 在 <code>GET /v1/vault/accounts/bulk/{jobId}</code> 处投放 <a href="https://developers.fireblocks.com/api-reference/vaults/get-job-status-of-bulk-creation-of-new-vault-accounts.md">查询批量创建金库账户的任务状态</a>, 它与 <code>status</code> 和所创建的 <code>vaultAccounts</code> 一起回响 <code>tagIds</code> 和 <code>approvalRequestId</code>。</p>
+<p>要创建一个有标记的金库账户，请用<code>count: 1</code>发送这个端点。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>批量创建为测试阶段个，每个业务账户上限为10,000个。 HBAR个、TON个、SUI个、TERRA个、ALGO个和DOT个账户不支持。</p>
+</aside>
+<h3 id="retrying-a-failed-bulk-job">重试失败的批量任务</h3>
+<p>批量创建不是幂等，所以重试一个相同的请求会创建新批次的账户而不是恢复原始的账户。 如果任务在错误状态中结束，有些账户可能已经在失败之前创建了。 在重试前，请在您的 <code>prefix</code> 或 <code>names</code> 上用过滤器调用 <a href="https://developers.fireblocks.com/reference/getpagedvaultaccounts.md">列出金库账户( 已粘贴)</a> 来检查哪些账户已经存在，这样重试就不会产生重复。</p>
+<p>对于大型工作来说，更喜欢听<a href="https://developers.fireblocks.com/reference/webhooks-structures-eventtypes-wallet#wallet-event-types"><code>vault_account.created</code> Webhook 事件</a>, 而不是民意测验工作状态端点，</p>
+<h2 id="limits">限制</h2>
+<table>
+<thead>
+<tr>
+<th>限制</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>每个金库账户的标记</td>
+<td>20, 标准和受保护的合并</td>
+</tr>
+<tr>
+<td>随附或分解请求的金库账户</td>
+<td>100</td>
+</tr>
+<tr>
+<td>按请求附加的标记</td>
+<td>20</td>
+</tr>
+<tr>
+<td>按请求拆分标记</td>
+<td>20</td>
+</tr>
+<tr>
+<td>每个 <code>GET /v1/tags</code> 列表请求的标记 ID</td>
+<td>100</td>
+</tr>
+<tr>
+<td><code>accounts_paged</code> 上的每个过滤参数标记 ID</td>
+<td>50</td>
+</tr>
+</tbody>
+</table>
+<p>超过每项请求的限制返回 <code>400 Bad Request</code>。 超过每金库 - 账户标签上限的报告为 <code>rejectedOperations</code> 中 <code>CAPACITY_EXCEEDED</code>。 标签规则和字段限制见 <a href="https://support.fireblocks.io/hc/en-us/articles/27718268311964">标记限制和标签规则</a>。</p>
+<h2 id="troubleshooting">故障排查</h2>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因和修补</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>创建标签时的 <code>409 Conflict</code></td>
+<td>标签已经在工作区中存在。 标签是独一无二的。</td>
+</tr>
+<tr>
+<td>创建标签时的 <code>400 Bad Request</code></td>
+<td>标签在 2 至 30 个字符之外，使用不允许的字符，或者 <code>color</code> 不是一个有效的十六进制值。</td>
+</tr>
+<tr>
+<td>附加返回的 <code>200</code>, 但标记不在金库账户上</td>
+<td>行动在<code>pendingOperations</code>等待批准，或在<code>rejectedOperations</code>.检查。</td>
+</tr>
+<tr>
+<td><code>PENDING_REQUEST_EXISTS</code></td>
+<td>先前的保护标签请求尚未解决。 先把它投到终端状态。</td>
+</tr>
+<tr>
+<td>删除失败</td>
+<td>标签上仍然有金库账户附件，到处拆开，然后删除。</td>
+</tr>
+<tr>
+<td>通过标签过滤返回无</td>
+<td>请确认您使用<code>includeTagIds</code>, 而不是过期的<code>tagIds</code>, 而且附件是批准而非待定的。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="related">相关文档</h2>
+<ul>
+<li><a href="https://developers.fireblocks.com/docs/wallet-pools.md">钱包池</a>:<code>WALLET_POOL</code>标签类型，在受保护标签管理之上添加交易路径。</li>
+<li><a href="https://developers.fireblocks.com/reference/create-vault-account.md">创建金库账户</a>:创建附加标签的账户。</li>
+<li><a href="https://developers.fireblocks.com/docs/set-transaction-authorization-policy.md">制定交易授权策略</a>:策略条规则中的参考保护标签作为来源和目的地。</li>
+<li><a href="https://support.fireblocks.io/hc/en-us/articles/27718237234972">保护标记</a>:法定人数配置和策略模式。</li>
+</ul>

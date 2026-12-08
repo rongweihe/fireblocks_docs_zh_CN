@@ -1,0 +1,127 @@
+
+<blockquote>
+<p>任何HTTP 端点用一发加密签名充电。 校验和结算 x402 通过Fireblocks支付链上</p>
+</blockquote>
+<p>Fireblocks x402 主持人将 HTTP 402 (“ 付款要求” ) 变成一个有效的支付轨迹。 客户在 <a href="https://eips.ethereum.org/EIPS/eip-712">EIP-712</a> 信息上签名，授权使用特定的转账; 您的商家服务器呼叫主持人来验证签名并通过 Fireblocks 解决链上 Z XB。 客户流量从不通过主持人 —— 您的服务器不断满足自己的请求。</p>
+<p>Apache 2.0号许可证的协调员是开放源码。 <a href="https://github.com/fireblocks/x402-facilitator">github.com/fireblocks/x402-facilitator</a> 以部署。</p>
+<h2 id="what-x402-is">什么是x402</h2>
+<p><a href="https://x402.org">页:1</a> 是一个开放式协议，给予长期保留 HTTP 402 状态代码一个任务。 服务器以报价响应 <strong>402</strong>; 客户在 EIP-712 条信息上签名，授权支付这笔费用; 客户重试请求中包含 <code>payment-signature</code> 条信头; 服务器核查并发送资源。</p>
+<p>协议是为机器到机器和代理商到服务商务设计的:API货币化、每点付费数据、代理检查、内容计量;ERC-20 代币(通常为USDC)对与EVM兼容的网络的付款。签名授权一个特定数额的转账——没有长期批准，没有订阅状态，也没有支付账户。</p>
+<h3 id="where-fireblocks-fits">Fireblocks 适合的地方</h3>
+<p>在X402模式中，<strong>调解人</strong>个是服务商要求核查签名笔付款并结算。 Fireblocks个是执行促进者和链上个定居层:</p>
+<ul>
+<li>主持人验证客户的EIP-712 签名链下。</li>
+<li>当商人提出和解要求时，调解人从该商人的金库账户中拿出<code>CONTRACT_CALL</code> 交易通过Fireblocks提交。</li>
+<li>Raw 私钥从不离开Fireblocks,调解人进程没有签署材料。</li>
+</ul>
+<p>商业商经营自己的服务器和中间软件，返回402个本身，并在两个明确界定的决定点致电促进者。 调解人是仅限API的，它不是代理客户的流量。</p>
+<h2 id="whats-included">包括什么</h2>
+<p>从盒子里出来，主持人给你:</p>
+<ul>
+<li><strong>只使用 API 表面</strong> - <code>/api/payments/{create,verify,settle}</code>, <code>/api/discovery/*</code> 和管理层 API. 商业交通没有相反的代理。</li>
+<li><strong>Fireblocks 定居点</strong>——链上转账通过<code>CONTRACT_CALL</code>获得的私钥。</li>
+<li><strong>可粘贴付款商店</strong> - 模拟(测试)、SQLite(默认)或PostgreSQL.</li>
+<li><strong>四个转账机制</strong>-<code>eip-3009</code>(USDC型)、<code>permit2</code>和<code>upto-permit2</code>(任何ERC-20型)、<code>erc7710</code>(智能账户代表团)。</li>
+<li><strong>多配置</strong>——一种部署可以容纳许多商人，每个公司都有自己的Fireblocks 金库、产品和API钥匙。</li>
+<li><strong>两个认证面</strong>-付款处理的持久性API密钥(不透明);管理API的JWT(HS256或JWKS)。</li>
+<li><strong>基于角色的简介</strong>——运行与<code>processing</code>、<code>management</code>或<code>all</code>相同的二进制。</li>
+<li><strong>远程管理 CLI</strong> (<code>x402</code>) - <code>/api/admin/*</code> 的纯 HTTP 客户端。 使用 JWT 本地铸造的验证程序，从笔记本电脑、 CI 或仪表板上工作。</li>
+<li><strong>本地靴子</strong>(<code>npm run setup</code>)——Scafold配置，旋转 JWT 秘密，导入遗留的 SQLite, 全部文件系统。</li>
+<li><strong>默认只使用测试网</strong>——调解人拒绝启动或登记主网资产，除非<code>X402_ALLOW_MAINNET=true</code>。</li>
+</ul>
+<h2 id="how-a-payment-flows">如何支付流量</h2>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant C as Client
+    participant M as Merchant server
+    participant F as Facilitator
+    participant FB as Fireblocks
+
+    C-&gt;&gt;M: GET /premium
+    M--&gt;&gt;C: 402 Payment Required&lt;br/&gt;{ amount, asset, payTo }
+    Note over C: Sign EIP-712 authorization
+    C-&gt;&gt;M: GET /premium&lt;br/&gt;+ payment-signature
+    M-&gt;&gt;F: POST /api/payments/verify
+    F--&gt;&gt;F: Validate signature off-chain
+    F--&gt;&gt;M: { isValid: true, payer }
+    M-&gt;&gt;F: POST /api/payments/settle
+    F-&gt;&gt;FB: CONTRACT_CALL (token transfer)
+    FB--&gt;&gt;F: Transaction confirmed
+    F--&gt;&gt;M: { success, txHash }
+    M--&gt;&gt;C: 200 OK + PAYMENT-RESPONSE
+</code></pre>
+<ol>
+<li>客户端向您的服务器发送正常的 HTTP 请求。</li>
+<li>您的中间软件没有 <code>payment-signature</code> 头，返回 <strong>402</strong> 与 JSON 引用描述数量，资产和收件人。</li>
+<li>客户端签署 EIP-712 消息，授权这笔具体转账。此阶段仅进行链下签名，不发送链上交易，也不消耗 Gas。</li>
+<li>客户重试同样的要求 <code>payment-signature: &lt;base64&gt;</code>。</li>
+<li>您的中间软件呼叫了<code>POST /api/payments/verify</code>。 如果签名有效，它会呼叫 <code>POST /api/payments/settle</code>, 然后用 <code>PAYMENT-RESPONSE</code> 信头返回资源。</li>
+</ol>
+<h2 id="prerequisites">前置条件</h2>
+<ul>
+<li>结点 Js 20 或以后。</li>
+<li>带有 API 键、 金库账户 ID 和 PEM-format IPI 秘密文件的 Fireblocks 工作区T。 如果您正在本地评价促进者，并且还没有 Fireblocks, 服务器仍然以空配置开始 — — 您不能拨打 <code>fireblocks test</code> 或结算付款。</li>
+</ul>
+<h2 id="quick-start">快速启动</h2>
+<p>下面的走动将你从一个新的克隆人带到一个有一个商家配置的运行中的促进器。</p>
+<pre><code class="language-bash">git clone https://github.com/fireblocks/x402-facilitator
+cd x402-facilitator
+npm install
+
+# 1. Local bootstrap — scaffolds config/facilitator.json + secrets/jwt-hs256.key
+npm run setup
+
+# 2. Fill in Fireblocks credentials: edit config/facilitator.json
+#    fireblocks.api_key           → your Fireblocks API key
+#    fireblocks.api_secret_path   → path to your PEM (e.g. ./secrets/fireblocks.pem)
+
+# 3. Start the facilitator
+npm run dev                                     # facilitator on :3000
+
+# 4. Build and install the remote CLI globally (one-time)
+npm run build &amp;&amp; npm link                       # puts `x402` on your PATH
+
+# 5. Mint a local admin JWT and export it
+npm run setup:admin-token -- --preset full --ttl 2h
+export X402_ADMIN_TOKEN=&lt;paste the token&gt;
+
+# 6. Activate Fireblocks vault wallets and cache the receiver addresses
+x402 fireblocks test --create-missing
+
+# 7. Import an asset from Fireblocks
+x402 assets import USDC_BASECHAIN_ETH_TEST5_8SH8 \
+    --transfer-mechanism eip-3009 \
+    --eip712-name "USDC" --eip712-version 2 \
+    --stable
+
+# 8. Declare a product (USD-priced)
+x402 products add --name "Premium" --endpoint /premium \
+    --usd-price 0.01 --asset USDC_BASECHAIN_ETH_TEST5_8SH8
+
+# 9. Mint a machine API key for the merchant server
+x402 keys create --scopes process-payments --label my-merchant
+#   → prints the key once; copy it into your merchant app's config
+</code></pre>
+<p>验证服务器已打开:</p>
+<pre><code class="language-bash">curl http://localhost:3000/api/health
+# {"status":"ok","role":"all","mechanisms":[...], …}
+</code></pre>
+<aside class="callout">
+<strong>警告</strong>
+<p>永远不要用真实的 Fireblocks 凭证来承诺 <code>config/facilitator.json</code>, 也不要使用 PEM 个秘密。 两者都属于一个秘密管理者( 例如 AWS 个秘密管理者，GCP 个秘密经理，或 HashiCorp 金库 ), 属于任何非开发部署。 仓库的 <code>.gitignore</code> 条路径默认地排除了两种路径，并在您的叉口中确认。</p>
+</aside>
+<aside class="callout">
+<strong>警告</strong>
+<p>将商家 API 密钥当作秘密。 普通文本在创建时返回 <strong>曾经</strong> 个; 只有 SHA-256 个散列被保留。 保存在一个秘密管理器里，并在运行时将其输入您的商家应用程序 —— 从不硬编码它，从不承诺它，并且从不通过客户端表面暴露它。 如果您丢失了密钥，将取消它，并给新密钥。</p>
+</aside>
+<h2 id="what-to-read-next">延伸阅读</h2>
+<ul>
+<li><a href="https://developers.fireblocks.com/docs/x402-facilitator-integration.md">集成支付协调器</a>——将促进者传送到你的商家服务器、付款处理API 端点、转账机制和定价模式。</li>
+<li><a href="https://developers.fireblocks.com/docs/x402-facilitator-operations.md">运维与生产部署</a> - 配置文件、认证模型、管理API、CLI参考、支付指示完整性、生产部署和操作者责任。</li>
+</ul>
+<h2 id="helpful-links">帮助链接</h2>
+<ul>
+<li><a href="https://github.com/fireblocks/x402-facilitator">仓库</a> - 源代码，发行跟踪器，发布。</li>
+<li><a href="https://github.com/fireblocks/x402-facilitator/blob/main/ARCHITECTURE.md"><code>ARCHITECTURE.md</code></a> - 内部源版式、存储器惯例和提供方详细信息。</li>
+<li><a href="https://github.com/fireblocks/x402-facilitator/blob/main/DISCLAIMER.md"><code>DISCLAIMER.md</code></a>——操作人员风险和合规通知。</li>
+<li><a href="https://x402.org">x402.org</a>-开放式协议规格。</li>
+</ul>

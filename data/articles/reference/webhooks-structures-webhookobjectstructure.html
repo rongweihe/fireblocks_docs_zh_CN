@@ -1,0 +1,62 @@
+
+<p>下表显示了Fireblocks Webhooks服务产生的每个Webhook的天体结构。</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td><code>UUID</code></td>
+<td>对象的独特标识符。</td>
+</tr>
+<tr>
+<td><code>url</code></td>
+<td>字符串( 唯一的工作区)</td>
+<td>Webhook 端点的 URL。</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>字符串( 无效)</td>
+<td>关于Webhook的描述。</td>
+</tr>
+<tr>
+<td><code>events</code></td>
+<td>字符串数组(单位)</td>
+<td>启用此端点的事件列表。 星号 ['*'] 表示所有事件都启用了。</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>字符串( 单位)</td>
+<td>Webhook 的当前状态。 可以启用或禁用。</td>
+</tr>
+<tr>
+<td><code>createdAt</code></td>
+<td><code>number</code></td>
+<td>自 Unix 时代以来，以毫秒测量对象创建的时间。</td>
+</tr>
+<tr>
+<td><code>updatedAt</code></td>
+<td><code>number</code></td>
+<td>自 Unix 时代以来以毫秒测量的对象更新时间。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="webhook-object-structure-example">Webhook 对象结构示例</h2>
+<pre><code class="language-json">{
+    "id": "........-....-....-....-............",
+    "url": "https://example.com",
+    "description": "example",
+    "events": [
+        "transaction.created",
+        "vault_account.asset.added"
+    ],
+    "status": "ENABLED",
+    "createdAt": 1754229327599,
+    "updatedAt": 1754229327599
+}
+</code></pre>

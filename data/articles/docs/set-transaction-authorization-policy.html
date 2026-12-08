@@ -1,0 +1,27 @@
+
+<blockquote>
+<p>策略定义您在 Fireblocks 工作区中允许或阻止哪些行动: 控制谁可以启动交易，来源、目的地和条件。 您可以使用策略编辑直接管理 Fireblocks 控制台，或者通过 API 程序管理策略。</p>
+</blockquote>
+<h2 id="managing-policies-via-the-api">通过API管理策略</h2>
+<p>Fireblocks API给了你两种管理你策略的方法:直接公布修改，或在出版前与草稿合作。</p>
+<h3 id="publish-directly">直接发布</h3>
+<p>获取活动策略或发布新的无审查步骤，请使用以下端点:</p>
+<ul>
+<li><a href="https://developers.fireblocks.com/api-reference/policy-editor-v2/get-the-active-policy-and-its-validation-by-policy-type.md">获取活动策略</a></li>
+<li><a href="https://developers.fireblocks.com/api-reference/policy-editor-v2/send-publish-request-for-a-certain-draft-id.md">公布一套新的策略条规则</a></li>
+</ul>
+<h3 id="work-with-drafts">草稿方面的工作</h3>
+<p>如果您的工作流程在启动前需要审查或确认策略个更改，请使用策略个草稿:</p>
+<ul>
+<li><a href="https://developers.fireblocks.com/api-reference/policy-editor-v2/get-the-active-draft-by-policy-type.md">获取活动草稿</a></li>
+<li><a href="https://developers.fireblocks.com/api-reference/policy-editor-v2/update-the-draft-with-a-new-set-of-rules-by-policy-types.md">以一套新规则更新草案</a></li>
+<li><a href="https://developers.fireblocks.com/api-reference/policy-editor-v2/send-publish-request-for-a-certain-draft-id.md">通过 ID 发布草稿</a></li>
+</ul>
+<h2 id="best-practices">最佳实践</h2>
+<p>策略条规则按其定义的顺序进行评估，所以就按顺序排列。 最严格的规则先定，然后按匹配的可能性定。 这确保了高风险规则或严格范围的规则在更广泛的、更宽松的规则之前得到评估，从而减少了交易条规则被错误批准的可能性。</p>
+<h2 id="learn-more">了解详情</h2>
+<ul>
+<li><a href="https://support.fireblocks.io/hc/en-us/articles/29184395887772-About-Policies">约策略</a>:帮助中心对策略个工作方式的概述</li>
+<li><a href="https://developers.fireblocks.com/reference/configure-transaction-authorization-policy.md">策略开发者指南</a>:如何在方案方面与策略合作</li>
+<li><a href="https://developers.fireblocks.com/docs/tags.md">标签</a>: 在策略条规则中创建您可以引用的受保护标签</li>
+</ul>

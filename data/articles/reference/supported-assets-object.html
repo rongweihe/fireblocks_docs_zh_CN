@@ -1,0 +1,71 @@
+
+<h2 id="assettyperesponse">AssetTypeResponse</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td><code>string</code></td>
+<td>资产个中的ID个</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td><code>string</code></td>
+<td>资产的名称</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td><code>string</code></td>
+<td>[ALGO_ASSET、BASE_ASSET、BEP20、ERC20、FIAT、SOL_ASSET、TRON_TRC20、XLM_ASSET]</td>
+</tr>
+<tr>
+<td><code>contractAddress</code></td>
+<td><code>string</code></td>
+<td>ERC-20 智能合约的合约地址</td>
+</tr>
+<tr>
+<td><code>nativeAsset</code></td>
+<td><code>string</code></td>
+<td>原生资产军团的名称</td>
+</tr>
+<tr>
+<td><code>decimals</code></td>
+<td><code>number</code></td>
+<td>小数点后的数字</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="validateaddressresponse">ValidateAddressResponse</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>isValid</code></td>
+<td><code>boolean</code></td>
+<td>如果地址有效，则返回 <code>true</code>。如果地址格式错误，则返回“假”。</td>
+</tr>
+<tr>
+<td><code>isActive</code></td>
+<td><code>boolean</code></td>
+<td>返回 <code>true</code> 如果地址是活动。 如果地址没有足够平衡或需要激活，则返回 <code>false</code>。</td>
+</tr>
+<tr>
+<td><code>requiresTag</code></td>
+<td><code>boolean</code></td>
+<td>如果地址需要目的地标记、备忘录或注释，则返回“ true”。</td>
+</tr>
+</tbody>
+</table>

@@ -1,0 +1,78 @@
+
+<p>Fireblocks API 联合签名器脚本可通过<a href="https://azuremarketplace.microsoft.com/en-us/marketplace/apps/fireblocksinc1626390946623.co-signer?tab=Overview">Azure 市场</a>作为管理和版本的部件。 此解决方案使部署进程自动化，不再需要创建 SGX 启用的 VM 并安装联合签名器。</p>
+<p>在微软Azure安装SGX 联合签名器并通过Azure市场连接到您的工作区，完成以下步骤。</p>
+<h2 id="step-1-add-a-co-signer-to-the-workspace-using-an-api-user">第1步:使用 API 用户在工作区中添加联合签名器</h2>
+<p>遵循 <a href="https://developers.fireblocks.com/cosigners/overview/api-cosigner-installation-flow.md#get-the-pairing-token">得到配对令牌</a> 中的说明操作。安装时会用到以下信息，请复制到剪贴板：</p>
+<ul>
+<li>API 用户的配对令牌</li>
+<li>联合签名器安装脚本的下载链接</li>
+</ul>
+<h2 id="step-2-set-up-your-azure-environment-install-and-connect-the-co-signer-to-the-workspace">步骤2:设置您的 Azure 环境，安装并连接联合签名器和工作区</h2>
+<h3 id="21-azure-prerequisites">2.1. Azure 先决条件</h3>
+<p>您必须拥有有效的 Azure 订阅，并允许至少创建机密计算 VMS、 VNets、 资源组和 OS 磁盘。 您的订阅也必须注册<code>Microsoft.Compute</code>、 <code>Microsoft.Solutions</code> 和 <code>Microsoft.Network</code> 服务供应商。</p>
+<p>您的 Azure 订阅必须启用<code>Standard_DC4s_v3</code> VM 配额限制。 如果您不确定，请查看您的 Azure 主机。 您可能需要与 Microsoft 提交支持票来提高配额限制。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>Microsoft 将于2029年10月31日退出DCsv3和DCdsv3 VM系列。Dsv2系列于2026年6月30日退出。自2026年11月1日起，能力限制适用于DCsv 3和 Dadsv3 系列，而Microsoft 不再允许使用这些系列。在开始之前，请确认<code>Standard_DC4s_v3</code>是可用的，并且您在区域中拥有配额，并订阅。更多信息，请见 Microsoft 文档中的 <a href="https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/retirement/dcsv3-series-retirement">DSV3系列和DCDSv3系列退休</a>。</p>
+</aside>
+<p>您的 Azure 订阅必须持有以下许可:</p>
+<ul>
+<li><code>Microsoft.Solutions/locations/operationStatuses/read</code></li>
+<li><code>Microsoft.Resources/deployments/write</code></li>
+<li><code>Microsoft.Network/virtualNetworks/write</code></li>
+<li><code>Microsoft.Network/networkInterfaces/write</code></li>
+<li><code>Microsoft.Compute/virtualMachines/write</code></li>
+<li><code>Microsoft.Compute/virtualMachines/extensions/write</code></li>
+</ul>
+<h3 id="22-using-the-marketplace-automation">2.2. 利用市场自动化</h3>
+<p>使用Azure号市场，完成部署SGX 联合签名器号新车的下列步骤。</p>
+<h4 id="basics-tab">基本标签</h4>
+<ul>
+<li>在 <strong>订阅</strong> 下，选择或输入您想要部署此联合签名器的地方的 Azure 订阅。</li>
+<li>在 <strong>资源组</strong> 下，选择或创建一个在订阅范围内(即地理、商业、销售关系等)适当组织资源的群体。</li>
+<li>在 <strong>地区</strong> 下，选择要安装虚拟机器的地理区域。</li>
+<li>在 <strong>虚拟机</strong> 下，请为您的机器选择一个符合您最佳操作方法的名称。 在此您也可以根据您预测的交易量的估计来更改机器的大小。 我们建议使用 DC4S 作为最小值，但您可以决定根据您预期的处理量来修改它。</li>
+<li>在 <strong>用户名</strong> 下，请输入用户名，我们将为您创建一个具有管理员作用的用户名，这是创建您的 API 联合签名器和登录并全面管理您的 Azure 虚拟机器所必需的。</li>
+<li>或者，如果您对用户名和密码不感兴趣，您可以上传<strong>公钥</strong>。一旦我们从您那里收到它，我们将使用它为您创建一个虚拟机器，您也可以使用这个密钥登录到机器中。</li>
+<li>如果您决定使用用户名，请输入并确认您选择的 <strong>密码</strong>。 密码必须满足市场上列出的规格。</li>
+<li>在 <strong>管理的程序</strong> 下，我们在此包放您的所有资源( VM、 虚拟网络、 存储), 请输入您管理过的应用程序的名称( 正如您在上面输入订阅的名称一样 )。</li>
+<li>同样，在 <strong>管理的资源组</strong> 下，请输入您管理的资源组的名称(正如您在上面输入了您的资源组的名称一样)。</li>
+<li>选择下一步转到下一个标签页。</li>
+</ul>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/cd1aa7b68a1f23f3.png"/></p>
+<h4 id="api-cosigner-settings-tab">API 联合签名器设置选项卡</h4>
+<ul>
+<li>输入您从控制台复制的 API 用户配对令牌</li>
+<li>输入您从 <a href="https://console.fireblocks.io/v3/settings/general/api-co-signer"><strong>设置</strong> &gt; <strong>A. 概况</strong> &gt; <strong>API 联合签名器</strong></a> 下控制台所复制的 SGX 联合签名器安装脚本的下载链接</li>
+</ul>
+<p>此时可为连接联合签名器与工作空间的 API 用户配置回调处理程序。此步骤可选，也可以 <a href="https://developers.fireblocks.com/cosigners/operations/api-cosigner-operate.md">稍后通过控制台、API 或联合签名器主机上的本地配置完成</a>。</p>
+<p>有关建立回调处理程序与联合签名器接口以及实施其逻辑和代码的详细指示，请参阅<a href="https://developers.fireblocks.com/reference/api-cosigner-setup-callback-handler">配置联合签名器回调</a>部分。</p>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/ab53840bdd7b2ddc.png"/></p>
+<h4 id="review-create-tab">审查 + 创建标签</h4>
+<p>在此标签中，您可以查看您在前几节中提供的所有信息并确认其准确性，或者回去修改任何需要纠正的内容。</p>
+<p>选择 <strong>创建</strong>, Azure 市场解决方案将在几分钟后启动创建 Azure SGX API 联合签名器。 如果部署失败，您将会看到 Azure市场门户网站上的错误及其根源的细节。 请参考下面的故障排除部分来查找可能导致失败的潜在问题。</p>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/30bd390d52376322.png"/></p>
+<h4 id="co-signer-script">联合签名器脚本</h4>
+<p>Azure 联合签名器脚本已安装在管理员的主文件夹中(例如， <code>/home/yourname/</code>)你可以 <a href="https://developers.fireblocks.com/cosigners/operations/api-cosigner-operate.md">运行 API 联合签名器</a> 和 <a href="https://developers.fireblocks.com/cosigners/sgx/api-cosigner-maintenance-sgx">维持</a> 联合签名器使用控制台或Azure VM的脚本就像你手动设置的SGX机器的指挥线一样</p>
+<h3 id="23-approve-mpc-key-shares-for-the-api-user">2.3: 批准API用户的MPC 密钥分片</h3>
+<p>如果用于配对并连接到工作空间的 API 用户具有 Admin 或 Signer 角色，工作空间所有者会收到通知，需要使用 Fireblocks 移动应用审批该 API 用户新的 MPC 密钥份额请求。</p>
+<p>在控制台 Developer Center 的 Co-signers 页签中，可查看已安装的联合签名器、在线状态及配对的 API 用户。</p>
+<h2 id="troubleshooting">故障排查</h2>
+<aside class="callout">
+<strong>说明</strong>
+<p><strong>联合签名器维护</strong></p>
+<p>检查联合签名器的状态和观察日志，见<a href="https://developers.fireblocks.com/cosigners/sgx/api-cosigner-maintenance-sgx">SGX 联合签名器维修</a>文章。</p>
+</aside>
+<p>由于解决方案是在您环境中的一个 Azure 实例上部署的，视您的配置情况可能会出现各种各样的问题。 以下是一些常见的问题:</p>
+<ul>
+<li>订阅配额限制可能会妨碍<code>Standard_DC4s_v3 VM</code>的提供。 您可能需要请求增加配额限制或与微软开张支持票来提高配额限制。 自2026年11月1日以来，微软也限制了DCsv3和DCdsv3系列的容量，因此即使您有配额，您所在区域也可能无法获得 VM 大小。</li>
+<li>检查 Azure 部署日志中与权限相关的错误。 <a href="https://learn.microsoft.com/en-us/azure/azure-resource-manager/troubleshooting/error-register-resource-provider?tabs=azure-portal">在正式 Microsoft Azure 文档中了解更多解决这些错误的方法</a>。</li>
+<li>确保您的订阅有 Microsoft. compute, Microsoft. Solutions 和 Microsoft.Network 注册。</li>
+<li>您的订阅也应允许创建资源组。</li>
+<li>您的 Azure 订阅应该包含上面前题部分列出的权限。</li>
+<li>检查您的配对令牌是否过期。 如果已经过期，请更新代币再试一次。</li>
+<li>API 联合签名器脚本 URL 必须用打开和关闭双引号输入。</li>
+<li>如果您修改了默认 VM, 请确定您选择了启用 SGX 的 VM。</li>
+<li>登录一张带有 Fireblocks 支持的票，从 <code>/var/lib/waagent/custom-script/download/0</code> 文件夹中附加<code>*_run.log</code> 文件。</li>
+<li>您可能需要删除 VM 和在解决方案部署期间创造的任何资源。</li>
+</ul>

@@ -1,0 +1,182 @@
+
+<aside class="callout">
+<strong>警告</strong>
+<p><strong>折旧通知</strong></p>
+<p>Payout Service API于2026年1月11日被撤销，计划于2027年1月1日关闭，至今仍在运作。关于端点的详情，见<a href="https://developers.fireblocks.com/api-reference/payments--payout/create-a-payout-instruction-set.md">创建付款指令集</a>、<a href="https://developers.fireblocks.com/api-reference/payments--payout/get-the-status-of-a-payout-instruction-set.md">查询付款指令集状态</a>和<a href="https://developers.fireblocks.com/api-reference/payments--payout/execute-a-payout-instruction-set.md">执行付款指令集</a>。</p>
+</aside>
+<h2 id="creating-a-payout-instruction-set">创建支付指令集</h2>
+<p>当用户想向一名或多名商人付款时，他们可以使用Payout Service API从他们的交易所账户发送付款。</p>
+<p>首先，用户使用 <a href="https://developers.fireblocks.com/reference/createpayout.md">创建付款指令集</a> API 调用创建付款指令集。 该指令集定义:</p>
+<ul>
+<li>付款账户及其账户类型(金库、汇兑或电汇)。</li>
+<li>账户类型(金库账户、交易所账户、白名单内的地址、网络连接、fifat账户或商业账户)、金额和每个收款人账户的资产付款。</li>
+</ul>
+<p>在这个例子中，用户希望从交易所账户 (id:“EX_SUB3”) Fireblocks 工作区中汇出43 USDC美元给Merchant 1 (id:“bf85a1c-b605-4b2e-bdb5-2d400f4d0bf3”),该笔资金被配置为外部钱包美元和4,423 USDC美元给Merchant 2 (id:“3adc1f92-e791-44a8-8 9aee-7f31c2108b78”),该款项被配置为Fireblocks网络连接。</p>
+<h2 id="example">示例</h2>
+<pre><code class="language-json">{
+  "paymentAccount": {
+    "id": "EX_SUB3",
+    "type": "EXCHANGE_ACCOUNT"
+  },
+  "instructionSet": [
+    {
+      "payeeAccount": {
+        "id": "bef85a1c-b605-4b2e-bdb5-2d400f4d0bf3",
+        "type": "EXTERNAL_WALLET"
+      },
+      "amount": {
+        "amount": "43",
+        "assetId": "USDC"
+      }
+    },
+    {
+      "payeeAccount": {
+        "id": "3adc1f92-e791-44a8-9aee-7f31c2108b78",
+        "type": "NETWORK_CONNECTION"
+      },
+      "amount": {
+        "amount": "4423",
+        "assetId": "USDC"
+      }
+    }
+  ]
+}
+</code></pre>
+<h2 id="response">回应</h2>
+<p>然后用户收到一套独特的付款指令payoutId (“1fec3b61f-7e1f-4a19-aff0-4f0a524d44d7”)。 这payoutId可用于执行付款。</p>
+<p>答复机构还列出了REQUESTED份付款指示，两份付款规定为NOT_STARTED份。</p>
+<p>以下是对答复中参数的说明:</p>
+<ul>
+<li><strong>payoutId</strong>:独有的ID项付款</li>
+<li><strong>paymentAccount</strong>
+<ul>
+<li><strong>id</strong>:付款账户的ID</li>
+<li><strong>类型</strong>:付款账户的类型(金库账户、交易所账户或fifat账户)</li>
+</ul>
+</li>
+<li><strong>createdAt</strong>: 当指令集创建时</li>
+<li><strong>状态</strong>:指令集的状况</li>
+<li><strong>initMethod</strong>:创建指令集的方法</li>
+<li><strong>instructionSet</strong>:支付的一系列指示。每个说明都详细列出收款人、支付金额和支付状况。<ul>
+<li><strong>id</strong>: 指令集中个人付款的ID</li>
+<li><strong>名称</strong>:收款人姓名</li>
+<li><strong>payeeAccount</strong>
+<ul>
+<li><strong>id</strong>:收到付款的账户的ID</li>
+<li><strong>类型</strong>:收到付款的账户类型</li>
+</ul>
+</li>
+<li><strong>数额</strong>
+<ul>
+<li><strong>数额</strong>:发送的金额</li>
+<li><strong>assetId</strong>:正在发送的资产</li>
+</ul>
+</li>
+<li><strong>状态</strong>:个人付款状况</li>
+<li><strong>交易</strong>:包括在付款中的交易</li>
+</ul>
+</li>
+</ul>
+<pre><code class="language-json">{
+  "payoutId": "1fe3b61f-7e1f-4a19-aff0-4f0a524d44d7",
+  "paymentAccount": {
+    "id": "EX_SUB3",
+    "type": "EXCHANGE_ACCOUNT"
+  },
+  "createdAt": 1645365800,
+  "state": "REQUESTED",
+  "initMethod": "API",
+  "instructionSet": [
+    {
+      "id": "6ea4a016-536b-49af-b1a0-40b343ccf879",
+      "name": "Merchant 1",
+      "payeeAccount": {
+        "id": "bef85a1c-b605-4b2e-bdb5-2d400f4d0bf3",
+        "type": "EXTERNAL_WALLET"
+      },
+      "amount": {
+        "amount": "43",
+        "assetId": "USDC"
+      },
+      "state": "NOT_STARTED",
+      "transactions": []
+    },
+    {
+      "id": "e783a79b-6acc-4d18-885d-ed533cad8eeb",
+      "name": "Merchant 2",
+      "payeeAccount": {
+        "id": "3adc1f92-e791-44a8-9aee-7f31c2108b78",
+        "type": "NETWORK_CONNECTION"
+      },
+      "amount": {
+        "amount": "4423",
+        "assetId": "USDC"
+      },
+      "state": "NOT_STARTED"
+      "transactions": []
+    }
+  ]
+}
+</code></pre>
+<hr/>
+<h2 id="executing-a-payout-instruction-set">执行付款指令集</h2>
+<p>支付指令集建立后，用户可以使用 <a href="https://developers.fireblocks.com/reference/executepayoutaction.md">执行付款指令集</a> API 调用，执行付款，并填入刚创建的指令集的 payoutId（“1fec3b61f-7e1f-4a19-aff0-4f0a524d44d7”）。</p>
+<hr/>
+<h2 id="monitoring-payouts">监测付款情况</h2>
+<p>用户还可以使用<a href="https://developers.fireblocks.com/reference/getpayout.md">查询付款指令集状态</a> API 调用，通过 payoutId 监控新执行付款的状态。</p>
+<h2 id="example-1">示例</h2>
+<p><code>GET /payments/payout/1fe3b61f-7e1f-4a19-aff0-4f0a524d44d7</code></p>
+<h2 id="response-1">回应</h2>
+<p>状态和支付状况被退回。</p>
+<pre><code class="language-json">{
+  "payoutId": "1fe3b61f-7e1f-4a19-aff0-4f0a524d44d7",
+  "paymentAccount": {
+    "id": "EX_SUB3",
+    "type": "EXCHANGE_ACCOUNT"
+  },
+  "createdAt": 1645365800,
+  "state": "FINALIZED",
+  "status": " DONE"
+  "initMethod": "API",
+  "instructionSet": [
+    {
+      "id": "6ea4a016-536b-49af-b1a0-40b343ccf879",
+      "name": "Merchant 1",
+      "payeeAccount": {
+        "id": "bef85a1c-b605-4b2e-bdb5-2d400f4d0bf3",
+        "type": "EXTERNAL_WALLET"
+      },
+      "amount": {
+        "amount": "4312",
+        "assetId": "USDC"
+      },
+      "state": "COMPLETED",
+      "transactions": [{
+            "id": "35a4b10c-1f83-4f0b-ba2a-da0e73be2d6e",
+            "state": "COMPLETED",
+            "timestamp": 1645367429
+      }]
+    },
+    {
+      "id": "e783a79b-6acc-4d18-885d-ed533cad8eeb",
+      "name": "Merchant 2",
+      "payeeAccount": {
+        "id": "3adc1f92-e791-44a8-9aee-7f31c2108b78",
+        "type": "NETWORK_CONNECTION"
+      },
+      "amount": {
+        "amount": "4423",
+        "assetId": "USDC"
+      },
+      "state": "COMPLETED",
+      "transactions": [{
+            "id": "4505e7d9-bfc7-41bc-9750-54311fcbbf26",
+            "state": "COMPLETED",
+            "timestamp": 1645367449
+      }]
+    }
+    }
+  ],
+  "reportUrl": "https://some-url.com/reports/cc5777c1-75a9-4337-aebd-f1f5a40a9391"
+}
+</code></pre>

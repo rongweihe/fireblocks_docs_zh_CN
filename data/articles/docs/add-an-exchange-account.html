@@ -1,0 +1,224 @@
+
+<blockquote>
+<p>您可以很容易地在 Fireblocks 工作区中添加您自己的交易所账户，只要得到 Fireblocks 的支持。 一旦连接，您就可以通过控制台或 API 将您的转账和 Fireblocks 之间的资金顺畅地添加到交易所账户。 此指南将解释如何通过我们的 TypeScript 和 Python SDK 添加交易所账户</p>
+</blockquote>
+<h2 id="prerequisites">前置条件</h2>
+<ol>
+<li>
+<p>联系您的 CSM, 启用此功能并访问:</p>
+<ol>
+<li><a href="https://developers.fireblocks.com/reference/getexchangeaccountscredentialspublickey.md">接交易所账户凭证公钥端点</a></li>
+<li><a href="https://developers.fireblocks.com/reference/addexchangeaccount.md">添加交易所账户端点</a></li>
+</ol>
+</li>
+<li>
+<p>确保您的工作区准备并运行所有必要的<a href="https://developers.fireblocks.com/reference/quickstart.md">这里</a>步骤。</p>
+</li>
+<li>
+<p>安装所有的先决条件我们的<a href="https://developers.fireblocks.com/reference/typescript-sdk.md">TypeScript</a>和<a href="https://developers.fireblocks.com/reference/new-python-sdk.md">Python</a>SDK。</p>
+</li>
+</ol>
+<h2 id="add-an-exchange-account-via-sdk">通过 SDK 添加交易所账户</h2>
+<p>您可以使用以下代码添加交易所账户</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>这端点个交易所目前只支持下列交易所:<code>INDEPENDENT_RESERVE</code>、<code>BIT</code>、<code>BITHUMB</code>、<code>BITSO</code>、<code>CRYPTOCOM</code>、<code>BYBIT_V2</code>、<code>WHITEBIT</code>、<code>HITBTC</code>、<code>GEMINI</code>、<code>HUOBI</code>、<code>GATEIO</code>、<code>COINHAKO</code>、<code>BULLISH</code>、<code>BITGET</code>和<code>LUNO</code>。</p>
+</aside>
+<aside class="callout">
+<strong>说明</strong>
+<p>如果您正在连接一个子账户(例如，在支助账户等级的交易所), 则包含凭证对象中的 <code>subAccountId</code> 个。 此字段需要用于子账户连接，并且应该设置在您的交易子账户 ID 上。</p>
+</aside>
+<pre><code class="language-python">import base64
+import json
+from fireblocks.client import Fireblocks
+from fireblocks.client_configuration import ClientConfiguration
+from fireblocks.base_path import BasePath
+from fireblocks.models.add_exchange_account_request import AddExchangeAccountRequest
+from cryptography.hazmat.primitives.serialization import load_pem_public_key
+from cryptography.hazmat.backends import default_backend
+from cryptography.hazmat.primitives.asymmetric import padding
+from cryptography.hazmat.primitives import hashes
+from pprint import pprint
+
+my_api_key="your_api_key"
+
+with open('your_secret_key_file_path', 'r') as file:
+    secret_key_value = file.read()
+
+configuration = ClientConfiguration(
+        api_key=my_api_key,
+        secret_key=secret_key_value,
+        base_path=BasePath.US #Make sure to use the correct environment. Please see the note
+)
+
+with Fireblocks(configuration) as fireblocks:
+    tenant_id = None
+    public_key = None
+
+    try:
+        # Get exchange accounts credentials public key
+        api_response = fireblocks.exchange_accounts.get_exchange_accounts_credentials_public_key().result()
+        tenant_id = api_response.data.tenant_id
+        public_key = api_response.data.public_key
+    except Exception as e:
+        print("Exception when calling ExchangeAccountAPI-&gt;get_exchange_accounts_credentials_public_key: %s\n" % e)
+        exit(1)
+
+    # Credentials encryption
+    exchange_api_key = "your_exchange_account_api_key"
+    exchange_api_secret = 'your_exchange_account_secret_key'
+
+    credentials = {
+        "apiKey": exchange_api_key,
+        "secret": exchange_api_secret,
+        "tenantId": tenant_id,
+        # Optional for sub-accounts:
+        # "subAccountId": sub_account_id,
+    }
+
+    pem_public_key = load_pem_public_key(bytearray(public_key, 'utf-8'), default_backend())
+    credentials_str = bytes(json.dumps(credentials, separators=(',', ':')), 'utf-8')
+    ciphertext = pem_public_key.encrypt(
+        credentials_str,
+        padding.OAEP(
+            mgf=padding.MGF1(algorithm=hashes.SHA256()),
+            algorithm=hashes.SHA256(),
+            label=None
+        )
+    )
+
+    encrypted_creds = bytes.decode(base64.b64encode(ciphertext))
+
+    # Prepare add exchange account request
+    add_exchange_account_request: AddExchangeAccountRequest = AddExchangeAccountRequest(
+                                    exchange_type='BIT',
+                                    name='My BIT account',
+                                    creds=encrypted_creds,
+                                    key=exchange_api_key
+    )
+
+    try:
+        # Add an exchange account
+        future = fireblocks.exchange_accounts.add_exchange_account(add_exchange_account_request=add_exchange_account_request)
+        api_response = future.result()  # Wait for the response
+        print("The response of ExchangeAccountAPI-&gt;add_exchange_account:\n")
+        pprint(api_response.data.to_json())
+    except Exception as e:
+        print("Exception when calling ExchangeAccountAPI-&gt;add_exchange_account: %s\n" % e)
+</code></pre>
+<pre><code class="language-typescript">import { readFileSync } from 'fs';
+import { Fireblocks, BasePath, ExchangeAccountsApiAddExchangeAccountRequest } from "@fireblocks/ts-sdk";
+import { webcrypto } from "crypto";
+const crypto = webcrypto;
+
+const EXCHANGE_API_KEY = "exchange_api_key";
+const EXCHANGE_API_SECRET = "exchange_api_secret";
+
+const FIREBLOCKS_API_SECRET_PATH = "./fireblocks_secret.key";
+
+const fireblocks = new Fireblocks({
+    apiKey: "my-api-key",
+    basePath: BasePath.US, //make sure to use the correct environment. Please see the note
+    secretKey: readFileSync(FIREBLOCKS_API_SECRET_PATH, "utf8"),
+});
+
+async function getExchangeAccountsCredentialsPublicKey() {
+    return (await fireblocks.exchangeAccounts.getExchangeAccountsCredentialsPublicKey()).data;
+}
+
+function str2ab(str: string): ArrayBuffer {
+    const buf = new ArrayBuffer(str.length);
+    const bufView = new Uint8Array(buf);
+    for (let i = 0, strLen = str.length; i &lt; strLen; i++) {
+
+        bufView[i] = str.charCodeAt(i);
+    }
+    return buf;
+};
+
+function arrayBufferToBase64(buffer: ArrayBuffer): string {
+    const bytes = new Uint8Array(buffer);
+    let binary = '';
+    for (let i = 0; i &lt; bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+    }
+    return btoa(binary);
+}
+
+async function encryptCredentials(publicKey: string, payload: any) {
+    const pemHeader = '-----BEGIN PUBLIC KEY-----\n';
+    const pemFooter = '\n-----END PUBLIC KEY-----';
+    const extractedCode = publicKey.substring(pemHeader.length, publicKey.length - pemFooter.length);
+    const binaryDerString = atob(extractedCode);
+    const binaryDer = str2ab(binaryDerString);
+
+    const cryptoPublicKey = await crypto.subtle.importKey(
+        'spki',
+        binaryDer,
+        {
+            name: 'RSA-OAEP',
+            hash: 'SHA-256',
+        },
+        true,
+        ['encrypt'],
+    );
+
+    const payloadStr = JSON.stringify(payload);
+    const encodedDataString = new TextEncoder().encode(payloadStr);
+
+    const encryptedData = await crypto.subtle.encrypt(
+        {
+            name: 'RSA-OAEP',
+        },
+        cryptoPublicKey,
+        encodedDataString,
+    );
+
+    const encryptedDatab64 = arrayBufferToBase64(encryptedData);
+
+    return encryptedDatab64;
+}
+
+async function main() {
+
+    try {
+        const credsPublicKey = await getExchangeAccountsCredentialsPublicKey();
+
+        let credentials_payload = {
+            "apiKey": EXCHANGE_API_KEY,
+            "secret": EXCHANGE_API_SECRET,
+            "tenantId": credsPublicKey.tenantId,
+            // Optional for sub-accounts:
+            // subAccountId: SUB_ACCOUNT_ID,
+        };
+
+        const encryptedCredentials = await encryptCredentials(credsPublicKey.publicKey, credentials_payload);
+
+        const request: ExchangeAccountsApiAddExchangeAccountRequest = {
+            addExchangeAccountRequest: {
+                name: "My BIT account",
+                exchangeType: "BIT",
+                creds: encryptedCredentials,
+                key: EXCHANGE_API_KEY
+            }
+        };
+
+        const addExchangeResponse = await fireblocks.exchangeAccounts.addExchangeAccount(request);
+        console.log(addExchangeResponse);
+    } catch (e) {
+        console.log(e)
+    }
+}
+
+(async () =&gt; {
+    await main();
+})();
+</code></pre>
+<aside class="callout">
+<strong>说明</strong>
+<p>确保您使用正确的 API 基准 URL 值来进行环境操作:</p>
+<ul>
+<li><code>BasePath.US</code> - 生产工作区</li>
+<li><code>BasePath.Sandbox</code> - 为沙盒工作区</li>
+</ul>
+</aside>

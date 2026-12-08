@@ -1,0 +1,22 @@
+Travel Rule Missing TRM Policy: Instructions
+"1. Read the Travel Rule Transaction Screening overview. If you have any questions before you begin, submit a request to Fireblocks Support."
+2. Complete the Missing TRM Policy tab. Make sure you enter your workspace name at the top of the sheet. Use the Comments column on the sheet for any additional rule-specific information.
+"3. Submit your Travel Rule policy file to Fireblocks Support. If you are not the workspace Owner, make sure they are copied on your request. The Owner's approval is required for implementing new policies and updating existing policies."
+
+Additional Notes
+"1. When updating an existing policy, make sure you include in your file all the existing policy rules as well as the new rules. Additionally, highlight any added or changed rules, and make sure they're in the correct order."
+"2. Policies are evaluated on a FIRST MATCH BASIS. Rules are processed in sequential order from top to bottom, and the first matching rule determines the action. Ensure your rules are ordered correctly."
+"3. The Action column accepts four values:
+
+WAIT: Continue waiting for TRM data (up to system timeout limits). When system timeout expires, WAIT is ignored
+ACCEPT: Proceed without TRM data
+REJECT: Block transaction due to missing TRM"
+4. The Amount Min/Max and Amount USD Min/Max columns define range thresholds. Specify minimum and/or maximum values to trigger the rule. Leave blank if amount is not a criterion for the rule.
+5. The validAfter field applies when MORE than the specified time duration has passed since the transaction was initiated.
+6. The validUntil field applies when LESS than the specified time duration has passed since the transaction was initiated.
+7. The INITIATE_TRM action can ONLY be used for inbound transactions. Using it for outbound transactions will result in an error.
+"8. The WAIT action is subject to system timeout limits. After the timeout expires, the WAIT action is ignored and subsequent rules in the policy are evaluated."
+9. The customerId field refers to the Subsidiary company ID (UUID) in your system
+10. The Direction field specifies transaction flow and accepts: inbound or outbound.
+"11. Source Type and Destination Type fields accept values such as: VAULT_ACCOUNT, EXCHANGE, UNMANAGED_WALLET, etc."
+"12. Optional fields (SubType, Address, ID) can be left blank if not required for your rule logic."

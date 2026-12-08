@@ -1,0 +1,47 @@
+
+<p>为了改善交易的安全从你的工作区，我们建议白名单的目的地地址。</p>
+<p>白名单地址是一种一般的安全最佳做法，有助于防止潜在的资金损失。 它保护人们免受恶意操纵地址或人为错误等问题的影响，比如复制和粘贴错误的地址以及无意中将资金寄给非故意接受者。</p>
+<p>在资金可以转到该地址之前，每个“白名单”申请都需要得到行政官员的批准。如果任何行政官员拒绝这一请求，地址将不是白名单内的。然而，您可向白名单提出一个新的地址请求，该地址可随时得到行政官员的核准。</p>
+<p>在Fireblocks,有三种白名单内的地址实体，每个实体都能够持有不同的资产地址:</p>
+<ul>
+<li><strong>外部钱包</strong></li>
+<li><strong>内部钱包</strong></li>
+<li><strong>合同</strong></li>
+</ul>
+<aside class="callout">
+<strong>提示</strong>
+<p><strong>最佳做法:</strong> 如果与特定地址多次互动应该在工作区的白名单内的地址上添加</p>
+</aside>
+<aside class="callout">
+<strong>警告</strong>
+<p><strong>默认行为:</strong> 默认情况下，要向Fireblocks以外的地址发送资金，地址必须先是白名单内的。 如果您想要允许交易进入非白名单内的地址，您应该启用您的工作区中的 <a href="https://developers.fireblocks.com/docs/whitelist-addresses.md#work-with-one-time-addresses">一次性地址( OTA) 特性</a>。</p>
+</aside>
+<h2 id="whitelisted-addresses-types">白名单内的地址类型</h2>
+<h2 id="external-wallets">外部钱包</h2>
+<p>外部钱包是持有您的 Fireblocks 工作区外部地址的实体，不归您所有。 这些地址属于您的客户端或对应方。 如果您打算将一个不在您控制的地址白名单添加到外部钱包实体。 请注意外部钱包地址不显示白名单内的地址的链上余额。</p>
+<h2 id="internal-wallets">内部钱包</h2>
+<p>内部钱包是持有Fireblocks 工作区号外地址的实体，但由你掌管。这些地址属于Fireblocks号外的其他钱包号。如果打算将Fireblocks号外的白名单 a 钱包地址号内设，则应加入内部钱包号内设实体。</p>
+<h2 id="contracts">合同</h2>
+<p>合约钱包是持有白名单内的合约地址的实体。如果您与智能合约进行互动，并想限制核准的合同清单，那么您就应当将白名单合约地址设在钱包合同实体之下。</p>
+<h2 id="whitelisting-at-scale">刻度时的白名单</h2>
+<p>对于在完全自动化的工作流程中有大量输出交易的企业来说，将每个外部地址填上白名会很麻烦并干扰自动化。 要解决这个问题，同时保持较高的安保标准，您可以使用以下方法之一:</p>
+<ol>
+<li>
+<p><strong>带有管理权限的 API 密钥:</strong> 使用管理员权限创建 API 密钥并设定所需的 <a href="https://support.fireblocks.io/hc/en-us/articles/29184265622556-Approval-groups">核准组</a> 白名单操作 <strong>1</strong>.<br/>用API 联合签名器对准 API 键，并在你端上创建联合签名器回调处理程序服务器，连接到您的联合签名器。<br/>在此设置中，您可在每次交易之前拨打白名单地址 API, 而批准将完全自动由 API 键作为管理法定人数的一部分。<br/>此外，每项请求都将送交贵国的回调处理程序，以便你们从方案上决定是否应该使用白名单内的。</p>
+</li>
+<li>
+<p><strong>Fireblocks 一次地址特征:</strong> 利用Fireblocks个一次性地址(OTA)功能向一个非白名单内的个地址发送资金，这可以通过结合适当的策略条规则并有可能对你的回调处理程序进行内部验证来实现。</p>
+</li>
+</ol>
+<h2 id="work-with-one-time-addresses">使用一次性地址</h2>
+<p>一次性地址( OTA) 功能允许您将转账资产转到您的 Fireblocks 工作区中的非白名单内的地址。</p>
+<p>与白名单内的地址不同的是，一次性地址并不需要行政法定人数向转账基金申请批准，但是，实现OTA功能需要工作区所有人和行政管理法定人数的批准。</p>
+<p>您可以启用 OTA 功能 <a href="https://support.fireblocks.io/hc/en-us/articles/4409104568338-One-Time-Address-OTA-feature">通过Fireblocks 控制台</a> 或 <a href="https://developers.fireblocks.com/reference/setotastatus.md">Fireblocks API 自动处理器</a>。</p>
+<aside class="callout">
+<strong>警告</strong>
+<p><strong>这个特征带来安全风险!</strong> 在启动之前，我们建议<a href="https://support.fireblocks.io/hc/en-us/articles/29211450299420-Policy-best-practices">建立严格的策略</a>个。你可以设置策略个保护限制，例如:</p>
+<ul>
+<li>将一次性地址转账仅限于某些预选用户或组</li>
+<li>要求批准超过某一阈值的一次性地址转账</li>
+</ul>
+</aside>

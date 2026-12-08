@@ -1,0 +1,137 @@
+<h2 id="signature-verification">签名校验</h2>
+<p>Fireblocks 会为每条 Webhook 通知签名。接收端应保存原始请求体字节，先验证消息的来源和完整性，再解析 JSON、持久化通知并触发业务处理。IP 白名单与 TLS 可以同时使用。</p>
+<h3 id="signature-methods">签名方式</h3>
+<table><thead><tr><th>方式</th><th>HTTP 请求头</th><th>密钥轮换</th></tr></thead><tbody><tr><td>JWKS / 分离式 JWS</td><td><code>Fireblocks-Webhook-Signature</code></td><td>根据 kid 自动选择公钥</td></tr><tr><td>旧式静态公钥</td><td><code>Fireblocks-Signature</code></td><td>由接入方维护</td></tr></tbody></table>
+<p>新集成应按 JWKS 方式验签。原文描述了两个请求头并行发送的迁移期，截止日期为 2026 年 3 月 20 日。接收端应以已配置的方案验签，避免在新签名校验失败时自动降级。</p>
+<h2 id="validating-webhooks-jwks">通过 JWKS 验证 Webhook</h2>
+<h3 id="how-it-works">分离式 JWS 的构造</h3>
+<p>签名头形如 <code>protectedHeader..signature</code>，两个点之间为空。受保护头包含算法与公钥标识 <code>kid</code>，载荷则在 HTTP 请求体中单独传送。</p>
+<ol><li>仅从工作区所属环境的固定地址读取 JWKS。解析保护头，按 <code>kid</code> 选择相应 RSA 签名公钥，要求签名算法为 <code>RS512</code>。</li><li>将原始请求体进行无填充 Base64URL 编码，用其填回空白的载荷段。验签数据为原有保护头编码、一个 ASCII 点号、载荷编码。</li><li>使用选定公钥验证签名段，只有成功后再解析事件。签名覆盖实际字节，JSON 解析再序列化会改变这些字节。</li></ol>
+<h3 id="jwks-endpoints">不同环境的公钥地址</h3>
+<table><thead><tr><th>环境</th><th>控制台</th><th>JWKS 地址</th></tr></thead><tbody>
+<tr><td>美国生产</td><td><a href="https://console.fireblocks.io/v2/">console.fireblocks.io</a></td><td><a href="https://keys.fireblocks.io/.well-known/jwks.json">https://keys.fireblocks.io/.well-known/jwks.json</a></td></tr>
+<tr><td>欧盟</td><td><a href="https://eu-console.fireblocks.io/v2/">eu-console.fireblocks.io</a></td><td><a href="https://eu-keys.fireblocks.io/.well-known/jwks.json">https://eu-keys.fireblocks.io/.well-known/jwks.json</a></td></tr>
+<tr><td>欧盟 EU2</td><td><a href="https://eu2-console.fireblocks.io/v2/">eu2-console.fireblocks.io</a></td><td><a href="https://eu2-keys.fireblocks.io/.well-known/jwks.json">https://eu2-keys.fireblocks.io/.well-known/jwks.json</a></td></tr>
+<tr><td>开发者沙盒</td><td><a href="https://sandbox.fireblocks.io/v2/">sandbox.fireblocks.io</a></td><td><a href="https://sandbox-keys.fireblocks.io/.well-known/jwks.json">https://sandbox-keys.fireblocks.io/.well-known/jwks.json</a></td></tr>
+</tbody></table>
+<h4 id="response-format">JWKS 响应字段</h4>
+<p>顶层属性 <code>keys</code> 是公钥数组。每个 JWK 中，<code>kty</code> 为 <code>RSA</code>，<code>use</code> 为 <code>sig</code>，<code>alg</code> 为 <code>RS512</code>。按 <code>kid</code> 选取验证当前签名的密钥。<code>n</code> 和 <code>e</code> 是以 Base64URL 表示的 RSA 模数与指数。</p>
+<h3 id="caching-behavior">缓存行为</h3>
+<p>接口按 JSON 返回公钥集，源文档列出的响应头包括 <code>Content-Type: application/json</code>、<code>Access-Control-Allow-Origin: *</code> 和 <code>Cache-Control: public, max-age=3600, s-maxage=3600</code>。缓存可减少每次通知带来的远程请求。</p>
+<h4 id="code-examples-jwks">JWKS 验签示例</h4>
+<p>下面的 Node.js 示例使用 jose，固定美国生产环境的可信公钥地址。部署到其他工作区时，替换成上表对应的固定 URL。验签失败时函数抛出异常，调用方须中止该消息的业务处理。</p>
+<pre><code class="language-javascript">import { compactVerify, createRemoteJWKSet } from "jose";
+
+const trustedKeys = createRemoteJWKSet(
+  new URL("https://keys.fireblocks.io/.well-known/jwks.json"),
+  { cacheMaxAge: 3_600_000, cooldownDuration: 30_000 }
+);
+
+export async function verifyIncoming(rawBytes, signatureHeader) {
+  const match = /^([A-Za-z0-9_-]+)\.\.([A-Za-z0-9_-]+)$/.exec(signatureHeader ?? "");
+  if (!match || !Buffer.isBuffer(rawBytes)) {
+    throw new Error("缺少原始请求体或分离式签名");
+  }
+  const [, header, signature] = match;
+  const protectedFields = JSON.parse(Buffer.from(header, "base64url").toString("utf8"));
+  if (typeof protectedFields.kid !== "string" || !protectedFields.kid ||
+      protectedFields.b64 === false || protectedFields.crit !== undefined) {
+    throw new Error("不支持的 Webhook 签名头");
+  }
+  const message = [header, rawBytes.toString("base64url"), signature].join(".");
+  await compactVerify(message, trustedKeys, { algorithms: ["RS512"] });
+}</code></pre>
+<p>Python 可用 <code>PyJWKClient</code> 从固定的环境端点选择密钥，再用 JWS 层的验证器处理原始载荷。以下函数需要 PyJWT 的密码学支持，并假设调用方已按上表指定 <code>jwks_url</code>。</p>
+<pre><code class="language-python">import base64
+import re
+from jwt import PyJWKClient, api_jws, get_unverified_header
+
+def make_verifier(jwks_url):
+    keys = PyJWKClient(jwks_url, lifespan=3600)
+
+    def verify(raw_body, signature):
+        if not isinstance(raw_body, bytes):
+            raise ValueError("请求体必须是原始字节")
+        parts = re.fullmatch(r"([A-Za-z0-9_-]+)\.\.([A-Za-z0-9_-]+)", signature)
+        if not parts:
+            raise ValueError("分离式签名格式错误")
+        encoded = base64.urlsafe_b64encode(raw_body).rstrip(b"=").decode("ascii")
+        compact = ".".join((parts[1], encoded, parts[2]))
+        header = get_unverified_header(compact)
+        if (header.get("alg") != "RS512" or not isinstance(header.get("kid"), str)
+                or not header["kid"] or header.get("b64") is False or "crit" in header):
+            raise ValueError("签名头不符合工作区约定")
+        key = keys.get_signing_key(header["kid"]).key
+        api_jws.decode_complete(compact, key=key, algorithms=["RS512"])
+
+    return verify</code></pre>
+<p>Go 和 Java 使用同一协议。Go 可用 <code>base64.RawURLEncoding</code> 编码原始请求体，Java 可用 <code>Base64.getUrlEncoder().withoutPadding()</code>。将三段拼回紧凑 JWS 后，使用支持 RS512 和固定远程 JWK 集的 JOSE 验证器。</p>
+<h3 id="jwks-caching-best-practices">缓存与密钥轮换</h3>
+<p>复用验证器和 JWKS 缓存，遵循响应头的缓存时间。一个集合可同时包含多个有效密钥。遇到未知 <code>kid</code> 时按所用库的刷新策略获取新集合，仍无法匹配时拒绝请求。对刷新请求设置超时及冷却间隔，避免异常流量触发无限刷新。</p>
+<h3 id="common-pitfalls">常见校验失败</h3>
+<ul><li><strong>请求体已被中间件修改。</strong> 在 JSON 解析之前取得原始字节，注意空白、换行、字符编码及属性顺序。</li><li><strong>选错环境或缓存已过期。</strong> 核对工作区区域、固定的 JWKS 地址、签名头中的 kid 及缓存刷新结果。</li><li><strong>混用编码。</strong> 新方案的载荷使用无填充 Base64URL。旧式签名头使用标准 Base64。</li></ul>
+<h2 id="legacy-static-key-validation">旧式静态公钥校验</h2>
+<p>维护旧系统时，先确定收到的签名方案及工作区环境，再选择匹配的静态公钥。新增集成使用前述 JWKS 机制。</p>
+<h3 id="how-the-signature-works">静态密钥签名的格式</h3>
+<p>旧请求头 <code>Fireblocks-Signature</code> 携带标准 Base64 编码的签名。签名算法为 RSA PKCS#1 v1.5 搭配 SHA-512，对象为原始 HTTP 正文字节。使用自带哈希步骤的验证接口时直接传原文，避免重复计算哈希。</p>
+<h3 id="public-keys-by-environment">按工作区选择历史公钥</h3>
+<h4 id="us-mainnet-&amp;-testnet">美国主网和测试网</h4>
+<details><summary>查看该环境的旧式验证公钥</summary>
+<pre><code class="language-pem">-----BEGIN PUBLIC KEY-----
+MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEA0+6wd9OJQpK60ZI7qnZG
+jjQ0wNFUHfRv85Tdyek8+ahlg1Ph8uhwl4N6DZw5LwLXhNjzAbQ8LGPxt36RUZl5
+YlxTru0jZNKx5lslR+H4i936A4pKBjgiMmSkVwXD9HcfKHTp70GQ812+J0Fvti/v
+4nrrUpc011Wo4F6omt1QcYsi4GTI5OsEbeKQ24BtUd6Z1Nm/EP7PfPxeb4CP8KOH
+clM8K7OwBUfWrip8Ptljjz9BNOZUF94iyjJ/BIzGJjyCntho64ehpUYP8UJykLVd
+CGcu7sVYWnknf1ZGLuqqZQt4qt7cUUhFGielssZP9N9x7wzaAIFcT3yQ+ELDu1SZ
+dE4lZsf2uMyfj58V8GDOLLE233+LRsRbJ083x+e2mW5BdAGtGgQBusFfnmv5Bxqd
+HgS55hsna5725/44tvxll261TgQvjGrTxwe7e5Ia3d2Syc+e89mXQaI/+cZnylNP
+SwCCvx8mOM847T0XkVRX3ZrwXtHIA25uKsPJzUtksDnAowB91j7RJkjXxJcz3Vh1
+4k182UFOTPRW9jzdWNSyWQGl/vpe9oQ4c2Ly15+/toBo4YXJeDdDnZ5c/O+KKadc
+IMPBpnPrH/0O97uMPuED+nI6ISGOTMLZo35xJ96gPBwyG5s2QxIkKPXIrhgcgUnk
+tSM7QYNhlftT4/yVvYnk0YcCAwEAAQ==
+-----END PUBLIC KEY-----</code></pre>
+</details>
+<h4 id="eu-&amp;-eu2-mainnet-&amp;-testnet">EU / EU2 主网和测试网</h4>
+<details><summary>查看该环境的旧式验证公钥</summary>
+<pre><code class="language-pem">-----BEGIN PUBLIC KEY-----
+MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEA6hLRQL0jPf5OEuaDYGjO
+xSyaYIlv08S0+4giiwgKSfV3Onc5hn03mvE0znzaUq2ReSxi9KYDdMYFfzf1uwF7
+7kYy2MY0oTYGdQb+PS4Ym4R4tgZ2otuoAXt8YRKq2maWyguFiaowMcYwwAVQv8JB
+afIm6Jq1nI6v1mEDVX065ePlBlAt+BGAqr6ahPxnaIz3L4eztpuNrt5nTbSxs7eF
+aqQx1p56W1nl3Hl0V3tLkaXbuVtbFNR/mGMInrkPnpsG+mt35b9vmqAOvLPI0Cx1
+59uVeEs62Hj1AOCRyT6SuwIaFynRj2KnD42ioQtkodHQ0xDtgdiYGsxuwQ9vTIe7
+5oLsL8gBDeX5gdcTfSZhfGjZ7RggLNJ7vCAbYKMuUOdgWVMYnJfrhNLCq3zDSZPO
++H0x5m/Yeq/Hn5o7xCmLNT3qARfwDd5IHfQyXqVYB6TMU75xqH5fdSRw0iMdoPyL
+ALnr9/JT0av3qssNMRdWCXr+j9Ys3NkfcbU/a49657mg8e2QGSkl9w39csEKojnr
+omUz25szIL8CcXLmc5cAmnimFCe4L7UT4mvVP3+fOo+cbc/82zqA8tsSwd2Y93/6
+ueGnNZD9V5rewrKjmdPfrwoI2gntzc8QJUu+nxAWhoqHV91AQeglu6WIF/DiEJC5
+WPoNk2SdlAuA6RYmgB2YyikCAwEAAQ==
+-----END PUBLIC KEY-----</code></pre>
+</details>
+<h4 id="developer-sandbox">开发者沙盒</h4>
+<details><summary>查看该环境的旧式验证公钥</summary>
+<pre><code class="language-pem">-----BEGIN PUBLIC KEY-----
+MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApZE6wL2+7P1ohvVYSpCd
+gSgtmyGwiLbUC1UoGJhn1zwfY7ZWbNH7Pg8Osk8OzZTZHSG/arcgE8HnGCmGKtbE
+QBkf2XlBRBQ01FcCMlZuJQJ3nElCPaMl9N6fq0VKNEIlVSVUpDCgvag5kFhDKS/L
+p3YYJLFR46/hDlVLn+vM84diO3xGyMc16YJGNz7Z4jb8dmSZQE5E2XaQMDXW6uxC
+c2ChjWJ3X5H70MzRG35JsN0j58SQTwbf4Pxm0aJfhPuaIBn3mJuZL5etsuFihoFG
+FDnT+qWRcgD/pRNulBFAFhJeUnFrE4fFTJ1iaHhjBrStBCrxJk6QI0pGznoapTgA
+2QIDAQAB
+-----END PUBLIC KEY-----</code></pre>
+</details>
+<h3 id="step-by-step-validation-process">校验顺序</h3>
+<ol><li>从 <code>Fireblocks-Signature</code> 读取值并按标准 Base64 解码。</li><li>读取同一 HTTP 请求的原始正文字节，选取对应区域的可信公钥。</li><li>使用 RSA PKCS#1 v1.5 / SHA-512 校验签名。仅在结果为真时解析事件。</li></ol>
+<h3 id="code-examples-legacy">静态公钥验签示例</h3>
+<p>下例使用 Node.js 标准库，<code>publicKeyPem</code> 由接收端根据固定配置提供。</p>
+<pre><code class="language-javascript">import { constants, createPublicKey, verify } from "node:crypto";
+
+function verifyLegacy(rawBody, signatureBase64, publicKeyPem) {
+  if (!Buffer.isBuffer(rawBody) || typeof signatureBase64 !== "string") return false;
+  return verify("RSA-SHA512", rawBody, {
+    key: createPublicKey(publicKeyPem),
+    padding: constants.RSA_PKCS1_PADDING
+  }, Buffer.from(signatureBase64, "base64"));
+}</code></pre>
+<p>Python 的 cryptography 库可用 <code>public_key.verify(signature, raw_body, padding.PKCS1v15(), hashes.SHA512())</code>。Java 可用 <code>Signature.getInstance("SHA512withRSA")</code> 处理原始字节。Go 的 <code>rsa.VerifyPKCS1v15</code> 接受摘要，先对原文调用 <code>sha512.Sum512</code>。返回值和异常应统一转为明确的接收或拒绝结果。</p>

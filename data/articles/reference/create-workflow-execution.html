@@ -1,0 +1,76 @@
+
+<aside class="callout">
+<strong>警告</strong>
+<p><strong>折旧通知</strong></p>
+<p>2026年1月11日，支付流量API被折旧，计划于2027年1月1日关闭，至今仍在运作。关于端点的详情，见<a href="https://developers.fireblocks.com/api-reference/payments--flows/create-workflow-execution.md">创建工作流执行实例</a>和<a href="https://developers.fireblocks.com/api-reference/payments--flows/get-workflow-execution-details.md">查询工作流执行详情</a>。</p>
+</aside>
+<p>一旦WC进入<strong>READY_FOR_EXECUTION</strong>状态，请呼叫<a href="https://developers.fireblocks.com/reference/createflowexecution.md">POST/付款/workflow_execution</a> 端点。</p>
+<p>当创建 WE 时，必须提供配置阶段没有提供的强制参数，如数量和地址。 创建 WC 时提供的参数可以被覆盖。 有些参数只有在创建 WE时才提供。</p>
+<p>  <code>amount</code> 参数只能在 WE 期间提供，因为预览和发射需要它，而 WC 则不需要它，后者只是一个模板。 这个参数通常提供给第一个操作，然后从一个操作转到另一个运行。</p>
+<h2 id="example">示例</h2>
+<pre><code class="language-json">{
+  "configId": "string",
+  "preScreening":{
+    "enabled": false
+  },
+  failureHandling: {
+    enabled: true,
+    type: 'REVERSE'
+  },
+  "params": [
+    {
+      "configOperationId": "string",
+      "configOverrideParams": {
+        "accountId": "string",
+        "srcAssetId": "string",
+        "destAssetId": "string",
+        "slippageBasisPoints": 10000
+      },
+      "executionParams": {
+        "amount": "string"
+      }
+    },
+    {
+      "configOperationId": "string",
+      "configOverrideParams": {
+        "paymentAccount": {
+          "accountId": "string",
+          "accountType": "EXCHANGE_ACCOUNT"
+        },
+        "instructionSet": [
+          {
+            "payeeAccount": {
+              "accountId": "string",
+              "accountType": "EXCHANGE_ACCOUNT"
+            },
+            "assetId": "string",
+            "amount": "string"
+          },
+          {
+            "payeeAccount": {
+              "accountId": "string",
+              "accountType": "EXCHANGE_ACCOUNT"
+            },
+            "assetId": "string",
+            "percentage": "string"
+          }
+        ]
+      },
+      "executionParams": {
+        "amount": "string"
+      }
+    }
+  ]
+}
+</code></pre>
+<p>请求体 <code>configId</code>个字段必须包括READY_FOR_EXECUTION个字段中的WC个识别码。</p>
+<p>请求体 <code>params</code> 字段持有一个阵列。该阵列的每个项目都有<code>configOperationId</code>, 它指向了 WC 的具体操作。 当压倒或设置操作时，有必要这样做。</p>
+<p>执行过程在其设立期间通过下列状态进行:</p>
+<ol>
+<li><strong>PENDING:</strong> 执行即将启动验证进程。</li>
+<li><strong>VALIDATION_IN_PROGRESS:</strong> 验证进程已经开始，确保执行有效。</li>
+<li><strong>VALIDATION_FAILED</strong> 或 <strong>VALIDATION_COMPLETED:</strong> 校验失败或完成。 如果完成，预览进程将自动启动。</li>
+<li><strong>PREVIEW_IN_PROGRESS:</strong> 预览进程已经开始。</li>
+<li><strong>PREVIEW_FAILED</strong> 或 <strong>READY_FOR_LAUNCH:</strong> 预览失败或可启动执行。 这些状态是有限的状态。</li>
+</ol>
+<p>如果执行状态为 VALIDATION_FAILED 状态或 PREVIEW_FAILED 状态，则无法再次启动或使用。 要获取另一个校正预览，请创建新的 WE 以启动验证和预览进程。</p>

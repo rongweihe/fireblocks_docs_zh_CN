@@ -1,0 +1,249 @@
+
+<blockquote>
+<p>配置 Fireblocks 从您的授权服务器获取一个无记名的代币，并附加到每个 Webhook 发送上。</p>
+</blockquote>
+<p>接收端可以要求每个请求都携带由自己的授权服务器签发的有效 Bearer 令牌。启用 OAuth 后，Fireblocks 从该服务器获取令牌，并在每次通知投递时附上。接收端可以沿用现有的调用方鉴权规则。</p>
+<p>在每次交付前，Fireblocks次使用缓存代币次，或在需要时从授权服务器上请求新的。 Fireblocks次获得代币次OAuth 2.0个客户凭证份赠款，并发送为<code>Authorization: Bearer &lt;your-access-token&gt;</code>份。每OAuth份记录都有自己的代币次缓存，因此，授权服务器收到的请求远少于交付的代币次。</p>
+<p>凭证生活在一个物体中，是一个 OAuth 个记录。 创建它一次，附加到 Webhooks 个，并一次性旋转这个秘密。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>Webhooks的<strong>可用性:</strong> OAuth 2.0是企业部<a href="https://developers.fireblocks.com/reference/webhooks-advanced-controls.md">高级 Webhook 控制概览</a>的一部分，供企业部客户及以上客户使用。联系您的客户成功经理，以便您能为工作区服务。</p>
+</aside>
+<h2 id="how-it-works">工作原理</h2>
+<ul>
+<li>您的授权服务器发布访问令牌 Fireblocks称之为<strong>代币端点</strong></li>
+<li>你的<strong>接收器</strong>是端点 Webhook被送去，和东西想要一个携带代币。</li>
+<li><strong>OAuth记录</strong>持有客户身份、 代币端点和验证方法的客户证书。 自己创建它，然后用 <code>webhookOauthId</code> 指向 Webhook。</li>
+</ul>
+<p>一个Webhook可以从OAUT记录中分离出来，而无须删除。一个没有OAXA记录的Webhook在<code>Authorization</code>页头上没有OAUS 代币投递。</p>
+<h2 id="before-you-start">开始之前</h2>
+<p>检查每一个都持有，因为OAuth不能工作你的接收器，直到他们做:</p>
+<ul>
+<li><strong>高级 Webhook 控制器为您的工作区启用。</strong> 询问您的客户成功管理器。</li>
+<li><strong>你的代币端点是公开的。</strong> 必须在端口443使用 HTTPS, 其主机名在公共 DNS 中决定为公共地址，因此无法在私人网络上或在 VPN 后面获得端点。</li>
+<li><strong>您的授权服务器支持客户凭证授予。</strong> 这是Fireblocks唯一的用途</li>
+<li><strong>你的客户使用支持的身份验证方法，</strong>是<code>client_secret_basic</code>,<code>client_secret_post</code>,<code>client_secret_jwt</code>或<code>private_key_jwt</code>。见<a href="#choose-an-authentication-method">选择身份验证种方法</a>。</li>
+<li><strong>你的代币有效超过15秒</strong> Fireblocks建议5分钟，见<a href="#token-lifetime">代币寿命</a></li>
+</ul>
+<p>如果您的代币端点需要客户证书，您也需要 OAuth 记录中的 <a href="https://developers.fireblocks.com/reference/webhooks-mtls.md">mTLS 记录</a> 个引用。 见 <a href="#optional-token-request-parameters">可选的令牌请求项参数</a>。</p>
+<h2 id="choose-an-authentication-method">选择身份验证种方法</h2>
+<p>设置 <code>authMethod</code> 以匹配您的客户端在授权服务器上的注册方式。 默认为 <code>client_secret_basic</code>, 从授权服务器返回不匹配 <code>401</code>。 每种方法都发送了 POST 号窗体和 <code>grant_type=client_credentials</code> 号，并且将凭证号设置不同。</p>
+<p><code>client_secret_basic</code> 发送凭证在 HTTP 基本信头中。 当授权服务器需要基本认证时使用它:</p>
+<pre><code class="language-http">Authorization: Basic base64(&lt;your-client-id&gt;:&lt;your-client-secret&gt;)
+
+grant_type=client_credentials
+</code></pre>
+<p><code>client_secret_post</code> 以窗体形式发送它们。 当授权服务器要求 <code>client_id</code> 和 <code>client_secret</code> 作为主体参数时使用它:</p>
+<pre><code class="language-http">grant_type=client_credentials&amp;client_id=&lt;your-client-id&gt;&amp;client_secret=&lt;your-client-secret&gt;
+</code></pre>
+<p><code>client_secret_jwt</code> 发送一个短命的 JWT 签名，并附有客户端秘密，所以这个秘密本身不会被传输。 当您的授权服务器需要客户端声明时使用它:</p>
+<pre><code class="language-http">grant_type=client_credentials&amp;client_id=&lt;your-client-id&gt;
+&amp;client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer
+&amp;client_assertion=&lt;your-signed-jwt&gt;
+</code></pre>
+<p><code>private_key_jwt</code> 发送一个用私钥 Fireblocks持有的签名短命JWT, 因此不共享任何秘密。 当您的授权服务器期望客户使用不对称密钥签名时使用它:</p>
+<pre><code class="language-http">grant_type=client_credentials&amp;client_id=&lt;your-client-id&gt;
+&amp;client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer
+&amp;client_assertion=&lt;your-signed-jwt&gt;
+</code></pre>
+<p>您的授权服务器用公钥 Fireblocks 发布来验证 JWT。 见<a href="#signing-keys-private_key_jwt">签名密钥</a>。</p>
+<h2 id="quick-start">快速启动</h2>
+<h3 id="1-create-an-oauth-record">1 创建OAuth个记录</h3>
+<p>拨打<a href="https://developers.fireblocks.com/api-reference/webhooks-v2/create-oauth-credentials.md">创建 OAuth 凭证</a>:</p>
+<pre><code class="language-json">{
+  "name": "Production receiver credentials",
+  "clientId": "&lt;your-client-id&gt;",
+  "clientSecret": "&lt;your-client-secret&gt;",
+  "url": "https://auth.example.com/oauth2/token",
+  "authMethod": "client_secret_basic"
+}
+</code></pre>
+<p>回复返回 OAuth 个记录，而不包含该秘密。 保留 <code>id</code> 个记录，因为您在下一个 Webhook 个记录上附加。 端点个记录接受可选的 <code>Idempotency-Key</code> 个页眉，如果您想要重审的创建安全的话。</p>
+<p>对于 <code>private_key_jwt</code>, 请设置 <code>private_key_jwt</code> 的 <code>authMethod</code>, 不要发送 <code>clientSecret</code>。 Fireblocks 生成签名密钥，且回复包括 <code>jwksUri</code>, 即其公钥发布所在的 URL。 设定该 URL 作为客户端的 JWKS URL 在您的授权服务器上。</p>
+<pre><code class="language-json">{
+  "name": "Production receiver credentials",
+  "clientId": "&lt;your-client-id&gt;",
+  "url": "https://auth.example.com/oauth2/token",
+  "authMethod": "private_key_jwt",
+  "signingAlg": "RS256"
+}
+</code></pre>
+<h3 id="2-attach-it-to-a-webhook">2. 附于Webhook</h3>
+<p>在 <a href="https://developers.fireblocks.com/api-reference/webhooks-v2/create-a-new-webhook.md">创建 Webhook</a> 上设置 <code>webhookOauthId</code>, 或者在 <a href="https://developers.fireblocks.com/api-reference/webhooks-v2/update-webhook.md">更新 Webhook</a> 的现有上设定:</p>
+<pre><code class="language-json">{ "webhookOauthId": "a1b2c3d4-1234-5678-9abc-def012345678" }
+</code></pre>
+<p>随身携带<code>webhookOauthId</code>至Webhooks。停止发送代币对Webhook的携带者，但不影响其他人，设定<code>webhookOauthId</code>至<code>null</code>对Webhook。</p>
+<p>在Webhook份有OAuth份记录的记录中，<code>authorization</code> <a href="https://developers.fireblocks.com/reference/webhooks-custom-headers.md">页眉</a>份海关通知被OAuth Authorization 请求头份海关通知推翻。</p>
+<h3 id="3-what-your-receiver-sees">3. 接收者所看到的情况</h3>
+<p>Webhook的送货人现在加一个信头</p>
+<pre><code class="language-http">Authorization: Bearer &lt;your-access-token&gt;
+</code></pre>
+<h2 id="optional-token-request-parameters">可选的令牌请求项参数</h2>
+<p>四个可选字段将令牌请求项扩展至<a href="https://developers.fireblocks.com/api-reference/webhooks-v2/create-oauth-credentials.md">创建 OAuth 凭证</a>项要求的范围之外:</p>
+<ul>
+<li><code>customBodyParams</code> 为令牌请求个机体添加参数，每<code>authMethod</code> 个，如 <code>scope</code>、 <code>audience</code> 或 <code>resource</code> 个授权服务器。</li>
+<li><code>customJwtClaims</code>在签字的主张中增加了索赔要求，并且只有<code>client_secret_jwt</code>和<code>private_key_jwt</code>才能阅读。Fireblocks在每个主张中都设置了 <code>aud</code>、<code>iss</code>、<code>sub</code>、<code>jti</code>、<code>iat</code>和<code>exp</code>。你可以推翻 <code>aud</code>;否则，它就是您的代币端点 URL。另外5个不能被推翻，而设定一个则用 <code>400</code> 来拒绝。</li>
+<li><code>webhookCustomHeadersId</code> 附加了 <a href="https://developers.fireblocks.com/reference/webhooks-custom-headers.md">自定义请求头套</a> 个静态信头，您授权服务器的网关需要。 信头在令牌请求上。 <code>client_secret_basic</code> 则由 <code>authorization</code> 个信头由 Basic Authorization 请求头挂载凭证取代。</li>
+<li><code>webhookMtlsId</code> 点令牌请求在 mTLS 记录，所以 Fireblocks 显示该记录客户证书给您的授权服务器。 它可以是相同的 mTLS 记录您 Webhook 的使用。 见 <a href="https://developers.fireblocks.com/reference/webhooks-mtls.md#mtls-on-the-token-request">令牌请求号mTLS号</a>。</li>
+</ul>
+<p>每个字段的保留名称和大小限制见<a href="https://developers.fireblocks.com/api-reference/webhooks-v2/create-oauth-credentials.md">创建 OAuth 凭证</a>。</p>
+<h2 id="your-authorization-server">您的授权服务器</h2>
+<h3 id="token-lifetime">代币寿命</h3>
+<p>您的授权服务器必须发布代币有效超过 15 秒。 Webhook 发送时间在 15 秒钟后结束，这样您端点仍在处理交付的代币会过期中程请求。 Fireblocks 不使用代币且剩余数量少于代币，所以短寿命不会一次重复地完成所有交付。 失败不会将生命命名为原因，而从您的授权服务器的侧面，代币请成功。</p>
+<p>Fireblocks建议使用寿命代币分钟，为5分钟，15至2层不是目标，因为接近令牌请求层意味着几乎每次交货都有令牌请求个，而且没有减速的余地。</p>
+<h3 id="allowlisting-fireblocks">允许列出 Fireblocks</h3>
+<p>代币请求来自与 Webhook 交付相同的IP地址，所以您现有的<a href="https://developers.fireblocks.com/reference/webhooks-ip-allowlisting.md">Webhook IP 白名单</a> 也覆盖您的授权服务器。</p>
+<h3 id="signing-keys-private_key_jwt">签名密钥 (<code>private_key_jwt</code>)</h3>
+<p>每<code>private_key_jwt</code>个记录总是有签名密钥个和继任者，其公钥个记录公布在公开的<code>jwksUri</code>个记录上，这样你的授权服务器就可以在没有Fireblocks 凭证个记录的情况下获取。继任者从一开始就公布，因此，在轮换后，你的授权服务器可以核查新的签名密钥个记录及其已经持有的JWKS个记录。</p>
+<p>每个 JWT Fireblocks 都会发送在 <code>kid</code> 页头中签名的密钥名称。 如果您授权服务器缓存了 JWKS, 并收到一个不持有 <code>kid</code> 的 JWT, 它必须再次获取 JWK S。</p>
+<p>将 <code>signingAlg</code> 设置在您的授权服务器接受的算法上: <code>RS256</code> (默认值) 或 <code>PS256</code> 在 RSA 2048 -bit 密钥上，或 ECDSA P-256 密钥上的 <code>ES256</code>。</p>
+<h2 id="manage-oauth-records">管理OAuth份记录</h2>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>端点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全部列出</td>
+<td><a href="https://developers.fireblocks.com/api-reference/webhooks-v2/get-all-oauth-credentials.md">查询全部 OAuth 凭证</a></td>
+</tr>
+<tr>
+<td>读一</td>
+<td><a href="https://developers.fireblocks.com/api-reference/webhooks-v2/get-oauth-credentials-by-id.md">按 ID 查询 OAuth 凭证</a></td>
+</tr>
+<tr>
+<td>更新</td>
+<td><a href="https://developers.fireblocks.com/api-reference/webhooks-v2/update-oauth-credentials.md">更新 OAuth 凭证</a></td>
+</tr>
+<tr>
+<td>删除</td>
+<td><a href="https://developers.fireblocks.com/api-reference/webhooks-v2/delete-oauth-credentials.md">删除 OAuth 凭证</a></td>
+</tr>
+<tr>
+<td>旋转签名密钥( 仅 <code>private_key_jwt</code>)</td>
+<td><a href="https://developers.fireblocks.com/api-reference/webhooks-v2/rotate-the-signing-key-of-oauth-credentials.md">轮换 OAuth 凭证的签名密钥</a></td>
+</tr>
+<tr>
+<td>取消签名密钥( 仅<code>private_key_jwt</code>)</td>
+<td><a href="https://developers.fireblocks.com/api-reference/webhooks-v2/revoke-a-signing-key-of-oauth-credentials.md">撤销 OAuth 凭证的签名密钥</a></td>
+</tr>
+</tbody>
+</table>
+<p>读取返回除 <code>clientSecret</code> 以外的每个字段，仅为 <code>customJwtClaims</code> 和 <code>customBodyParams</code> 命名。 <code>private_key_jwt</code> 记录也返回 <code>jwksUri</code>。 保存您自己设定的值的记录。</p>
+<p>创建、更新和删除 OAuth 个记录需要所有者、 管理者或非签名管理者的角色。 阅读是对所有角色开放的，所以不要隐藏密钥名，因为工作区中的任何成员可以看到客户名、 代币端点个 URL 和自定义密钥名。</p>
+<p>更新是一个部分更改，所以您所省略的字段会被保存。 <code>name</code>, <code>clientId</code>, <code>clientSecret</code>, <code>url</code> 和 <code>authMethod</code> 无法清除，所以发送其中的一个，<code>null</code> 以 <code>400</code> 合并密钥。 <code>customJwtClaims</code> 和 <code>customBodyParams</code> 用密钥合并密钥拒绝。 这意味着添加或更新一个有价值的密钥，发送 <code>null</code> 的密钥被删除，整个域以 <code>null</code> 清除了地图。 发送新的 <code>webhookCustomHeadersId</code> 或 <code>webhookMtlsId</code> 附加了该记录，并发送了 <code>null</code> detaches。 仅发送了新密钥来旋转秘密，下次发送 OAuth 记录后每Webhook 个密钥使用它:</p>
+<pre><code class="language-json">{ "clientSecret": "&lt;your-new-client-secret&gt;" }
+</code></pre>
+<p><code>private_key_jwt</code>记录没有秘密。 转动签名密钥。 见 <a href="#rotate-a-signing-key">旋转签名密钥</a>。</p>
+<p>在删除Webhook中仍然引用的OAuth个记录时，拒绝使用 <code>409 Conflict</code> 个，回复者的名字是 Webhooks 个。 先拆开它们，或者通过 <code>forceDelete=true</code> 个来拆开它们并一次性删除记录。 回复者列出了Webhook 个独立识别码，而 Webhooks 个仍然在<code>Authorization</code> 页中没有OAuth 令牌个信头中发送。</p>
+<h3 id="rotate-a-signing-key">旋转签名密钥</h3>
+<p><a href="https://developers.fireblocks.com/api-reference/webhooks-v2/rotate-the-signing-key-of-oauth-credentials.md">轮换 OAuth 凭证的签名密钥</a> 向继承人签字并产生新的继承人。</p>
+<h3 id="revoke-a-signing-key">取消签名密钥</h3>
+<p><a href="https://developers.fireblocks.com/api-reference/webhooks-v2/revoke-a-signing-key-of-oauth-credentials.md">撤销 OAuth 凭证的签名密钥</a> 立即删除密钥。 没有 <code>kid</code>, 它会删除当前签名密钥。 如果有 <code>kid</code>, 它将会删除该密钥。</p>
+<h2 id="troubleshooting">故障排查</h2>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>可能是因为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Webhook件货物的运送数量为代币件，OAuth件记录看起来是正确的</td>
+<td><code>webhookOauthId</code>没有设定在Webhook上，或者后来更新后被清除。 请检查它在 Webhook上是否出现</td>
+</tr>
+<tr>
+<td>交付没有代币，<code>webhookOauthId</code>已经设定</td>
+<td>高级 Webhook 控制器无法执行您的工作区B。 交付者仍然被选中，除了您的接收者拒绝此请求之外，没有什么能标记它。 请联系您的客户成功管理器。</td>
+</tr>
+<tr>
+<td>将Webhook的<code>webhookOauthId</code>设定为<code>403</code>代码<code>1500</code>被拒绝</td>
+<td>当前工作空间尚未启用高级 Webhook 控制功能。请联系客户成功经理。</td>
+</tr>
+<tr>
+<td>您的授权服务器没有收到您自定义请求头集的 <code>authorization</code> 信头</td>
+<td>检查<code>authMethod</code>。有<code>client_secret_basic</code>, 信头被包含凭证的Basic Authorization 请求头推翻。</td>
+</tr>
+<tr>
+<td>创建 OAuth 个记录被拒绝超过 <code>url</code> 个</td>
+<td>令牌端点没有使用 443 端口上的 HTTPS，或者主机名无法通过公共 DNS 解析。</td>
+</tr>
+<tr>
+<td>创建或更新 OAuth 个记录被拒绝 <code>clientSecret</code> 个以上</td>
+<td><code>authMethod</code> 是 <code>private_key_jwt</code>, 不使用客户端秘密。 删除 <code>clientSecret</code></td>
+</tr>
+<tr>
+<td>创建或更新 OAuth 个记录被拒绝 <code>signingAlg</code> 个以上</td>
+<td><code>authMethod</code>不是<code>private_key_jwt</code>, 这是使用<code>signingAlg</code>的唯一方法。 删除 <code>signingAlg</code></td>
+</tr>
+<tr>
+<td>OAuth 记录操作返回<code>403</code>代码<code>9027</code>拒绝</td>
+<td>当前工作空间尚未启用高级 Webhook 控制功能。请联系客户成功经理。</td>
+</tr>
+<tr>
+<td>任何 Webhooks 呼叫返回空体的 <code>403</code></td>
+<td>Webhooks API 无法使用您的工作区。 请联系您的客户成功管理器</td>
+</tr>
+<tr>
+<td>更新 <code>customBodyParams</code> 或 <code>customJwtClaims</code> 以 <code>400</code> 拒绝，即使您只添加一两个条目。</td>
+<td>更新会合并到已经存储的内容，结果将超过 10 个条目或 16 KB。 通过在同一请求中以 <code>null</code> 发送删除条目</td>
+</tr>
+<tr>
+<td>以 <code>400</code> 代码 <code>1411</code> 拒绝创建或更新 OAuth 个记录</td>
+<td>请求发送<code>customHeaders</code>, 该请求不再被接受。 创建 <a href="https://developers.fireblocks.com/reference/webhooks-custom-headers.md">自定义请求头套</a>, 将其ID 作为 <code>webhookCustomHeadersId</code></td>
+</tr>
+<tr>
+<td>您的授权服务器返回 <code>401</code></td>
+<td><code>authMethod</code>不符合客户的登记方式或客户凭证是错误的</td>
+</tr>
+<tr>
+<td>代币请求在签名密钥旋转或撤销后立即失效</td>
+<td>您的授权服务器缓存了 JWKS, 没有在它隐藏的 <code>kid</code> 上再次获取。 见 <a href="#signing-keys-private_key_jwt">签名密钥</a></td>
+</tr>
+<tr>
+<td>以 <code>400</code> 代码 <code>1303</code> 拒绝旋转签名密钥</td>
+<td>记录已经持有 5 个密钥。 取消旋转退出的密钥，其 <code>kid</code> 错误名称，然后再次旋转</td>
+</tr>
+<tr>
+<td>撤消签名密钥返回 <code>404</code> 代码 <code>1009</code></td>
+<td>记录没有<code>kid</code>的密钥，或者它已经被删除。 请检查 <code>jwksUri</code> 当前的 <code>kid</code> 值</td>
+</tr>
+<tr>
+<td>您的接收器以有效的代币返回 <code>401</code></td>
+<td>通常接收器的受众错误。 请在 <code>customBodyParams</code> 中设置 <code>audience</code></td>
+</tr>
+<tr>
+<td>您的接收器以有效的代币返回 <code>403</code></td>
+<td>代币缺少所需的范围。 在 <code>customBodyParams</code> 中设置 <code>scope</code></td>
+</tr>
+<tr>
+<td>每个发送失败，您的授权服务器显示令牌请求成功</td>
+<td>代币发布时间为 15 秒或更短。 在您的授权服务器上增加代币的寿命</td>
+</tr>
+<tr>
+<td>在代币失败后运送完全丢失</td>
+<td><code>5xx</code>, <code>408</code>,并 <code>429</code> 反应、超时和拒绝连接会自动重试，但其他失败不会。 <a href="https://developers.fireblocks.com/reference/webhooks-resend-troubleshooting.md#resending-a-single-notification">重新发送通知</a></td>
+</tr>
+<tr>
+<td>在 TLS 握手时，代币请求失败，<code>webhookMtlsId</code> 已设定</td>
+<td>引用的 mTLS 记录证书已过期，或者您的授权服务器不信任签名的 CA。 见 <a href="https://developers.fireblocks.com/reference/webhooks-mtls.md#troubleshooting">mTLS 排除故障</a></td>
+</tr>
+<tr>
+<td>代币请求停止提交客户端证书</td>
+<td>以 <code>forceDelete=true</code> 删除了 mTLS 记录，其中清除了 OAuth 记录的 <code>webhookMtlsId</code>。 创建一个 mTLs 记录并再次设置 <code>webhookMtlsId</code></td>
+</tr>
+</tbody>
+</table>
+<p>OAuth记录端点的准确状况和错误代码见<a href="https://developers.fireblocks.com/api-reference/webhooks-v2/create-oauth-credentials.md">创建 OAuth 凭证</a>和<a href="https://developers.fireblocks.com/api-reference/webhooks-v2/update-oauth-credentials.md">更新 OAuth 凭证</a>。</p>
+<h2 id="related">相关文档</h2>
+<ul>
+<li><a href="https://developers.fireblocks.com/reference/webhooks-advanced-controls.md">高级 Webhook 控制概览</a></li>
+<li><a href="https://developers.fireblocks.com/reference/webhooks-mtls.md">Webhook 双向 TLS</a></li>
+<li><a href="https://developers.fireblocks.com/reference/webhooks-custom-headers.md">自定义 Webhook 请求头</a></li>
+<li><a href="https://developers.fireblocks.com/reference/validating-webhooks.md">验证 Webhook 签名</a></li>
+<li><a href="https://developers.fireblocks.com/reference/webhooks-gettingstarted-configuringwebhooks.md">配置 Webhook</a></li>
+</ul>

@@ -1,0 +1,34 @@
+
+<h2 id="unstake">取消拍摄</h2>
+<p><a href="https://developers.fireblocks.com/reference/unstake.md">取消您的位置</a> - Solana和MATIC, 在提取资金之前必须先创建并签署一个不记号交易。 ETH, 您可以继续下一步行动。</p>
+<pre><code class="language-javascript">const unstakeRequest = await fireblocks.executeStakingUnstake(
+  "SOL", {
+		id: positionId,
+    txNote: "unstake 100 SOL from vaultId 1, 24 Jan 2024"
+});
+
+const position = await fireblocks.getPosition(positionId);
+
+// Retrieve the ongoing txId by finding the only uncompleted transaction
+const txId = position.relatedTransactions.find((tx) =&gt; !tx.completed)
+
+// .. sign it
+</code></pre>
+<hr/>
+<h2 id="withdraw">撤销</h2>
+<p><a href="https://developers.fireblocks.com/reference/withdraw.md">撤销你的质押位置</a> - 要取回您的资金，您必须执行提现。 对于 Solana 和 MATIC, 程序与 unsusting 相同。 对于 Ethereum, 您执行 API 调用，无需签名。</p>
+<pre><code class="language-javascript">const unstakeRequest = await fireblocks.executeStakingWithdraw(
+  "SOL", {
+		id: positionId,
+		txNote: "withdraw 100 SOL from vaultId 1, 24 Jan 2024"
+});
+
+// In Ethereum case you are done here (:
+
+const position = await fireblocks.getPosition(positionId);
+
+// Retrieve the ongoing txId by finding the only uncompleted transaction
+const txId = position.relatedTransactions.find((tx) =&gt; !tx.completed)
+
+// .. sign it
+</code></pre>

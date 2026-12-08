@@ -1,0 +1,33 @@
+
+<h2 id="aws-resources-used-by-the-co-signer">联合签名器使用的AWS资源</h2>
+<p>Fireblocks AWS Nitro API 联合签名器利用 AWS 的氮超视像技术和验证机制。 它使用以下AWS资源:</p>
+<ul>
+<li><strong>EC2 实例</strong>:Nitro - 有能力VM,飞地通过。</li>
+<li><strong>S3 桶</strong>:用作联合签名器的持久性储存，并持有联合签名器加密数据库。</li>
+<li><strong>KMS 客户管理密钥</strong>:用于安全保护联合签名器的MPC键盘，这些键盘储存在联合签名器的一个S3桶内。</li>
+<li><strong>IAM 作用</strong>:通过只给予特定资源必要的许可，将一切绑在一起。</li>
+</ul>
+<aside class="callout">
+<strong>警告</strong>
+<p><strong>重要</strong>:为每个联合签名器分拨一套单独资源，以预防冲突和确保孤立，加强安全。</p>
+</aside>
+<p>下面的区块图说明了这一点:</p>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/ace9611fd8d945b6.png"/></p>
+<h2 id="co-signer-attestation">联合签名器证明</h2>
+<p>Fireblocks使用Nitro个平台配置登记册(PCR个)作为证明机制，确保运行时访问资源的飞地图像文件由Fireblocks人签名。</p>
+<p>AWS年，<strong>PCR8( 平台配置登记簿 8)</strong>年是<strong>平台模块(TPM)</strong>个生态系统的一部分，是涉及Nitro个Enclaves或其他安全计算环境的特定环境。</p>
+<p>在AWS Nitro 联合签名器中，<strong>PCR8</strong>项测量了安全启动程序期间联合签名器项的具体细节，通过验证Fireblocks ' 飞地图签名在使用客户管理密钥(CMK)时确保了设置的完整性。</p>
+<h2 id="secure-co-signer-database-encryption-scheme">联合签名器数据库加密方案</h2>
+<p>为了建立和保障联合签名器数据库的安全，实施了以下程序:</p>
+<ol>
+<li>用户在 KMS 中创建和配置一个对称客户管理密钥( CMK)。</li>
+<li>联合签名器初始化后，请 KMS 生成另外的 AES 128 位 CBC 密钥: <code>FBKS-DB-Key</code></li>
+<li>联合签名器使用密钥 <code>FBKS-DB-KEY</code> 初始化加密数据库</li>
+<li>联合签名器加密使用 CMK 的 <code>FBKS-DB-KEY</code>。</li>
+<li>联合签名器将加密数据库和<code>FBKS-DB-KEY</code>的加密形式保存在S3桶中，作为长期储存</li>
+<li>访问KMS次，包括CMK次，使用用户制作的Fireblocks次飞地图像证明签名次和IAM次角色和策略次。</li>
+</ol>
+<p>下面的区块图说明了这一点:</p>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/61688336c72126bc.png"/></p>
+<h2 id="aws-nitro-installation-package">AWS Nitro安装包</h2>
+<p>安装软件包包含一个 Enclave 图像文件( EIF ) 和一套安装脚本。 EIF 是根据包含 API 联合签名器代码和 AWS Nitro 飞地功能的图像构建的。 此图像被扫描为已知的弱点，只有到那时，构建程序才能继续以 AWS 构建程序为基础。</p>

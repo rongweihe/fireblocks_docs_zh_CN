@@ -1,0 +1,139 @@
+
+<blockquote>
+<p>配置凭证用于 Fireblocks CLI。</p>
+</blockquote>
+<p>CLI使用与官方SDK相同的JWT签字机制认证Fireblocks API:每项请求都与贵国的RSA 私钥签署，并由贵国的API键确认。</p>
+<h2 id="prerequisites">前置条件</h2>
+<p>你们需要:</p>
+<ul>
+<li>A <strong>Fireblocks API 密钥</strong>——从<strong>开发者中心 &gt; API 用户</strong>岁以下Fireblocks 控制台人处获得。</li>
+<li><strong>登记册系统管理人私钥</strong> - 创建 API 用户时生成的 <code>.key</code> 文件</li>
+</ul>
+<p>关于创建 API 用户和生成密钥对的说明，见<a href="https://developers.fireblocks.com/docs/quickstart.md">首次完成 x402 支付结算</a>。</p>
+<h2 id="credential-resolution-order">证书解决命令</h2>
+<p>CLI号决议优先解决凭证项问题:</p>
+<ol>
+<li><strong>CLI 标志</strong>——<code>--api-key</code>和<code>--secret-key</code>直接通过指挥线</li>
+<li><strong>环境变量</strong>——<code>FIREBLOCKS_API_KEY</code>和<code>FIREBLOCKS_SECRET_KEY</code>(或<code>FIREBLOCKS_SECRET_KEY_PATH</code>)</li>
+<li><strong>配置文件配置</strong>——储存在<code>~/.config/fireblocks/config.json</code></li>
+</ol>
+<p>如果找到凭证，CLI 个出口会出错，并给出如何配置它们的指示。</p>
+<h2 id="interactive-setup">交互式设置</h2>
+<p>配置凭证的最简单方式是交互式 <code>configure</code> 命令:</p>
+<pre><code class="language-bash">fireblocks configure
+</code></pre>
+<p>这将提示您的 API 密钥，通往您私钥文件的路径，并且可以选择一个基数 URL over. 凭证被写入 <code>~/.config/fireblocks/config.json</code> 并有文件权限 <code>0600</code>。</p>
+<p>要配置一个名为配置文件:</p>
+<pre><code class="language-bash">fireblocks configure --profile staging
+</code></pre>
+<p>要切换默认配置:</p>
+<pre><code class="language-bash">fireblocks configure --set-default=staging
+</code></pre>
+<h3 id="config-file-format">配置文件格式</h3>
+<pre><code class="language-json">{
+  "defaultProfile": "default",
+  "profiles": {
+    "default": {
+      "apiKey": "your-api-key",
+      "privateKeyPath": "/path/to/fireblocks_secret.key"
+    },
+    "staging": {
+      "apiKey": "staging-api-key",
+      "privateKeyPath": "/path/to/staging_secret.key",
+      "baseUrl": "https://sandbox-api.fireblocks.io"
+    }
+  }
+}
+</code></pre>
+<h2 id="environment-variables">环境变量</h2>
+<p>对于CI / CD个输油管和非互动环境，将凭证个设定为环境变量:</p>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FIREBLOCKS_API_KEY</code></td>
+<td>您的 Fireblocks API 密钥</td>
+</tr>
+<tr>
+<td><code>FIREBLOCKS_SECRET_KEY</code></td>
+<td>RSA 私钥 - 内嵌的 PEM 内容或文件路径</td>
+</tr>
+<tr>
+<td><code>FIREBLOCKS_SECRET_KEY_PATH</code></td>
+<td>您的 RSA 私钥文件路径( <code>FIREBLOCKS_SECRET_KEY</code> 替代)</td>
+</tr>
+<tr>
+<td><code>FIREBLOCKS_BASE_URL</code></td>
+<td>基础 URL 覆盖( 默认: <code>https://api.fireblocks.io</code>)</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-bash">export FIREBLOCKS_API_KEY="your-api-key"
+export FIREBLOCKS_SECRET_KEY_PATH="/path/to/fireblocks_secret.key"
+
+fireblocks vaults get-paged-vault-accounts
+</code></pre>
+<p>您也可以直接传递 PEM 内存内容，用于从密钥管理器中提取关键材料:</p>
+<pre><code class="language-bash">export FIREBLOCKS_SECRET_KEY="-----BEGIN RSA PRIVATE KEY-----
+MIIEowIBAAK...
+-----END RSA PRIVATE KEY-----"
+</code></pre>
+<h2 id="cli-flags">CLI 旗帜</h2>
+<p>在命令行上直接通过凭证以覆盖环境变量和配置文件:</p>
+<pre><code class="language-bash">fireblocks vaults get-paged-vault-accounts \
+  --api-key "your-api-key" \
+  --secret-key "/path/to/fireblocks_secret.key"
+</code></pre>
+<p><code>--secret-key</code> 接受文件路径或内嵌的 PEM 字符串。</p>
+<h2 id="multiple-profiles">多个配置文件</h2>
+<p>使用配置来管理多个工作区或环境:</p>
+<pre><code class="language-bash"># Configure a sandbox profile
+fireblocks configure --profile sandbox
+
+# Use the sandbox profile for a command
+fireblocks vaults get-paged-vault-accounts --profile sandbox
+</code></pre>
+<h2 id="api-base-url">API 基础 URL</h2>
+<p>默认基数 URL 是 <code>https://api.fireblocks.io</code>。 以每个命令、 配置或通过 <code>FIREBLOCKS_BASE_URL</code> 覆盖它。</p>
+<table>
+<thead>
+<tr>
+<th>环境</th>
+<th>基础 URL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US 主网 /测试网</td>
+<td><code>https://api.fireblocks.io</code>(默认)</td>
+</tr>
+<tr>
+<td>美国沙盒</td>
+<td><code>https://sandbox-api.fireblocks.io</code></td>
+</tr>
+<tr>
+<td>EU 主网 /测试网</td>
+<td><code>https://eu-api.fireblocks.io</code></td>
+</tr>
+<tr>
+<td>EU2 主网 /测试网</td>
+<td><code>https://eu2-api.fireblocks.io</code></td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-bash">fireblocks vaults get-paged-vault-accounts \
+  --base-url https://sandbox-api.fireblocks.io
+</code></pre>
+<h2 id="verify-your-setup">校验您的设置</h2>
+<p>运行 <code>whoami</code> 来确认凭证配置正确，API 密钥可以验证:</p>
+<pre><code class="language-bash">fireblocks whoami
+</code></pre>
+<p>这将调用 <code>GET /v1/users/me</code>, 并返回隐藏的 API 密钥、 基本 URL 和用户成功细节。</p>
+<p>如果只想预览解析后的验证上下文，可以跳过网络调用：</p>
+<pre><code class="language-bash">fireblocks whoami --dry-run
+</code></pre>

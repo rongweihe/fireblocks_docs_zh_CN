@@ -1,0 +1,66 @@
+
+<blockquote>
+<p>Fireblocks没有存储或处理任何客户个人识别信息(PII),为此，客户必须严格使用代币匿名信息，例如(UUID),以反映客户数据，这些匿名信息代币由客户内部绘制为客户端储存的实际客户识别信息。</p>
+</blockquote>
+<p>由于客户使用Fireblocks 控制台或 Fireblocks API 来处理和管理其钱包个基础设施，在使用Fireblocks REST API 端点时应使用这些匿名代币。 下表列出了允许将持续信息储存在Fireblocks的有关领域，为此应使用匿名代币。</p>
+<table>
+<thead>
+<tr>
+<th>API 端点</th>
+<th>方法</th>
+<th>参数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>金库</td>
+<td><a href="https://developers.fireblocks.com/api-reference/vaults/create-a-new-vault-account.md">创建金库账户</a></td>
+<td><code>name</code></td>
+</tr>
+<tr>
+<td>金库</td>
+<td><a href="https://developers.fireblocks.com/reference/createvaultaccountassetaddress.md">创建一个新的资产充值地址</a></td>
+<td><code>description</code></td>
+</tr>
+<tr>
+<td>金库</td>
+<td><a href="https://developers.fireblocks.com/api-reference/vaults/rename-a-vault-account.md">重命名金库账户</a></td>
+<td><code>description</code></td>
+</tr>
+<tr>
+<td>内部钱包</td>
+<td><a href="https://developers.fireblocks.com/api-reference/internal-wallets/create-an-internal-wallet.md">创建内部钱包</a></td>
+<td><code>name</code></td>
+</tr>
+<tr>
+<td>内部钱包</td>
+<td><a href="https://developers.fireblocks.com/api-reference/internal-wallets/set-an-amlkyt-customer-reference-id-for-internal-wallet.md">设置内部钱包的 AML / KYT 客户参考 ID</a></td>
+<td><code>customerRefId</code></td>
+</tr>
+<tr>
+<td>外部钱包</td>
+<td><a href="https://developers.fireblocks.com/api-reference/external-wallets/create-an-external-wallet.md">创建外部钱包</a></td>
+<td><code>name</code></td>
+</tr>
+<tr>
+<td>外部钱包</td>
+<td><a href="https://developers.fireblocks.com/api-reference/external-wallets/set-an-aml-customer-reference-id-for-an-external-wallet.md">设置外部钱包的 AML 客户参考 ID</a></td>
+<td><code>customerRefId</code></td>
+</tr>
+<tr>
+<td>合同</td>
+<td><a href="https://developers.fireblocks.com/api-reference/contracts/add-a-contract.md">创建合同</a></td>
+<td><code>name</code></td>
+</tr>
+<tr>
+<td>交易</td>
+<td><a href="https://developers.fireblocks.com/api-reference/transactions/create-a-new-transaction.md">创建交易</a></td>
+<td><code>note</code></td>
+</tr>
+<tr>
+<td>交易</td>
+<td><a href="https://developers.fireblocks.com/api-reference/transactions/estimate-transaction-fee.md">估计交易费用</a></td>
+<td><code>note</code></td>
+</tr>
+</tbody>
+</table>

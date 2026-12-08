@@ -1,0 +1,188 @@
+
+<h2 id="request-payload-example">请求有效载荷示例</h2>
+<p>这个例子表明联合签名器向回调处理程序UT发送的JWT原载荷和已解码的有效载荷。</p>
+<p>此外，它还包括一个在有效载荷和相应的公钥上签字的试验私钥和用于签名鉴定的相应公钥:</p>
+<aside class="callout">
+<strong>警告</strong>
+<p>所提供的私钥仅为目的，不应用于生产系统。</p>
+</aside>
+<aside class="callout">
+<strong>说明</strong>
+<p>所提供示例可能包含非默认发送的属性。 客户应确保 DO NOT人预期会收到核准交易和核准配置更改章节中没有记录的值。</p>
+</aside>
+<pre><code class="language-text">&lt;JWT_HEADER&gt;.&lt;JWT_PAYLOAD&gt;.&lt;JWT_SIGNATURE&gt;
+</code></pre>
+<pre><code class="language-json">{
+  "txId": "9c794cee-7e27-46c9-9e9a-ed68295ff06b",
+  "operation": "TRANSFER",
+  "sourceType": "VAULT",
+  "sourceId": "0",
+  "destType": "VAULT",
+  "destId": "1",
+  "asset": "ETH",
+  "amount": 0.01,
+  "amountStr": "0.010000000000000000",
+  "requestedAmount": 0.01,
+  "requestedAmountStr": "0.01",
+  "fee": "0.000597803762241000",
+  "destAddressType": "WHITELISTED",
+  "destAddress": "0x5dC69B1Fbb13Bafd09af88a782F0F285772Ad5f8",
+  "destinations": [
+    {
+      "amountNative": 0.01,
+      "amountNativeStr": "0.01",
+      "amountUSD": 18.74292937,
+      "dstAddressType": "WHITELISTED",
+      "dstId": "1",
+      "dstWalletId": "",
+      "dstName": "Network Deposits",
+      "dstSubType": "",
+      "dstType": "VAULT",
+      "displayDstAddress": "0x5dC69B1Fbb13Bafd09af88a782F0F285772Ad5f8",
+      "action": "ALLOW",
+      "actionInfo": {
+        "capturedRuleNum": 5,
+        "rulesSnapshotId": 8164,
+        "byGlobalPolicy": false,
+        "byRule": true,
+        "capturedRule": "{\"type\":\"TRANSFER\",\"transactionType\":\"TRANSFER\",\"asset\":\"*\",\"amount\":0,\"operators\":{\"wildcard\":\"*\"},\"applyForApprove\":true,\"action\":\"ALLOW\",\"src\":{\"ids\":[[\"*\"]]},\"dst\":{\"ids\":[[\"*\"]]},\"dstAddressType\":\"*\",\"amountCurrency\":\"USD\",\"amountScope\":\"SINGLE_TX\",\"periodSec\":0}"
+      }
+    }
+  ],
+  "rawTx": [
+    {
+      "keyDerivationPath": "[ 44, 60, 0, 0, 0 ]",
+      "rawTx": "02ef0104843b9aca008506a0c1987d825208945dc69b1fbb13bafd09af88a782f0f285772ad5f8872386f26fc1000080c0",
+      "payload": "77b4e74099ce90c08503c0e0bb6e672dbe1c5e3e127ce333bf22eb581cd3f6ce"
+    }
+  ],
+  "players": [
+    "21926ecc-4a8a-4614-bbac-7c591aa7efdd",
+    "27900737-46f6-4097-a169-d0ff45649ed5",
+    "f89cac50-c656-4e74-879f-041aff8d01b5"
+  ],
+  "requestId": "9c794cee-7e27-46c9-9e9a-ed68295ff06b"
+}
+</code></pre>
+<pre><code class="language-yaml">-----BEGIN PRIVATE KEY-----
+&lt;本地生成的示例私钥内容&gt;
+-----END PRIVATE KEY-----
+</code></pre>
+<pre><code class="language-yaml">-----BEGIN PUBLIC KEY-----
+MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAybYBhz5W1eSgdcsz7JcW
+JxYmHqIFF9MOq3fRHvswJY0NprBD+OTQmh8D1+n7LpEJ8PsO4Zb6+dmlUbyiShZl
+5zTE0hHfb9+fNOd4CQs8lXfYShZ1Tv9OLsBUyMF19dVT3fF1mcurnvJnhKs7RnyS
+b7w7R525iVBYH+PAwb9OIVMw5u8ktgibDtFEfdVkEcJUw5DFLOG9oyeADaCxWh5c
+PhwJCkB/juIPlhH6vhkFp8auey+VPdEx+P/rxC8ueIDonKI8MOrf606481kY8ycX
+xOlHt026X+7X1TK5QrA/qt/efKvpuWujvypsMnzKOj/8lLeultSoSuFpoL+mBmPC
+ewIDAQAB
+-----END PUBLIC KEY-----
+</code></pre>
+<hr/>
+<h2 id="response-payload-example">反应有效载荷实例</h2>
+<p>这个例子显示了从回调处理程序返回联合签名器的原始和解码的JWT回复。 回复使用回调处理程序的私钥签名。 然后联合签名器使用在联合签名器安装阶段配置的预先定义的公钥来核查签名。</p>
+<p>为了简单起见，示例使用与<strong>请求示例</strong>部分相同的私人/公钥配对:</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>请注意，在实际答复中不需要iat值，联合签名器将忽略该值。 此处包含此值，因为 JWT 签名库自动添加此字段。</p>
+</aside>
+<pre><code class="language-text">&lt;JWT_HEADER&gt;.&lt;JWT_PAYLOAD&gt;.&lt;JWT_SIGNATURE&gt;
+</code></pre>
+<pre><code class="language-json">{
+  "action": "REJECT",
+  "requestId": "9c794cee-7e27-46c9-9e9a-ed68295ff06b",
+  "rejectionReason": "Logic returned false",
+  "iat": 1720472594
+}
+</code></pre>
+<hr/>
+<h2 id="api-co-signer-basic-callback-handler-server-example">API 联合签名器基本回调处理程序服务器示例</h2>
+<p>这里是一个基本的回调处理程序应用程序的代码示例。 该应用程序旨在处理端点 / v2/ tx_ sign_ request 中的联合签名器请求。</p>
+<ul>
+<li>它证实收到的有效载荷与正确的私钥签字。</li>
+<li>如果核查成功，它以200个状态代码、<code>REJECT</code>行动和反应机构的<code>rejectionReason</code>作出回应。</li>
+<li>如果核查失败，它将使用401号状态代码进行回复。</li>
+</ul>
+<pre><code class="language-javascript">const express = require("express");
+const bodyParser = require("body-parser");
+const fs = require("fs");
+const jwt = require("jsonwebtoken");
+const privateKey = fs.readFileSync("callback_private.pem");
+const cosignerPubKey = fs.readFileSync("cosigner_public.pem");
+const app = express();
+
+app.use(
+  express.urlencoded({
+    extended: true
+  })
+);
+app.use(express.json());
+
+app.use(function (req) {
+  req.rawBody = "";
+  req.setEncoding("utf8");
+  req.on("data", function(chunk) {
+    req.rawBody += chunk;
+  });
+  req.on("end", function () {
+   req.next();
+  });
+});
+
+app.post("/v2/tx_sign_request", async (req, res) =&gt; {
+  let verified;
+  try {
+  const tx = jwt.decode(req.rawBody);
+  const { requestId } = tx;
+  verified = jwt.verify(req.rawBody, cosignerPubKey);
+  if (verified) {
+    let action = "REJECT";
+    let rejectionReason = "Logic returned false";
+    const signedRes = jwt.sign(
+      {
+        action,
+        requestId,
+        rejectionReason
+      },
+      privateKey,
+      { algorithm: "RS256" }
+    );
+    res.send(signedRes);
+  }
+  } catch (e) {
+    res.sendStatus(401);
+  }
+});
+app.listen(3000);
+</code></pre>
+<pre><code class="language-python">from pathlib import Path
+from wsgiref.simple_server import make_server
+import falcon
+import jwt
+callback_handler_prikey = None
+cosigner_pubkey = None
+
+# Load keys.
+f1 = Path("callback_private.pem")
+if f1.is_file(): callback_handler_prikey = f1.read_bytes()
+f2 = Path("cosigner_public.pem")
+if f2.is_file(): cosigner_pubkey = f2.read_bytes()
+
+class JWTTransferRequest(object):
+    def on_post(self, req, resp):
+        raw_req = req.bounded_stream.read()
+        req = jwt.decode(raw_req, cosigner_pubkey, algorithms=["RS256"])
+        resp.body = jwt.encode({'action': 'APPROVE', 'requestId': req['requestId']}, callback_handler_prikey, algorithm="RS256")
+        resp.status = falcon.HTTP_200
+
+# Create falcon app
+app = falcon.App()
+app.add_route('/v2/tx_sign_request', JWTTransferRequest())
+app.add_route('/v2/config_change_sign_request', JWTTransferRequest())
+if __name__ == '__main__':
+    with make_server('', 80, app) as httpd:
+        print('Serving on port 80...')
+        # Serve until process is killed
+        httpd.serve_forever()
+JWTTransferRequest()
+</code></pre>

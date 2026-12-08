@@ -1,0 +1,11 @@
+
+<p>Fireblocks 服务器将寻找确认收到Webhook通知的回复。 所有 Webhook 活动都应该收到 HTTP 200 (OK) 回复。</p>
+<p>如果没有收到任何答复，Fireblocks将多次重新发送5xx请求。重试时间表(以秒计)在10、30、120、300、900、1800、3600、7200和14400的指数反弹后进行。</p>
+<h2 id="retries-for-4xx-errors">重试 4xx 错误</h2>
+<p>Fireblocks将不试图重新尝试发送客户端错误的Webhook通知(HTTP 4xx),但下列情况除外:</p>
+<ul>
+<li><strong>429 - 请求太多</strong>:表示率限额已超过。</li>
+<li><strong>408 - 请求超时</strong>:表示服务器响应时间太长。</li>
+</ul>
+<p>在总共10次尝试失败后，通知将被标记为失败，不再有重试次尝试。</p>
+<hr/>

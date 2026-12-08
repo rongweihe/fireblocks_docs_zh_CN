@@ -1,0 +1,163 @@
+
+<blockquote>
+<p>屏幕交易按对应身份: 创建对应团体，通过 Fireblocks API 启动地址登记筛选。</p>
+</blockquote>
+<p>地址登记筛选(ARS) 对照Fireblocks的已核实地址共享登记册检查交易的来源或目的地，这样您就可以拒绝有未经核实的对应方的交易，或者封锁受限制的法域。 它首先自由运行，在AML/ KYT之前运行。 它不是风险筛选，并不决定旅行规则是否适用: <code>not found</code>的结果仅意味着该地址不是一个已登记的Fireblocks对应方。</p>
+<p>ARS 需要地址登记，每个工作区默认选择使用。 如果您的工作区已选择退出，激活失败。 见 <a href="https://developers.fireblocks.com/reference/address-registry.md">地址登记簿概览</a>。</p>
+<h2 id="what-you-can-do-through-the-api">API 支持的操作</h2>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>任务</th>
+<th>控制台</th>
+<th>API</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>创建交易对手分组</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/create-a-counterparty-group"><code>POST /counterparty_groups</code></a></td>
+</tr>
+<tr>
+<td>1</td>
+<td>列出交易对手分组</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/list-counterparty-groups"><code>GET /counterparty_groups</code></a></td>
+</tr>
+<tr>
+<td>1</td>
+<td>查询交易对手分组</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/get-a-counterparty-group"><code>GET /counterparty_groups/{groupId}</code></a></td>
+</tr>
+<tr>
+<td>1</td>
+<td>更新交易对手分组</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/update-a-counterparty-group"><code>PATCH /counterparty_groups/{groupId}</code></a></td>
+</tr>
+<tr>
+<td>1</td>
+<td>删除交易对手分组</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/delete-a-counterparty-group"><code>DELETE /counterparty_groups/{groupId}</code></a></td>
+</tr>
+<tr>
+<td>2</td>
+<td>构建触发器( 加速策略 ) 和结果( 加速后策略 )</td>
+<td>是</td>
+<td>No</td>
+</tr>
+<tr>
+<td>2</td>
+<td>配置超时行为</td>
+<td>是</td>
+<td>No</td>
+</tr>
+<tr>
+<td>3</td>
+<td>启动 ARS</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/activate-ars-address-registry-screening"><code>POST /screening/ars/config/activate</code></a></td>
+</tr>
+<tr>
+<td>3</td>
+<td>取消ARS号</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/deactivate-ars-address-registry-screening"><code>POST /screening/ars/config/deactivate</code></a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="step-1-create-counterparty-groups">第1步:创建对应方组</h2>
+<p>对应方集团是一组命名的法域; 管辖权是当今唯一的组合属性。 您的结果规则引用了这些组合。</p>
+<p>创建、 更新和删除需要“ 管理” 或“ 非签名” 功能。 创建和更新要接受可选的 <code>Idempotency-Key</code> 页眉，有效期为24小时; 删除不。</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>groupId</code></td>
+<td>字符串( UUID)</td>
+<td>被Fireblocks送回来</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td><code>string</code></td>
+<td>需要。 显示名称。</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td><code>string</code></td>
+<td>可选。</td>
+</tr>
+<tr>
+<td><code>jurisdictionCodes</code></td>
+<td>字符串 []</td>
+<td>需要。ISO 3166-1 Alpha-2代码，例如<code>["US", "SG"]</code>。</td>
+</tr>
+<tr>
+<td><code>isActive</code></td>
+<td><code>boolean</code></td>
+<td>组是否活动。</td>
+</tr>
+<tr>
+<td><code>createdAt</code>, <code>updatedAt</code></td>
+<td>字符串(ISO 8601)</td>
+<td>被Fireblocks送回来</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-ts">const { data: group } = await fireblocks.compliance.createCounterpartyGroup({
+  createCounterpartyGroupRequest: {
+    name: "APAC Financial Partners",
+    jurisdictionCodes: ["SG", "HK"],
+  },
+});
+console.log(group.groupId);
+</code></pre>
+<h2 id="step-2-build-the-policy-in-the-console">步骤2:在控制台中构建策略</h2>
+<p>在<strong>策略个</strong> &gt; <strong>遵守情况</strong>下，添加触发规则，其中交易 ARS次检查，设定超时行为(如果检查不及时返回，接受或拒绝),并添加结果规则:</p>
+<table>
+<thead>
+<tr>
+<th>条件</th>
+<th>行动</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>对应方属于一个集团</td>
+<td>接受或拒绝</td>
+</tr>
+<tr>
+<td>找到对立方，但未在组内找到</td>
+<td>你的全套默认规则</td>
+</tr>
+<tr>
+<td>登记处未找到的对应方</td>
+<td>接受或拒绝</td>
+</tr>
+</tbody>
+</table>
+<p>帮助中心见<a href="https://support.fireblocks.io/hc/en-us/articles/30614325399836-About-Address-Registry-Screening">地址登记簿筛查概览</a>。</p>
+<h2 id="step-3-activate-ars">步骤3:激活ARS</h2>
+<p>上面的端点激活或禁用。 两者都返回当前配置:</p>
+<pre><code class="language-json">{ "active": true, "lastUpdate": "2026-01-29T12:00:00.000Z" }
+</code></pre>
+<p>一旦激活，ARS 应用到匹配触发器的每个交易。 取消操作将停止检查，直到您再次激活它。</p>
+<h2 id="limitations">限制</h2>
+<ul>
+<li><code>GET /screening/transaction/{txId}</code>不包括ARS结果。拒绝显示为<code>REJECTED_AML_SCREENING</code>, 与其他检查值相同;见<a href="https://developers.fireblocks.com/docs/transaction-screening-operations.md#transaction-states">交易国家</a>。</li>
+<li>在欧洲或瑞士托管的工作区或开发者沙盒 B工作区不支持。 从这些工作区 return <code>not_found</code> 中查找，所以应用您的“ 未发现” 规则。</li>
+<li>登记册只解决Fireblocks网络内的地址。</li>
+</ul>
+<h2 id="on-the-help-center">帮助中心</h2>
+<p>建立ARS 策略个对应团体或管理控制台个对应团体，见<a href="https://support.fireblocks.io/hc/en-us/articles/30614325399836-About-Address-Registry-Screening">地址登记簿筛查概览</a>。</p>

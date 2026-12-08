@@ -1,0 +1,175 @@
+
+<p>在这个指南中，我们将引导你们如何操作一种ERC20F 代币。</p>
+<ol>
+<li>部署</li>
+<li>薄荷</li>
+<li>刻录</li>
+<li>赠款作用</li>
+<li>撤销角色</li>
+</ol>
+<p>该指南将展示您如何与代币合同在三个共同操作上进行互动: 混合、 燃烧和授予角色。 它将有助于您管理您的代币用 Fireblocks 工具。</p>
+<h2 id="prerequisites">前置条件</h2>
+<p>在使用FireblocksSDK 操作ERC20F 代币之前，请确保你知道:</p>
+<ol>
+<li>
+<p><strong>ERC20F 合约地址</strong>: 您想要管理的 ERC20F 代币合同的地址。</p>
+</li>
+<li>
+<p><strong>金库账户(用于拆卸/燃烧):</strong> <code>vaultAccountId</code> 将要么薄荷，要么烧掉代币。 您只需要金库账户来发挥具体行动所需的作用 — 无论是用于铸造的<code>MINTER_ROLE</code>还是用于燃烧的<code>BURNER_ROLE</code>。确保金库有足够的原生资产支付交易费。可以在控制台查看所选金库的 URL，从中获取 <code>vaultAccountId</code>,</p>
+<p>例如，<code>https://console.fireblocks.io/v2/accounts/vault/&lt;vaultAccountId&gt;</code>. 关于金库账户的更多详情，请参看<a href="https://developers.fireblocks.com/reference/create-vault-account.md">创建金库账户指南</a>。</p>
+</li>
+<li>
+<p><strong>金库账户(用于授予角色):</strong> <code>vaultAccountId</code>人负责分配角色，确保金库人有足够的当地Gas人支付交易笔费用。</p>
+</li>
+<li>
+<p><strong>执行合同ABI:</strong> ERC20F 代币执行合同的<code>ABI</code>。 这需要与代币合同互动。 关于如何检索ABI的更多细节，请参见<a href="https://developers.fireblocks.com/reference/issue-new-erc-20f-tokens.md">发布新的 ERC20F 代币指南</a>。</p>
+</li>
+<li>
+<p><strong>BaseAssetId ID:</strong> 代币部署的区块链的 <code>baseAssetId</code>（例如 Sepolia 的 ETH_TEST5），即目标链手续费代币在 Fireblocks 中的资产 ID。查询基础资产 ID，请参阅<a href="https://support.fireblocks.io/hc/en-us/articles/8993656344092-Supported-blockchain-networks">基数 assetId 列表</a>)</p>
+</li>
+</ol>
+<p>有了这些，你可以使用Fireblocks SDK来管理你的ERC20F 代币的特权角色并进行装饰操作</p>
+<h2 id="preparation-steps">筹备步骤</h2>
+<p>以下是Fireblocks SDK如何与ERC20F 代币合同互动的例子:</p>
+<h3 id="1-initialize-the-fireblocks-sdk">1. 初始化Fireblocks SDK</h3>
+<p>首先，进口乙醚和Fireblocks SDK, 用您的 Fireblocks API 键和私钥初始化SDK:</p>
+<pre><code class="language-javascript">import {
+    Fireblocks,
+    BasePath,
+} from '@fireblocks/ts-sdk';
+
+const privateKey = '...'; // Your Fireblocks API private key
+const apiKey = '...'; // Your Fireblocks API key
+
+const fireblocksSdk = new Fireblocks({
+    apiKey,
+    basePath: BasePath.US, // Use BasePath.EU for the EU region
+    secretKey: privateKey,
+});
+</code></pre>
+<h2 id="example-mint-tokens">示例:薄荷代币</h2>
+<p>最小化代币允许您创建新的代币，并将其指定为特定地址。 在此示例中，<code>MINTER_ROLE</code> 在部署时已经被授予一个地址。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>请求中使用的 <code>vaultAccountId</code> 必须拥有 <code>MINTER_ROLE</code>。 如果账户不发挥这一作用，拆解交易就会失败。</p>
+</aside>
+<p>首先，定义调试代币的参数:</p>
+<ul>
+<li><code>recipientAddress</code>:接收代币的地址。</li>
+<li><code>amount</code>:代币燃烧量的固定点(整数)表示。由于 <code>ERC20F</code> 代币小数点为18, 1 代币可以作为<code>1 * 10^18</code> Wei 表示。 数额应该用 wei 表示。</li>
+</ul>
+<p>示例</p>
+<pre><code class="language-javascript">const recipientAddress = '0x1234567890123456789012345678901234567890'; // Address to receive the tokens
+const amount = '1000000000000000000'; // 1 token (in wei)
+</code></pre>
+<p>使用执行合同 <code>mint</code> 的 <code>ABI</code> 函数。 这里如何将代币粉碎:</p>
+<pre><code class="language-javascript">let mintTokensRequest: ContractInteractionsApiWriteCallFunctionRequest = {
+    writeCallFunctionDto: {
+        vaultAccountId: '0', // The vault account ID that has the MINTER_ROLE
+        abiFunction: {
+            "name": "mint",
+            "type": "function",
+            "inputs": [
+                {
+                    "name": "to",
+                    "type": "address",
+                    "internalType": "address",
+                    value: recipientAddress,
+
+                },
+                {
+                    "name": "amount",
+                    "type": "uint256",
+                    "internalType": "uint256",
+                    value: amount
+                }
+            ],
+            "outputs": [],
+            "stateMutability": "nonpayable"
+        },
+    },
+    contractAddress: '0x549E73A4aDF85757BD5Aa170cFb51cd6bBBafBb0', // Address of the ERC20F contract
+    baseAssetId: 'ETH_TEST5', // Fireblocks asset ID
+}
+
+// Mint tokens
+const response = await fireblocksSdk.contractInteractions.writeCallFunction(mintTokensRequest);
+console.log('Mint tokens success:', response);
+</code></pre>
+<h2 id="example-burn-tokens">示例:烧代币</h2>
+<p>燃烧代币允许您将代币从流通中移除。 在此示例中，<code>BURNER_ROLE</code> 在部署期间没有被授予地址。 因此我们需要在焚烧代币之前给予 <code>BURNER_ROLE</code> 地址。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>请求中使用的 <code>vaultAccountId</code> 必须拥有 <code>BURNER_ROLE</code>。 如果账户没有此功能，燃烧交易将会失败。</p>
+</aside>
+<p>此外，确保启动燃烧的金库账户交易有足够的代币从平衡中燃烧，因为如果余额不足，交易将失败。</p>
+<p>欲了解更多关于如何赋予作用的更多信息，请参见第<a href="https://developers.fireblocks.com/reference/setting-up-roles-in-erc20f-tokens.md">设置 ERC20F 代币指南中的角色</a>条。</p>
+<p>示例</p>
+<pre><code class="language-javascript">const roleBytes = '0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6'; // BURNER_ROLE bytes
+const granteeAddress = '0x1234567890123456789012345678901234567890'; // Address to receive the role
+
+let grantRoleRequest: ContractInteractionsApiWriteCallFunctionRequest = {
+    writeCallFunctionDto: {
+        vaultAccountId: '0', // The vault account ID to grant the role
+        abiFunction: {
+            "name": "grantRole",
+            "type": "function",
+            "inputs": [
+                {
+                    "name": "role",
+                    "type": "bytes32",
+                    "internalType": "bytes32",
+                    "value": roleBytes // BURNER_ROLE bytes
+                },
+                {
+                    "name": "account",
+                    "type": "address",
+                    "internalType": "address",
+                    "value": granteeAddress // Address to receive the role
+                }
+            ],
+            "outputs": [],
+            "stateMutability": "nonpayable"
+        },
+    },
+    contractAddress: '0x549E73A4aDF85757BD5Aa170cFb51cd6bBBafBb0', // Address of the ERC20F contract
+    baseAssetId: 'ETH_TEST5', // Fireblocks asset ID
+}
+</code></pre>
+<p>一旦我们确认金库账户被授予了这个角色我们需要确定烧掉代币的参数</p>
+<ul>
+<li><code>amount</code>:代币燃烧量的固定点(整数)表示。由于 <code>ERC20F</code> 代币小数点为18, 1 代币可以作为<code>1 * 10^18</code> Wei 表示。 数额应该用 wei 表示。</li>
+</ul>
+<p>示例</p>
+<pre><code class="language-javascript">const amount = '1000000000000000000'; // 1 token (in wei)
+</code></pre>
+<p>使用执行合同ABI 中的 <code>burn</code> 函数。 下面是如何燃烧代币:</p>
+<pre><code class="language-javascript">let burnTokensRequest: ContractInteractionsApiWriteCallFunctionRequest = {
+    writeCallFunctionDto: {
+        vaultAccountId: '0', // The vault account ID that has the BURNER_ROLE
+        abiFunction: {
+            "name": "burn",
+            "type": "function",
+            "inputs": [
+                {
+                    "name": "amount",
+                    "type": "uint256",
+                    "internalType": "uint256",
+                    "value": amount
+                }
+            ],
+            "outputs": [],
+            "stateMutability": "nonpayable"
+        },
+    },
+    contractAddress: '0x549E73A4aDF85757BD5Aa170cFb51cd6bBBafBb0', // Address of the ERC20F contract
+    baseAssetId: 'ETH_TEST5', // Fireblocks asset ID
+}
+
+// Burn tokens
+const response = await fireblocksSdk.contractInteractions.writeCallFunction(burnTokensRequest);
+console.log('Burn tokens success:', response);
+</code></pre>
+<h2 id="further-reading">进一步阅读</h2>
+<p>关于API参数和答复的更详细资料，包括使用普通HTTP请求或其他程序语言的例子，请查看<a href="https://developers.fireblocks.com/reference/readcallfunction.md">Fireblocks API 参考读函数</a>和<a href="https://developers.fireblocks.com/reference/writecallfunction.md">Fireblocks API 写入函数的引用</a>。</p>
+<p>关于ERC20F项合同业务的更具体指导，见<a href="https://support.fireblocks.io/hc/en-us/articles/13926379966876-Operating-the-Upgradeable-ERC-20F-contract">运行可升级的 ERC20F 合同支助中心文章</a>项。</p>

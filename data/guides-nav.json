@@ -1,0 +1,1316 @@
+{
+  "title": "开发指南",
+  "items": [
+    {
+      "title": "快速入门",
+      "items": [
+        {
+          "title": "Fireblocks 开发者文档",
+          "path": "/docs/introduction"
+        },
+        {
+          "title": "开始使用 Fireblocks",
+          "path": "/docs/quickstart"
+        },
+        {
+          "title": "结合 AI 开发",
+          "path": "/docs/building-with-ai"
+        },
+        {
+          "title": "应用场景",
+          "items": [
+            {
+              "title": "应用场景概览",
+              "path": "/docs/use-cases"
+            },
+            {
+              "title": "钱包即服务",
+              "path": "/docs/wallet-as-a-service"
+            },
+            {
+              "title": "自托管基础设施",
+              "path": "/docs/self-custody-infrastructure"
+            },
+            {
+              "title": "资产代币化",
+              "path": "/docs/tokenization"
+            },
+            {
+              "title": "资金管理",
+              "path": "/docs/treasury-management"
+            }
+          ]
+        },
+        {
+          "title": "基本概念",
+          "items": [
+            {
+              "title": "Fireblocks 是什么？",
+              "path": "/docs/what-is-fireblocks"
+            },
+            {
+              "title": "平台功能与能力",
+              "path": "/docs/capabilities"
+            },
+            {
+              "title": "Fireblocks 对象模型",
+              "path": "/docs/object-model"
+            },
+            {
+              "title": "金库钱包与嵌入式钱包",
+              "path": "/docs/vault-wallets-vs-embedded-wallets"
+            },
+            {
+              "title": "金库结构与钱包创建",
+              "path": "/docs/create-direct-custody-wallets"
+            },
+            {
+              "title": "工作区环境对比",
+              "path": "/docs/workspace-environments"
+            },
+            {
+              "title": "数据隐私与保护",
+              "path": "/docs/data-privacy-and-protection"
+            },
+            {
+              "title": "开发者中心",
+              "path": "/docs/developer-center"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "交易",
+      "items": [
+        {
+          "title": "创建交易",
+          "items": [
+            {
+              "title": "创建交易概览",
+              "path": "/transactions/create-transactions"
+            },
+            {
+              "title": "资产转账",
+              "path": "/transactions/transfers"
+            },
+            {
+              "title": "合约调用",
+              "path": "/transactions/contract-calls"
+            },
+            {
+              "title": "调用 Solana 程序",
+              "path": "/transactions/solana-program-calls"
+            },
+            {
+              "title": "调用 Stellar Soroban 合约",
+              "path": "/transactions/soroban-contract-calls"
+            },
+            {
+              "title": "类型化消息",
+              "path": "/transactions/typed-messages"
+            },
+            {
+              "title": "原始数据签名",
+              "path": "/transactions/raw-signing"
+            }
+          ]
+        },
+        {
+          "title": "监控交易状态",
+          "path": "/reference/monitoring-transaction-status"
+        },
+        {
+          "title": "加速交易",
+          "path": "/docs/boost-transactions"
+        },
+        {
+          "title": "处理充值",
+          "items": [
+            {
+              "title": "充值与确认策略",
+              "path": "/docs/define-confirmation-policy"
+            },
+            {
+              "title": "大规模处理充值",
+              "path": "/docs/manage-deposits-at-scale"
+            },
+            {
+              "title": "资金归集",
+              "path": "/docs/sweep-funds"
+            },
+            {
+              "title": "核对余额",
+              "path": "/docs/validate-balances"
+            },
+            {
+              "title": "关联终端客户",
+              "path": "/docs/associating-end-clients-with-transactions"
+            },
+            {
+              "title": "归集至汇总账户",
+              "path": "/reference/sweep-to-omnibus-1"
+            }
+          ]
+        },
+        {
+          "title": "处理提现",
+          "items": [
+            {
+              "title": "提现与地址白名单",
+              "path": "/docs/whitelist-addresses"
+            },
+            {
+              "title": "估算提现手续费",
+              "path": "/docs/verify-fee-effeciency"
+            },
+            {
+              "title": "TON 转账手续费",
+              "path": "/docs/ton-transfer-fees"
+            },
+            {
+              "title": "大规模处理提现",
+              "path": "/docs/manage-withdrawals-at-scale"
+            }
+          ]
+        },
+        {
+          "title": "UTXO 管理",
+          "items": [
+            {
+              "title": "为交易选择 UTXO",
+              "path": "/reference/select-utxos-for-a-transaction"
+            },
+            {
+              "title": "合并 UTXO",
+              "path": "/reference/consolidate-utxos"
+            },
+            {
+              "title": "比特币与 UTXO 链的后量子安全准备",
+              "path": "/reference/utxo-post-quantum-readiness"
+            }
+          ]
+        },
+        {
+          "title": "估算交易手续费",
+          "path": "/reference/estimate-transaction-fee"
+        },
+        {
+          "title": "批量交易",
+          "items": [
+            {
+              "title": "批量交易概览",
+              "path": "/transactions/batched-transactions"
+            },
+            {
+              "title": "EVM 批量交易",
+              "path": "/transactions/evm-batched-transactions"
+            },
+            {
+              "title": "Solana 批量交易",
+              "path": "/transactions/solana-batched-transactions"
+            },
+            {
+              "title": "UTXO 批量交易",
+              "path": "/transactions/utxo-batched-transactions"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "API 联合签名器",
+      "items": [
+        {
+          "title": "概览",
+          "items": [
+            {
+              "title": "API 联合签名器架构",
+              "path": "/cosigners/overview/cosigner-architecture-overview"
+            },
+            {
+              "title": "安装 API 联合签名器",
+              "path": "/cosigners/overview/api-cosigner-installation-flow"
+            },
+            {
+              "title": "安全检查与防护监控",
+              "path": "/cosigners/overview/co-signer-security-checklist-defense-monitoring"
+            },
+            {
+              "title": "共享测试联合签名器",
+              "path": "/cosigners/overview/use-communal-cosigner"
+            },
+            {
+              "title": "Guard 联合签名器版本记录",
+              "path": "/cosigners/overview/guard-cosigner-versions"
+            }
+          ]
+        },
+        {
+          "title": "运行与维护",
+          "items": [
+            {
+              "title": "运行 API 联合签名器",
+              "path": "/cosigners/operations/api-cosigner-operate"
+            },
+            {
+              "title": "检查新版联合签名器",
+              "path": "/cosigners/operations/api-cosigner-newer-version"
+            },
+            {
+              "title": "高可用部署",
+              "path": "/cosigners/operations/multiple-cosigners-high-availability"
+            },
+            {
+              "title": "保持签名服务可用的升级流程",
+              "path": "/cosigners/operations/upgrade-api-cosigner-without-downtime"
+            },
+            {
+              "title": "联合签名器维护",
+              "path": "/cosigners/operations/api-cosigner-maintenance"
+            },
+            {
+              "title": "联合签名器故障排查",
+              "path": "/cosigners/operations/api-cosigner-troubleshooting"
+            }
+          ]
+        },
+        {
+          "title": "回调处理程序",
+          "items": [
+            {
+              "title": "配置联合签名器回调",
+              "path": "/cosigners/callback-handler/create-api-co-signer-callback-handler"
+            },
+            {
+              "title": "保障回调通信安全",
+              "path": "/cosigners/callback-handler/cosigner-callbackhandler-secure-communication-authentication"
+            },
+            {
+              "title": "回调响应对象",
+              "path": "/cosigners/callback-handler/response-object"
+            },
+            {
+              "title": "审批交易",
+              "path": "/cosigners/callback-handler/approve-transactions"
+            },
+            {
+              "title": "审批配置变更",
+              "path": "/cosigners/callback-handler/approve-configuration-changes"
+            },
+            {
+              "title": "基础回调处理示例",
+              "path": "/cosigners/callback-handler/basic-code-example"
+            },
+            {
+              "title": "插件式回调处理程序",
+              "path": "/cosigners/callback-handler/plugin-based-callback-handler"
+            },
+            {
+              "title": "验证以太坊原始交易",
+              "path": "/cosigners/callback-handler/validate-eth-raw-transactions"
+            }
+          ]
+        },
+        {
+          "title": "AWS",
+          "items": [
+            {
+              "title": "AWS Nitro 架构",
+              "path": "/cosigners/aws/aws-nitro-api-co-signer"
+            },
+            {
+              "title": "在 AWS Nitro 上安装",
+              "path": "/cosigners/aws/install-api-cosigner-aws"
+            },
+            {
+              "title": "AWS Nitro 维护",
+              "path": "/cosigners/aws/api-cosigner-maintenance-aws-nitro"
+            },
+            {
+              "title": "AWS Nitro 版本记录",
+              "path": "/cosigners/aws/api-cosigner-versions-aws"
+            }
+          ]
+        },
+        {
+          "title": "Azure",
+          "items": [
+            {
+              "title": "Azure Intel SGX 架构",
+              "path": "/cosigners/azure/sgx-architecture-azure"
+            },
+            {
+              "title": "在 Azure 上安装 SGX 联合签名器",
+              "path": "/cosigners/azure/install-api-cosigner-azure"
+            },
+            {
+              "title": "通过 Azure Marketplace 安装",
+              "path": "/cosigners/azure/install-api-cosigner-azure-marketplace"
+            },
+            {
+              "title": "Azure SGX 维护",
+              "path": "/cosigners/azure/sgx-maintenance-azure"
+            },
+            {
+              "title": "Azure SGX 版本记录",
+              "path": "/cosigners/azure/sgx-versions-azure"
+            }
+          ]
+        },
+        {
+          "title": "Google Cloud",
+          "items": [
+            {
+              "title": "Google Cloud Confidential Space 架构",
+              "path": "/cosigners/google-cloud/gcp-confidential-space-api-co-signer"
+            },
+            {
+              "title": "在 Google Cloud 上安装",
+              "path": "/cosigners/google-cloud/install-api-cosigner-gcp"
+            },
+            {
+              "title": "Google Cloud Confidential Space 维护",
+              "path": "/cosigners/google-cloud/api-cosigner-maintenance-gcp-confspace"
+            },
+            {
+              "title": "Google Cloud Confidential Space 版本记录",
+              "path": "/cosigners/google-cloud/api-cosigner-versions-gcp"
+            }
+          ]
+        },
+        {
+          "title": "IBM Cloud",
+          "items": [
+            {
+              "title": "IBM Cloud Intel SGX 架构",
+              "path": "/cosigners/ibm/sgx-architecture-ibm"
+            },
+            {
+              "title": "在 IBM Cloud 上安装",
+              "path": "/cosigners/ibm/install-api-cosigner-ibm"
+            },
+            {
+              "title": "IBM Cloud SGX 维护",
+              "path": "/cosigners/ibm/sgx-maintenance-ibm"
+            },
+            {
+              "title": "IBM Cloud SGX 版本记录",
+              "path": "/cosigners/ibm/sgx-versions-ibm"
+            }
+          ]
+        },
+        {
+          "title": "阿里云",
+          "items": [
+            {
+              "title": "阿里云 Intel SGX 架构",
+              "path": "/cosigners/alibaba/sgx-architecture-alibaba"
+            },
+            {
+              "title": "在阿里云上安装",
+              "path": "/cosigners/alibaba/install-api-cosigner-alibaba"
+            },
+            {
+              "title": "阿里云 SGX 维护",
+              "path": "/cosigners/alibaba/sgx-maintenance-alibaba"
+            },
+            {
+              "title": "阿里云 SGX 版本记录",
+              "path": "/cosigners/alibaba/sgx-versions-alibaba"
+            }
+          ]
+        },
+        {
+          "title": "本地部署",
+          "items": [
+            {
+              "title": "本地 Intel SGX 架构",
+              "path": "/cosigners/on-premises/sgx-architecture-onprem"
+            },
+            {
+              "title": "在本地安装 SGX 联合签名器",
+              "path": "/cosigners/on-premises/install-api-cosigner-onprem"
+            },
+            {
+              "title": "本地 SGX 维护",
+              "path": "/cosigners/on-premises/sgx-maintenance-onprem"
+            },
+            {
+              "title": "本地 SGX 版本记录",
+              "path": "/cosigners/on-premises/sgx-versions-onprem"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Webhook",
+      "items": [
+        {
+          "title": "Webhook 概览",
+          "path": "/reference/webhooks-overview"
+        },
+        {
+          "title": "接入 Webhook",
+          "items": [
+            {
+              "title": "配置 Webhook",
+              "path": "/reference/webhooks-gettingstarted-configuringwebhooks"
+            },
+            {
+              "title": "保护 Webhook 端点",
+              "items": [
+                {
+                  "title": "IP 白名单",
+                  "path": "/reference/webhooks-ip-allowlisting"
+                },
+                {
+                  "title": "验证 Webhook 签名",
+                  "path": "/reference/validating-webhooks"
+                }
+              ]
+            },
+            {
+              "title": "响应与重试",
+              "path": "/reference/webhooks-gettingstarted-responsesretries"
+            }
+          ]
+        },
+        {
+          "title": "高级 Webhook 控制",
+          "items": [
+            {
+              "title": "高级 Webhook 控制概览",
+              "path": "/reference/webhooks-advanced-controls"
+            },
+            {
+              "title": "Webhook 双向 TLS",
+              "path": "/reference/webhooks-mtls"
+            },
+            {
+              "title": "Webhook OAuth 2.0 认证",
+              "path": "/reference/webhooks-oauth"
+            },
+            {
+              "title": "自定义 Webhook 请求头",
+              "path": "/reference/webhooks-custom-headers"
+            }
+          ]
+        },
+        {
+          "title": "重发通知与故障排查",
+          "path": "/reference/webhooks-resend-troubleshooting"
+        },
+        {
+          "title": "Webhook 与通知结构",
+          "items": [
+            {
+              "title": "Webhook 对象结构",
+              "path": "/reference/webhooks-structures-webhookobjectstructure"
+            },
+            {
+              "title": "Webhook 通知结构",
+              "path": "/reference/webhooks-structures-notificationstructure"
+            }
+          ]
+        },
+        {
+          "title": "事件类型",
+          "items": [
+            {
+              "title": "交易事件",
+              "path": "/reference/webhooks-structures-eventtypes-transaction"
+            },
+            {
+              "title": "钱包事件",
+              "path": "/reference/webhooks-structures-eventtypes-wallet"
+            },
+            {
+              "title": "CeFi 事件",
+              "path": "/reference/webhooks-structures-eventtypes-cefi"
+            },
+            {
+              "title": "白名单事件",
+              "path": "/reference/webhooks-structures-eventtypes-whitelist"
+            },
+            {
+              "title": "代币化事件",
+              "path": "/reference/webhooks-structures-eventtypes-tokenization"
+            },
+            {
+              "title": "智能划转事件",
+              "path": "/reference/webhooks-structures-eventtypes-smarttransfer"
+            },
+            {
+              "title": "网络连接事件",
+              "path": "/reference/webhooks-structures-eventtypes-networkconnection"
+            },
+            {
+              "title": "场外托管交易事件",
+              "path": "/reference/webhooks-structures-eventtypes-offexchange"
+            },
+            {
+              "title": "账本事件",
+              "path": "/reference/webhooks-structures-eventtypes-ledger"
+            },
+            {
+              "title": "订单事件",
+              "path": "/reference/order-events"
+            }
+          ]
+        },
+        {
+          "title": "Webhook 最佳实践",
+          "path": "/reference/webhooks-best-practices"
+        }
+      ]
+    },
+    {
+      "title": "工作区与安全",
+      "items": [
+        {
+          "title": "管理用户",
+          "path": "/docs/manage-users"
+        },
+        {
+          "title": "管理 API 访问",
+          "items": [
+            {
+              "title": "管理 API 访问权限",
+              "path": "/docs/manage-api-keys"
+            },
+            {
+              "title": "为 API 用户创建 CSR",
+              "path": "/docs/generate-a-csr-for-an-api-user"
+            }
+          ]
+        },
+        {
+          "title": "配置 API 密钥 IP 白名单",
+          "path": "/docs/whitelist-ips-for-api-keys"
+        },
+        {
+          "title": "审计日志 API",
+          "path": "/docs/audit-logs-api"
+        },
+        {
+          "title": "SIEM 集成",
+          "items": [
+            {
+              "title": "向 Microsoft Sentinel 推送审计日志",
+              "path": "/docs/stream-audit-logs-to-microsoft-sentinel"
+            }
+          ]
+        },
+        {
+          "title": "设置审批人数要求",
+          "path": "/docs/define-approval-quorums"
+        },
+        {
+          "title": "制定交易授权策略",
+          "path": "/docs/set-transaction-authorization-policy"
+        },
+        {
+          "title": "配置交易授权策略",
+          "path": "/reference/configure-transaction-authorization-policy"
+        },
+        {
+          "title": "职责分离",
+          "path": "/docs/segregate-duties"
+        },
+        {
+          "title": "灾难恢复",
+          "path": "/docs/perform-drs-process"
+        }
+      ]
+    },
+    {
+      "title": "身份与合规",
+      "items": [
+        {
+          "title": "概览",
+          "items": [
+            {
+              "title": "身份与合规概览",
+              "path": "/docs/identity-and-compliance-overview"
+            }
+          ]
+        },
+        {
+          "title": "合规筛查",
+          "items": [
+            {
+              "title": "概览",
+              "items": [
+                {
+                  "title": "通过 Fireblocks 执行筛查",
+                  "path": "/docs/why-screen-through-fireblocks"
+                },
+                {
+                  "title": "可连接的服务",
+                  "path": "/docs/what-you-can-connect"
+                }
+              ]
+            },
+            {
+              "title": "关键概念",
+              "items": [
+                {
+                  "title": "合规策略",
+                  "path": "/docs/compliance-policies"
+                },
+                {
+                  "title": "交易筛查操作",
+                  "path": "/docs/transaction-screening-operations"
+                },
+                {
+                  "title": "合规事件与 Webhook",
+                  "path": "/docs/compliance-events-webhooks"
+                },
+                {
+                  "title": "客户参考 ID",
+                  "path": "/docs/customer-reference-id"
+                }
+              ]
+            },
+            {
+              "title": "地址登记簿筛查",
+              "items": [
+                {
+                  "title": "地址登记簿筛查概览",
+                  "path": "/docs/address-registry-screening"
+                }
+              ]
+            },
+            {
+              "title": "AML / KYT",
+              "items": [
+                {
+                  "title": "反洗钱与交易监控概览",
+                  "path": "/docs/aml-kyt-overview"
+                },
+                {
+                  "title": "Chainalysis 集成",
+                  "path": "/docs/chainalysis"
+                },
+                {
+                  "title": "Elliptic 集成",
+                  "path": "/docs/elliptic"
+                },
+                {
+                  "title": "TRM Labs 集成",
+                  "path": "/docs/trm-labs"
+                }
+              ]
+            },
+            {
+              "title": "旅行规则",
+              "items": [
+                {
+                  "title": "旅行规则概览",
+                  "path": "/docs/travel-rule-overview"
+                },
+                {
+                  "title": "Notabene 集成",
+                  "path": "/docs/notabene"
+                },
+                {
+                  "title": "Sumsub 集成",
+                  "path": "/docs/sumsub"
+                },
+                {
+                  "title": "GTR 集成",
+                  "path": "/docs/gtr"
+                },
+                {
+                  "title": "TRUST 集成",
+                  "path": "/docs/interact-with-trust"
+                }
+              ]
+            },
+            {
+              "title": "接入自有筛查系统",
+              "items": [
+                {
+                  "title": "接入自有筛查系统概览",
+                  "path": "/reference/bring-your-own-screening-check-developer-guide"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "已连接账户的旅行规则",
+          "items": [
+            {
+              "title": "交易所",
+              "items": [
+                {
+                  "title": "交易所旅行规则概览",
+                  "path": "/docs/exchanges-travel-rule"
+                },
+                {
+                  "title": "Binance 旅行规则",
+                  "path": "/docs/binance-travel-rule"
+                },
+                {
+                  "title": "Bitstamp 旅行规则",
+                  "path": "/docs/bitstamp-travel-rule"
+                },
+                {
+                  "title": "Bitfinex 旅行规则",
+                  "path": "/docs/bitfinex-travel-rule"
+                },
+                {
+                  "title": "OKX 旅行规则",
+                  "path": "/docs/okx-travel-rule"
+                },
+                {
+                  "title": "TrustCo 旅行规则",
+                  "path": "/docs/trustco-travel-rule"
+                }
+              ]
+            },
+            {
+              "title": "法币出入金通道",
+              "items": [
+                {
+                  "title": "法币出入金的旅行规则",
+                  "path": "/docs/on-off-ramps-travel-rule"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "合规工具",
+          "items": [
+            {
+              "title": "地址登记簿",
+              "items": [
+                {
+                  "title": "地址登记簿概览",
+                  "path": "/reference/address-registry"
+                },
+                {
+                  "title": "设置法律实体",
+                  "path": "/reference/legal-entity-setup"
+                },
+                {
+                  "title": "导出地址所有权证明",
+                  "path": "/docs/export-proof-of-ownership"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "钱包管理",
+      "items": [
+        {
+          "title": "创建金库账户",
+          "path": "/reference/create-vault-account"
+        },
+        {
+          "title": "创建金库钱包",
+          "path": "/reference/create-vault-wallet"
+        },
+        {
+          "title": "构建汇总账户结构",
+          "path": "/reference/create-omnibus-structure"
+        },
+        {
+          "title": "TON 高负载钱包",
+          "path": "/reference/ton-high-load-wallets"
+        },
+        {
+          "title": "添加 Hedera 资产钱包",
+          "path": "/docs/add-a-hedera-asset-wallet"
+        },
+        {
+          "title": "USDC Gateway",
+          "path": "/docs/usdc-gateway"
+        },
+        {
+          "title": "标签",
+          "path": "/docs/tags"
+        },
+        {
+          "title": "钱包池",
+          "path": "/docs/wallet-pools"
+        }
+      ]
+    },
+    {
+      "title": "智能合约与代币化",
+      "items": [
+        {
+          "title": "发行代币化资产",
+          "path": "/docs/issue-new-tokens"
+        },
+        {
+          "title": "与智能合约交互",
+          "path": "/docs/interact-with-smart-contracts"
+        },
+        {
+          "title": "索引合约",
+          "path": "/docs/index-any-contract"
+        },
+        {
+          "title": "获取交易回执",
+          "path": "/docs/fetching-transaction-receipt"
+        },
+        {
+          "title": "上传合约模板",
+          "path": "/reference/upload-contract-template"
+        },
+        {
+          "title": "ERC-20F 代币",
+          "items": [
+            {
+              "title": "发行 ERC-20F 代币",
+              "path": "/reference/issue-new-erc-20f-tokens"
+            },
+            {
+              "title": "设置 ERC-20F 角色",
+              "path": "/reference/setting-up-roles-in-erc20f-tokens"
+            },
+            {
+              "title": "管理 ERC-20F 代币",
+              "path": "/reference/operational-guide-for-erc20f-token"
+            }
+          ]
+        },
+        {
+          "title": "发行 ERC-721F / ERC-1155F 代币",
+          "path": "/reference/issue-new-erc721ferc1155f-tokens"
+        },
+        {
+          "title": "通过 SDK 执行多链部署",
+          "path": "/reference/sdk-multichain-deployment"
+        },
+        {
+          "title": "Solana 多金库签名",
+          "path": "/reference/multi-vault-solana-signing"
+        }
+      ]
+    },
+    {
+      "title": "资金管理与交易",
+      "items": [
+        {
+          "title": "连接 Fireblocks Network",
+          "path": "/docs/connect-to-the-fireblocks-network"
+        },
+        {
+          "title": "执行智能划转",
+          "path": "/docs/execute-smart-transfers"
+        },
+        {
+          "title": "交易所与法币服务商",
+          "items": [
+            {
+              "title": "连接交易所与法币服务商",
+              "path": "/docs/connect-to-exchanges-and-fiat-providers"
+            },
+            {
+              "title": "添加交易所账户",
+              "path": "/docs/add-an-exchange-account"
+            }
+          ]
+        },
+        {
+          "title": "质押",
+          "items": [
+            {
+              "title": "质押概览",
+              "path": "/reference/staking-overview"
+            },
+            {
+              "title": "质押资产",
+              "path": "/docs/stake-assets"
+            },
+            {
+              "title": "创建质押头寸",
+              "path": "/reference/create-stake"
+            },
+            {
+              "title": "解除质押与提取资产",
+              "path": "/reference/withdraw-staked-assets"
+            }
+          ]
+        },
+        {
+          "title": "资产兑换与交易 API",
+          "items": [
+            {
+              "title": "交易 API 概览",
+              "path": "/docs/trading-api-overview"
+            },
+            {
+              "title": "通过 DeFi 服务兑换资产",
+              "path": "/docs/swap-via-direct-access-providers-defi"
+            },
+            {
+              "title": "通过 CeFi 服务出入金与跨链兑换",
+              "path": "/docs/on-ramp-off-ramp-and-bridgeswap-via-account-based-providers-cefi"
+            },
+            {
+              "title": "通过 Circle Payments Network 出金",
+              "path": "/docs/circle-payments-network-cpn-api-guide"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Gas 管理",
+      "items": [
+        {
+          "title": "Gas 管理概览",
+          "path": "/docs/gas-management"
+        },
+        {
+          "title": "Gas 费代付",
+          "items": [
+            {
+              "title": "Gas 费代付概览",
+              "path": "/docs/gasless-transactions"
+            },
+            {
+              "title": "EVM 通用 Gas 费代付",
+              "path": "/docs/evm-gasless"
+            },
+            {
+              "title": "Solana Gas 费代付",
+              "path": "/docs/solana-gasless"
+            }
+          ]
+        },
+        {
+          "title": "Gas Station",
+          "items": [
+            {
+              "title": "使用 Fireblocks Gas Station",
+              "path": "/docs/work-with-gas-station"
+            },
+            {
+              "title": "启用 Gas Station",
+              "path": "/docs/enabling-the-gas-station-1"
+            },
+            {
+              "title": "设置自动补充 Gas",
+              "path": "/docs/set-auto-fueling-property"
+            },
+            {
+              "title": "配置 Gas Station 参数",
+              "path": "/docs/configure-gas-station-values"
+            },
+            {
+              "title": "向 Gas Station 充值",
+              "path": "/reference/fund-the-gas-station"
+            },
+            {
+              "title": "监控 Gas Station",
+              "path": "/reference/monitor-the-gas-station"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "支付",
+      "items": [
+        {
+          "title": "批量付款概览",
+          "path": "/docs/create-payouts"
+        },
+        {
+          "title": "执行付款",
+          "path": "/reference/executing-payouts"
+        },
+        {
+          "title": "支付流程",
+          "items": [
+            {
+              "title": "定义支付流程",
+              "path": "/docs/payment-flows-copy"
+            },
+            {
+              "title": "创建工作流配置",
+              "path": "/reference/create-workflow-configuration"
+            },
+            {
+              "title": "创建工作流执行实例",
+              "path": "/reference/create-workflow-execution"
+            },
+            {
+              "title": "启动工作流执行",
+              "path": "/reference/launch-workflow-execution"
+            }
+          ]
+        },
+        {
+          "title": "x402 支付",
+          "items": [
+            {
+              "title": "在 Fireblocks 上使用 x402",
+              "path": "/docs/x402-getting-started"
+            },
+            {
+              "title": "x402 概念与术语",
+              "path": "/docs/x402-concepts"
+            },
+            {
+              "title": "准备环境与测试网资金",
+              "path": "/docs/x402-prerequisites"
+            },
+            {
+              "title": "首次完成 x402 支付结算",
+              "path": "/docs/x402-quickstart"
+            },
+            {
+              "title": "支持的网络与资产",
+              "path": "/docs/x402-networks-assets"
+            },
+            {
+              "title": "支付协调器",
+              "items": [
+                {
+                  "title": "支付协调器概览",
+                  "path": "/docs/x402-facilitator-overview"
+                },
+                {
+                  "title": "集成支付协调器",
+                  "path": "/docs/x402-facilitator-integration"
+                },
+                {
+                  "title": "运维与生产部署",
+                  "path": "/docs/x402-facilitator-operations"
+                },
+                {
+                  "title": "构建面向智能体的商品目录",
+                  "path": "/docs/x402-facilitator-product-catalog"
+                }
+              ]
+            },
+            {
+              "title": "支付智能体",
+              "items": [
+                {
+                  "title": "x402 支付智能体",
+                  "path": "/docs/x402-agent"
+                },
+                {
+                  "title": "为智能体注资与设置支出控制",
+                  "path": "/docs/x402-agent-spending-controls"
+                }
+              ]
+            },
+            {
+              "title": "x402 协议参考",
+              "path": "/docs/x402-protocol-reference"
+            },
+            {
+              "title": "x402 生态与互操作性",
+              "path": "/docs/x402-ecosystem"
+            },
+            {
+              "title": "x402 故障排查与常见问题",
+              "path": "/docs/x402-troubleshooting"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "嵌入式钱包",
+      "items": [
+        {
+          "title": "嵌入式钱包概览",
+          "path": "/docs/dynamic-embedded-wallets"
+        }
+      ]
+    },
+    {
+      "title": "链下签名",
+      "items": [
+        {
+          "title": "原始数据签名概览",
+          "path": "/docs/raw-signing"
+        },
+        {
+          "title": "签署类型化消息",
+          "path": "/docs/typed-message-signing-1"
+        },
+        {
+          "title": "类型化消息签名",
+          "items": [
+            {
+              "title": "签署类型化消息",
+              "path": "/docs/typed-message-signing-1"
+            },
+            {
+              "title": "在以太坊与 EVM 网络上签署消息",
+              "path": "/reference/sign-typed-messages-for-ethereum-and-evm-networks"
+            },
+            {
+              "title": "在 TRON 上签署消息",
+              "path": "/reference/signing-typed-messages-in-tron"
+            },
+            {
+              "title": "在比特币上签署消息",
+              "path": "/reference/signing-typed-messages-in-bitcoin"
+            }
+          ]
+        },
+        {
+          "title": "原始数据签名",
+          "items": [
+            {
+              "title": "原始数据签名概览",
+              "path": "/docs/raw-signing"
+            },
+            {
+              "title": "原始数据签名代码示例",
+              "path": "/reference/code-examples-2"
+            }
+          ]
+        },
+        {
+          "title": "签名缓存",
+          "path": "/reference/caching-signatures"
+        }
+      ]
+    },
+    {
+      "title": "外部集成",
+      "items": [
+        {
+          "title": "Network Link 集成概览",
+          "path": "/docs/network-link-integration-guide-for-provider-connectivity"
+        },
+        {
+          "title": "Wallet Link",
+          "path": "/docs/web3-wallet-link"
+        },
+        {
+          "title": "Off Exchange 场外托管交易",
+          "path": "/docs/off-exchange"
+        },
+        {
+          "title": "集成第三方服务商",
+          "path": "/docs/integrate-fireblocks-with-third-party-service-providers"
+        }
+      ]
+    },
+    {
+      "title": "资产与 NFT",
+      "items": [
+        {
+          "title": "查询支持的资产",
+          "path": "/docs/list-supported-assets-1"
+        },
+        {
+          "title": "添加代币",
+          "path": "/reference/add-your-tokens"
+        },
+        {
+          "title": "管理 NFT",
+          "items": [
+            {
+              "title": "部署 NFT 集合",
+              "path": "/reference/deploy-an-nft-collection"
+            },
+            {
+              "title": "铸造 NFT",
+              "path": "/reference/mint-an-nft"
+            },
+            {
+              "title": "查询 NFT",
+              "path": "/reference/retrieve-nfts"
+            },
+            {
+              "title": "转移 NFT",
+              "path": "/reference/transfer-nfts"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Canton",
+      "items": [
+        {
+          "title": "Canton 概览",
+          "path": "/docs/canton"
+        },
+        {
+          "title": "读取 Canton 交易",
+          "path": "/docs/read-canton-transactions"
+        },
+        {
+          "title": "Canton 交易 Webhook",
+          "path": "/docs/canton-transaction-webhooks"
+        },
+        {
+          "title": "写入 Canton 交易",
+          "path": "/docs/write-canton-transactions"
+        },
+        {
+          "title": "Canton 调用示例",
+          "path": "/docs/using-canton-calls-example"
+        }
+      ]
+    },
+    {
+      "title": "Tempo",
+      "items": [
+        {
+          "title": "Tempo 概览",
+          "path": "/docs/tempo"
+        },
+        {
+          "title": "选择手续费代币",
+          "path": "/docs/tempo-fee-token-selection"
+        },
+        {
+          "title": "代付手续费",
+          "path": "/docs/tempo-fee-sponsorship"
+        },
+        {
+          "title": "并行 nonce",
+          "path": "/docs/tempo-parallel-nonces"
+        },
+        {
+          "title": "交易备注",
+          "path": "/docs/tempo-memos"
+        },
+        {
+          "title": "虚拟地址（TIP-1022）",
+          "path": "/docs/tempo-virtual-addresses"
+        }
+      ]
+    },
+    {
+      "title": "Key Link",
+      "items": [
+        {
+          "title": "支持的密钥算法",
+          "path": "/reference/keylink-key-algorithms"
+        },
+        {
+          "title": "Key Link 交易元数据",
+          "path": "/reference/keylink-transaction-metadata"
+        },
+        {
+          "title": "API 与控制台中的密钥状态",
+          "path": "/reference/keylink-key-status"
+        }
+      ]
+    }
+  ]
+}

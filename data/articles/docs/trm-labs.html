@@ -1,0 +1,79 @@
+
+<blockquote>
+<p>连接 TRM 实验室进行 AML/ KYT 筛选: 无同步结果和等待动作，默认超时判决，支持资产。</p>
+</blockquote>
+<p>TRM Labs 是早期存取中的AML/KYT提供商。 这是附加价，与早期存取注册单另购，可在主网工作区上查阅; 联系您的客户成功管理器以加入它。 您在控制台中连接它; 没有用于连接的API。 您通过 API 阅读了它的策略和结果，与任何 AML/ KYT 服务提供商相同; 见 <a href="https://developers.fireblocks.com/docs/aml-kyt-overview.md">反洗钱与交易监控概览</a>。</p>
+<h2 id="what-is-sent-and-returned">发送和归还的东西</h2>
+<p>Fireblocks 发送链条、 资产、 数量和 USD 值、目的地地址、 交易哈希、 Fireblocks 交易查询和 <a href="https://developers.fireblocks.com/docs/customer-reference-id.md">客户参考 ID</a>。 TRM 实验室返回绝对风险水平和与之匹配的风险类别。</p>
+<table>
+<thead>
+<tr>
+<th>方向</th>
+<th>通过屏幕</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>来电</td>
+<td>TRM实验室交易监测</td>
+</tr>
+<tr>
+<td>输出</td>
+<td>TRM实验室钱包检查</td>
+</tr>
+</tbody>
+</table>
+<p>结果(后策略)行动:接受、拒绝、警告、等待。</p>
+<h2 id="asynchronous-results-and-wait">不同步结果和等待</h2>
+<p>TRM 实验室结果并不总是立即的。 等待动作持有交易，直到新结果到达或您定义关闭的窗口，设置为两个结果字段:</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>有效时间</td>
+<td>规则适用前的最低时间</td>
+</tr>
+<tr>
+<td>之前有效</td>
+<td>适用该规则的最长时间</td>
+</tr>
+</tbody>
+</table>
+<h2 id="connect">连接</h2>
+<p>您需要 TRM 个 LABS API 密钥，使用 Know your 交易 (KYT) API 访问权限。 输入控制台。 默认触发器( 启动策略 ) 和结果规则不能编辑或删除; 您在上面添加的自定义规则优先。 要切换到新的凭证，请提交到 Fireblocks 支持。</p>
+<h2 id="timeouts">超时</h2>
+<p>超时窗口以小时计，因为 TRM Labs 监测交易并测量警示，而不是同时解答它。 如果在关闭窗口前没有结果到达，Fireblocks 应用默认判决，除非您的策略另有规定:</p>
+<table>
+<thead>
+<tr>
+<th>方向</th>
+<th>默认判决</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>来电</td>
+<td>接受，因为资金已经到达</td>
+</tr>
+<tr>
+<td>输出</td>
+<td>拒绝</td>
+</tr>
+</tbody>
+</table>
+<p><code>bypassScreeningDuringServiceOutages</code>不适用于TRM个实验室;其超时行为仅来自这些缺省和你的策略条规则。</p>
+<h2 id="supported-assets">支持的资产</h2>
+<p>TRM 实验室支持范围很广，为区块链个，包括Bitcoin个、Ethereum个、Solana个和TRON个。</p>
+<h2 id="limitations">限制</h2>
+<ul>
+<li>在早期访问期间，未在TRM实验室的交易监测下登记。</li>
+<li>仅限主网;测试网资产不支持。</li>
+<li>拒绝详情只能从Fireblocks获得，不能从TRM实验室获得。</li>
+</ul>
+<h2 id="on-the-help-center">帮助中心</h2>
+<p>要连接 TRM 实验室或在控制台中测试您的规则，请见 <a href="https://support.fireblocks.io/hc/en-us/articles/30614328569756-TRM-Labs">TRM Labs 集成</a>。</p>

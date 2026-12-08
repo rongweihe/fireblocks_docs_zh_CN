@@ -1,0 +1,214 @@
+
+<aside class="callout">
+<strong>说明</strong>
+<p><strong>Solana 程序调用需要热钱包</strong></p>
+<p>Solana 程序调用需要热钱包，冷钱包工作空间不支持此操作。</p>
+</aside>
+<p>索拉纳程序是链上可执行的代码，它赋予了分散应用程序( dApps) 和 Solana 区块链内的其他功能。 它们可以让智能合约类似的行为，让开发者写出处理交易和管理状态的逻辑。</p>
+<h2 id="solana-transactions">索拉纳·扎克萨</h2>
+<p>A Solana 交易是一套套装在区块链上自动执行的指示。 它通常由下列组成部分组成:</p>
+<ol>
+<li><strong>签名:</strong> 一个加密签名清单授权交易。</li>
+<li><strong>消息:</strong> 交易的核心内容包括:<ol>
+<li><strong>说明:</strong> 要执行的一组动作。 每个指令针对区块链上的具体程序，包括要访问或修改的账户，并包含操作所需的任何数据。</li>
+<li><strong>账户密钥:</strong> 交易所涉所有账户的清单。</li>
+<li><strong>最近的 Blackhash:</strong> 是指最近的一个块，以确保交易得到迅速处理，并防止重播攻击。</li>
+</ol>
+</li>
+</ol>
+<p>提交交易后，由有关各方签署，并按顺序进行分类，然后向网络广播。</p>
+<p>Fireblocks 允许您使用<a href="https://developers.fireblocks.com/reference/createtransaction.md">createTransaction</a> 端点来简化与 Solana 程序的互动。 这个端点通过 <code>PROGRAM_CALL</code> 操作支持 Sorana 程序呼叫，确保安全交易签名和执行。</p>
+<aside class="callout">
+<strong>警告</strong>
+<p><strong>不允许 SetAuthority 个指令</strong></p>
+<p>Fireblocks ' 策略不允许使用<code>SetAuthority</code>指令，因为这可能会使用户暴露于恶意活动。</p>
+</aside>
+<aside class="callout">
+<strong>说明</strong>
+<p><strong>方案部署和升级得不到支持。</strong> Fireblocks的重点是签署交易项称为现有链上项方案的方案。 部署新方案( <code>BPFLoaderUpgradeab1e111...</code>, <code>Deploy</code>/ <code>DeployWithMaxDataLen</code>)和提升已部署方案的权力都依赖于<code>SetAuthority</code>项指令，但策略项指令被阻止。 使用Solana CLI项外部工具来部署或升级程序，然后使用<code>PROGRAM_CALL</code>项指令从Fireblocks项与已部署的方案互动。</p>
+</aside>
+<hr/>
+<h2 id="policy-configuration">策略配置</h2>
+<p>Solana 程序呼叫可在 Fireblocks 中执行，如果启用一次性地址功能，则不列出任何地址。 在此情况下，策略规则应包括 <code>Program Call</code> 操作的条件，目的地为 <code>Any</code>。</p>
+<p>对于出于安全考虑和Fireblocks最佳做法而愿意与白名单内的地址合作的客户，政策规则应配置为<code>Whitelisted only</code>用于任何<code>Program Call</code>业务的目的地类型。</p>
+<ol>
+<li>
+<p><strong>任何非预选列表程序:</strong> Fireblocks个内部白名单个内在的Solana个方案，包括:</p>
+<ul>
+<li><a href="https://docs.anza.xyz/runtime/programs#system-program">系统程序</a></li>
+<li><a href="https://github.com/solana-program/compute-budget">计算预算方案</a></li>
+</ul>
+<p>此外，下列<a href="https://docs.anza.xyz/runtime/sysvars">Sysvar 群集数据</a>账户是白名单内的前账户:</p>
+<ul>
+<li><a href="https://docs.anza.xyz/runtime/sysvars#recentblockhashes">最近的区块 Hashes</a></li>
+<li><a href="https://docs.anza.xyz/runtime/sysvars#rent">租金率</a></li>
+</ul>
+<p>任何其他方案必须明确为白名单内的，在Fireblocks年为<strong>外部钱包/合同</strong>。</p>
+</li>
+<li>
+<p><strong>指定为目的地的任何账户:</strong> 用于<code>Program Call</code> 交易范围内的<a href="https://solana.com/docs/core/transactions#instruction">转账指令</a>(如果适用的话)。</p>
+</li>
+</ol>
+<hr/>
+<h2 id="practical-example">实例</h2>
+<p>在对<strong>木星号</strong>进行SOL至USDC次互换时，下列程序清单参加了交易次互换:</p>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/b74c1ae1a1adaff7.png"/></p>
+<p>在上述例子中，<strong>方案1、2和4(绿色)</strong>自动成为白名单内的。 但是，在这种情况下，客户必须手动将下列程序(红色)预算外:</p>
+<ol>
+<li><strong>相关代币方案</strong></li>
+<li><strong>代币方案</strong></li>
+<li><strong>方案6</strong>, 这是定制的 <strong>木星程序</strong></li>
+</ol>
+<aside class="callout">
+<strong>提示</strong>
+<p><strong>找程序地址吗?</strong></p>
+<p>您可以扩展特定程序的部分以查看其地址( <code>programId</code> 值)。</p>
+</aside>
+<p>此外，扩大<strong>系统程序</strong>部分表明，这个方案包括一个单一的指令:<code>Transfer</code>。 扩大<code>Transfer</code>的指令显示，如预期的那样，涉及两个账户:</p>
+<ul>
+<li><strong><code>from</code>账户</strong>(指数1)</li>
+<li><strong><code>to</code>账户</strong>(指数2)</li>
+</ul>
+<p>为确保<code>Program Call</code>操作功能正确，<code>to</code>地址的<code>pubkey</code>值必须是白名单内的。</p>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/5e205704aafd8937.png"/></p>
+<aside class="callout">
+<strong>警告</strong>
+<p><strong>仅供示范之用</strong></p>
+<p>上述地址仅用于示范目的;客户应始终根据与使用案件相关的特定程序呼叫背景，审查并确定哪些地址必须是白名单内的。</p>
+</aside>
+<hr/>
+<h2 id="how-do-program-calls-work-on-fireblocks">程序如何调用Fireblocks?</h2>
+<p>使用 Fireblocks API 进行 Solana 程序呼叫，你会:</p>
+<ol>
+<li>
+<p><strong>构建Solana 交易:</strong> 使用Solana <code>web3.js</code>个图书馆或其他工具构建未签名的交易个图书馆。 确保交易个图书馆包括所有必要的指示和账户。</p>
+<p><strong>说明:</strong> Fireblocks 支持遗迹，仅版本为 v0 Solana 交易有效载荷。 交易与任何其他电文版本一起建造，不支持，将失败为 INTERNAL_ERROR。</p>
+</li>
+<li>
+<p><strong>序列化和编码:</strong> 将未签名的交易对象序列化，并将其编码为 Base64 格式。</p>
+</li>
+<li>
+<p><strong>拨打Fireblocks API:</strong></p>
+<ol>
+<li>使用创建交易端点。</li>
+<li>将操作参数设为 <code>PROGRAM_CALL</code>。</li>
+<li>在 <code>extraParameters</code> 对象中通过 <code>programCallData</code> 参数的序列编码为 Base64 的交易对象。</li>
+</ol>
+</li>
+</ol>
+<p>Fireblocks使用您的组织的私钥安全地签署交易，确保无缝执行而不暴露敏感的加密材料。</p>
+<h2 id="example-transaction-structure">示例交易结构</h2>
+<p>以下是使用 <a href="https://developers.fireblocks.com/reference/createtransaction.md">创建交易 API</a> 的 Solana 程序请求样本。 SDK 和 CLI 个例子假定有 <a href="https://developers.fireblocks.com/transactions/create-transactions.md#choose-an-interface">选择接口</a> 所描述的<code>fireblocks</code> 个客户。</p>
+<details open="">
+<summary>SDK</summary>
+<pre><code class="language-typescript">import { TransferPeerPathType, TransactionOperation } from "@fireblocks/ts-sdk";
+
+const response = await fireblocks.transactions.createTransaction({
+  transactionRequest: {
+    operation: TransactionOperation.ProgramCall,
+    assetId: "SOL_TEST",
+    source: {
+      type: TransferPeerPathType.VaultAccount,
+      id: "&lt;SOURCE_VAULT_ACCOUNT_ID&gt;",
+    },
+    extraParameters: {
+      programCallData: "&lt;BASE64_SERIALIZED_TRANSACTION&gt;", // Required - Unsigned, serialized transaction, Base64 encoded
+    },
+    externalTxId: "&lt;YOUR_UNIQUE_ID&gt;", // Optional - Your unique ID; Fireblocks rejects later requests with the same value
+  },
+});
+console.log(response.data);
+</code></pre>
+<pre><code class="language-python">from fireblocks.models.transaction_request import TransactionRequest
+from fireblocks.models.transaction_operation import TransactionOperation
+from fireblocks.models.source_transfer_peer_path import SourceTransferPeerPath
+from fireblocks.models.transfer_peer_path_type import TransferPeerPathType
+from fireblocks.models.extra_parameters import ExtraParameters
+
+transaction_request = TransactionRequest(
+    operation=TransactionOperation.PROGRAM_CALL,
+    asset_id="SOL_TEST",
+    source=SourceTransferPeerPath(
+        type=TransferPeerPathType.VAULT_ACCOUNT,
+        id="&lt;SOURCE_VAULT_ACCOUNT_ID&gt;",
+    ),
+    extra_parameters=ExtraParameters(
+        program_call_data="&lt;BASE64_SERIALIZED_TRANSACTION&gt;",  # Required - Unsigned, serialized transaction, Base64 encoded
+    ),
+    external_tx_id="&lt;YOUR_UNIQUE_ID&gt;",  # Optional - Your unique ID; Fireblocks rejects later requests with the same value
+)
+
+future = fireblocks.transactions.create_transaction(
+    transaction_request=transaction_request,
+)
+print(future.result().data)  # create_transaction returns a Future
+</code></pre>
+<pre><code class="language-java">import com.fireblocks.sdk.model.*;
+
+TransactionRequest transactionRequest = new TransactionRequest()
+    .operation(TransactionOperation.PROGRAM_CALL)
+    .assetId("SOL_TEST")
+    .source(new SourceTransferPeerPath()
+        .type(TransferPeerPathType.VAULT_ACCOUNT)
+        .id("&lt;SOURCE_VAULT_ACCOUNT_ID&gt;"))
+    .extraParameters(new ExtraParameters()
+        .programCallData("&lt;BASE64_SERIALIZED_TRANSACTION&gt;")) // Required - Unsigned, serialized transaction, Base64 encoded
+    .externalTxId("&lt;YOUR_UNIQUE_ID&gt;"); // Optional - Your unique ID; Fireblocks rejects later requests with the same value
+
+CreateTransactionResponse transaction = fireblocks.transactions()
+    .createTransaction(
+        transactionRequest,
+        null, // Optional - xEndUserWalletId (UUID), only for end-user wallet operations
+        null) // Optional - Not used for transactions; use externalTxId in the request body
+    .get()
+    .getData();
+System.out.println(transaction);
+</code></pre>
+</details>
+<details open="">
+<summary>API</summary>
+<pre><code class="language-http">POST /v1/transactions
+</code></pre>
+<pre><code class="language-json">{
+  "operation": "PROGRAM_CALL",
+  "assetId": "SOL_TEST",
+  "source": { "type": "VAULT_ACCOUNT", "id": "&lt;SOURCE_VAULT_ACCOUNT_ID&gt;" },
+  "extraParameters": { "programCallData": "&lt;BASE64_SERIALIZED_TRANSACTION&gt;" },
+  "externalTxId": "&lt;YOUR_UNIQUE_ID&gt;"
+}
+</code></pre>
+<p>使用 JWT 签名请求; 见 <a href="https://developers.fireblocks.com/reference/signing-a-request-jwt-structure.md">签署请求</a>。</p>
+</details>
+<details open="">
+<summary>CLI</summary>
+<pre><code class="language-bash"># Preview the request without sending it
+fireblocks transactions create-transaction \
+  --data '{"operation":"PROGRAM_CALL","assetId":"SOL_TEST","source":{"type":"VAULT_ACCOUNT","id":"&lt;SOURCE_VAULT_ACCOUNT_ID&gt;"},"extraParameters":{"programCallData":"&lt;BASE64_SERIALIZED_TRANSACTION&gt;"},"externalTxId":"&lt;YOUR_UNIQUE_ID&gt;"}' \
+  --dry-run
+
+# Execute
+fireblocks transactions create-transaction \
+  --data '{"operation":"PROGRAM_CALL","assetId":"SOL_TEST","source":{"type":"VAULT_ACCOUNT","id":"&lt;SOURCE_VAULT_ACCOUNT_ID&gt;"},"extraParameters":{"programCallData":"&lt;BASE64_SERIALIZED_TRANSACTION&gt;"},"externalTxId":"&lt;YOUR_UNIQUE_ID&gt;"}' \
+  --no-confirm
+</code></pre>
+</details>
+<h4 id="parameters">参数</h4>
+<ol>
+<li><strong>操作:</strong> Solana 程序调用<code>PROGRAM_CALL</code>个</li>
+<li><strong>assetId:</strong>用索拉纳主网交易，SOL_TEST用德涅斯特。</li>
+<li><strong>来源:</strong> 金库账户 ID持有资金并签署交易。</li>
+<li><strong>extraParameters.programCallData:</strong> 未签名、 序列化交易对象( Base64 编码)。</li>
+<li><strong>extraParameters.useDurableNonce:</strong> (可选;布尔) 可配置耐久性 nonce。 默认值为 <code>true</code>。</li>
+<li><strong>extraParameters.signOnly:</strong> (可选;布林) 设定为 <code>true</code> 签署交易而不提交区块链。 默认为 <code>false</code>。</li>
+</ol>
+<h3 id="durable-nonce-and-sign-only-mode-usage">耐久 nonce 和只签名模式使用</h3>
+<h4 id="durable-nonce-usage">耐久性 nonce次使用</h4>
+<p>默认情况下，Fireblocks 通过添加 <code>AdvanceNonce</code> 指令在您的交易中包含 <a href="https://solana.com/developers/courses/offline-transactions/durable-nonces">持续时间 nonce</a>。 这确保了交易即使没有立即提交也依然有效。</p>
+<p>设置 <strong>useDurableNonce</strong> 到 <code>false</code> 来使用最近的块块。 这样会减小交易的大小，这可能是在 Solana 最大交易大小限制范围内所必须的。</p>
+<p><strong>useDurableNonce</strong> 仅用于 Solana 个程序呼叫。 其他交易个不使用此字段，将忽略其值。</p>
+<h4 id="sign-only-mode-usage">仅签名模式使用</h4>
+<p>在您想要签署交易时使用只签名模式，但通过其它方法或服务将其提交给区块链。</p>
+<p>在您签署交易之后，它通常会从 <code>PENDING_SIGNATURE</code> 移动到 <code>BROADCASTING</code>, 因为 Fireblocks 将它提交到区块链。 当您启用了只签名模式时，交易将会从 <code>PENDING_SIGNATURE</code> 移动到  <code>SIGNED</code>。 Fireblocks 不提交交易，如果区块链包含在新的区块中，则将其状态更新到 <code>COMPLETED</code>。</p>
+<p><strong>signOnly</strong> 仅用于 Solana 个程序呼叫。 其他交易个不使用此字段，将忽略其值。</p>
+<h2 id="fireblocks-solana-web3-connection-adapter">Fireblocks Solana Web3 连接适配器</h2>
+<p><a href="https://developers.fireblocks.com/reference/solana-web3-adapter.md">Fireblocks Solana Web3 连接适配器</a>是Fireblocks API与Solana 区块链之间的桥梁，利用Solana所官方<code>web3.js</code>图书馆，通过Fireblocks简化了交易份呈件。</p>

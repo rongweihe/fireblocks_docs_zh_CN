@@ -1,0 +1,380 @@
+
+<blockquote>
+<p>了解谁在TON或Jetton 转账中支付哪些费用，并在feeInfo和blockchainInfo.中阅读每钱包个费用细目。</p>
+</blockquote>
+<h2 id="overview">概览</h2>
+<p>在开放网络(Open Network)上，一个转账是由几个链上交易执行的，每个交易都向账户收取费用。 一个Jetton的转账(在TON上可互换的代币，如USDT)涉及的账户比本地的TON 转账还多，发送者也随托TON支付其他账户中的步骤。</p>
+<p>Fireblocks每交易报告一个<code>networkFee</code>。对于TON来说，这个数字并不总是与你自己的钱包支付的数额相符。费用细目增加了参加转账的每个钱包，从中扣除的吨和数额。</p>
+<p>本页解释收费如何在TON工作，每一个新领域意味着什么，以及如何调和你的TON平衡。</p>
+<h2 id="why-several-accounts-pay-fees-on-ton">为什么几个账户要为TON支付费用?</h2>
+<p>在TON上的每个账户都是智能合约，并且只能通过发送信息进行沟通。 每个信息都由接收账户的一个单独的交易处理，每个交易都向该账户收取费用。</p>
+<h3 id="native-ton-transfer">土著 TON 转账</h3>
+<p>本地的TON 转账涉及两个交易:</p>
+<ol>
+<li><strong>发件人的钱包</strong>接收来自区块链外的签名请求( 外部消息), 运行其代码并向收件人发送含有 TON 的内部信息。 发件人支付此交易并发送信件。</li>
+<li><strong>收货人钱包</strong>接收该电文。它自己的处理费从余额中提取，因此贷记额略低于发送的数额。</li>
+</ol>
+<h3 id="jetton-transfer">杰特顿转账</h3>
+<p>Jettons不在你的钱包内，Jetton的每个所有人都有单独的<strong>杰特顿钱包</strong>(代币钱包)合同，持有余额。</p>
+<ol>
+<li><strong>发件人的钱包</strong> 向自己的Jetton 钱包 Fireblocks 发送<code>transfer</code> 条信息。 Fireblocks 条信息附有 TON 条信息以支付下一步的费用。 默认情况下，这是交易条费用值( 0.1 TON ), 除非您另定费用。</li>
+<li><strong>发件人的杰顿钱包</strong>与代币一起向接收方的Jetton 钱包发送<code>internal_transfer</code>信息，其费用由所附的TON支付。</li>
+<li><strong>接收者的杰顿钱包</strong>将代币美元入帐，并从所附的TON美元中支付其费用。如果这转账美元创建了收款人的Jetton 钱包，则所附的TON美元的一部分将留在新的钱包美元中，作为其储存的最低余额。</li>
+<li><strong>收货人钱包</strong> 收到<code>transfer_notification</code> 条电文，其中发送者设定了TON 条(远期金额)。 处理此通知的收费为钱包条。 当远期金额太小，无法支付钱包条代码的运行费时，钱包条仅支付其存储费，通常为 nanoTON 条( 1 TON 条为 1,000,000,000 nanoTON 条)。</li>
+<li><strong>尚未使用的 TON</strong>(溢额)在<code>excesses</code>邮件中返回回复目的地，通常是发件人的钱包。收取钱包的小额费用。您可以将溢额发送到另一个带有<code>extraParameters.feeExcessDestination</code>的钱包。</li>
+</ol>
+<h3 id="fee-types">收费类型</h3>
+<p>每交易笔费用由以下TON笔费用支付:</p>
+<table>
+<thead>
+<tr>
+<th>收费类型</th>
+<th>收费</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>储存费</td>
+<td>将账户保留在区块链上。 它会随着时间积累，下次账户运行交易时就会被收集，所以长期闲置的钱包会为下一个转账支付更大的存储费。</td>
+</tr>
+<tr>
+<td>进口费</td>
+<td>接受来自区块链外的信息。只有收到你签名请求的交易才会支付。</td>
+</tr>
+<tr>
+<td>Gas 费</td>
+<td>运行账户的代码。</td>
+</tr>
+<tr>
+<td>行动费</td>
+<td>正在处理交易发送的信息。</td>
+</tr>
+<tr>
+<td>预付费用</td>
+<td>发送交易发送到目的地的每条消息。 它由发送该消息的账户支付。</td>
+</tr>
+<tr>
+<td>行动罚款</td>
+<td>交易试图发送的信息失败了，例如因为钱包的余额无法覆盖它。 它只出现在 <code>actionFine</code> 在 <code>chainReported</code> 中的失败交易上。</td>
+</tr>
+</tbody>
+</table>
+<p>关于正式定义，见TON份文件中的<a href="https://docs.ton.org/foundations/fees">交易费</a>和<a href="https://docs.ton.org/foundations/phases">执行阶段</a>。</p>
+<h2 id="what-networkfee-contains-on-ton">networkFee 包含在 TON 上的内容</h2>
+<p><code>networkFee</code>保持其当前的含义。在TON上，它从启动交易的交易和转账的最后信息中计算出来，所以它描述了转账，不一定是你的钱包:</p>
+<table>
+<thead>
+<tr>
+<th>转账</th>
+<th><code>networkFee</code> 包含的内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>土著 TON, 离岸</td>
+<td>您发送钱包的费用。 它等于发件人的 <code>feesDeducted</code>。</td>
+</tr>
+<tr>
+<td>杰特顿，输出</td>
+<td>您发送钱包外加转账上附的 TON 和交付给接收方的远期金额减去当退回钱包上交时的溢额。 不包括您钱包上缴的收取超额的费用。 当溢额转到钱包上交 TON 上缴的全额。</td>
+</tr>
+<tr>
+<td>本地或杰特顿</td>
+<td>启动转账的账户费用通常不是你的钱包。 例如，当充值来自分销合同时，<code>networkFee</code>反映的是该合同的成本，而不是您的成本。</td>
+</tr>
+<tr>
+<td>在你两个金库账户之间</td>
+<td>发送金库账户的收费</td>
+</tr>
+</tbody>
+</table>
+<p>要知道你们自己付了钱包美元，使用<code>feeInfo.sender</code>和<code>feeInfo.recipient</code>, 以及<code>blockchainInfo.feeBreakdowns</code>的条目。</p>
+<h2 id="where-the-breakdown-is-reported">报告细目</h2>
+<p>分类报告有两处:</p>
+<ul>
+<li><strong><code>feeInfo.sender</code> 和 <code>feeInfo.recipient</code></strong>: 在 TON 中简要总结，9个小数点如 <code>networkFee</code>, 在转账中的钱包: <code>feesDeducted</code> 和 Jetton 收件人的 <code>valueCredited</code>。 当发件人和收件人都是钱包时，Fireblocks 记录着一个有两样东西的交易。 这些对象只在顶级 <code>feeInfo</code> 中，而不是在 <code>blockchainInfo</code> 内。 字段见 <a href="https://developers.fireblocks.com/reference/webhooks-structures-eventtypes-transaction.md#feeinfo">feeInfo</a>。</li>
+<li><strong><code>blockchainInfo.feeBreakdowns</code></strong>:参加转账的钱包人每人一个条目，nanoTON.年为整数字符串，见字段<a href="https://developers.fireblocks.com/reference/transaction-objects.md#tonfeebreakdown">TonFeeBreakdown</a>。</li>
+</ul>
+<p>只有属于你工作区的钱包报告。外部钱包、其他Fireblocks 工作区和Jetton 钱包的费用没有列出。Jetton 钱包的费用是从你的发送钱包所附的TON支付，所以是发件人<code>fundingSpent</code>的一部分。</p>
+<h3 id="how-the-amounts-add-up">金额如何加起来</h3>
+<p>这些数额彼此有关如下:</p>
+<ul>
+<li><code>totalFees</code> = <code>storageFees</code> + <code>importFee</code> + <code>gasFees</code> + <code>actionFees</code> + <code>bounceFees</code>.</li>
+<li>从钱包项中扣除的TON项是<code>totalFees</code>+<code>totalOutMsgsForwardFees</code>+<code>fundingSpent</code>(缺勤时<code>fundingSpent</code>是0),从nanoTON项转换为TON项，相当于<code>feeInfo</code>项中的<code>feesDeducted</code>项(<code>SENDER</code>项中的<code>feeInfo.sender</code>项，<code>RECIPIENT</code>项中的<code>feeInfo.recipient</code>项)。</li>
+<li><code>forwardFees</code>是区块链报告的总转发费用，它已经包括<code>actionFees</code>。不要在<code>totalFees</code>中添加<code>forwardFees</code>;而是使用<code>totalOutMsgsForwardFees</code>。</li>
+<li>区块链没有记录<code>importFee</code>。 Fireblocks作为<code>totalFees</code>的一部分提出，其他部分没有解释，因此只出现在收到你签名请求的交易上。</li>
+</ul>
+<h3 id="what-feesdeducted-means-for-each-wallet">每钱包个feesDeducted个是什么意思?</h3>
+<table>
+<thead>
+<tr>
+<th>钱包</th>
+<th><code>feesDeducted</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>本地转账发件人</td>
+<td>钱包的收费加上它发送的信息的转发费。</td>
+</tr>
+<tr>
+<td>Jetton 转账发件人，溢额退还给发件人</td>
+<td>钱包为转账损失的吨位:它的费用加上随附的吨位，减去退还的超额，加上收取超额的费用。 当一个外部信息包含数个Jetton 转账(多端发送)时，损失就是整个信息的损失:返回钱包的所有超额都会被减掉。</td>
+</tr>
+<tr>
+<td>发件人，杰顿转账，多余发送到另一个钱包</td>
+<td>钱包的收费加上所附的全额TON. 溢额作为单独的交易作为另外的钱包运抵(见<a href="#excess-sent-to-another-wallet">超额发送到另一个钱包</a>)。</td>
+</tr>
+<tr>
+<td>收件人</td>
+<td>接收转账的钱包交易的收费。 对于本地转账来说，这主要是处理收到的信息的Gas 费。对于一个使用钱包代码的远期金额太小、无法支付的Jetton 转账，它只是钱包的存储费。</td>
+</tr>
+</tbody>
+</table>
+<p>对于Jetton发件人来说，<code>fundingSpent</code>是<code>feesDeducted</code>中的全部，不是钱包自己的交易费用。它包括Jetton 钱包的费用、转账创建时接收人的Jetton ZaXA所保存的TON的费用、交付给收件人的远期金额，如果多余款项退还给发件人，则收取的费用。这些部分不单独报告。</p>
+<aside class="callout">
+<strong>警告</strong>
+<p>Jetton发信人的<code>feesDeducted</code>不仅是一种费用，还可以包括留在另一个账户的TON,例如新建的Jetton 钱包的最低余额和交给接收者的预付款。</p>
+</aside>
+<h3 id="when-an-entry-is-missing">当缺少一个条目时</h3>
+<p>Fireblocks只有在从完成的链上交易中证明时才会报告一个数额。 如果无法，钱包在<code>feeInfo</code>中的条目和对象将被排除在外，而不是以估计值报告。其他钱包的数字仍然被报告。</p>
+<p>一个不付任何款项的钱包报告为零，从未被遗漏。例如，一个没有预付金额的Jetton 转账，也没有通知你的钱包。 <code>RECIPIENT</code> 无条目 <code>txHash</code> 和每个数字 <code>"0"</code>,并 <code>feeInfo.recipient.feesDeducted</code> is <code>"0.000000000"</code>.</p>
+<p>没有报告下列细目:</p>
+<ul>
+<li>转账在费用细目提供之前处理过。</li>
+<li>杰顿转账弹出。</li>
+</ul>
+<p>当转账显示非常长的信息时，<code>feeBreakdowns</code>、 <code>messageContent</code> 或两者都可能被排除在外。 <code>tonTransferType</code> 总是包括 <code>hashes</code>、 <code>isFeeExcess</code> 和顶级 <code>feeInfo</code>。</p>
+<h2 id="worked-examples">工作实例</h2>
+<p>以下所有数额均来自已完成的主网转账。地址和仓储是占位符。</p>
+<h3 id="native-ton-transfer-between-two-of-your-vault-accounts">原生TON 转账在你的金库账户中两个之间</h3>
+<p>你从一个金库账户到另一个0.468899688 TON。两个钱包都属于你的工作区，所以Fireblocks 记录了一个交易包含两个条目，<code>feeInfo</code> 包含 <code>sender</code> 和 <code>recipient</code>。</p>
+<pre><code class="language-json">"feeInfo": {
+  "networkFee": "0.0004755",
+  "sender": { "feesDeducted": "0.000475500" },
+  "recipient": { "feesDeducted": "0.000066069" }
+},
+"blockchainInfo": {
+  "tonTransferType": "NATIVE",
+  "feeBreakdowns": [
+    {
+      "role": "SENDER",
+      "address": { "raw": "0:&lt;sender-raw-address&gt;", "userFriendly": "&lt;sender-address&gt;" },
+      "txHash": "&lt;sender-transaction-hash&gt;",
+      "feeBreakdown": {
+        "totalOutMsgsForwardFees": "57424",
+        "chainReported": {
+          "totalFees": "418076",
+          "storageFees": "31",
+          "gasFees": "220534",
+          "actionFees": "28710",
+          "forwardFees": "86134",
+          "importFee": "168801"
+        }
+      }
+    },
+    {
+      "role": "RECIPIENT",
+      "address": { "raw": "0:&lt;recipient-raw-address&gt;", "userFriendly": "&lt;recipient-address&gt;" },
+      "txHash": "&lt;recipient-transaction-hash&gt;",
+      "feeBreakdown": {
+        "totalOutMsgsForwardFees": "0",
+        "chainReported": {
+          "totalFees": "66069",
+          "storageFees": "1",
+          "gasFees": "66068",
+          "actionFees": "0",
+          "forwardFees": "0"
+        }
+      }
+    }
+  ]
+}
+</code></pre>
+<ul>
+<li>发件人:<code>feesDeducted</code> = <code>totalFees</code> + <code>totalOutMsgsForwardFees</code> = 418,076 + 57,424 = 475,500 nanoTON. 离岸土著转账等于 <code>networkFee</code>。</li>
+<li><code>forwardFees</code>(86,134)是<code>actionFees</code>(28,710)加上<code>totalOutMsgsForwardFees</code>(57,424),加上<code>totalFees</code>,将计算两次<code>actionFees</code>。</li>
+<li>收款人:钱包人支付了66,069 nanoTON美元，因此贷记了0.468899688-0.000066069=0.468833619 TON美元。</li>
+<li>工作区的总费用为475,500+66,069=541,569 nanoTON(0.000541569 TON)。 <code>networkFee</code>只支付钱包次发送。</li>
+</ul>
+<p>如果目的地是外部地址，则交易只携带<code>SENDER</code>条目和<code>feeInfo.sender</code>。</p>
+<h3 id="outgoing-jetton-transfer-with-the-excess-returned">Jetton 转账的溢额已退还</h3>
+<p>你发送2.24 USDT到外部地址。 Fireblocks 附加0.14 TON, 0.138533961 TON 返回您的 Z XBUT 作为溢额。 转账创建了收件人的 Jetton 钱包。</p>
+<pre><code class="language-json">"feeInfo": {
+  "networkFee": "0.002638983",
+  "sender": { "feesDeducted": "0.002677450" }
+},
+"blockchainInfo": {
+  "tonTransferType": "JETTON",
+  "feeBreakdowns": [
+    {
+      "role": "SENDER",
+      "address": { "raw": "0:&lt;sender-raw-address&gt;", "userFriendly": "&lt;sender-address&gt;" },
+      "txHash": "&lt;sender-transaction-hash&gt;",
+      "feeBreakdown": {
+        "totalOutMsgsForwardFees": "78757",
+        "chainReported": {
+          "totalFees": "1094186",
+          "storageFees": "7",
+          "gasFees": "433001",
+          "actionFees": "39377",
+          "forwardFees": "118134",
+          "importFee": "621801"
+        },
+        "fundingSpent": "1504507"
+      }
+    }
+  ]
+}
+</code></pre>
+<p>0.002677450 TON号车去了哪里:</p>
+<table>
+<thead>
+<tr>
+<th>编</th>
+<th style="text-align:right">TON</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>发送钱包自己的费用(<code>totalFees</code> + <code>totalOutMsgsForwardFees</code>)</td>
+<td style="text-align:right">0.001172943</td>
+</tr>
+<tr>
+<td>两名Jetton 钱包的费用，从所附的TON美元中支付</td>
+<td style="text-align:right">0.000491605</td>
+</tr>
+<tr>
+<td>由接收方新的Jetton 钱包作为最低平衡</td>
+<td style="text-align:right">0.000974433</td>
+</tr>
+<tr>
+<td>交付给收款人的预发金额</td>
+<td style="text-align:right">0.000000001</td>
+</tr>
+<tr>
+<td>收取超额费用</td>
+<td style="text-align:right">0.000038468</td>
+</tr>
+<tr>
+<td><strong><code>feesDeducted</code>,转账美元造成的钱包美元余额减少TON美元</strong></td>
+<td style="text-align:right"><strong>0.002677450</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>最后四行加<code>fundingSpent</code>(0.001504507 TON):随附的0.14 TON减去0.138533961 TON的溢额加上0.000038468 TON的收费。</li>
+<li><code>networkFee</code>是0.002638983 TON,因为它不包括收取溢额的费用，并再次增加预留数额。</li>
+<li>发货人Jetton 钱包也从自己的余额中支付了0.000000005 TON美元的储存费，Jetton 钱包人从自己的余额支付的费用不是细目的一部分。</li>
+</ul>
+<h3 id="incoming-native-ton-transfer">来港定居人士 TON 转账</h3>
+<p>外部钱包发送1 TON到你的金库账户。</p>
+<pre><code class="language-json">"amount": "1",
+"feeInfo": {
+  "networkFee": "0.000388277",
+  "recipient": { "feesDeducted": "0.000051706" }
+},
+"blockchainInfo": {
+  "tonTransferType": "NATIVE",
+  "feeBreakdowns": [
+    {
+      "role": "RECIPIENT",
+      "address": { "raw": "0:&lt;your-raw-address&gt;", "userFriendly": "&lt;your-address&gt;" },
+      "txHash": "&lt;your-transaction-hash&gt;",
+      "feeBreakdown": {
+        "totalOutMsgsForwardFees": "0",
+        "chainReported": {
+          "totalFees": "51706",
+          "storageFees": "38",
+          "gasFees": "51668",
+          "actionFees": "0",
+          "forwardFees": "0"
+        }
+      }
+    }
+  ]
+}
+</code></pre>
+<ul>
+<li>钱包支付了 0.000051706 TON，几乎全部为 Gas 费。余额净增加 1 − 0.000051706 = 0.999948294 TON。</li>
+<li><code>networkFee</code>(0.000388277 TON)是钱包的发送费用，不是你的费用。</li>
+</ul>
+<p>对充值来说，差别最为重要。在主网充值通过发行合同发送的0.0001吨的充值中，<code>networkFee</code>是0.002074288吨，这是开始发行的账户的费用。接收钱包的<code>feesDeducted</code>是0.000009936吨(<code>storageFees</code> 2和<code>gasFees</code> 9,934纳米吨),因此它被记入了0.00000064吨的贷项。</p>
+<h3 id="incoming-jetton-transfer">杰特顿转账来袭</h3>
+<p>另外Fireblocks 工作区给你53,661 USDT美元，预留金额为1 nanoTON. 你钱包美元的唯一费用是处理代币份通知，远期金额太小，无法支付钱包份代码的操作费，因此钱包份仅支付存储费。</p>
+<pre><code class="language-json">"feeInfo": {
+  "networkFee": "0.001035344",
+  "recipient": { "feesDeducted": "0.000000056", "valueCredited": "0.000000001" }
+},
+"blockchainInfo": {
+  "tonTransferType": "JETTON",
+  "feeBreakdowns": [
+    {
+      "role": "RECIPIENT",
+      "address": { "raw": "0:&lt;your-raw-address&gt;", "userFriendly": "&lt;your-address&gt;" },
+      "txHash": "&lt;your-transaction-hash&gt;",
+      "feeBreakdown": {
+        "totalOutMsgsForwardFees": "0",
+        "chainReported": {
+          "totalFees": "56",
+          "storageFees": "56",
+          "gasFees": "0",
+          "actionFees": "0",
+          "forwardFees": "0"
+        }
+      }
+    }
+  ]
+}
+</code></pre>
+<ul>
+<li>你钱包的TON余额的净变化是<code>valueCredited</code>减<code>feesDeducted</code>:1-56=55 nanoTON.</li>
+<li><code>networkFee</code>(0.001035344 TON)是发送费用工作区美元，工作区美元本身的数字为交易:<code>feeInfo.sender.feesDeducted</code>是<code>0.001101411</code>。</li>
+<li>你的Jetton 钱包的费用是寄件人TON支付的。</li>
+</ul>
+<h3 id="excess-sent-to-another-wallet">超额发送到另一个钱包</h3>
+<p>你发送1,000 USDT 在你的金库账户和0.158895 TON之间，<code>extraParameters.feeExcessDestination</code>发送溢额到第三个金库账户。 Fireblocks记录 2 交易与相同的交易哈希。</p>
+<p>杰顿转账:</p>
+<pre><code class="language-json">"feeInfo": {
+  "networkFee": "0.159474513",
+  "sender": { "feesDeducted": "0.159474512" },
+  "recipient": { "feesDeducted": "0.000000001", "valueCredited": "0.000000001" }
+}
+</code></pre>
+<p>发件人<code>feesDeducted</code>点数TON(<code>fundingSpent</code>是<code>158895000</code> nanoTON),加上钱包本身的费用(579,512 nanoTON),交易点数还包含<code>RECIPIENT</code>个条目，<code>feeInfo.recipient</code>点数显示收款人1 nanoTON美元的费用和收到的1 nanoTON美元预付款。</p>
+<p>超过0.158363394 TON至3 金库账户的TON 转账名新来港定居人士:</p>
+<pre><code class="language-json">"feeInfo": {
+  "networkFee": "0",
+  "recipient": { "feesDeducted": "0.000038470" }
+},
+"blockchainInfo": {
+  "tonTransferType": "NATIVE",
+  "isFeeExcess": true,
+  "feeBreakdowns": [
+    {
+      "role": "RECIPIENT",
+      "address": { "raw": "0:&lt;excess-raw-address&gt;", "userFriendly": "&lt;excess-address&gt;" },
+      "txHash": "&lt;excess-transaction-hash&gt;",
+      "feeBreakdown": {
+        "totalOutMsgsForwardFees": "0",
+        "chainReported": {
+          "totalFees": "38470",
+          "storageFees": "2",
+          "gasFees": "38468",
+          "actionFees": "0",
+          "forwardFees": "0"
+        }
+      }
+    }
+  ]
+}
+</code></pre>
+<p>为了得到工作区美元的费用，将2 交易美元合在一起:发送者<code>feesDeducted</code>美元减去交易美元，加上交易美元加<code>feesDeducted</code>美元。这是0.159474512-0.158363394美元加0.000038470美元=0.001149588 TON美元。接收者1 nanoTON美元和1 nanoTON美元注销。</p>
+<h2 id="learn-more">了解详情</h2>
+<ul>
+<li>TON份文件中的<a href="https://docs.ton.org/foundations/fees">交易费</a>份:储存、Gas份、行动、转发和进口费用。</li>
+<li>TON文档中的 <a href="https://docs.ton.org/foundations/phases">执行阶段</a>: 收费的顺序，以及计算阶段被跳过时。</li>
+<li>TON文档中的<a href="https://docs.ton.org/contracts/standard/tokens/jettons/how-it-works#token-transfer">杰顿:它是如何工作的</a>:转账、通知和多余信息。</li>
+<li><a href="https://github.com/ton-blockchain/TEPs/blob/master/text/0074-jettons-standard.md">TEP-74 杰特顿标准</a>,TON增强提案定义杰特顿。</li>
+<li>API参考的<a href="https://developers.fireblocks.com/reference/webhooks-structures-eventtypes-transaction.md#feeinfo">feeInfo</a>和<a href="https://developers.fireblocks.com/reference/transaction-objects.md#blockchaininfo">BlockchainInfo</a>。</li>
+</ul>

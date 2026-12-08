@@ -1,0 +1,52 @@
+<aside class="callout"><p>Fireblocks 建议先安装<a href="/docs/building-with-ai#fireblocks-documentation-mcp">文档 MCP</a>，以便开发工具直接检索官方资料。手动安装见<a href="/docs/quickstart">快速入门</a>。</p></aside>
+<p><a href="https://github.com/fireblocks/ts-sdk">官方 TypeScript SDK</a> 可在 Node.js 应用中查询金库、创建账户和提交交易。主要使用 ethers.js 或 web3.js 的 EVM 应用也可查看 <a href="/reference/evm-web3-provider">Web3 Provider</a>。</p>
+<h2 id="using-the-fireblocks-sdk">使用 Fireblocks SDK</h2>
+<h3 id="install-node-v16-or-newer">安装 Node.js 16 或更高版本</h3>
+<p>文档示例的运行环境为 Node.js 16 或以上。用 <code>node -v</code> 核对当前版本，并按所安装 SDK 的包元数据确认运行时要求。可从 <a href="https://nodejs.org/en/download/">Node.js 官网</a>获取安装包。</p>
+<h3 id="install-fireblocksts-sdk">安装 @fireblocks/ts-sdk</h3>
+<p>在应用目录安装官方 <a href="https://www.npmjs.com/package/@fireblocks/ts-sdk">npm 包</a>。</p>
+<figure class="code-example"><figcaption>Shell</figcaption><pre><code class="language-bash">npm install @fireblocks/ts-sdk</code></pre></figure>
+<h3 id="your-first-fireblocks-typescript-code-example">第一个 TypeScript 示例</h3>
+<p>以下片段使用沙盒。签名私钥从受控路径读取，应用服务负责提供 API 用户标识和文件路径。</p>
+<table><thead><tr><th scope="col">工作区环境</th><th scope="col">API 基础地址</th></tr></thead><tbody><tr><td>美国沙盒</td><td><code>https://sandbox-api.fireblocks.io/v1</code></td></tr><tr><td>美国主网或测试网</td><td><code>https://api.fireblocks.io/v1</code></td></tr><tr><td>EU 主网或测试网</td><td><code>https://eu-api.fireblocks.io/v1</code></td></tr><tr><td>EU2 主网或测试网</td><td><code>https://eu2-api.fireblocks.io/v1</code></td></tr></tbody></table>
+<p>凭证必须与目标区域及环境匹配。不同 SDK 可使用自己的 <code>BasePath</code> 枚举。详见<a href="/docs/workspace-environments">工作区环境</a>。</p>
+<figure class="code-example"><figcaption>TypeScript · 初始化与查询</figcaption><pre><code class="language-typescript">import { readFileSync } from "node:fs";
+import { BasePath, Fireblocks, TransferPeerPathType } from "@fireblocks/ts-sdk";
+
+const apiKey = process.env.FIREBLOCKS_API_KEY;
+const keyPath = process.env.FIREBLOCKS_SECRET_KEY_PATH;
+if (!apiKey || !keyPath) throw new Error("缺少 Fireblocks 沙盒凭证");
+
+const fireblocks = new Fireblocks({
+  apiKey,
+  basePath: BasePath.Sandbox,
+  secretKey: readFileSync(keyPath, "utf8"),
+});
+
+async function getFirstPage() {
+  const response = await fireblocks.vaults.getPagedVaultAccounts({ limit: 10 });
+  return response.data;
+}</code></pre></figure>
+<p>用 <code>vaults.createVaultAccount</code> 可在沙盒创建金库账户。预先生成建户业务的幂等键，对同一建户请求的重试复用该键。</p>
+<figure class="code-example"><figcaption>TypeScript · 创建金库</figcaption><pre><code class="language-typescript">async function createSandboxVault(name: string, idempotencyKey: string) {
+  const response = await fireblocks.vaults.createVaultAccount({
+    createVaultAccountRequest: { name, hiddenOnUI: false, autoFuel: false },
+    idempotencyKey,
+  });
+  return response.data;
+}</code></pre></figure>
+<p>普通转账需提供资产、来源、目标与金额。金额用十进制字符串，<code>externalTxId</code> 取自已持久化的业务单号。下面仅定义函数；实际调用前应核对沙盒资产和两个金库 ID。</p>
+<figure class="code-example"><figcaption>TypeScript · 组装沙盒转账</figcaption><pre><code class="language-typescript">async function transferInSandbox(
+  assetId: string, amount: string, source: string, destination: string,
+  externalTxId: string,
+) {
+  const response = await fireblocks.transactions.createTransaction({
+    transactionRequest: {
+      assetId, amount, externalTxId,
+      source: { type: TransferPeerPathType.VaultAccount, id: source },
+      destination: { type: TransferPeerPathType.VaultAccount, id: destination },
+    },
+  });
+  return response.data;
+}</code></pre></figure>
+<p>创建接口返回后使用<a href="/reference/monitoring-transaction-status">交易状态</a>跟踪后续处理；超时后先按原外部交易 ID 核查。</p>

@@ -1,0 +1,141 @@
+
+<blockquote>
+<p>查查区块链地址背后的法律实体通过Fireblocks API管理您的地址登记参与</p>
+</blockquote>
+<p>地址登记系统图区块链地址是Fireblocks个控制这些地址的法律实体的地址，默认每工作区个地址可以自由使用，并按同意方式工作:在工作区个客户参与的情况下，其他参与客户可以查看你的地址，也可以查看他们的地址。结果来自已登记的数据，而不是交易个超自然数据。要作为一个经核实的实体出现，则在<a href="https://developers.fireblocks.com/reference/legal-entity-setup.md">设置法律实体</a>年登记LEI个地址;接受或拒绝交易个对应方的地址，见<a href="https://developers.fireblocks.com/docs/address-registry-screening.md">地址登记簿筛查概览</a>。</p>
+<h2 id="what-you-can-do-through-the-api">API 支持的操作</h2>
+<table>
+<thead>
+<tr>
+<th>任务</th>
+<th>控制台</th>
+<th>API</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>找一个地址</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/look-up-legal-entity-by-blockchain-address"><code>GET /address_registry/legal_entities/{address}</code></a></td>
+</tr>
+<tr>
+<td>获取工作区的参与状态</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/get-address-registry-status-for-this-workspace.md">获得参与地位</a></td>
+</tr>
+<tr>
+<td>选择工作区英寸</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/opt-this-workspace-in-to-the-address-registry"><code>POST /address_registry/tenant</code></a></td>
+</tr>
+<tr>
+<td>选择工作区退出</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/opt-this-workspace-out-of-the-address-registry"><code>DELETE /address_registry/tenant</code></a>. 成功的反应返回 <code>OPTED_OUT</code></td>
+</tr>
+<tr>
+<td>列表金库账户选择退出</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/list-vault-level-address-registry-opt-outs-paginated.md">列出金库级选择退出</a></td>
+</tr>
+<tr>
+<td>opt 金库账户退出</td>
+<td>是</td>
+<td><a href="https://developers.fireblocks.com/api-reference/compliance/add-vault-accounts-to-the-address-registry-opt-out-list.md">在选择退出列表中添加金库账户</a></td>
+</tr>
+<tr>
+<td>在账户一级选择退出(所有当前和未来的工作区)</td>
+<td>通过您的客户成功管理器</td>
+<td>No</td>
+</tr>
+<tr>
+<td>注册法律实体和地图金库账户</td>
+<td>是</td>
+<td>见<a href="https://developers.fireblocks.com/reference/legal-entity-setup.md">设置法律实体</a></td>
+</tr>
+<tr>
+<td>导出地址所有权证明</td>
+<td>是</td>
+<td>见<a href="https://developers.fireblocks.com/docs/export-proof-of-ownership.md">导出地址所有权证明</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="look-up-an-address">找一个地址</h2>
+<p>需要时给查询的端点. URL- encode 地址打电话。 您可以查找任何地址: 不需要有活动或待定的交易。 只有参与地址注册的工作区可以查询它。</p>
+<pre><code class="language-ts">const { data } = await fireblocks.compliance.getLegalEntityForAddress({
+  address: "0x742d35cc6634c0532925a3b844bc9e7595f0beb0",
+});
+
+if (data.leiData) {
+  console.log(data.entityName, data.jurisdiction, data.lei);
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>leiData</code></td>
+<td><code>true</code> 当结果被核实时——对应方宣布为LEI, 实体数据来自GLEIF, Fireblocks的合规小组确认法律实体的名称与Fireblocks自己的客户记录相符。 <code>false</code> 如果那条链子没有发生的话</td>
+</tr>
+<tr>
+<td><code>entityName</code></td>
+<td>法律实体的名字。</td>
+</tr>
+<tr>
+<td><code>jurisdiction</code></td>
+<td>ISO 3166-1 Alpha-2国家代码。</td>
+</tr>
+<tr>
+<td><code>lei</code></td>
+<td>法律实体标识符。 当<code>leiData</code>是 <code>false</code> 时可能是空的。</td>
+</tr>
+<tr>
+<td><code>travelRuleProviders</code></td>
+<td>旅行规则供应商，该实体申报了<code>TRAVEL_RULE_PROVIDER_NOTABENE</code>、<code>TRAVEL_RULE_PROVIDER_SYGNA</code>、<code>TRAVEL_RULE_PROVIDER_TRISA</code>或<code>TRAVEL_RULE_PROVIDER_OPENVASP</code>。</td>
+</tr>
+<tr>
+<td><code>email</code></td>
+<td>该实体的旅行规则联系电子邮件，如果有的话。</td>
+</tr>
+<tr>
+<td><code>proofOfOwnershipAvailable</code></td>
+<td>您目前能否为此地址创建所有权证明文件; 见 <a href="https://developers.fireblocks.com/docs/export-proof-of-ownership.md">导出地址所有权证明</a>。</td>
+</tr>
+</tbody>
+</table>
+<p>没有单独的“ 验证” 字段—— <code>leiData</code> 就是这个信号。 任何其他信息都是基于 Fireblocks 数据，没有独立检查。</p>
+<p>查询仅返回关于法律实体的信息: 名称、 管辖权和申报的 LEI。 它从不返回有关该实体客户或账户持有人的任何信息，注册处与金库地址和被识别的个人之间没有任何联系。</p>
+<p>如果对手不是 Fireblocks 客户，选择退出或者处于一个不支持的环境中，则查找返回<code>not_found</code>。 <code>not_found</code> 结果并不意味着地址是无人托管的、 非法的或不符合要求的。</p>
+<p>您只能查看一个特定的地址: 您无法反向列出注册或查询。 为了防止批量数据提取，搜索也会得到验证、 限值、 日盖和监控，因此询问的数量会与您的交易相称。 见<a href="#acceptable-use">可接受使用</a>。</p>
+<h2 id="manage-participation">管理参与</h2>
+<p>你可以随时选择退出你的整个工作区，或只选择特定的金库账户，然后再重新加入。选择退出有三种效果:</p>
+<ul>
+<li>搜索您选择的退出地址返回<code>not_found</code>。</li>
+<li>选择退出的工作区不能自己找地址</li>
+<li>合规工作流程建立在地址登记(包括<a href="https://developers.fireblocks.com/docs/address-registry-screening.md">地址登记簿筛查概览</a>)上，在您选择返回之前停止工作。</li>
+</ul>
+<p>要在您的账户中排除所有当前和未来的工作区，请联系您的客户成功管理器。</p>
+<h2 id="limitations">限制</h2>
+<ul>
+<li>不支持<strong>欧洲和瑞士主办的工作区</strong>, 查看这些工作区返回的地址 <code>not_found</code></li>
+<li><strong>开发者沙盒工作区</strong>不支持地址登记</li>
+<li><strong>覆盖面</strong>限于Fireblocks网络内的地址。</li>
+</ul>
+<h2 id="acceptable-use">可接受使用</h2>
+<p>地址登记处的存在只是为了核查与数字资产交易有关的对应方。</p>
+<ul>
+<li>用它做其他任何用途。</li>
+<li>散装、散装或系统地从中提取数据。</li>
+<li>检索、再分配或将查询结果或从中获取的任何数据商业化。</li>
+<li>试图利用个人的数据来识别、描述或去匿名。</li>
+<li>用来监视或竞争情报</li>
+<li>循环技术控制，身份验证项要求，或费率限制。</li>
+</ul>
+<p>Fireblocks 监视器用于滥用，如果检测到滥用，可以中止或取消访问，无论是否通知。使用时必须遵守与Fireblocks的协议。您还应当评估自己参与的数据保护义务。</p>
+<h2 id="on-the-help-center">帮助中心</h2>
+<p>寻找控制台的地址或管理参与，见<a href="https://support.fireblocks.io/hc/en-us/articles/30614328858652-About-Address-Registry">地址登记簿概览</a>。</p>

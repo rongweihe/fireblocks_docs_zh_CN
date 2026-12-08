@@ -1,0 +1,125 @@
+
+<aside class="callout">
+<strong>说明</strong>
+<p>您必须拥有 Google Cloud 账户的必备权限才能执行维护操作。</p>
+</aside>
+<h2 id="view-the-logs">查看日志</h2>
+<p>要查看联合签名器日志，请前往 <a href="https://console.cloud.google.com/compute/instances">GCP 的 VM 实例页面</a> 并验证您是否看到正确的工程( 例如“ GCP- Customer- 联合签名器- Dev ” )。 在此之后，请点击相关的 VM 名称，然后按下“ 博客 ” ( 它出现在 “ Logs ” 下)。 这将打开一个新窗口，使用客户联合签名器的日志。</p>
+<h2 id="observe-the-status">观察状态</h2>
+<p>为了检查联合签名器的健康状况，请执行以下命令:</p>
+<pre><code class="language-bash">gcloud compute instances describe &lt;vm-name&gt; --zone=&lt;vm-zone&gt; | grep status
+</code></pre>
+<p>在输出中搜索 VM 的 <code>status</code> 字段，并确认该字段设置为 <code>RUNNING</code>。 但是，这并不能保证联合签名器的健康。 为了验证其功能，监控交易通过它的活动。</p>
+<p>此外，使用<a href="https://support.fireblocks.io/hc/en-us/articles/17923671680540-The-Co-signer-management-tab">联合签名器管理标签</a>观察在线/离线状态。</p>
+<h2 id="list-the-paired-api-users">列出已配对的 API 用户</h2>
+<p>使用 <a href="https://support.fireblocks.io/hc/en-us/articles/17923671680540-The-Co-signer-management-tab">联合签名器管理标签</a> 观察配对的 API 用户。</p>
+<h2 id="retrieve-the-public-key">获取公钥</h2>
+<p>您可以在 Google Cloud 的控制台中查看联合签名器的日志，以找到回调处理程序服务器用于 JWT - encoded 签名信件身份验证的公钥个日志。 请在日志中搜索 <code>public key</code>个日志，如以下示例所示。</p>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/f1fc274e20207cab.png"/></p>
+<h2 id="stop-the-co-signer">停止联合签名器</h2>
+<p>您可以通过运行来停止联合签名器:</p>
+<pre><code class="language-bash">gcloud compute instances stop &lt;vm-name&gt; --zone=&lt;vm-zone&gt;
+</code></pre>
+<aside class="callout">
+<strong>说明</strong>
+<p>此操作不会删除 VM。</p>
+</aside>
+<p>您也可以从 GCP 控制台中阻止 VM。</p>
+<h2 id="restart-the-co-signer">重启联合签名器</h2>
+<p>如果联合签名器的 VM 被击落，鉴于联合签名器已创建，您可以通过运行重新启动联合签名器:</p>
+<pre><code class="language-bash">gcloud compute instances start &lt;vm-name&gt; --zone=&lt;vm-zone&gt;
+</code></pre>
+<p>当安装后重新启动联合签名器时，它会使用相同的配置( metatadata), 所以不需要再次输入所有参数。</p>
+<h2 id="retrieve-the-running-version">获取运行中的版本</h2>
+<p>使用 Google Cloud 的控制台查看联合签名器运行中的图像版本 <code>tee-image-reference</code> 字段中 <code>Custom metadata</code> 中输入 <code>Details</code> 节。</p>
+<p>或者，您可以在实例日志中搜索 <code>Initializing CustomerCosignerGCPConfidentialSpace, commit sha</code>。</p>
+<h2 id="update-proxy-settings"><strong>更新代理服务器设置</strong></h2>
+<p>您可以在运行中的联合签名器上更新或删除代理设置，而不执行完整升级。 安装/ 升级脚本上的 <code>--update-proxy</code> 标记会处理此事项。 它会更新 VM 实例元数据，并重置 VM 以应用更改。 没有创建新的 VM。</p>
+<p>操作造成大约2分钟的停机时间，而VM重新开始。</p>
+<h3 id="run-the-update"><strong>运行更新</strong></h3>
+<pre><code class="language-bash">./client_install_upgrade_api_cosigner_script.sh --update-proxy cloud-resources-&lt;timestamp&gt;.yaml
+</code></pre>
+<p>用安装过程中产生的资源文件替换 <code>cloud-resources-&lt;timestamp&gt;.yaml</code>。</p>
+<h4 id="what-the-script-does"><strong>剧本是做什么的</strong></h4>
+<ol>
+<li>从资源 YAML 文件装入您当前配置，并显示摘要，包括代理服务器是否已经配置。</li>
+<li>提示您使用新的代理服务器 URL。要删除已有的代理，请按 <strong>输入</strong> 键时不输入值。</li>
+<li>如果提供了代理文件 URL, 则使用您的云 KMS 密钥加密( 凭证从未以纯文本存储), 那么会提示 <code>NO_PROXY</code> 个模式。 当前 <code>NO_PROXY</code> 值显示为默认值; 按 <strong>输入</strong> 来保存它。</li>
+<li>显示修改的概要，并在触摸运行中的 VM之前请求确认。</li>
+<li>使用新配置更新 VM 实例元数据，并重设 VM。</li>
+<li>将更新的代理服务器设置写入到您的资源 YAML 文件。</li>
+</ol>
+<h4 id="proxy-url-format"><strong>代理 URL 格式</strong></h4>
+<pre><code class="language-http">http://proxy.example.com:8080
+</code></pre>
+<p>要认证代理人，包括 URL 中凭证:</p>
+<pre><code class="language-http">http://username:password@proxy.example.com:8080
+</code></pre>
+<h4 id="effect-on-websocket-vs-long-polling"><strong>对WebSocket 与长期套用的影响</strong></h4>
+<p>配置代理后，联合签名器通过 REST 长轮询与 Fireblocks 通信。WebSocket 连接不一定能可靠穿过代理。移除代理后，联合签名器恢复到添加代理前使用的 WebSocket 设置。</p>
+<h4 id="verify-the-update"><strong>校验更新</strong></h4>
+<p>VM一旦返回在线(重置后约2分钟), 代用活动就会出现在云层记录中。 要流出最近的日志:</p>
+<pre><code class="language-bash">gcloud logging read 'resource.type=gce_instance AND labels.instance_name=YOUR_VM_NAME' \
+  --limit=50 \
+  --order=desc
+</code></pre>
+<p>将 <code>YOUR_VM_NAME</code> 替换为您的联合签名器 VM 名称( 在摘要中看到确认前的脚本打印)。</p>
+<h2 id="update-the-co-signer">更新联合签名器</h2>
+<aside class="callout">
+<strong>说明</strong>
+<p><strong>在升级期间保持签名:</strong> 此升级停止了运行您当前联合签名器的 VM, 为新版本创建了新的 VM, 所以联合签名器在新的 VM 运行之前无法签名。 要避免中断签名，请见 <a href="https://developers.fireblocks.com/cosigners/operations/upgrade-api-cosigner-without-downtime.md">保持签名服务可用的升级流程</a>。</p>
+</aside>
+<p>您可以运行以下脚本来更新联合签名器:</p>
+<pre><code class="language-bash">client_install_upgrade_api_cosigner_script.sh
+</code></pre>
+<aside class="callout">
+<strong>说明</strong>
+<p>如果你运行的版本早于2026.05.27, 剧本可以称为<code>client_stop_and_update_gcp_api_cosigner_script.sh</code>。</p>
+</aside>
+<p>此脚本执行以下操作:</p>
+<ul>
+<li>在升级前检查所需的 IAM 绑定，并提议为您运行任何缺失的赠款。</li>
+<li>停止运行当前联合签名器的现有 VM。</li>
+<li>插入新图像 SHA和参考，所以不需要手动 SHA 步骤。</li>
+<li>使用新版本的新图像 SHA 更新 OIDC 工作量身份库提供者的证明。</li>
+<li>创建一个新的 VM, 运行新图像，名为 <code>cosigner-YYYYMMDD-HHMMSS</code>, 与上一个 VM 在同一区域。</li>
+<li>在新 VM 创建后，取消上一张图像摘要的赠与。</li>
+</ul>
+<p>新的联合签名器 VM 使用与上一个数据库相同的数据库、密钥和云源资源。</p>
+<p>当无参数运行时，脚本会检测现有的 <code>cloud-resources</code> 文件，并询问是否安装或升级。 要进行非互动升级，请运行:</p>
+<pre><code class="language-bash">./client_install_upgrade_api_cosigner_script.sh --upgrade cloud-resources-&lt;timestamp&gt;.yaml
+</code></pre>
+<aside class="callout">
+<strong>说明</strong>
+<ul>
+<li><strong>新的VM号一旦完全投入使用，就删除。</strong> 由于策略的配置是为了保护VM的删除，所以使用GCP 控制台的设置来禁用<code>VM &gt; Edit &gt; UNtag "Enable deletion protection"</code>下的删除保护，并在删除VM之前保存新的设置。</li>
+<li>如果在安装联合签名器时配置了一个代理服务器，升级会自动将该配置向前。 不需要追加输入。 要更改或删除运行中的联合签名器的代理服务器设置，请使用 <code>--update-proxy</code> 标记，而不是进行升级。 见 <a href="https://developers.fireblocks.com/cosigners/google-cloud/api-cosigner-maintenance-gcp-confspace.md#update-proxy-settings">更新代理服务器设置</a> 部分。</li>
+</ul>
+</aside>
+<h2 id="migrate-to-a-new-machine">迁移到新主机</h2>
+<p>停止目前的联合签名器 VM, 并使用VM以外的相同资源设置新的。</p>
+<h2 id="configure-the-communication-protocol">配置通信协议</h2>
+<p>WebSocket是联合签名器用于与 Fireblocks SaaS. 进行通信的默认协议。 在安装新的联合签名器或编辑现有 VM 元数据时，您可以切换到 HTTP 个长的投票。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>如果你运行的版本早于2026.05.27, 剧本可以称为<code>client_install_gcp_api_cosigner_script.sh</code>。</p>
+</aside>
+<h3 id="on-a-new-vm">在一个新的 VM 上</h3>
+<p><code>client_install_upgrade_api_cosigner_script.sh</code> 脚本会处理您的通讯协议;不需要编辑脚本。</p>
+<ul>
+<li>交互式安装询问: <em>您是否打算在回调处理程序中使用重试机制?</em>
+<ul>
+<li><strong>No</strong> - 联合签名器使用 WebSocket.</li>
+<li><strong>是</strong>——联合签名器使用HTTP长时间投票。</li>
+</ul>
+</li>
+<li>非交互式安装从 YAML 读取 <code>callback_retry_mechanism</code> 字段。</li>
+</ul>
+<h3 id="on-an-existing-vm">现有的 VM</h3>
+<p>如果您不想创建新的 VM, 您可以编辑已有的 VM 元数据，并重新启动该元数据以切换到 HTTP 长的民意测验。</p>
+<ul>
+<li>停止联合签名器VM。</li>
+<li>GCP 控制台，定位<code>VM &gt; Edit &gt; Metadata</code>。</li>
+<li>从<code>tee-cmd</code> <code>Value 1</code>匹配键1中删除 " <code>--websocket</code> "。</li>
+<li>单击保存并重新启动 VM 来应用更改。</li>
+</ul>

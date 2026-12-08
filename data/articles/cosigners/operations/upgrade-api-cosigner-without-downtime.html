@@ -1,0 +1,59 @@
+
+<blockquote>
+<p>选择API 联合签名器升级办法，保持签名可用性:一次提高联合签名器的高度可用性，或先增加第二个联合签名器。</p>
+</blockquote>
+<p>此页面有助于您选择升级方法并排序步骤，这样您的工作区可以在API 联合签名器升级时继续签名。 平台维护页面描述阻止联合签名器的本地升级，这样一个联合签名器在升级时无法签名。 Fireblocks 建议升级在 <a href="https://developers.fireblocks.com/cosigners/operations/multiple-cosigners-high-availability.md">高可用性(主动-活动)</a> 中一次运行的联合签名器，这样其他人会继续签名。</p>
+<p>本页涵盖步骤的顺序以及它们之间的核查内容。 程序本身在每一步骤链接的页面上。</p>
+<h2 id="choose-an-approach">选择一个方法</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">你的设置</th>
+<th style="text-align:left">A. 方法</th>
+<th style="text-align:left">原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">你已经运行两个或更多联合签名器</td>
+<td style="text-align:left"><a href="#upgrade-one-co-signer-at-a-time">一次升级一个联合签名器</a>. 在下次启动之前，验证升级后的联合签名器是健康的。</td>
+<td style="text-align:left">虽然停了联合签名器个用户，其他用户则有API个用户，在同样的策略条规则中继续签字。</td>
+</tr>
+<tr>
+<td style="text-align:left">你运行一个联合签名器</td>
+<td style="text-align:left"><a href="#add-a-second-co-signer-before-upgrading">在升级前添加第二个联合签名器</a>,然后升级</td>
+<td style="text-align:left">现场升级停止了联合签名器，所以首先添加第二个联合签名器是保持签名可用的方法。</td>
+</tr>
+</tbody>
+</table>
+<p>这两种办法都需要至少两个联合签名器。它们涉及SGX、AWS Nitro和GCP机密空间，而联合签名器可以在不同的平台上运行。</p>
+<h2 id="upgrade-one-co-signer-at-a-time">一次升级一个联合签名器</h2>
+<p><strong>1. 平行确认联合签名器标志</strong></p>
+<p>检查每个指定联合签名器的政策规则是否都列出了<a href="https://developers.fireblocks.com/cosigners/operations/multiple-cosigners-high-availability.md#configuring-multiple-co-signers-to-work-in-parallel">高可用部署</a> 中描述的配对多个联合签名器的 API 用户。</p>
+<p><strong>2. 提升第一个联合签名器</strong></p>
+<p>仅升级一个联合签名器，遵循其平台的更新步骤:<a href="https://developers.fireblocks.com/cosigners/sgx/api-cosigner-maintenance-sgx#update-the-co-signer">SGX</a>、<a href="https://developers.fireblocks.com/cosigners/aws/api-cosigner-maintenance-aws-nitro.md#update-the-co-signer">AWS 硝酸盐</a>或<a href="https://developers.fireblocks.com/cosigners/google-cloud/api-cosigner-maintenance-gcp-confspace.md#update-the-co-signer">GCP 机密空间</a>。</p>
+<p><strong>3. 核查升级后的联合签名器</strong></p>
+<p>确认升级后的联合签名器是在线的，从控制台状态或<code>lastSeen</code>在<a href="https://developers.fireblocks.com/cosigners/operations/api-cosigner-maintenance.md#check-co-signer-status-via-api">通过 API 检查联合签名器状态</a>中的价值来看，并显示<a href="https://developers.fireblocks.com/cosigners/operations/api-cosigner-newer-version.md#confirm-the-upgrade">确认升级</a>所述的新版本。</p>
+<p><strong>4. 更新下一个联合签名器</strong></p>
+<p>逐台升级和验证剩余的联合签名器，只有上一台通过验证后才开始下一台。</p>
+<h2 id="add-a-second-co-signer-before-upgrading">在升级前添加第二个联合签名器</h2>
+<p>工作区名所有人必须批准API名新用户的MPC 密钥分片和策略项修改，如<a href="https://developers.fireblocks.com/cosigners/overview/api-cosigner-installation-flow.md#get-the-pairing-token">安装 API 联合签名器</a>和<a href="https://developers.fireblocks.com/cosigners/operations/multiple-cosigners-high-availability.md#configuring-multiple-co-signers-to-work-in-parallel">高可用部署</a>所述。</p>
+<p><strong>1. 安装一个新的联合签名器</strong></p>
+<p>在另外一台机器上安装第二个联合签名器，并跟随<a href="https://developers.fireblocks.com/cosigners/overview/api-cosigner-installation-flow.md">安装 API 联合签名器</a>和您的平台安装页面。</p>
+<p><strong>2. 创建和配对新的API用户</strong></p>
+<p>创建一个新的 API 个用户，并将其与新的联合签名器个用户相配，详见 <a href="https://developers.fireblocks.com/cosigners/overview/api-cosigner-installation-flow.md#get-the-pairing-token">去拿配对令牌</a>。 配置新的 API 个用户，与回调处理程序 URL 个用户、 公钥个用户和<a href="https://developers.fireblocks.com/cosigners/operations/api-cosigner-operate.md#configure-the-callback-handler">配置回调处理程序</a> 个用户的连接模式相同。</p>
+<p><strong>3. 在政策规则中增加两个API用户</strong></p>
+<p>更新第策略条规则，以便其指定的第签名者条列出<a href="https://developers.fireblocks.com/cosigners/operations/multiple-cosigners-high-availability.md#configuring-multiple-co-signers-to-work-in-parallel">高可用部署</a>段所述的联合签名器名用户中的API名用户。</p>
+<p><strong>4. 确认新的联合签名器已在网上</strong></p>
+<p>在政策更新获得批准后，确认新的联合签名器是在线的，从控制台状态或<code>lastSeen</code>在<a href="https://developers.fireblocks.com/cosigners/operations/api-cosigner-maintenance.md#check-co-signer-status-via-api">通过 API 检查联合签名器状态</a>中的值来看。 Fireblocks对每个交易的指定API用户的顺序不同，所以联合签名器都参加签名。</p>
+<p><strong>5. 原联合签名器升级或退休</strong></p>
+<p>使用平台的更新步骤( <a href="https://developers.fireblocks.com/cosigners/sgx/api-cosigner-maintenance-sgx#update-the-co-signer">SGX</a>、 <a href="https://developers.fireblocks.com/cosigners/aws/api-cosigner-maintenance-aws-nitro.md#update-the-co-signer">AWS 硝酸盐</a> 或 <a href="https://developers.fireblocks.com/cosigners/google-cloud/api-cosigner-maintenance-gcp-confspace.md#update-the-co-signer">GCP 机密空间</a> ) 升级原联合签名器。 要将其退出，从策略条规则中删除 API 个用户，然后删除或禁用 API 个用户。</p>
+<h2 id="limits-and-cautions">限制和告诫</h2>
+<ul>
+<li><strong>交换和消息来源:</strong> 政策规则的源头是交易所或交易账户，只接受一个单一的 API 用户为指定的签名者，所以这种办法不适用于这些规则。见<a href="https://developers.fireblocks.com/cosigners/operations/multiple-cosigners-high-availability.md#exchange-or-fiat-accounts">汇兑账户或交易账户</a>。</li>
+<li><strong>仅 API 用户:</strong> 所有指定的签名者在一条规则中必须是 API 用户。 一条规则不能将 API用户与控制台用户合并。</li>
+</ul>
+<aside class="callout">
+<strong>警告</strong>
+<p><strong>升级不是迁移:</strong> 此页面添加第二个联合签名器，与原件同时运行。 将联合签名器移动到新机器上是不一样的: 新机器接管了现有的联合签名器，而旧的和新机器决不能同时运行。 在此情况下，请将 Migrate 转到一台用于 <a href="https://developers.fireblocks.com/cosigners/sgx/api-cosigner-maintenance-sgx#migrate-to-a-new-machine">SGX</a>、 <a href="https://developers.fireblocks.com/cosigners/aws/api-cosigner-maintenance-aws-nitro.md#migrate-to-a-new-machine">AWS 硝酸盐</a> 或 <a href="https://developers.fireblocks.com/cosigners/google-cloud/api-cosigner-maintenance-gcp-confspace.md#migrate-to-a-new-machine">GCP 机密空间</a> 的新机器。</p>
+</aside>

@@ -1,0 +1,207 @@
+
+<p>Fireblocks有三种工作区类型。您使用的工作区类型将决定您的能力，所以知道您在哪个类型工作是很重要的。</p>
+<ul>
+<li>开发者沙盒环境和测试网工作区用于开发和测试。</li>
+<li>主网工作区用于生产(用实际资金)。</li>
+</ul>
+<p>尽管每个工作区类型的能力不同，但它们都使用类似的API和SDKs, 允许您在应用到实际生产环境之前根据“较低”环境开发并测试您的代码。</p>
+<h2 id="what-is-a-workspace">什么是工作区</h2>
+<p>工作区是Fireblocks平台的一个独特例子。这是你和你的组织管理金库账户，资产，用户，交易，策略。学习更多 <a href="https://developers.fireblocks.com/docs/object-model.md">Fireblocks 对象模型</a>。</p>
+<p>每个工作区都是单独的BIP32-HD 钱包结构，由自己的主键制成，有自己的安全和交易策略。 API用户和API密钥属于特定的工作区，因此主网工作区需要与测试网工作区分开的API钥匙。</p>
+<h2 id="find-your-workspace-id">找到您的工作区 ID</h2>
+<p>每个工作区都有独特的标识符。 调用 <a href="https://developers.fireblocks.com/api-reference/workspace/get-workspace.md">查询工作区</a> (<code>GET /workspace</code>) 返回您的 API 密钥的 <code>id</code> 和 <code>name</code>。</p>
+<p>工作区标识符还出现在不同域名下的其他地方:</p>
+<ul>
+<li>在<a href="https://developers.fireblocks.com/docs/audit-logs-api.md">审计日志</a>条目和 v1 Webhook有效载荷中的<code>tenantId</code>。</li>
+<li>在 v2 Webhook有效载荷中的 <code>workspaceId</code>。 见 <a href="https://developers.fireblocks.com/reference/webhook-v2-migration-guide">Webhook v2 移民指南</a></li>
+</ul>
+<h2 id="workspace-types">工作区类型</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>开发者沙盒</th>
+<th>测试网</th>
+<th>主网</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>用途</strong></td>
+<td><a href="https://developers.fireblocks.com/docs/quickstart.md">Fireblocks 开发者沙盒</a>是一个独特的工作区，开发者可以迅速开始使用 Fireblocks API 和 SDKs。</td>
+<td>建议进行API测试。在您上线之前，我们建议使用控制台界面和 API 对交易进行测试。</td>
+<td>这是全产工作区</td>
+</tr>
+<tr>
+<td><strong>工作流程测试</strong></td>
+<td>快速实验</td>
+<td>生产前开发和测试</td>
+<td>固定和生产</td>
+</tr>
+<tr>
+<td><strong>控制台網址</strong></td>
+<td>sandbox.fireblocks.io</td>
+<td>console.fireblocks.io</td>
+<td>console.fireblocks.io</td>
+</tr>
+<tr>
+<td><strong>API URL</strong></td>
+<td>sandbox-api.fireblocks.io</td>
+<td>api.fireblocks.io/v1</td>
+<td>api.fireblocks.io/v1</td>
+</tr>
+<tr>
+<td><strong>衍生路径</strong></td>
+<td><a href="https://support.fireblocks.io/hc/en-us/articles/16097541672732-Path-differences-between-Sandbox-Testnet-and-Mainnet-workspaces">沙盒工作区例外</a></td>
+<td><a href="https://support.fireblocks.io/hc/en-us/articles/16097541672732-Path-differences-between-Sandbox-Testnet-and-Mainnet-workspaces">测试网工作区例外</a></td>
+<td><a href="https://support.fireblocks.io/hc/en-us/articles/360014330819-Fireblocks-Vault-HD-derivation-paths">Fireblocks 金库 HD 衍生路径</a></td>
+</tr>
+<tr>
+<td><strong>资产</strong></td>
+<td>独立于主网资产的测试网区块链自行操作。</td>
+<td>独立于主网资产的测试网区块链自行操作。</td>
+<td>主网 / 真实资产。</td>
+</tr>
+<tr>
+<td><strong>API</strong></td>
+<td>完全访问API, 利率限制最大。 用于测试 API。</td>
+<td>完全访问API,但费率限制。用于测试API。</td>
+<td>使用已测试的 API 配置。 需要从测试网工作区B 中分离一个 API 按键; 这可以用相同的 CSR 文件完成。</td>
+</tr>
+<tr>
+<td><strong>策略个</strong></td>
+<td>不可编辑</td>
+<td><a href="https://developers.fireblocks.com/docs/set-transaction-authorization-policy.md">可完全编辑</a></td>
+<td><a href="https://developers.fireblocks.com/docs/set-transaction-authorization-policy.md">可完全编辑</a></td>
+</tr>
+<tr>
+<td><strong>API 联合签名器</strong></td>
+<td>只有一个<a href="https://developers.fireblocks.com/cosigners/overview/use-communal-cosigner.md">Fireblocks提供API 联合签名器</a>。</td>
+<td>Fireblocks提供或自行托管的API 联合签名器。</td>
+<td>自我托管的API 联合签名器</td>
+</tr>
+<tr>
+<td><strong>API 用户限制</strong></td>
+<td>多达5个用户</td>
+<td>限于客户设置</td>
+<td>限于客户设置</td>
+</tr>
+<tr>
+<td><strong>Webhooks</strong></td>
+<td>可用于测试</td>
+<td>可用于测试</td>
+<td>可用</td>
+</tr>
+<tr>
+<td><strong>移动访问</strong></td>
+<td>N/A</td>
+<td>Fireblocks移动应用程序(iOS和Android)签署并授权交易，批准外部连接，以及工作区更改。</td>
+<td>Fireblocks移动应用程序(iOS和Android)签署并授权交易，批准外部连接，以及工作区更改。</td>
+</tr>
+<tr>
+<td><strong>Fireblocks Network</strong></td>
+<td>N/A</td>
+<td>N/A</td>
+<td>所有 Fireblocks 网络连接都可用。</td>
+</tr>
+<tr>
+<td><strong>交换</strong></td>
+<td>有限的汇兑集成支持(只有测试网)。</td>
+<td>我们建议制定策略条规则，适用于交易个交换点，以适应大约每天处理一次的交易个试验点。</td>
+<td>所有Fireblocks交换连接都可用。</td>
+</tr>
+<tr>
+<td><strong>菲亚特语Name</strong></td>
+<td>仅测试网</td>
+<td>仅测试网</td>
+<td>所有 Fireblocks fiat 集成</td>
+</tr>
+<tr>
+<td><strong>DeFi/Web3</strong></td>
+<td>测试网项协议与WalletConnect项桌面整合。</td>
+<td>测试网项协议，WalletConnect项移动和桌面整合。</td>
+<td>充分支持。 需要具体实施策略个功能。</td>
+</tr>
+<tr>
+<td><strong>AML</strong></td>
+<td>N/A</td>
+<td>N/A</td>
+<td>大部分资产人通过Chainalysis人或Elliptic人获得支助。</td>
+</tr>
+<tr>
+<td><strong>启动 Raw 签名</strong></td>
+<td>是</td>
+<td>要求签署商业协议+支持启用</td>
+<td>要求签署商业协议+支持启用</td>
+</tr>
+<tr>
+<td><strong>支持和帮助中心</strong></td>
+<td>有帮助中心访问的<a href="https://community.fireblocks.com/">开发者社区支持</a></td>
+<td>以帮助中心访问方式提供全面支持</td>
+<td>以帮助中心访问方式提供全面支持</td>
+</tr>
+</tbody>
+</table>
+<h2 id="mainnet">主网</h2>
+<p>主网是一个生产级的区块链网络，其加密货币交易正在广播、核查和记录。 主网有一个可用作交易资金或支付网络费用的基础资产。 所有主网上的资产都有真实的货币价值。</p>
+<p>主网工作区是一个完全发达和部署的环境，使你和你的组织能够在Fireblocks平台上开展实际的金融业务。</p>
+<p>在主网工作区中，你可以安全地:</p>
+<ul>
+<li>转账数字资产</li>
+<li>添加用户</li>
+<li>创建金库账户或多个</li>
+<li>白名单新地址</li>
+<li>连接到支持的交换</li>
+<li>连接到其他 Fireblocks 网络成员</li>
+<li>配置 MPC-CMP 个设备</li>
+<li>建立网络连接</li>
+</ul>
+<aside class="callout">
+<strong>警告</strong>
+<p><strong>移动到主网工作区:</strong> 当你准备使用你的主网工作区，在开始之前，</p>
+<ul>
+<li>在主网(生产)环境中测试新功能时，先用少量确认预期功能，然后将数量提高到较大。</li>
+<li>除了你添加的用户之外，你的主网和测试网工作区是完全不同的工作区。你的主网工作区需要自己的金库账户和资产钱包，交换和断层账户连接，策略，用户等等。</li>
+<li>您必须定义主网工作区的策略条规则，以便按照主网工作区个用户、 用户群、 来源、 目的地和资产条规则运作。 这些参数可能与您在测试网工作区条规则中使用的值不同。</li>
+<li>您必须配置您的主网工作区B 来操作您想要从您的测试网工作区中结转的任何 API 整合和第三方账户。 这包括为您的 API 联合签名器创建新的 API 金鑰并为其提供。 请注意，您可以添加 Fireblocks 控制台用户，调整管理 Quorum, 并在配置您的 API整合之前或之后连接到交易所账户、 Fiat 账户和 Fireblocks 网络成员。</li>
+</ul>
+</aside>
+<h2 id="testnet">测试网</h2>
+<p>测试网是开发商用来用区块链进行测试的区块链测试网络。 测试网在区块链上运行，与其相关的主网分开。 测试网资产没有货币价值，其中许多定期重置。</p>
+<p>测试网工作区是一个测试级环境，只能允许您使用测试网资产进行整合和测试。 您也可以在主网工作区B 中执行许多相同的操作，而无需收取实际费用。</p>
+<p>在Fireblocks 控制台中，" <strong>测试网环境</strong> " 徽章出现在页面的顶部，以帮助识别你的测试网工作区。</p>
+<h2 id="limitations-of-testnet-workspaces">测试网工作区的局限性</h2>
+<p>测试网工作区有一定的条件保护你避免失去真正的资产</p>
+<ul>
+<li>只有测试网资产和测试网区块链得到支助(例如，Ethereum epolia 测试网)</li>
+<li>简化签名程序，以简单设置和测试的方式删除许多安全功能，例如没有移动签名应用程序支持和客户端联合签名器支持</li>
+<li>交易所一体化有限，因为并非所有交易所都支持测试网区块链，而且可能不会像对主网那样发挥作用</li>
+<li>Fiat 集成只会对fiat 测试网络起作用</li>
+<li>DeFi 和 Web3 的区块链和Web3 dApp 测试网络支持有限</li>
+<li>Fireblocks 网络不可用</li>
+<li>无法获得交易筛选的AML/KYT集成</li>
+<li>降低API费率限制(没有生产级负荷测试)</li>
+</ul>
+<h2 id="developer-sandbox">开发者沙盒</h2>
+<p>沙盒工作区可以免费报名。这些工作区是针对快速发展和实验的。 以下是沙盒环境的一些亮点:</p>
+<ul>
+<li>创建 API 用户时，生成私钥所需的 CSR 证书会自动在浏览器中创建。</li>
+<li>开发者区域的 API 监控提供工作空间最近 24 小时和 7 天的 API 调用及错误信息。</li>
+<li>不需要移动签名设备，因为所有交易都是自动批准的，降低了尝试FireblocksAPI的复杂性。</li>
+</ul>
+<h2 id="differences-in-sandbox-user-roles">沙盒用户角色的差异</h2>
+<p>在开发者沙盒工作区中创建新的控制台或 API 用户时，只有三个工作区角色可用:</p>
+<ul>
+<li>非签名管理员</li>
+<li>编辑器</li>
+<li>查看器</li>
+</ul>
+<p>在沙盒工作区中，所有者的角色由管理自动批准使试验和开发更容易的后端服务承担。 因此，非签名管理人取代了这种角色类型，并拥有最高水平的许可，而主网/测试网工作区B中没有这样的权限，例如:</p>
+<ul>
+<li>创建和删除用户</li>
+<li>为工作区用户重设 2FA</li>
+<li>签名交易( 尽管角色名中有“ 未签名 ” )</li>
+</ul>
+<p>关于工作区在生产中的作用和许可的更多信息:主网和测试网工作区，<a href="https://support.fireblocks.io/hc/en-us/articles/360012832959-User-roles">参观我们的帮助中心</a>。</p>
+<h2 id="supported-mainnets-testnets-and-assets">支持的主网、测试网和资产</h2>
+<p>访问我们的帮助中心的<a href="https://support.fireblocks.io/hc/en-us/articles/8993656344092-Supported-blockchain-networks">支持区块链网络</a>页面，了解更多关于支持的Mainnets、Testnets和资产的信息。</p>

@@ -1,0 +1,1347 @@
+
+<blockquote>
+<p>将Fireblocks的审计事件发送给有Azure函数的Microsoft Sentinel, 该函数测量审计日志API, 并添加审计事件 Webhook。</p>
+</blockquote>
+<p>本指南向您展示了如何将 Fireblocks 审计日志数据输入 Microsoft Sentinel。 它使用民意测验和审计活动 Webhook 一起进行最大冗余。</p>
+<p>事件是写在您的日志分析工作区中的自定义表格上，哨兵分析规则可以提醒行政，策略和交易活动。</p>
+<p>该指南由2部分组成，其中<a href="https://github.com/fireblocks/sentinel-siem-integration-example">示例仓库</a>部分为两个部分的源代码。</p>
+<blockquote>
+<p> <a href="#part-1-quickstart">第1部分:快速启动</a></p>
+<p>从样板仓库部署投票职能和审计活动Webhook。</p>
+</blockquote>
+<blockquote>
+<p> <a href="#part-2-how-it-works">第2部分:工作方式</a></p>
+<p>阅读部件是如何运作的，包括操作、排除故障和安全。</p>
+</blockquote>
+<h2 id="part-1-quickstart">第1部分:快速启动</h2>
+<p>这个快速启动帮助您创建 2 的东西:</p>
+<ol>
+<li>Azure 函数，每分钟将<a href="https://developers.fireblocks.com/docs/audit-logs-api.md">审计日志 API</a> 评为<code>FireblocksAudit_CL</code>。</li>
+<li>将每个事件发送到第二个函数的<a href="https://support.fireblocks.io/hc/en-us/articles/21630746432284-Audit-Event-webhooks-notifications">审计事件Webhook</a>, 该函数写给<code>FireblocksWebhook_CL</code>。</li>
+</ol>
+<p>在与 <code>az login</code> 签名的终端中运行命令，用您的值替换每个 <code>&lt;placeholder&gt;</code>。 每个步骤都解释您在使用它们的命令之前要替换的值。</p>
+<p>多数步骤以显示你应该看到的东西的检查结束。</p>
+<h3 id="11-send-audit-events-to-sentinel-polling">1.1 将审计事件送交哨兵(警察)</h3>
+<h4 id="prerequisites">前置条件</h4>
+<ul>
+<li>Azure个订阅费，<a href="https://learn.microsoft.com/en-us/cli/azure/install-azure-cli">月光CLI</a>个订阅费为<a href="https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/install">比塞普语Name</a>个，<a href="https://learn.microsoft.com/en-us/azure/azure-functions/functions-run-local">Azure 函数核心工具</a>个订阅费则为4个。</li>
+<li>Python 3.13 和 OpenSSL。执行：</li>
+<li>您所在的资源组，或贡献者加上用户访问管理员( 因为模板创建了角色任务)。</li>
+<li>该资源组中有 Microsoft Sentinel 的逻辑分析工作区。 资源组和工作区必须在同一区域。</li>
+<li>一个Fireblocks 工作区，在那里您可以添加一个 API 用户。</li>
+</ul>
+<h4 id="steps">步骤</h4>
+<p><strong>1. 克隆存储库</strong></p>
+<p>克隆示例库并打开投票文件夹:</p>
+<pre><code class="language-bash">git clone https://github.com/fireblocks/sentinel-siem-integration-example.git
+cd sentinel-siem-integration-example/polling
+</code></pre>
+<p><strong>2. 创建密钥对和CSR</strong></p>
+<p>在仓库外创建密钥对和证书签名请求( CSR):</p>
+<blockquote>
+<p>[记录] 占位符解释</p>
+<ul>
+<li><code>&lt;your-organization&gt;</code>是贵组织的名称请求书的仓库</li>
+</ul>
+</blockquote>
+<pre><code class="language-bash">mkdir -p ~/.fireblocks
+(umask 077; openssl req -new -newkey rsa:4096 -nodes \
+  -keyout ~/.fireblocks/fireblocks_secret.key -out ~/.fireblocks/fireblocks.csr \
+  -subj '/O=&lt;your-organization&gt;')
+</code></pre>
+<p>在 Fireblocks 控制台中，转到 <a href="https://console.fireblocks.io/v2/developer/api-users">开发者中心的 API 用户页面</a>, 选择 <strong>添加 API 用户</strong>, 输入一个名称，选择 <strong>审计人</strong> 个角色，上传 <code>~/.fireblocks/fireblocks.csr</code>, 并选择 <strong>添加用户</strong>。 见 <a href="https://developers.fireblocks.com/docs/manage-api-keys.md">管理 API 访问权限</a>。</p>
+<aside class="callout">
+<strong>提示</strong>
+<p>在批准法定人数批准请求后，API个密钥出现在<strong>API 用户(ID)</strong>列。</p>
+</aside>
+<p><strong>3. 部署阿祖尔资源</strong></p>
+<p>部署 Azure 资源。 <code>fireblocksBasePath</code> 的价值取决于您的环境:</p>
+<details open="">
+<summary>US</summary>
+<p><code>https://api.fireblocks.io/v1</code></p>
+</details>
+<details open="">
+<summary>EU</summary>
+<p><code>https://eu-api.fireblocks.io/v1</code></p>
+</details>
+<details open="">
+<summary>EU2</summary>
+<p><code>https://eu2-api.fireblocks.io/v1</code></p>
+</details>
+<details open="">
+<summary>沙盒</summary>
+<p><code>https://sandbox-api.fireblocks.io/v1</code></p>
+</details>
+<blockquote>
+<p>[记录] 占位符解释</p>
+<ul>
+<li><code>&lt;subscription-id&gt;</code>是包含您的资源组的 Azure 个订阅中的 ID 个。运行 <code>az account list --query "[].{name:name, id:id}" -o table</code> 并复制订阅的 ID 个。</li>
+<li><code>&lt;resource-group&gt;</code> 是先决条件中资源组的名称。 运行 <code>az group list --query "[].name" -o tsv</code> 以列出名称。</li>
+<li><code>&lt;workspace-name&gt;</code> 是启用了 Microsoft Sentinel 的日志分析工作区的名称。 请运行 <code>az monitor log-analytics workspace list -g &lt;resource-group&gt; --query "[].name" -o tsv</code> 以列出名称。</li>
+<li><code>&lt;api-base-path&gt;</code> 是您环境的 Fireblocks API 基准 URL。 请使用与您的工作区匹配的标签值，如 <a href="https://developers.fireblocks.com/docs/workspace-environments.md">工作区环境</a> 中所描述。</li>
+</ul>
+</blockquote>
+<pre><code class="language-bash">az account set --subscription &lt;subscription-id&gt;
+
+az deployment group create -g &lt;resource-group&gt; -n main -f infra/main.bicep \
+  -p workspaceName=&lt;workspace-name&gt; \
+     fireblocksBasePath=&lt;api-base-path&gt; \
+     adminPrincipalId=$(az ad signed-in-user show --query id -o tsv)
+</code></pre>
+<aside class="callout">
+<strong>提示</strong>
+<p>输出包含 <code>"provisioningState": "Succeeded"</code>。</p>
+</aside>
+<p><strong>4. 将机密保存在密钥金库</strong></p>
+<p>将 API Key 和私钥存入 Key Vault。凭据保存在该服务中，函数通过 Key Vault 引用读取它们。如果首次执行 <code>az keyvault secret set</code> 命令返回 <code>Forbidden</code>, 请等待几分钟任务生效并再次运行。</p>
+<blockquote>
+<p>[记录] 占位符解释</p>
+<ul>
+<li><code>&lt;resource-group&gt;</code> 是上一个步骤的资源组。 在以后的每个命令中使用相同的。</li>
+</ul>
+</blockquote>
+<pre><code class="language-bash">KV=$(az deployment group show -g &lt;resource-group&gt; -n main --query properties.outputs.keyVaultName.value -o tsv)
+FUNC=$(az deployment group show -g &lt;resource-group&gt; -n main --query properties.outputs.functionAppName.value -o tsv)
+
+read -rs FIREBLOCKS_API_KEY   # paste the API key, then press Return
+az keyvault secret set --vault-name "$KV" -n fireblocks-api-key \
+  --file &lt;(printf %s "$FIREBLOCKS_API_KEY") &gt;/dev/null
+az keyvault secret set --vault-name "$KV" -n fireblocks-secret-key \
+  --file ~/.fireblocks/fireblocks_secret.key &gt;/dev/null
+unset FIREBLOCKS_API_KEY
+</code></pre>
+<aside class="callout">
+<strong>提示</strong>
+<p><code>az keyvault secret list --vault-name "$KV" -o table</code>列出<code>fireblocks-api-key</code>和<code>fireblocks-secret-key</code>。</p>
+</aside>
+<aside class="callout">
+<strong>警告</strong>
+<p>将 <code>~/.fireblocks/fireblocks_secret.key</code> 移动到您的密码管理器并删除本地副本。</p>
+</aside>
+<p><strong>5. 发布函数</strong></p>
+<p>命令从 <code>function</code> 文件夹中发布，括号则将您的终端保存在您开始的文件夹中。</p>
+<pre><code class="language-bash">(cd function &amp;&amp; func azure functionapp publish "$FUNC")
+</code></pre>
+<aside class="callout">
+<strong>提示</strong>
+<p><code>az functionapp function list -g &lt;resource-group&gt; -n "$FUNC" --query "[].name" -o tsv</code> 列出 <code>poll_audit_logs</code>。 在几分钟内，<strong>日志</strong>页中的这个查询返回第<code>Fetched N events, uploaded M</code>行:</p>
+<pre><code class="language-kql">AppTraces | where Message has "Fetched" | take 5
+</code></pre>
+</aside>
+<p><strong>6. 确认事件</strong></p>
+<p>确认工作区 <strong>日志</strong> 页面上的事件:</p>
+<pre><code class="language-kql">FireblocksAudit_CL | take 10
+</code></pre>
+<aside class="callout">
+<strong>提示</strong>
+<p>查询返回行。 第一行需要几分钟才能出现，因为新任务任务必须在 Azure Monitor 接受上传之前传播。 一个没有最近活动的工作区没有生成行，所以更改沙盒工作区中的设置来生成事件。</p>
+</aside>
+<p>3个样本检测规则可以粘贴到哨兵身上了，见<a href="#detection-rules">检测规则</a></p>
+<h3 id="12-add-the-audit-event-webhook">1.2 增加审计活动Webhook</h3>
+<p>第1.2节从1.1节开始，使用相同的资源组、 工作区和 <code>&lt;api-base-path&gt;</code> 值。 Webhook 堆栈有其自身的名称前缀、表格和部署名称，所以两个堆叠共享一个资源组和工作区。</p>
+<h4 id="prerequisites-1">前置条件</h4>
+<ul>
+<li><a href="#1-1-send-audit-events-to-sentinel-polling">1.1</a>的先决条件</li>
+<li>Fireblocks 控制台管理员，可以添加审计日志 Webhook 订阅。</li>
+</ul>
+<h4 id="steps-1">步骤</h4>
+<p><strong>1. 打开 Webhook 文件夹</strong></p>
+<pre><code class="language-bash">cd ../webhook
+</code></pre>
+<p><strong>2. 部署Webhook资源</strong></p>
+<p>部署 Azure 个资源。 模板使用 <code>jwt</code> 身份验证和 1 个随时可以接收的接收器。 要将端点个地址限制在 Fireblocks 个发送的地址，参数增加 <code>allowedSourceIps='["&lt;allowed-address&gt;"]'</code> 个。</p>
+<aside class="callout">
+<strong>警告</strong>
+<p>没有 <code>allowedSourceIps</code> 参数，则不适用地址限制，而签名的代币是唯一的访问控制。</p>
+</aside>
+<blockquote>
+<p>[记录] 占位符解释</p>
+<ul>
+<li><code>&lt;resource-group&gt;</code>、<code>&lt;workspace-name&gt;</code>和<code>&lt;api-base-path&gt;</code>的数值与1.1相同。</li>
+<li><code>&lt;allowed-address&gt;</code> 是一个公共 IPv4 地址，Fireblocks 发送交付品，如 <code>203.0.113.10</code>。 请将每个地址作为数组的一个条目，例如 <code>'["203.0.113.10","203.0.113.11"]'</code>, 并询问您所在区域的交付地址。</li>
+</ul>
+</blockquote>
+<pre><code class="language-bash">az deployment group create -g &lt;resource-group&gt; -n webhook -f infra/main.bicep \
+  -p workspaceName=&lt;workspace-name&gt; \
+     fireblocksBasePath=&lt;api-base-path&gt; \
+     adminPrincipalId=$(az ad signed-in-user show --query id -o tsv)
+</code></pre>
+<aside class="callout">
+<strong>提示</strong>
+<p>输出包含 <code>"provisioningState": "Succeeded"</code>。</p>
+</aside>
+<p><strong>3. 保存Webhook秘密</strong></p>
+<p>随机生成 32 字节的 Webhook 密钥并存入 Key Vault，然后重启 Function App，使其解析 Key Vault 引用。如果 <code>az keyvault secret set</code> 命令返回 <code>Forbidden</code>, 请稍候任务生效再运行一次。</p>
+<blockquote>
+<p>[记录] 占位符解释</p>
+<ul>
+<li><code>&lt;resource-group&gt;</code>与上一个步骤相同。</li>
+</ul>
+</blockquote>
+<pre><code class="language-bash">KV=$(az deployment group show -g &lt;resource-group&gt; -n webhook --query properties.outputs.keyVaultName.value -o tsv)
+FUNC=$(az deployment group show -g &lt;resource-group&gt; -n webhook --query properties.outputs.functionAppName.value -o tsv)
+
+WEBHOOK_SECRET=$(openssl rand -hex 32)
+az keyvault secret set --vault-name "$KV" -n fireblocks-webhook-secret \
+  --file &lt;(printf %s "$WEBHOOK_SECRET") &gt;/dev/null
+
+az functionapp restart -g &lt;resource-group&gt; -n "$FUNC"
+</code></pre>
+<p>将密钥复制到剪贴板，并使用系统的命令，并将变量设置到第5步完成。</p>
+<details open="">
+<summary>macOS</summary>
+<pre><code class="language-bash">printf %s "$WEBHOOK_SECRET" | pbcopy
+</code></pre>
+</details>
+<details open="">
+<summary>Linux</summary>
+<pre><code class="language-bash">printf %s "$WEBHOOK_SECRET" | xclip -selection clipboard
+</code></pre>
+</details>
+<details open="">
+<summary>Windows (Git Bash or WSL)</summary>
+<pre><code class="language-bash">printf %s "$WEBHOOK_SECRET" | clip
+</code></pre>
+</details>
+<aside class="callout">
+<strong>提示</strong>
+<p><code>az keyvault secret show --vault-name "$KV" -n fireblocks-webhook-secret --query name -o tsv</code>指纹 <code>fireblocks-webhook-secret</code>。</p>
+</aside>
+<p><strong>4. 发布函数</strong></p>
+<p>命令从 <code>function</code> 文件夹中发布，括号则将您的终端保存在您开始的文件夹中。</p>
+<pre><code class="language-bash">(cd function &amp;&amp; func azure functionapp publish "$FUNC")
+</code></pre>
+<aside class="callout">
+<strong>提示</strong>
+<p>产出列出<code>audit_webhook</code>、<code>process_webhook_event</code>和<code>poll_audit_logs</code>。</p>
+</aside>
+<p><strong>5. 创建订阅</strong></p>
+<p>在 Fireblocks 控制台中，转到 <strong>设置</strong> &gt; <strong>审计日志</strong> &gt; <strong>管理订阅</strong> &gt; <strong>Webhooks</strong>, 并选择 <strong>创建 Webhook</strong>。 输入一个名称，选择您想要的事件类别( 样本规则使用 <code>Administration</code>、 <code>Policies</code> 和 <code>Transactions</code> ), 输入以下命令的输出为 URL, 并将您剪贴板上的秘密作为密钥粘贴。 见 <a href="https://support.fireblocks.io/hc/en-us/articles/21630746432284-Audit-Event-webhooks-notifications">审计事件Webhooks文章</a>。</p>
+<blockquote>
+<p>[记录] 占位符解释</p>
+<ul>
+<li><code>&lt;resource-group&gt;</code>是前几个步骤中相同的资源组。</li>
+</ul>
+</blockquote>
+<pre><code class="language-bash">az deployment group show -g &lt;resource-group&gt; -n webhook --query properties.outputs.webhookUrl.value -o tsv
+</code></pre>
+<p>然后运行<code>unset WEBHOOK_SECRET</code>。</p>
+<aside class="callout">
+<strong>提示</strong>
+<p>秘密密钥字段接受粘贴的价值，控制台在订阅列表中显示 Webhook。</p>
+</aside>
+<p><strong>6. 确认Webhook事件</strong></p>
+<p>在选中的类别中触发一个事件，例如通过更改沙盒工作区中的设置，并在 <strong>日志</strong> 页中确认:</p>
+<pre><code class="language-kql">FireblocksWebhook_CL | take 10
+</code></pre>
+<aside class="callout">
+<strong>提示</strong>
+<p>查询返回<code>Channel</code> 设置为 <code>webhook</code> 的一行。 第一行需要几分钟才能出现。</p>
+</aside>
+<h2 id="part-2-how-it-works">第2部分:工作方式</h2>
+<p>以下各节解释2堆叠的组件、哨兵表、模板参数、投票员和接收器、探测规则、操作和排除故障、安保和范例库。</p>
+<h3 id="architecture">架构</h3>
+<h4 id="polling-architecture">投票结构</h4>
+<p>函数用只读的 API 用户认证 Fireblocks, 询问一个与上一个窗口重叠的时间窗口，删除它已经上传的事件，并通过日志摄入 API 把其余的发送到哨兵。 它保留在 Azure 表格存储中的位置，因此下次运行时将重试一次失败的上传，不会丢失任何事件。</p>
+<pre><code class="language-mermaid">%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Figtree, Inter, system-ui, sans-serif", "fontSize": "15px", "lineColor": "#678BFF", "textColor": "#212647", "edgeLabelBackground": "#FFFFFF", "clusterBkg": "#F4F5F7", "clusterBorder": "#678BFF", "titleColor": "#212647"}, "flowchart": {"curve": "basis", "padding": 28, "nodeSpacing": 56, "rankSpacing": 64, "diagramPadding": 16, "subGraphTitleMargin": {"top": 12, "bottom": 12}}}}%%
+flowchart TD
+  subgraph FBS["Fireblocks"]
+    FB(["Fireblocks workspace&lt;br/&gt;GET /v1/management/audit_logs"])
+  end
+  subgraph POLL["Polling stack"]
+    direction LR
+    KV("&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Key Vault&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;")
+    FN("Azure Function&lt;br/&gt;(managed identity)")
+    TS[("&amp;nbsp;&amp;nbsp;Table Storage&amp;nbsp;&amp;nbsp;")]
+  end
+  subgraph MON["Azure Monitor and Sentinel"]
+    direction LR
+    DCR("Data collection rule (DCR)")
+    T[("FireblocksAudit_CL")]
+    R("Sentinel analytics rules")
+  end
+
+  FBS --&gt;|"&amp;nbsp;every minute,&lt;br/&gt;overlapping window&amp;nbsp;"| POLL
+  KV -.-&gt;|"&amp;nbsp;API credentials&amp;nbsp;"| FN
+  FN &lt;--&gt;|"&amp;nbsp;position and seen IDs&amp;nbsp;"| TS
+  POLL --&gt;|"&amp;nbsp;Logs Ingestion API&amp;nbsp;"| MON
+  DCR --&gt; T
+  T --&gt; R
+
+  classDef fireblocks fill:#678BFF,stroke:#4568F3,stroke-width:2px,color:#FFFFFF,font-weight:bold
+  classDef func fill:#212647,stroke:#678BFF,stroke-width:3px,color:#FFFFFF,font-weight:bold
+  classDef store fill:#2C365F,stroke:#678BFF,stroke-width:2px,color:#FFFFFF
+  classDef azure fill:#FFFFFF,stroke:#678BFF,stroke-width:2px,color:#212647
+  class FB fireblocks
+  class FN func
+  class KV,TS store
+  class DCR,T,R azure
+  style FBS fill:#F4F5F7,stroke:#678BFF,stroke-width:2px,rx:12,ry:12
+  style POLL fill:#F4F5F7,stroke:#678BFF,stroke-width:2px,rx:12,ry:12
+  style MON fill:#F4F5F7,stroke:#678BFF,stroke-width:2px,rx:12,ry:12
+  linkStyle default stroke:#678BFF,stroke-width:2px
+  linkStyle 1 stroke:#4568F3,stroke-width:2px,stroke-dasharray:6 4
+</code></pre>
+<p>投票站有这些组件</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">构成部分</th>
+<th style="text-align:left">作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">Azure 函数( Python 3.13, 弹性消费)</td>
+<td style="text-align:left">使用定时器触发器操作授标器</td>
+</tr>
+<tr>
+<td style="text-align:left">管理身份</td>
+<td style="text-align:left">将函数认证为 Azure 监视器、 密钥金库和表格存储，没有 Azure (Azure) 秘密。</td>
+</tr>
+<tr>
+<td style="text-align:left">密钥金库</td>
+<td style="text-align:left">持有 Fireblocks API 键和私钥，函数通过 Key 金库引用读取。</td>
+</tr>
+<tr>
+<td style="text-align:left">表格存储</td>
+<td style="text-align:left">存储授标者的位置和最近看到的事件编号列表。 该代码创建运行时的 <code>fbstate</code> 表格。</td>
+</tr>
+<tr>
+<td style="text-align:left">数据收集规则(DCR)</td>
+<td style="text-align:left">接收上传信息，并将其传送到自定义表格。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>FireblocksAudit_CL</code></td>
+<td style="text-align:left">主持审计活动的哨兵表。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>generate.py</code></td>
+<td style="text-align:left">发送合成事件这样你可以测试检测没有真实活动。</td>
+</tr>
+</tbody>
+</table>
+<p>审计日志 API 接受行政、非签名行政、审计、安全管理和安全审计员的角色，并返回<code>403 Forbidden</code> 任何其他角色。 民意测验员只读审计日志，所以审计人的角色是最合适的。 见 <a href="https://developers.fireblocks.com/docs/audit-logs-api.md#permissions">审计日志 API</a>。</p>
+<h4 id="webhook-architecture">Webhook 结构</h4>
+<p>控制台向函数的 URL 发送 HTTP <code>POST</code> 发送您所选择的每一类事件。 接收函数验证了 <code>x-webhook-secret</code> 标题中的已签名的代币，将请求包装在信封中，返回 <code>200</code>后，函数宿主将消息信封写入存储队列。第二个函数读取队列，将事件映射为表格行，再通过日志引入 API 上传。连续 5 次处理失败的消息会进入失败消息队列，便于后续处理已接收的事件。</p>
+<pre><code class="language-mermaid">%%{init: {"theme": "base", "themeVariables": {"fontFamily": "Figtree, Inter, system-ui, sans-serif", "fontSize": "15px", "lineColor": "#678BFF", "textColor": "#212647", "edgeLabelBackground": "#FFFFFF", "clusterBkg": "#F4F5F7", "clusterBorder": "#678BFF", "titleColor": "#212647"}, "flowchart": {"curve": "basis", "padding": 16, "nodeSpacing": 28, "rankSpacing": 36}}}%%
+flowchart TD
+  subgraph CANVAS[" "]
+    direction TB
+    subgraph FBS["Fireblocks"]
+      FB(["Fireblocks Console&lt;br/&gt;audit event webhook"])
+    end
+    subgraph HOOK["Webhook stack"]
+      KV("Key Vault")
+      RX("audit_webhook&lt;br/&gt;HTTP trigger")
+      Q[("Storage Queue&lt;br/&gt;fb-audit-webhook")]
+      PQ[("Poison queue")]
+      PR("process_webhook_event&lt;br/&gt;queue trigger")
+    end
+    subgraph MON["Azure Monitor and Sentinel"]
+      DCR("Direct data collection rule")
+      T[("FireblocksWebhook_CL table")]
+      D("FireblocksWebhookDedup function")
+      R("Sentinel analytics rules")
+    end
+    G("generate.py&lt;br/&gt;synthetic events")
+  end
+
+  FB --&gt;|"POST, header x-webhook-secret"| RX
+  KV -.-&gt;|"webhook secret"| RX
+  RX --&gt;|"envelope"| Q
+  Q --&gt; PR
+  Q -.-&gt;|"5 failed attempts"| PQ
+  PR --&gt;|"Logs Ingestion API"| DCR
+  G --&gt;|"Logs Ingestion API"| DCR
+  DCR --&gt; T
+  T --&gt; D
+  D --&gt; R
+
+  classDef fireblocks fill:#678BFF,stroke:#4568F3,stroke-width:2px,color:#FFFFFF,font-weight:bold
+  classDef func fill:#212647,stroke:#678BFF,stroke-width:3px,color:#FFFFFF,font-weight:bold
+  classDef store fill:#2C365F,stroke:#678BFF,stroke-width:2px,color:#FFFFFF
+  classDef azure fill:#FFFFFF,stroke:#678BFF,stroke-width:2px,color:#212647
+  classDef test fill:#E4E9F2,stroke:#212647,stroke-width:2px,stroke-dasharray:6 4,color:#212647
+  class FB fireblocks
+  class RX,PR func
+  class KV,Q,PQ store
+  class DCR,T,D,R azure
+  class G test
+  style CANVAS fill:#FFFFFF,stroke:#E4E9F2,stroke-width:2px,rx:20,ry:20
+  style FBS fill:#F4F5F7,stroke:#678BFF,stroke-width:2px,rx:12,ry:12
+  style HOOK fill:#F4F5F7,stroke:#678BFF,stroke-width:2px,rx:12,ry:12
+  style MON fill:#F4F5F7,stroke:#678BFF,stroke-width:2px,rx:12,ry:12
+  linkStyle default stroke:#678BFF,stroke-width:2px
+  linkStyle 1,4 stroke:#4568F3,stroke-width:2px,stroke-dasharray:6 4
+</code></pre>
+<p>Webhook堆叠有这些组件。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">构成部分</th>
+<th style="text-align:left">作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>audit_webhook</code>(触发 HTTP)</td>
+<td style="text-align:left">检查送货情况，包在信封里，排队，回答控制台的问题。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>process_webhook_event</code>( 队列触发器)</td>
+<td style="text-align:left">剖析队列中的交付并每事件上传一行。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>poll_audit_logs</code>(计时器触发)</td>
+<td style="text-align:left">此堆叠内有一个可选的第二个授标器，默认关闭。</td>
+</tr>
+<tr>
+<td style="text-align:left">存储队列 <code>fb-audit-webhook</code></td>
+<td style="text-align:left">将接收的发货搁置到处理器写下。 函数主机创建了 <code>fb-audit-webhook-poison</code> 的毒队列。</td>
+</tr>
+<tr>
+<td style="text-align:left">密钥金库</td>
+<td style="text-align:left">持有Webhook的秘密。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>FireblocksWebhook_CL</code></td>
+<td style="text-align:left">维持Webhook活动的哨兵桌</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>FireblocksWebhookDedup</code></td>
+<td style="text-align:left">保存的函数，每个事件 ID 返回一行。 样本规则读取它。</td>
+</tr>
+</tbody>
+</table>
+<p>Fireblocks 每次发送一个 HTTP <code>POST</code> 请求，并等待最多10秒的 <code>2xx</code> 响应。 因此，接收者返回 <code>200</code>, 函数主机会写向队列发送文件，然后队列函数会处理它。 模板总是运行接收者，所以在空闲时段后第一次发送文件会被无冷状态地解答。 模板参数 <code>alwaysReadyReceivers</code> 会设置实例数量。</p>
+<h4 id="sentinel-table-and-data-collection-rule">哨兵表和数据收集规则</h4>
+<p>每个堆叠创建自定义表格和直接数据收集规则。 表格保存事件，规则是函数和测试生成器发送到的端点。 直接规则暴露了它自己的日志吸收端点，所以您不需要单独收集数据端点。 见<a href="https://learn.microsoft.com/en-us/azure/azure-monitor/logs/logs-ingestion-api-overview">Azure 监视器中的日志摄取 API</a>。</p>
+<p>表格中有这些栏目。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">列数</th>
+<th style="text-align:left">类型</th>
+<th style="text-align:left">内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>TimeGenerated</code></td>
+<td style="text-align:left"><code>datetime</code></td>
+<td style="text-align:left">事件本身的时间戳。 当一个事件在1970年至2100年之间没有可读的时间戳或时间戳时，返回运行或交付的时间。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>EventId</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left"><code>id</code> 事件。 当<code>id</code> 丢失时，一阵子的事件，前置<code>h-</code>。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>Category</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left"><code>category</code>事件，例如<code>Administration</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><code>Subject</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left"><code>subject</code>事件，例如<code>User</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><code>Event</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">事件类型，例如 <code>Changed role</code>。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>UserName</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">触发事件的<code>user</code>。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>UserId</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">触发事件的<code>userId</code>。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>FbTenantId</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">Fireblocks <code>tenantId</code>, 当事件携带一个。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>Synthetic</code></td>
+<td style="text-align:left"><code>boolean</code></td>
+<td style="text-align:left">用于测试生成器发送的行的 <code>true</code>。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>Channel</code></td>
+<td style="text-align:left"><code>string</code></td>
+<td style="text-align:left">仅<code>FireblocksWebhook_CL</code>条:接收器的行<code>webhook</code>条，可选第二票的行<code>poll</code>条，生成事件的行<code>synthetic</code>条。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>Raw</code></td>
+<td style="text-align:left"><code>dynamic</code></td>
+<td style="text-align:left">整个活动是JSON。</td>
+</tr>
+</tbody>
+</table>
+<p><code>Raw</code> 是一个 <code>dynamic</code> 列，使原始事件的每个字段即使没有自己的列，也仍然可以查询(例如 <code>Raw.timestamp</code> )。</p>
+<aside class="callout">
+<strong>说明</strong>
+<p>租户ID是<code>FbTenantId</code>,因为Azure Monitor保留了<code>TenantId</code>个栏名和其他几个栏名，见Azure Monitor文件中的<a href="https://learn.microsoft.com/en-us/azure/azure-monitor/logs/logs-ingestion-api-overview#supported-tables">支持的表格</a>。</p>
+</aside>
+<p>相同的列列表定义了表格和规则的输入流，因此转换为 <code>source</code>, 行通过时没有变化。 每个函数系统指定的管理身份都根据其规则接受 Monitoring Metrics Publicer 角色，这是日志摄入 API 所需要的角色，而部署中的用户在通过 <code>adminPrincipalId</code> 时也得到同样的角色。</p>
+<h3 id="configuration">配置</h3>
+<h4 id="template-parameters">模板参数</h4>
+<p>两个模板都采用这些参数。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">参数</th>
+<th style="text-align:left">堆叠</th>
+<th style="text-align:left">默认</th>
+<th style="text-align:left">说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>workspaceName</code></td>
+<td style="text-align:left">两者</td>
+<td style="text-align:left">必填</td>
+<td style="text-align:left">资源组中现有的对数分析工作区。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>fireblocksBasePath</code></td>
+<td style="text-align:left">两者</td>
+<td style="text-align:left">必填</td>
+<td style="text-align:left">用于环境的 API 基础路径。 只有投票堆和可选第二投票人使用它。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>adminPrincipalId</code></td>
+<td style="text-align:left">两者</td>
+<td style="text-align:left">空的</td>
+<td style="text-align:left">配置人员对象 ID。 给金库号( 储存机密) 上的金库密钥和规则下的监控数据发布器 ( 运行发电机 )。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>location</code></td>
+<td style="text-align:left">两者</td>
+<td style="text-align:left">资源组位置</td>
+<td style="text-align:left">资源所在的区域，必须与工作区区域相匹配。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>namePrefix</code></td>
+<td style="text-align:left">两者</td>
+<td style="text-align:left"><code>fbsent</code>和<code>fbhook</code></td>
+<td style="text-align:left">资源名称的小写前缀 3 至 10 个字符。 保持 2 前缀的不同。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>webhookAuthMode</code></td>
+<td style="text-align:left">Webhook</td>
+<td style="text-align:left"><code>jwt</code></td>
+<td style="text-align:left">接收器如何处理交货:<code>jwt</code>核查<code>x-webhook-secret</code>头中的HS256 代币，排队运送，<code>capture</code>在名为<code>fbcapture</code>的表格中储存一份经洗刷的交货记录，该代码在运行时生成，用于检查和排队。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>allowedSourceIps</code></td>
+<td style="text-align:left">Webhook</td>
+<td style="text-align:left"><code>[]</code></td>
+<td style="text-align:left">可能到达函数应用程序的单个 IPv4 地址列表。 每个地址都成为该地址的允许规则，而平台拒绝其他地址。 空白列表不使用地址限制，因此签名的代币是唯一的访问控制。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>alwaysReadyReceivers</code></td>
+<td style="text-align:left">Webhook</td>
+<td style="text-align:left"><code>1</code></td>
+<td style="text-align:left">接收器的常备实例数量，从 0 到 2。 设置 <code>0</code> 以让应用程序比例为零。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>enableReconcile</code></td>
+<td style="text-align:left">Webhook</td>
+<td style="text-align:left"><code>false</code></td>
+<td style="text-align:left">在 Webhook 堆放中运行第二个授粉器，该堆放在时间表上读取审计日志 API 并上传事件。 它需要 Webhook 堆放的密钥金库和 <code>fireblocks-api-key</code> 和 <code>fireblocks-secret-key</code> 中的 Fireblocks API 密钥和私钥，与下面的命令一样存储。 当 <code>true</code> 时，函数应用程序也引用了 2 个密钥。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>reconcileSchedule</code></td>
+<td style="text-align:left">Webhook</td>
+<td style="text-align:left"><code>0 */10 * * * *</code></td>
+<td style="text-align:left">第二名投票员的日程安排每10分钟一次</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>reconcileOverlapMs</code></td>
+<td style="text-align:left">Webhook</td>
+<td style="text-align:left"><code>120000</code></td>
+<td style="text-align:left">第二名投票员的重复也就是2分钟</td>
+</tr>
+</tbody>
+</table>
+<p>允许规则适用于为 Webhook URL 服务的功能应用程序网站。 该平台在函数运行前用 <code>allowedSourceIps</code> 以 <code>403</code> 回答来自 QX A 外部地址的请求，因此该请求不会出现在函数日志中。 <code>func azure functionapp publish</code> 使用的部署站点不受地址限制，所以从任何机器发布作品。</p>
+<p><code>webhook</code>的部署名称除了选票堆的 <code>main</code> 记录外，还保留Webhook堆的部署记录，而以同一名称进行的部署将覆盖该记录。</p>
+<aside class="callout">
+<strong>警告</strong>
+<p>以后每次部署时重复其他参数，包括<code>allowedSourceIps</code>,因为模板设置该参数的限制。</p>
+</aside>
+<p>发布代码并存储 Webhook 秘密之前，您创建控制台订阅。</p>
+<p>要运行第二个授标器，将 Fireblocks 凭证保存在 Webhook 堆叠的密钥金库中，然后再运行 <a href="#1-2-add-the-audit-event-webhook">1.2</a> 中的 2 级部署指令，加上 <code>-p enableReconcile=true</code> 个参数，包括 <code>allowedSourceIps</code> 个参数。 第二个授标器读取 API 个基线，从 <code>fireblocksBasePath</code> 开始。</p>
+<pre><code class="language-bash">KV=$(az deployment group show -g &lt;resource-group&gt; -n webhook --query properties.outputs.keyVaultName.value -o tsv)
+read -rs FIREBLOCKS_API_KEY   # paste the API key, then press Return
+FIREBLOCKS_SECRET_KEY_PATH=~/.fireblocks/fireblocks_secret.key
+az keyvault secret set --vault-name "$KV" -n fireblocks-api-key --file &lt;(printf %s "$FIREBLOCKS_API_KEY") &gt;/dev/null
+az keyvault secret set --vault-name "$KV" -n fireblocks-secret-key --file "$FIREBLOCKS_SECRET_KEY_PATH" &gt;/dev/null
+unset FIREBLOCKS_API_KEY
+</code></pre>
+<h4 id="deployment-outputs">部署产出</h4>
+<p>投票部署产出 <code>functionAppName</code>, <code>keyVaultName</code>, <code>workspaceName</code>, <code>dcrEndpoint</code>, <code>dcrImmutableId</code>, <code>streamName</code>,并 <code>stateAccountUrl</code>。Webhook部署输出值与 <code>webhookUrl</code>, <code>webhookQueueName</code>,并 <code>webhookPoisonQueueName</code>。阅读 <code>az deployment group show -g &lt;resource-group&gt; -n &lt;main-or-webhook&gt; --query properties.outputs.&lt;name&gt;.value -o tsv</code>.</p>
+<h4 id="where-the-numbers-come-from">数字来自何处</h4>
+<p>下面的每个图都是在示例代码中设定的。表格显示它控制了什么，为什么它有这个值，所以您可以决定是否修改它。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">数目</th>
+<th style="text-align:left">控制着什么</th>
+<th style="text-align:left">为什么这个价值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">民意调查间隔:1分钟</td>
+<td style="text-align:left">这决定了你们对Fireblocks进行多次检查以便让哨兵收到新事件。每分钟第一秒就会发生6场<a href="https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-timer#ncrontab-expressions">NCRONTAB 表达式</a>,<code>0 * * * * *</code>。</td>
+<td style="text-align:left">示例默认值。 较长的间隔会延迟到此间隔。</td>
+</tr>
+<tr>
+<td style="text-align:left">第一次运行的回溯: 60分钟</td>
+<td style="text-align:left">当您首次部署整合时，它需要知道时间有多远才能在 Fireblocks. <code>FIRST_RUN_LOOKBACK_MS</code> 等于 3,600,000 毫秒，也就是 60 分钟。</td>
+<td style="text-align:left">示例默认值包含事件的最后一小时。 将其提升到最多 1 年前的旧事件，这是审计日志 API 允许的最远的事件。</td>
+</tr>
+<tr>
+<td style="text-align:left">页上限:每场25,000次活动</td>
+<td style="text-align:left">Fireblocks 以页面形式返回事件，整合的每运行一次读取数量有限的页面，这样它总是能完成。 一个页面最多能保存 500 个事件( <code>PAGE_SIZE</code> ), 一个运行时间最多能读出 50 个事件 ( <code>MAX_PAGES</code> )。 所以 50 x 500 = 25,000 个事件。</td>
+<td style="text-align:left">500 是每页的<a href="https://developers.fireblocks.com/docs/audit-logs-api.md#sorting-and-pagination">审计日志 API</a> 返回最多，50 是一个示例默认值。 当事件多于上限时，下次运行将持续到此停止的位置，因此在多个运行中会有大量积压。</td>
+</tr>
+<tr>
+<td style="text-align:left">重叠: 2分钟</td>
+<td style="text-align:left">有些事件在 Fireblocks 发生后稍稍出现，所以每次运行都会在前一次运行结束前稍稍开始，以赶上它们。 <code>OVERLAP_MS</code> 是 120,000 毫秒，也就是 2 分钟。 已经发送的事件会被跳过，因此没有重复。</td>
+<td style="text-align:left">以两次民意测验为例。 Webhook堆中的第二个民意测验者读取<code>reconcileOverlapMs</code>的相同值。</td>
+</tr>
+<tr>
+<td style="text-align:left">送货尝试:5次尝试，相隔30秒</td>
+<td style="text-align:left">当 Webhook 接收器无法处理事件时，它会再次尝试。 <code>maxDequeueCount</code> 是有多少次尝试，而 <code>visibilityTimeout</code> 是两次尝试之间的等待时间。最后一次尝试失败后，事件会进入失败消息队列，供排查使用。</td>
+<td style="text-align:left">示例默认值。 <code>main.bicep</code> 中的 <code>WEBHOOK_MAX_DEQUEUE</code> 设为5。</td>
+</tr>
+<tr>
+<td style="text-align:left">体积限制: 32 KiB 请求，45,000 - 字符队列消息</td>
+<td style="text-align:left">接收者拒绝Webhook项申请，但申请数量太大。 <code>WEBHOOK_MAX_BODY_BYTES</code>项申请数量最大，32,768个字节(32 KiB),<code>WEBHOOK_MAX_ENVELOPE_CHARS</code>项申请是排队的最大信息，45,000个字符。</td>
+<td style="text-align:left">Azure 队列消息最多可以为 64 KiB (65,536 字节) 和函数基数 64 编码，所以45,000 个字符变成 45,000 x 4 / 3 = 60,000 字节，这符合。 32 KiB 是默认的示例。</td>
+</tr>
+<tr>
+<td style="text-align:left">最大实例:2</td>
+<td style="text-align:left">Azure 当许多请求到达时，将开始更多 Webhook 函数副本。 <code>maximumInstanceCount</code> 是同时运行的最多的副本，如果有人以请求冲刷您的端点，它会保持成本并装载下来。</td>
+<td style="text-align:left">示例默认值，<code>alwaysReadyReceivers</code> 的最大值。</td>
+</tr>
+<tr>
+<td style="text-align:left">调和时间表:每10分钟</td>
+<td style="text-align:left">Fireblocks 发送每 Webhook 个事件一次，这样事件可以错过。 第二选选的授粉者在日程上读Fireblocks 个，并发送 Webhook 个事件没有交付。 每 10th 分钟的第一秒 <code>0 */10 * * * *</code> 起火。</td>
+<td style="text-align:left">默认为例。 较短的间隔会更快地弥补缺口，但会增加审计日志 API 的调用。</td>
+</tr>
+<tr>
+<td style="text-align:left">细则附表和门槛值</td>
+<td style="text-align:left">每个探测规则都按时间顺序进行，并追溯到一段时间内。 规则还设定了工作时间( 07: 00 到19: 59 UTC), 以及有多少次拒绝通知( 在10分钟内 )。 所有这些都在<a href="#detection-rules">检测规则</a> 的规则文件中。</td>
+<td style="text-align:left">时间和阈值是示例，请设定它们来匹配您自己的策略。 Sentinel 需要从 5 分钟到 14 天的运行间隔，并且至少回溯时间与间隔( <a href="https://learn.microsoft.com/en-us/azure/sentinel/create-analytics-rules">创建计划分析规则</a> ) 相同。</td>
+</tr>
+<tr>
+<td style="text-align:left">规则窗口:20和10分钟</td>
+<td style="text-align:left">每条规则运行时的外观有多远:20分钟为非小时规则，策略分钟为10分钟。</td>
+<td style="text-align:left">每一个都是运行间隔加上5分钟的松懈(15+5=20和5+5=10),所以，迟到哨兵的行仍然要检查。</td>
+</tr>
+<tr>
+<td style="text-align:left">关键金库保留时间:7天</td>
+<td style="text-align:left">如果有人删除了保留你秘密的金库号密钥，Azure个密钥可以保存一段时间，这样你就能恢复它。 <code>softDeleteRetentionInDays</code>个密钥是多久，清洗保护( <code>enablePurgeProtection</code>) 阻止任何人提前移除它，正如 <a href="https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview">Azure 键金库软删除概览</a> 所描述的。</td>
+<td style="text-align:left">7天是关键金库允许的最短保留时间。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="how-the-code-works">代码如何运作</h3>
+<h4 id="how-the-poller-works">民意测验员的工作方式</h4>
+<p><code>function_app.py</code>登记了一个函数，在计时器上运行<code>run_once()</code>。 6 - 野外计时<code>0 * * * * *</code>,每分钟第二时间0点起火。</p>
+<pre><code class="language-python">@app.timer_trigger(
+    schedule="0 * * * * *", arg_name="timer", run_on_startup=False, use_monitor=True
+)
+def poll_audit_logs(timer: func.TimerRequest) -&gt; None:
+    """Pull new Fireblocks audit events once a minute and send them to Sentinel."""
+    if timer.past_due:
+        logging.warning("Timer is past due; running now.")
+    run_once()
+</code></pre>
+<p><code>poller.py</code> 中的 <code>Settings.from_env()</code> 读取环境变量的所有值，即 Azure 的函数应用设置。 私钥来自于 <code>FIREBLOCKS_SECRET_KEY</code>, 这是 Azure 一个关键金库引用，而 <code>load_secret_key()</code> 返回到 <code>FIREBLOCKS_SECRET_KEY_PATH</code> 为本地工具命名的文件。 该函数用 <code>DefaultAzureCredential</code> 到达 Azure Monitor 和表格存储处，它解决了函数在 Astur 中管理的身份，以及您计算机上的 <code>az login</code> 会话，因此不存在任何 Azure客户端秘密。</p>
+<p><code>poller.py</code>顶端的常数设定了投票行为:</p>
+<pre><code class="language-python">OVERLAP_MS = 120_000
+FIRST_RUN_LOOKBACK_MS = 3_600_000
+PAGE_SIZE = 500
+MAX_PAGES = 50
+MAX_SEEN = 500
+# Table Storage rejects string properties longer than 32K characters.
+MAX_SEEN_CHARS = 30_000
+# Timestamps outside 1970 to 2100 are treated as unreadable.
+MAX_EVENT_MS = 4_102_444_800_000
+</code></pre>
+<p>每一个运行通过这些步骤。</p>
+<ol>
+<li>
+<p><strong>读读位置。</strong> <code>TableState</code> 将位置( <code>next_start_ms</code>) 和最近看到的事件编号列表保存在名为 <code>fbstate</code> 的表格存储台的一行中。 该位置作为文本存储，因为表存储的整数默认为32位，且无法以毫秒维持一个时段。 在第一个运行过程中，当没有位置时，授标器从过去1小时开始。</p>
+</li>
+<li>
+<p><strong>获取。</strong> <code>fetch_events</code> 查询从存储的位置一直到当前，最早的事件是每页 500 个事件，并跟随 <code>next</code> 光标直到没有回复。 它在 50 页之后停止，因此非常庞大的积压无法无限期运行。</p>
+</li>
+<li>
+<p><strong>删除复制件并上传。</strong> 窗口与上一个窗口相重叠，所以授粉者会放下其身份在可见列表中的事件，并上传其余的事件。</p>
+<pre><code class="language-python">    events, complete = fetch_events(client, start_ms, end_ms)
+    fresh = [e for e in events if event_id(e) not in seen]
+    if fresh:
+        uploader([to_row(e, now_ms=end_ms) for e in fresh])
+</code></pre>
+</li>
+<li>
+<p><strong>前进</strong> 在完整运行后，下一个起始点是当前时间减2分钟，可见列表被切换到新窗口中的事件。 该列表最多包含500个条目，最多包含 30,000 个序列字符，最老的代号先被删除。 授标器最后会保存位置，因此引起错误的上传会让存储的位置保持不变，而下一运行会重复相同的窗口。</p>
+</li>
+</ol>
+<p>如果有更多事件等待处理(50页500页，即25,000次), 民意测验员会上传所收集的内容，并设定下个开始时间，并记录一个包含 <code>AUDIT_POLL_CAP_HIT</code> 的错误，所以积压是可见的。</p>
+<p>下一个起始时间是最新的事件时间戳减去重叠。 当该值不晚于上次开始时间时，下一次开始时间是最新的事件发生时间戳，或比上一次较晚的开始时间差1毫秒。 如果所获取的事件没有一个有可读的时间戳，民意测验员会保持其位置不变，每次运行都记录同样的错误。</p>
+<p><code>to_row()</code> 将事件映射到表格列中，并将整个事件保留在 <code>Raw</code> 中。 民意测验器将 <code>timestamp</code> 转换为 oclock 毫秒。 在 1970 至 2100 之间缺少时间戳。 一个无法读取时间戳的事件不会造成错误。 它会随运行时间一起上传，因此一个错误的事件不能在以后每次运行时都屏蔽。</p>
+<h4 id="limits-of-the-poller">民意测验的限制</h4>
+<p>投票者有这些限制。</p>
+<ul>
+<li>一个在时间戳后超过2分钟便可以查询的事件。 每个查询都从上一个窗口结束前的2分钟按事件时间戳运行，所以只有在时间戳落到每个后来的窗口之后才会在 API 中出现的事件不会返回。 在 <code>poller.py</code> 中提高 <code>OVERLAP_MS</code> 以扩大窗口，然后再次发布。</li>
+<li>投递采用至少一次语义。每次执行都会重查重叠时间窗口，已处理列表能消除大部分重复，但同一事件仍可能多次保存。超出已处理列表上限的重叠事件会再次上传，重启或保存位置失败也可能导致同一窗口重放。处理规则应能容忍重复行，例如按用户将告警归为同一事件。</li>
+</ul>
+<h4 id="how-the-receiver-works">接收器如何运作</h4>
+<p>审计事件Webhook发送了<code>x-webhook-secret</code>请求头中发送令牌，该令牌使用控制台配置的密钥签名。<a href="https://support.fireblocks.io/hc/en-us/articles/21630746432284-Audit-Event-webhooks-notifications">审计事件Webhooks文章</a>个密钥描述了Webhook。在<code>jwt</code>模式下，接收端使用已配置的共享密钥验证令牌的 HS256 签名，以恒定时间比较签名，并要求<code>exp</code>个申请。</p>
+<p><code>webhook.py</code>的<code>handle_delivery</code>按固定顺序进行检查，并用其中一项答复作出答复。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">状态</th>
+<th style="text-align:left">答复案文</th>
+<th style="text-align:left">何时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>200</code></td>
+<td style="text-align:left"><code>ok</code></td>
+<td style="text-align:left">送货通过了每张支票，并被送到队列。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>200</code></td>
+<td style="text-align:left"><code>captured</code></td>
+<td style="text-align:left">模式是 <code>capture</code>, 并存储了已净化的记录。 在此模式中，接收器在不检查代币的情况下回答。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>400</code></td>
+<td style="text-align:left"><code>body is not UTF-8</code></td>
+<td style="text-align:left">尸体无法解码为 UTF-8。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>401</code></td>
+<td style="text-align:left"><code>unauthorized</code></td>
+<td style="text-align:left"><code>x-webhook-secret</code> 信头缺失、 不验证或过期。 每个证书失败都返回相同的响应。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>413</code></td>
+<td style="text-align:left"><code>payload too large</code></td>
+<td style="text-align:left">身体或申报的<code>Content-Length</code>在任何模式下都高于32 KiB,信封则高于45,000个字符。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>500</code></td>
+<td style="text-align:left"><code>capture failed</code></td>
+<td style="text-align:left">模式是 <code>capture</code>, 记录无法保存。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>503</code></td>
+<td style="text-align:left"><code>not configured</code></td>
+<td style="text-align:left">此模式不是允许值之一，密钥为空或未解密的密钥金库引用，或者模式是 <code>capture</code> 且没有可用的抓取存储。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>503</code></td>
+<td style="text-align:left"><code>enqueue failed</code></td>
+<td style="text-align:left">写入队列的调用发生错误。</td>
+</tr>
+</tbody>
+</table>
+<p>身体大小和声明的长度在每个模式中，在证书之前和任何解析之前都进行检查。 接收器从不记录页眉值或请求体，它用模式、 状态、 体积大小和结果来记录每次交付的行数。</p>
+<p>在认证检查后，接收器将交付包装在一个封装原始体的信封和一个简短的白名单信头(内容类型、内容长度、用户代理、转发信头和追踪信头)中，所以秘密信头从不排队。<code>process_webhook_event</code>读取队列中的每个消息信封并调用<code>process_message</code>每次送货都是一次 JSON 事件，<code>process_message</code> 剖析身体，用<code>Channel</code> 设置为 <code>webhook</code> 将事件映射到一行，然后上传。处理器将<code>EventId</code>设定为事件 <code>id</code>,当有效载荷有一个或另一个是事件散列时，预设的 <code>h-</code>, 并且从 <code>createdAt</code> 中取出 <code>TimeGenerated</code>。当有效载荷携带<code>tenantId</code>时，即填充<code>FbTenantId</code>,整个事件都留在<code>Raw</code>。</p>
+<p>如果请求体不是有效 JSON，或缺少可识别的事件字段，处理函数会报错。队列将重试，并在达到次数上限后把消息移入失败消息队列。 <code>host.json</code> 会设置队列重试行为。 一个失败的信件在30秒后再次可见，并且总共尝试了5次。 该处理器读取应用程序设置 <code>WEBHOOK_MAX_DEQUEUE</code> (5 在模板中) 来识别最后一次尝试，而设定必须在 <code>host.json</code> 中等于 <code>maxDequeueCount</code>。</p>
+<pre><code class="language-json">  "extensions": {
+    "queues": {
+      "maxDequeueCount": 5,
+      "visibilityTimeout": "00:00:30"
+    }
+  },
+</code></pre>
+<p>上次尝试时，处理器记录一个以 <code>WEBHOOK_POISON:</code> 开头的错误，而函数主机将信件移动到 <code>fb-audit-webhook-poison</code>,这是主机创建的。</p>
+<aside class="callout">
+<strong>提示</strong>
+<p>创建一个计划查询提醒，每5分钟运行一次，当此查询返回 0 以上的计数时开火:</p>
+<pre><code class="language-kql">AppTraces
+| where Message startswith "WEBHOOK_POISON:"
+| summarize Poisoned = count() by bin(TimeGenerated, 5m)
+</code></pre>
+</aside>
+<p>失败消息队列保留每条失败消息的完整信封，其中含请求体和选定的请求头。查看消息需要存储账户的队列数据角色，模板不会默认将该角色分配给部署者。修复原因后，将消息复制回 <code>fb-audit-webhook</code> 以重新处理。</p>
+<pre><code class="language-bash">az storage message peek --queue-name fb-audit-webhook-poison \
+  --account-name &lt;storage-account-name&gt; --auth-mode login
+</code></pre>
+<h3 id="detection-rules">检测规则</h3>
+<p>3个样本分析规则对每个表格进行查询。每个样本都是您粘贴到哨兵计划查询规则中的 KQL 查询。对于规则向导，请参见 <a href="https://learn.microsoft.com/en-us/azure/sentinel/create-analytics-rules">在 Microsoft Sentinel 中创建计划分析规则</a>。在每条规则中:</p>
+<ul>
+<li>设置 <strong>当查询结果数量时生成提醒</strong> 至 <strong>大于</strong> <code>0</code>, 因为查询只有在符合某些条件时才返回行。</li>
+<li>每个用户都发出小组警报，让一排人看到两次就发生一次事件。</li>
+</ul>
+<h4 id="rules-for-the-polling-table">投票台规则</h4>
+<p>在 <code>ingestion_time()</code> 上的 <code>FireblocksAudit_CL</code> 过滤规则，一行到达表格的时间，这样一列在其事件之后到达的时间仍然被评估。 下面的每个手风琴显示一个规则文件。</p>
+<blockquote>
+<p>[约 kql/off_hours_admin_change.kql</p>
+<pre><code class="language-kql">// Analytics rule: user, role or IP allowlist change outside business hours.
+// Schedule: run every 15 minutes with a query period of 1 day.
+// The ingestion_time() filter selects rows that arrived in the last 20 minutes (the 15 minute
+// interval plus 5 minutes of slack), so rows that reach Sentinel late are still evaluated. The
+// 1 day query period stops the rule's own time filter from hiding events whose event time is
+// older than the interval, which is the case for the generator's off-hours test event. The
+// slack means a row can be seen by two runs, so group alerts into one incident per user.
+// Business hours here are 07:00 to 19:59 UTC; adjust them to your time zone.
+FireblocksAudit_CL
+| where ingestion_time() &gt;= ago(20m)
+| where Category == "Administration"
+| where Subject in ("User", "New user", "Edit user", "Whitelisted IP")
+| where Event in ("Changed role", "Deactivated", "Deleted", "Approved", "Submitted request", "List updated")
+| where hourofday(TimeGenerated) !between (7 .. 19)
+| summarize Events = count(), Actions = make_set(strcat(Subject, " / ", Event), 10), FirstSeen = min(TimeGenerated) by UserName, UserId
+</code></pre>
+</blockquote>
+<blockquote>
+<p>[约 kql/policy_change.kql</p>
+<pre><code class="language-kql">// Analytics rule: any change to the transaction authorization policy.
+// Schedule: run every 5 minutes with a query period of 1 day.
+// The ingestion_time() filter selects rows that arrived in the last 10 minutes (the 5 minute
+// interval plus 5 minutes of slack), so rows that reach Sentinel after the event time are still
+// evaluated. The 1 day query period stops the rule's own time filter from hiding them. The slack
+// means a row can be seen by two runs, so group alerts into one incident per user.
+// The Policies category covers every change to a policy, up to and including a policy
+// going into effect. Narrow Event to "Published policy" and "Put policy into effect" to
+// alert only when a change becomes live.
+FireblocksAudit_CL
+| where ingestion_time() &gt;= ago(10m)
+| where Category == "Policies"
+| project TimeGenerated, UserName, UserId, Subject, Event, Synthetic
+</code></pre>
+</blockquote>
+<blockquote>
+<p>[记录] kql/ rejection_burst.kql</p>
+<pre><code class="language-kql">// Analytics rule: five or more rejected or policy-blocked transactions by one user in 10 minutes.
+// Schedule: run every 5 minutes with a query period of 10 minutes.
+// The count covers the 10 minutes before each run instead of fixed clock-aligned time buckets,
+// so a burst that straddles a bucket boundary is still counted once. Consecutive runs overlap,
+// so group alerts into one incident per user.
+// Event names come from the Fireblocks Audit Log Events reference (https://developers.fireblocks.com/reference/audit-log-events).
+FireblocksAudit_CL
+| where TimeGenerated &gt;= ago(10m)
+| where Category == "Transactions" and Subject == "Transaction"
+| where Event in ("Rejected", "Rejected by AML", "Blocked by TAP")
+| summarize Rejections = count(), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated) by UserName, UserId
+| where Rejections &gt;= 5
+</code></pre>
+</blockquote>
+<p>下表列出每一细则的附表。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">规则</th>
+<th style="text-align:left">运行查询</th>
+<th style="text-align:left">上次(询问期)的查询数据</th>
+<th style="text-align:left">查询中的时间过滤器</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">用户、角色或 IP 白名单在营业时间外更改</td>
+<td style="text-align:left">15分钟</td>
+<td style="text-align:left">1天时间</td>
+<td style="text-align:left">过去20分钟内吞食的行数</td>
+</tr>
+<tr>
+<td style="text-align:left">策略项变动</td>
+<td style="text-align:left">5分钟</td>
+<td style="text-align:left">1天时间</td>
+<td style="text-align:left">过去10分钟内吞食的行数</td>
+</tr>
+<tr>
+<td style="text-align:left">被拒绝的交易沉没</td>
+<td style="text-align:left">5分钟</td>
+<td style="text-align:left">10分钟</td>
+<td style="text-align:left">过去10分钟的事件</td>
+</tr>
+</tbody>
+</table>
+<p>为期1天的查询期让规则看到事件时间比过滤窗口长的行。事件名称来自 <a href="https://developers.fireblocks.com/reference/audit-log-events.md">审计日志事件</a> 引用。</p>
+<aside class="callout">
+<strong>提示</strong>
+<p>时间表、07小时:00至19小时:59 UTC小时，10分钟内5次拒绝的门槛值开始调整。</p>
+</aside>
+<p>3条规则规定如下:</p>
+<ul>
+<li><strong>用户、角色或 IP 白名单在营业时间外更改</strong>次用户、角色警报，IP 白名单次更改07以外的<code>Administration</code>类:00至19次:59 UTC次。调整时段的小时范围。</li>
+<li>对<code>Policies</code>类中的任何事件发出<strong>策略项变动</strong>次警报，仅在发生改变时才发出警报，范围小于<code>Event</code>至<code>Published policy</code>和<code>Put policy into effect</code>。</li>
+<li><strong>被拒绝的交易沉没</strong> 当一个用户在运行前5次或策略次被拒绝或策略次会议 - 在10分钟内堵住交易次会议时发出警报。每个运行的窗口会滑动，因此，一个跨越时钟边界的破裂仍然被计数一次。</li>
+</ul>
+<h4 id="rules-for-the-webhook-table">Webhook表格的规则</h4>
+<p>Webhook 堆叠规则查询<code>FireblocksWebhookDedup</code> 函数，它读作 <code>FireblocksWebhook_CL</code>。 该函数返回每个 <code>EventId</code> 的一行，即先到的复制件和 <code>IngestedAt</code> 一起被摄入的时间。</p>
+<p>队列处理至少一次，因此该函数会保留一个从提高 2 个警示时两次处理的信息，以及当事件首次出现时对 <code>IngestedAt</code> 警示过滤一次的规则。 对于过滤 <code>IngestedAt</code> 的规则，请将查询时间保持在1 天或以上，以便重复副本与其第一副本匹配。</p>
+<p>Webhook 规则使用与上表相同的时间表、查询期和阈值，而模板则从 <code>FireblocksWebhookDedup.kql</code> 中部署函数。下面的手风琴显示每个规则的保存功能和 Webhook版本。</p>
+<blockquote>
+<p>[约 kql/FireblocksWebhookDedup.kql</p>
+<pre><code class="language-kql">// Saved function FireblocksWebhookDedup (deployed by infra/main.bicep, alias FireblocksWebhookDedup).
+// FireblocksWebhook_CL can hold several rows with the same EventId when a queue message is processed
+// more than once. This function returns one row per EventId: the copy that arrived first.
+// IngestedAt is the ingestion time of that first copy, so a rule that filters on IngestedAt alerts
+// once when an event first appears and is not triggered again by a repeated copy.
+// EventId is the id of the event when the payload has one, and otherwise a hash of the event prefixed h-.
+// Rules must read this function, not the table.
+// A duplicate that arrives after the rule's query period has ended can no longer be matched
+// with its first copy, so keep the period at 1 day or more for rules that filter on IngestedAt.
+FireblocksWebhook_CL
+| extend IngestedAt = ingestion_time()
+| summarize arg_min(IngestedAt, *) by EventId
+</code></pre>
+</blockquote>
+<blockquote>
+<p>[约 kql/off_hours_admin_change.kql</p>
+<pre><code class="language-kql">// Analytics rule: user, role or IP allowlist change outside business hours.
+// Reads the FireblocksWebhookDedup function (kql/FireblocksWebhookDedup.kql), which returns one row per EventId.
+// Schedule: run every 15 minutes with a query period of 1 day.
+// The IngestedAt filter selects events that first arrived in the last 20 minutes (the 15 minute
+// interval plus 5 minutes of slack), so rows that reach Sentinel late are still evaluated. The
+// 1 day query period stops the rule's own time filter from hiding events whose event time is
+// older than the interval, which is the case for the generator's off-hours test event. The
+// slack means a row can be seen by two runs, so group alerts into one incident per user.
+// Business hours here are 07:00 to 19:59 UTC; adjust them to your time zone.
+FireblocksWebhookDedup
+| where IngestedAt &gt;= ago(20m)
+| where Category == "Administration"
+| where Subject in ("User", "New user", "Edit user", "Whitelisted IP")
+| where Event in ("Changed role", "Deactivated", "Deleted", "Approved", "Submitted request", "List updated")
+| where hourofday(TimeGenerated) !between (7 .. 19)
+| summarize Events = count(), Actions = make_set(strcat(Subject, " / ", Event), 10), FirstSeen = min(TimeGenerated) by UserName, UserId
+</code></pre>
+</blockquote>
+<blockquote>
+<p>[约 kql/policy_change.kql</p>
+<pre><code class="language-kql">// Analytics rule: any change to the transaction authorization policy.
+// Reads the FireblocksWebhookDedup function (kql/FireblocksWebhookDedup.kql), which returns one row per EventId.
+// Schedule: run every 5 minutes with a query period of 1 day.
+// The IngestedAt filter selects events that first arrived in the last 10 minutes (the 5 minute
+// interval plus 5 minutes of slack), so rows that reach Sentinel after the event time are still
+// evaluated. The 1 day query period stops the rule's own time filter from hiding them. The slack
+// means a row can be seen by two runs, so group alerts into one incident per user.
+// The Policies category covers every change to a policy, up to and including a policy
+// going into effect. Narrow Event to "Published policy" and "Put policy into effect" to
+// alert only when a change becomes live.
+FireblocksWebhookDedup
+| where IngestedAt &gt;= ago(10m)
+| where Category == "Policies"
+| project TimeGenerated, UserName, UserId, Subject, Event, Synthetic
+</code></pre>
+</blockquote>
+<blockquote>
+<p>[记录] kql/ rejection_burst.kql</p>
+<pre><code class="language-kql">// Analytics rule: five or more rejected or policy-blocked transactions by one user in 10 minutes.
+// Reads the FireblocksWebhookDedup function (kql/FireblocksWebhookDedup.kql), which returns one row per EventId.
+// Schedule: run every 5 minutes with a query period of 10 minutes.
+// The count covers the 10 minutes before each run instead of fixed clock-aligned time buckets,
+// so a burst that straddles a bucket boundary is still counted once. Consecutive runs overlap,
+// so group alerts into one incident per user.
+// Event names come from the Fireblocks Audit Log Events reference (https://developers.fireblocks.com/reference/audit-log-events).
+FireblocksWebhookDedup
+| where TimeGenerated &gt;= ago(10m)
+| where Category == "Transactions" and Subject == "Transaction"
+| where Event in ("Rejected", "Rejected by AML", "Blocked by TAP")
+| summarize Rejections = count(), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated) by UserName, UserId
+| where Rejections &gt;= 5
+</code></pre>
+</blockquote>
+<h4 id="test-the-rules-with-the-generator">使用生成器测试规则</h4>
+<p>为了测试规则，<code>generate.py</code> 通过同样的规则发送事件，用 <code>Synthetic = true</code> 标出它们，并读取导出的设置。 每个方案都匹配一个规则。 从您测试的堆叠文件夹中运行它，使用该堆叠部署输出的值。 生成器将您的 <code>az login</code> 身份认证，该身份在您通过 <code>adminPrincipalId</code> 时，将监控 Metrics Publisher 角色保留在规则上。</p>
+<pre><code class="language-bash">python3.13 -m venv .venv
+.venv/bin/pip install -r function/requirements.txt
+cp .env.example .env   # set DCR_ENDPOINT and DCR_IMMUTABLE_ID from the deployment outputs
+set -a; source .env; set +a
+
+.venv/bin/python tools/generate.py scenario off-hours-admin
+.venv/bin/python tools/generate.py scenario policy-change
+.venv/bin/python tools/generate.py scenario rejection-burst
+</code></pre>
+<p>读 <code>dcrEndpoint</code> 和 <code>dcrImmutableId</code> 从部署中命名 <code>main</code> 中输入 <code>polling</code> 文件夹，从指定的部署 <code>webhook</code> 中输入 <code>webhook</code> 文件夹。 <code>.env.example</code> 每个文件夹集中的文件 <code>DCR_STREAM_NAME</code> 对于堆叠，这是 <code>Custom-FireblocksAudit_CL</code> in <code>polling</code> 和 <code>Custom-FireblocksWebhook_CL</code> in <code>webhook</code>。 <code>webhook</code> 生成器设置的文件夹 <code>Channel</code> to <code>synthetic</code>.</p>
+<p>以下3项行为会影响你的测试方式。</p>
+<ul>
+<li><code>off-hours-admin</code>场事件在03场:15 UTC在时间已经过去的最近一天贴上标记，因此事件长达24小时。 规则的1天查询时间包括了这些时间，其摄取时间过滤器选择了时间，而行则是新的。</li>
+<li><code>rejection-burst</code>方案发送了8个事件相隔20秒，落在一个10分钟的窗口里超过5的门槛。</li>
+<li>每个方案都发送带有新 ID 的事件，所以重复一个会创建新的行而不是重复。</li>
+</ul>
+<p>要重放您自己的事件，请运行 <code>tools/generate.py replay &lt;file&gt;</code>, 文件将 JSON 列表中的审计事件作为审计日志 API 返回。 重放会改变事件，以便最新的一次在目前的位置，并标记每一行为合成的。</p>
+<h3 id="operations-and-troubleshooting">操作和排除故障</h3>
+<h4 id="confirm-ingestion">确认摄入量</h4>
+<p>打开工作区的 <strong>日志</strong> 页面，并运行以下要检查的堆栈查询。</p>
+<details open="">
+<summary>Polling stack</summary>
+<p>显示最近被选中的行，包括<code>Raw</code> 的全部事件:</p>
+<pre><code class="language-kql">FireblocksAudit_CL
+| where TimeGenerated &gt; ago(1h)
+| project TimeGenerated, Category, Subject, Event, UserName, Synthetic, Raw
+| order by TimeGenerated desc
+</code></pre>
+<p>按类别、主题和事件概述实际活动:</p>
+<pre><code class="language-kql">FireblocksAudit_CL
+| where Synthetic == false
+| summarize Events = count() by Category, Subject, Event
+| order by Events desc
+</code></pre>
+<p>检查任何被调查的事件是否保存不止一次。 投票交付至少一次，因此行可以出现，例如在所看到的列表溢出后，如 <a href="#limits-of-the-poller">民意测验的限制</a> 描述:</p>
+<pre><code class="language-kql">FireblocksAudit_CL
+| summarize Rows = count() by EventId
+| where Rows &gt; 1
+</code></pre>
+<p>测量一个事件与表格中的行之间的延迟:</p>
+<pre><code class="language-kql">FireblocksAudit_CL
+| where Synthetic == false
+| extend IngestionDelay = ingestion_time() - TimeGenerated
+| summarize AverageDelay = avg(IngestionDelay), MaxDelay = max(IngestionDelay)
+</code></pre>
+</details>
+<details open="">
+<summary>Webhook stack</summary>
+<p>显示最近的 Webhook 事件，包括<code>Raw</code> 的全部事件:</p>
+<pre><code class="language-kql">FireblocksWebhook_CL
+| where Channel == "webhook"
+| project TimeGenerated, Category, Subject, Event, UserName, EventId, Raw
+| order by TimeGenerated desc
+| take 10
+</code></pre>
+<p>按类别、主题和事件对 Webhook 事件进行总结:</p>
+<pre><code class="language-kql">FireblocksWebhook_CL
+| where Channel == "webhook"
+| summarize Events = count() by Category, Subject, Event
+| order by Events desc
+</code></pre>
+<p>要查看接收器对每次交付做了什么，请查询函数自己的日志。 <code>webhook mode=jwt status=200 bytes=&lt;n&gt; outcome=ok</code> 是一条被接受的交付线:</p>
+<pre><code class="language-kql">AppTraces
+| where Message startswith "webhook mode="
+| project TimeGenerated, Message
+| order by TimeGenerated desc
+</code></pre>
+</details>
+<p>要将 Webhook 行与其所选行匹配，请在分类、 主题、 事件、 用户和时间上加入。 下面的查询会将两个表格的行以一个结果返回，按分类、 对象、 事件，用户和分钟分组:</p>
+<pre><code class="language-kql">union
+  (FireblocksAudit_CL | where Synthetic == false | extend Channel = "poll"),
+  (FireblocksWebhookDedup | where Channel == "webhook")
+| where TimeGenerated &gt; ago(1d)
+| summarize Channels = make_set(Channel), Rows = count() by Category, Subject, Event, UserName, EventMinute = bin(TimeGenerated, 1m)
+| order by EventMinute desc
+</code></pre>
+<h4 id="read-the-function-logs">读取函数日志</h4>
+<p>每个函数应用程序都将其日志写到应用程序透视中，模板将之指向与哨兵相同工作区，因此日志会出现在 <code>AppTraces</code> 表格中。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">日志消息</th>
+<th style="text-align:left">职等</th>
+<th style="text-align:left">含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>Fetched N events, uploaded M</code></td>
+<td style="text-align:left">资料</td>
+<td style="text-align:left">一个填满的授粉器运行。 <code>N</code>个是窗口返回的事件数量，<code>M</code>个是新事件数量。 <code>N</code>个是正常操作中的<code>M</code>个以上，原因是重叠。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>Timer is past due; running now.</code></td>
+<td style="text-align:left">警告</td>
+<td style="text-align:left">定时器比预定时间晚开始。 运行正常进行。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>Event &lt;id&gt; has an unreadable timestamp</code></td>
+<td style="text-align:left">警告</td>
+<td style="text-align:left">此事件以运行时间为<code>TimeGenerated</code> 上传。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>Seen-id list capped at 500; consider a shorter poll interval</code></td>
+<td style="text-align:left">警告</td>
+<td style="text-align:left">重叠情况比清单显示的要多。 <a href="#limits-of-the-poller">民意测验的限制</a>.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>Event &lt;id&gt; has an out-of-range timestamp</code></td>
+<td style="text-align:left">警告</td>
+<td style="text-align:left">时间戳是在1970年至2100年之外。 该事件被上传为<code>TimeGenerated</code>。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>AUDIT_POLL_CAP_HIT</code></td>
+<td style="text-align:left">错误</td>
+<td style="text-align:left">积压数量大于一次可获取的数量。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>webhook mode=&lt;mode&gt; status=&lt;code&gt; bytes=&lt;n&gt; outcome=&lt;text&gt;</code></td>
+<td style="text-align:left">资料</td>
+<td style="text-align:left">一次Webhook交货和接收者发送的回复。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>WEBHOOK_SECRET is empty or an unresolved Key Vault reference</code></td>
+<td style="text-align:left">错误</td>
+<td style="text-align:left">接收器回答 <code>503</code>。 保存这个秘密并重新启动函数应用程序。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>Enqueue failed: &lt;ExceptionType&gt;</code></td>
+<td style="text-align:left">错误</td>
+<td style="text-align:left">写入队列的调用发生错误。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>Capture failed: &lt;ExceptionType&gt;</code></td>
+<td style="text-align:left">错误</td>
+<td style="text-align:left">模式是 <code>capture</code>, 记录无法保存。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>Webhook message &lt;id&gt; failed on attempt &lt;n&gt; with &lt;ExceptionType&gt;; it will be retried</code></td>
+<td style="text-align:left">警告</td>
+<td style="text-align:left">处理器失败，消息的排程为重试。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>WEBHOOK_POISON: ...</code></td>
+<td style="text-align:left">错误</td>
+<td style="text-align:left">最后一次尝试失败，消息已转入失败消息队列。</td>
+</tr>
+</tbody>
+</table>
+<aside class="callout">
+<strong>提示</strong>
+<p>在 <code>AUDIT_POLL_CAP_HIT</code> 错误上创建提醒规则，这样积压就不会被忽略。 此查询返回匹配条目:</p>
+<pre><code class="language-kql">AppTraces
+| where Message has "AUDIT_POLL_CAP_HIT"
+</code></pre>
+</aside>
+<p>函数 <code>host.json</code> 样本应用程序 Insights 进行遥测，但排除了请求、 跟踪和取样的例外( <code>"excludedTypes": "Request;Trace;Exception"</code> ), 因此 <code>AUDIT_POLL_CAP_HIT</code> 项从不取样。 见 <a href="https://learn.microsoft.com/en-us/azure/azure-functions/functions-host-json#applicationinsights">主机. json 引用</a>。 当消息出现时，民意调查员已经上传了它所获取的事件，并向前移动了它的位置，因此下一个会耗尽其余的积压。 如果信息在每次运行中重复并提及事件时没有可用的时间戳，民意测验员没有前进，所以检查最近行的 <code>Raw</code> 列和事件的时间戳格式。</p>
+<h4 id="troubleshoot-the-poller">解决投票人的问题</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">现象</th>
+<th style="text-align:left">可能的原因和行动</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">第一次上传后没有出现行。</td>
+<td style="text-align:left">规则上的角色分配仍然在传播。 等待并再次运行查询。 如果行从未出现，请确认 <code>DCR_ENDPOINT</code> 和 <code>DCR_IMMUTABLE_ID</code> 匹配部署输出，并且该身份在规则上带有监控Metrics Publisher 功能。</td>
+</tr>
+<tr>
+<td style="text-align:left">函数对数 <code>Missing required setting</code>。</td>
+<td style="text-align:left">应用程序设置为空。 再次部署模板并检查函数应用程序的 <strong>环境变量</strong> 页。</td>
+</tr>
+<tr>
+<td style="text-align:left">Fireblocks 身份验证失败或 API 返回 <code>403</code>。</td>
+<td style="text-align:left">如果无法解析密钥金库引用，Azure 使用引用文本作为值，函数发送错误的密钥。 确认在金库中存在两个密钥，而函数的身份在它上有密钥金库密钥。 确认 <code>fireblocksBasePath</code> 符合您的工作区环境，API 用户有允许的角色。 见 <a href="https://developers.fireblocks.com/docs/audit-logs-api.md#errors">审计日志 API</a>。</td>
+</tr>
+<tr>
+<td style="text-align:left">上传失败，但位置不移动。</td>
+<td style="text-align:left">下次运行时重试同一个窗口。 读取日志中的错误并修正原因，并且不会丢失任何事件。</td>
+</tr>
+<tr>
+<td style="text-align:left">一个事件在Fireblocks 控制台(控制台)上，但不在桌子上。</td>
+<td style="text-align:left">一个在时间戳后超过2分钟的可查询事件未被获取。 询问该事件的时间范围<a href="https://developers.fireblocks.com/docs/audit-logs-api.md">审计日志 API</a>以确认它被返回，并举起<code>OVERLAP_MS</code>以扩大窗口。</td>
+</tr>
+<tr>
+<td style="text-align:left">分析规则错过了一个事件。</td>
+<td style="text-align:left">该行在规则过滤窗口关闭后到达了表格。 休息时间和策略规则会用5分钟的松懈时间来过滤摄入时间，所以要检查<a href="#confirm-ingestion">确认摄入量</a>中最后一个投票查询的延迟时间，如果摄取速度较慢的话，可以增加 <code>ago()</code> 窗口。 事件时间的断开规则过滤器不会计数超过 10 分钟的行。</td>
+</tr>
+<tr>
+<td style="text-align:left">Azure CLI 命令称函数应用程序的部署端点失败，在公司代理服务器后面有证书验证错误。</td>
+<td style="text-align:left">代理服务器检查 TLS, 而 CLI 不信任证书。 如 <a href="https://learn.microsoft.com/en-us/cli/azure/use-azure-cli-successfully-troubleshooting#work-behind-a-proxy">代理服务器后的工作</a> 所述，将代理服务器的根证书添加到 CA 捆绑和点 <code>REQUESTS_CA_BUNDLE</code> 上。 不要禁用证书核查。</td>
+</tr>
+</tbody>
+</table>
+<h4 id="troubleshoot-the-webhook">解决Webhook的问题</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">现象</th>
+<th style="text-align:left">可能的原因和行动</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">在选定的类别中，没有在事件后出现行。</td>
+<td style="text-align:left">读取 <code>AppTraces</code> 中的 <code>webhook mode=</code> 条线。 如果没有，请确认控制台 URL 等于 <code>webhookUrl</code> 条输出，您公布了“ 函数 ”, 请求的源地址是 <code>allowedSourceIps</code>。 如果状态是 <code>401</code>, 控制台条中的秘密与密钥金库中的秘密不同，或者您在存储该程序后没有重新启动该功能。 如果状态为 <code>503</code>, 请保存该秘密并重新启动“ 函数” 应用程序，或者将 <code>webhookAuthMode</code> 设置为有效值。 如果该状态是 <code>200</code> 和列仍然缺少，请检查毒药队列和该规则中的角色分配。</td>
+</tr>
+<tr>
+<td style="text-align:left">函数对数 <code>Missing required setting</code>。</td>
+<td style="text-align:left">应用程序设置为空。 再次部署模板并检查函数应用程序的 <strong>环境变量</strong> 页。</td>
+</tr>
+<tr>
+<td style="text-align:left">Webhook桌子上缺少一个事件。</td>
+<td style="text-align:left">请检查在控制台订阅中选择了该类别，接收器在10秒内回复( 在 <code>AppTraces</code> 中读取 <code>webhook mode=</code> 行), 并且函数应用程序正在运行。</td>
+</tr>
+<tr>
+<td style="text-align:left">函数对数 <code>413</code>。</td>
+<td style="text-align:left">交付量大于身体限制。 如果您的交付量更大，请提高 <code>WEBHOOK_MAX_BODY_BYTES</code> 和 <code>WEBHOOK_MAX_ENVELOPE_CHARS</code>。</td>
+</tr>
+<tr>
+<td style="text-align:left">交货被拒绝，不在表格中。</td>
+<td style="text-align:left">接收器在回答 <code>200</code> 时存储了发货。 发送回复为 <code>401</code>、 <code>413</code>、 <code>503</code> 或另一个错误，用上列来修正原因。</td>
+</tr>
+</tbody>
+</table>
+<h5 id="inspect-deliveries-in-capture-mode">以捕捉方式检查交付情况</h5>
+<p>为了检查你的端点收到什么，用<code>-p webhookAuthMode=capture</code>和包括<code>allowedSourceIps</code>在内的其他参数，再运行<a href="#1-2-add-the-audit-event-webhook">1.2</a>中2级的部署命令，触发事件，并从<code>webhook</code>文件夹打印记录。</p>
+<p>将 <code>.env</code> 中的 <code>STATE_ACCOUNT_URL</code> 设为 <code>stateAccountUrl</code> 个输出。 <code>tools/show_capture.py</code> 需要存储表数据阅读器在存储账户中的作用，<code>--delete</code> 需要存储表格数据贡献器。 模板不会将这些作用指派给部署的用户。</p>
+<aside class="callout">
+<strong>警告</strong>
+<p>在 <code>capture</code> 模式中，接收者回答请求时没有认证。 使用 <code>capture</code> 模式设置有 <code>allowedSourceIps</code> 的短会。</p>
+</aside>
+<pre><code class="language-bash">set -a; source .env; set +a
+.venv/bin/python tools/show_capture.py
+</code></pre>
+<p>抓取模式在表格 <code>fbcapture</code> 中存储一个已净化的记录，用 <code>captured</code> 回答 <code>200</code>, 并且不排队。 该记录列出了页眉名称、 内容类型、 <code>Authorization</code> 头头的第一个字、 敏感值被修改过的身体以及一行 <code>body_shape</code>。</p>
+<p>重编为密钥名:当其密钥在任何字母中包含<code>secret</code>、<code>signature</code>、<code>password</code>、<code>token</code>、<code>authorization</code>、<code>private</code>、<code>apikey</code>、<code>api_key</code>、<code>credential</code>、<code>passphrase</code>、<code>seed</code>、<code>mnemonic</code>、<code>otp</code>或<code>cookie</code>时，该数值被<code>[redacted]</code>所取代。</p>
+<p><code>secret_header</code>块表示<code>x-webhook-secret</code>页眉没有值:<code>has_three_dot_separated_base64url_parts</code>是JWT形值的<code>true</code>,<code>hs256_signature_valid_with_configured_secret</code>是<code>true</code>,当代币标注在Key 金库中的秘密时。</p>
+<p>该表最多保存10个记录，并删除超过7天的下一张记录。运行 <code>.venv/bin/python tools/show_capture.py --delete</code> 以删除该表格，然后使用 <code>webhookAuthMode=jwt</code> 和包括 <code>allowedSourceIps</code> 在内的相同参数再次运行部署命令以推进事件。</p>
+<h4 id="rotate-the-api-key">旋转 API 键</h4>
+<p>Fireblocks API名用户使用 CSR和密钥对名用户进行认证，因此您通过创建API名新用户来旋转凭证名用户。见<a href="https://developers.fireblocks.com/docs/manage-api-keys.md#rotating-secrets">旋转秘密</a>。</p>
+<ol>
+<li>
+<p>产生一个新的密钥对和CSR,并创建一个具有审计作用的新的API用户，如<a href="#1-1-send-audit-events-to-sentinel-polling">1.1</a>步骤2。</p>
+</li>
+<li>
+<p>将新的 API 密钥和私钥以相同的 <code>az keyvault secret set</code> 命令存储在密钥金库中。 每个命令创建新的秘密版本，函数应用程序中的密钥金库引用使用最新版本。</p>
+</li>
+<li>
+<p>重新启动函数应用程序，以便解决新的秘密版本。 用资源组替换 <code>&lt;resource-group&gt;</code> 和 <code>&lt;function-app-name&gt;</code>。 函数应用程序的名称是 <a href="#1-1-send-audit-events-to-sentinel-polling">1.1</a> 的 4 步数的 <code>FUNC</code>。 如果变量不再设置，请运行 <code>az deployment group show -g &lt;resource-group&gt; -n main --query properties.outputs.functionAppName.value -o tsv</code>。</p>
+<pre><code class="language-bash">az functionapp restart -g &lt;resource-group&gt; -n &lt;function-app-name&gt;
+</code></pre>
+</li>
+<li>
+<p>确认下次运行的 <code>Fetched N events, uploaded M</code> 日志没有错误，然后删除控制台中的旧 API 用户。</p>
+</li>
+</ol>
+<h4 id="rotate-the-webhook-secret">旋转 Webhook 秘密</h4>
+<ol>
+<li>生成新值，并将其保存在密钥金库中，与<a href="#1-2-add-the-audit-event-webhook">1.2</a> 步骤3中的命令以同一个秘密名称。 每个命令都会创建一个新的秘密版本。</li>
+<li>重新启动函数应用程序，使引用解决新版本。</li>
+<li>更新控制台 Webhook的密钥</li>
+</ol>
+<aside class="callout">
+<strong>说明</strong>
+<p>请依次紧接着完成这三个步骤。在步骤 2 和步骤 3 之间到达的通知仍携带用旧密钥签发的令牌，接收端将返回<code>401</code>个回答他们。</p>
+</aside>
+<h4 id="remove-the-resources">删除资源</h4>
+<aside class="callout">
+<strong>警告</strong>
+<p>删除表格时将永久删除数据。模板将配置到包含您的工作区的资源组中，因此删除单个资源，永远不删除整个资源组。</p>
+</aside>
+<p>删除控制台首页中的 Webhook 个订阅，以便 Fireblocks 个停止发送交付。 然后删除每个模板创建的资源。 以下名称假定默认值 <code>namePrefix</code> 个，选票 <code>fbsent</code> 个，Webhook 个 <code>fbhook</code>个。</p>
+<p>3个资源名称在每个堆叠中不同，因此在投票区和Webhook区分别替换。</p>
+<blockquote>
+<p>[记录] 占位符解释</p>
+<ul>
+<li><code>&lt;resource-group&gt;</code>和<code>&lt;workspace-name&gt;</code>是您在1.1中使用的值。</li>
+<li><code>&lt;function-app-name&gt;</code>是函数应用程序的名称，从<code>fbsent-func-</code>开始进行投票，Webhook开始进行<code>fbhook-func-</code>。运行<code>az functionapp list -g &lt;resource-group&gt; --query "[].name" -o tsv</code>以列出名字。</li>
+<li><code>&lt;storage-account-name&gt;</code> 是存储账户的名称。它以 <code>fbsentst</code> 参加投票和选举 <code>fbhookst</code> 给Webhook,快跑 <code>az storage account list -g &lt;resource-group&gt; --query "[].name" -o tsv</code> 以列出名字。</li>
+<li><code>&lt;key-vault-name&gt;</code>是密钥金库的名称。 它以选票的<code>fbsent-kv-</code>和Webhook 的<code>fbhook-kv-</code>开头。 运行 <code>az keyvault list -g &lt;resource-group&gt; --query "[].name" -o tsv</code> 来列出名字。</li>
+</ul>
+</blockquote>
+<pre><code class="language-bash"># Polling stack
+az functionapp delete -g &lt;resource-group&gt; -n &lt;function-app-name&gt;
+az appservice plan delete -g &lt;resource-group&gt; -n fbsent-plan --yes
+az monitor app-insights component delete -g &lt;resource-group&gt; --app fbsent-ai
+az monitor data-collection rule delete -g &lt;resource-group&gt; -n fbsent-dcr --yes
+az storage account delete -g &lt;resource-group&gt; -n &lt;storage-account-name&gt; --yes
+az keyvault delete -g &lt;resource-group&gt; -n &lt;key-vault-name&gt;
+az monitor log-analytics workspace table delete -g &lt;resource-group&gt; --workspace-name &lt;workspace-name&gt; -n FireblocksAudit_CL --yes
+
+# Webhook stack
+az functionapp delete -g &lt;resource-group&gt; -n &lt;function-app-name&gt;
+az appservice plan delete -g &lt;resource-group&gt; -n fbhook-plan --yes
+az monitor app-insights component delete -g &lt;resource-group&gt; --app fbhook-ai
+az monitor data-collection rule delete -g &lt;resource-group&gt; -n fbhook-dcr --yes
+az storage account delete -g &lt;resource-group&gt; -n &lt;storage-account-name&gt; --yes
+az keyvault delete -g &lt;resource-group&gt; -n &lt;key-vault-name&gt;
+az monitor log-analytics workspace saved-search delete -g &lt;resource-group&gt; --workspace-name &lt;workspace-name&gt; -n FireblocksWebhookDedup --yes
+az monitor log-analytics workspace table delete -g &lt;resource-group&gt; --workspace-name &lt;workspace-name&gt; -n FireblocksWebhook_CL --yes
+</code></pre>
+<aside class="callout">
+<strong>说明</strong>
+<p>每个密钥金库都启用了清洗保护，所以被删除的金库名称保留7天。 要更早地在同一资源组中部署，请使用不同的 <code>namePrefix</code>。</p>
+</aside>
+<p>也删除Fireblocks 控制台B中的 API 用户。</p>
+<h3 id="security-considerations">安全考虑</h3>
+<ul>
+<li><strong>最低特权的API键。</strong> 民意调查 API 用户拥有审计人的角色，且不用于其他用途。 为每次整合创建单独的 API用户，这样您就可以在不影响他人的情况下撤销一个用户。</li>
+<li><strong>管理身份。</strong> 每个函数以系统指定的管理身份到达 Azure, 所以不存在 Azure 客户端秘密。 该身份将根据其数据收集规则接收 Monitoring Metrics Publisher、 Key 金库的密钥用户、 并存储 Blob 数据所有者、 存储表数据贡献者和存储库数据贡献者。</li>
+<li><strong>秘诀</strong> Fireblocks 凭证和 Webhook 个秘密是 Key 金库个密钥，应用程序设置包含 Fireblocks 或 Webhook 个秘密值。 函数身份可以在金库和 Webhook 个应用程序设置中读取每一个密钥 Fireblocks API 和私钥。 仅在 <code>enableReconcile</code> 是 <code>true</code> 时才能引用。 将私钥个密件的本地副本保存在存储处之外，并在应用程序设置文本和构建日志之外。</li>
+<li><strong>签署代币。</strong> 接收器在固定时间对配置的秘密进行HS256 签名验证，并且要求 <code>exp</code> 在未来成为数字。 它返回每个证书失败的 <code>unauthorized</code> 响应，同时会在验证凭据之前检查请求体大小。由于令牌未与请求体绑定，只要令牌仍有效，就可以授权任意请求体，直至 <code>exp</code>。持有 Webhook 密钥的任何人都能签发有效令牌并向表内写入任意行。请为此 Webhook 单独生成密钥，并避免在其他位置复用。</li>
+<li><strong>地址限制。</strong> Webhook 端点使用匿名授权，接收者以签名代币 <code>allowedSourceIps</code> 使用单个 IPv4 地址认证每项请求，模板中每个地址增加 <code>/32</code> 个。 端点使用空列表接受任何地址的请求，而签名代币是唯一的访问控制。 每一项请求，包括未经认证的请求，都引用该函数( <code>maximumInstanceCount</code> 是 2 ), 平台在接收者检查其大小之前缓冲身体。</li>
+<li><strong>捕捉模式。</strong> 解答者在 <code>capture</code> 模式下没有认证的响应请求，应用与 <code>jwt</code> 模式相同的体积限制，并在 <code>fbcapture</code> 中存储每个经洗净的记录。 记录包含被编辑的事件体、 <code>x-forwarded-for</code> 和 <code>user-agent</code>, 其中可以包括用户名、 用户身份和客户端地址。 任何呼叫者都可以在使用 10 之前添加记录，当下一个抓取请求书写时，超过 7 天的记录会被清除。 <code>secret_header</code> 报告从不保存信头值或签名，并且它储存已解码的代币信头和有效载，其值以敏感关键名被改写过的数值为。 使用 <code>capture</code> 模式用 <code>allowedSourceIps</code> 设置进行短时间设置，并运行 <code>tools/show_capture.py --delete</code> 来删除表格。</li>
+<li><strong>失败消息队列。</strong> <code>fb-audit-webhook-poison</code> 持有所有失败信件的完整信封，即躯体和选中的请求头，直到您删除它。</li>
+<li><strong>存储和功能应用程序</strong> 每个存储账户都禁用共享密钥访问和公共空格访问，并需要 TLS 1. 2。 每个函数应用程序只接受 HTTPS, 禁用 FTPS, 并要求 TLS 1.2。</li>
+<li><strong>钥匙金库</strong>每个金库都使用基于Azure角色的出入控制，并配有清洗防护和7天软带保留，因此被删除的金库的名称保留7天。</li>
+<li><strong>诊断。</strong> 没有在密钥金库或存储账户上配置诊断设置。</li>
+<li><strong>公共端点。</strong> 密钥金库，存储账户和数据收集规则端点使用 Microsoft Entra 身份验证和角色分配保护的公号端点。 模板不配置存储或密钥金库防火墙规则，也不配置私钥端点。</li>
+<li><strong>设置后删除部署人员访问权限。</strong> <code>adminPrincipalId</code> 参数允许您使用 Key 金库密钥官员和 Monitoring Meters Publicer。 当您不再需要存储机密或运行生成器时，删除这两个任务。</li>
+<li><strong>敏感数据。</strong> 审计事件包含用户名和身份，从而限制谁能用工作区访问控制读取 <code>FireblocksAudit_CL</code> 和 <code>FireblocksWebhook_CL</code>。 应用程序 Insights 写给同一个日志分析器工作区作为哨兵，它将函数遥测与安全数据混为一谈。 如果这不符合您的策略，请使用单独的工作区来进行遥测。</li>
+<li><strong>依赖性。</strong> <code>requirements.txt</code>针每个依赖关系，从 <code>requirements.in</code> 中解析。 运行 <code>pip-audit -r function/requirements.txt</code> 以检查被钉住的版本，并在任何更改后再次。</li>
+</ul>
+<h3 id="example-repository">示例库</h3>
+<p><a href="https://github.com/fireblocks/sentinel-siem-integration-example">示例仓库</a> 持有 <code>polling/</code> 和 <code>webhook/</code> 文件夹中两个堆叠的完整来源，本指南中的节录引用它。 下面的树显示两个文件夹的布局。</p>
+<p><strong>投票</strong></p>
+<p><strong>.env. example</strong></p>
+<p><strong>README.md</strong></p>
+<p><strong>函数</strong></p>
+<p><strong>function_app.py</strong></p>
+<p><strong>host.json</strong></p>
+<p><strong>poller.py</strong></p>
+<p><strong>requirements.in</strong></p>
+<p><strong>requirements.txt</strong></p>
+<p><strong>页: 1</strong></p>
+<p><strong>main.bicep</strong></p>
+<p><strong>kql 组合键</strong></p>
+<p><strong>off_hours_admin_change.kql</strong></p>
+<p><strong>policy_change.kql</strong></p>
+<p><strong>rejection_burst.kql</strong></p>
+<p><strong>测试</strong></p>
+<p><strong>test_poller.py</strong></p>
+<p><strong>工具</strong></p>
+<p><strong>capture_sample.py</strong></p>
+<p><strong>generate.py</strong></p>
+<p><strong>Webhook</strong></p>
+<p><strong>.env. example</strong></p>
+<p><strong>README.md</strong></p>
+<p><strong>函数</strong></p>
+<p><strong>function_app.py</strong></p>
+<p><strong>host.json</strong></p>
+<p><strong>poller.py</strong></p>
+<p><strong>webhook.py</strong></p>
+<p><strong>requirements.in</strong></p>
+<p><strong>requirements.txt</strong></p>
+<p><strong>页: 1</strong></p>
+<p><strong>main.bicep</strong></p>
+<p><strong>kql 组合键</strong></p>
+<p><strong>FireblocksWebhookDedup.kql</strong></p>
+<p><strong>off_hours_admin_change.kql</strong></p>
+<p><strong>policy_change.kql</strong></p>
+<p><strong>rejection_burst.kql</strong></p>
+<p><strong>测试</strong></p>
+<p><strong>test_poller.py</strong></p>
+<p><strong>test_webhook.py</strong></p>
+<p><strong>工具</strong></p>
+<p><strong>capture_sample.py</strong></p>
+<p><strong>generate.py</strong></p>
+<p><strong>show_capture.py</strong></p>
+<p>每个文件夹都有单位测试，使用假的 Python 标准库，所以它们不需要网络访问和 Azure 资源。 从<code>.venv/bin/python -m unittest discover -s tests -v</code> 文件夹中运行。</p>
+<h2 id="related">相关文档</h2>
+<ul>
+<li>帮助中心为审计活动Webhook提供<a href="https://support.fireblocks.io/hc/en-us/articles/21630746432284-Audit-Event-webhooks-notifications">审计活动Webhooks</a>。</li>
+<li>用于过滤、传呼和错误的 <a href="https://developers.fireblocks.com/docs/audit-logs-api.md">审计日志 API</a>。</li>
+<li>为 API 用户、 密钥对和旋转提供 <a href="https://developers.fireblocks.com/docs/manage-api-keys.md">管理 API 访问权限</a>。</li>
+<li>表格所列类别、主题和事件的<a href="https://developers.fireblocks.com/reference/audit-log-events.md">审计日志事件</a>。</li>
+</ul>

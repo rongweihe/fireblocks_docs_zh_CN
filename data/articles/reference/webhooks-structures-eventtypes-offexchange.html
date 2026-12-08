@@ -1,0 +1,115 @@
+
+<p>本页涵盖所有可能触发 Webhook 通知个交换事件及其相关的数据对象，用于 Webhooks v2 个服务。</p>
+<h2 id="off-exchange-event-types">交换事件类型</h2>
+<p>接收特定事件，包括Webhook的<strong>eventType</strong> <a href="https://developers.fireblocks.com/reference/webhooks-structures-notificationstructure.md">通知对象</a>。</p>
+<table>
+<thead>
+<tr>
+<th>事件类型</th>
+<th>返回的数据对象</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>settlement.created</code></td>
+<td><a href="https://developers.fireblocks.com/reference/webhooks-structures-eventtypes-offexchange.md?isFramePreview=true#settlementdetails">settlementDetails</a></td>
+</tr>
+<tr>
+<td><code>collateral.status.updated</code></td>
+<td><a href="https://developers.fireblocks.com/reference/webhooks-structures-eventtypes-offexchange.md?isFramePreview=true#settlementdetails">settlementDetails</a></td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="data-objects">数据对象</h2>
+<h3 id="settlementdetails">settlementDetails</h3>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>collateralAccountId</code></td>
+<td><code>string</code></td>
+<td>抵押账户的ID。</td>
+</tr>
+<tr>
+<td><code>settlementId</code></td>
+<td><code>string</code></td>
+<td>Fireblocks人提供了独特的ID个定居点。</td>
+</tr>
+<tr>
+<td><code>isForceSettlement</code></td>
+<td><code>boolean</code></td>
+<td>表明应否强制实施解决的旗帜或条件，凌驾于正常解决程序之上。</td>
+</tr>
+<tr>
+<td><a href="https://developers.fireblocks.com/reference/webhooks-structures-eventtypes-offexchange.md?isFramePreview=true#toexchange">toExchange</a></td>
+<td>数据 [数</td>
+<td>所有结算交易细节都必须送交交易所。</td>
+</tr>
+<tr>
+<td><a href="https://developers.fireblocks.com/reference/webhooks-structures-eventtypes-offexchange.md?isFramePreview=true#tocollateral">toCollateral</a></td>
+<td>数据 [数</td>
+<td>所有结算交易细节都必须送交担保账户。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="toexchange">toExchange</h3>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>txId</code></td>
+<td><code>string</code></td>
+<td>交易 ID(在主要工作区范围内)。</td>
+</tr>
+<tr>
+<td><code>assetId</code></td>
+<td><code>string</code></td>
+<td>交易的资产号身份证适用于<code>TRANSFER</code>、<code>MINT, BURN</code>或<code>ENABLE_ASSET</code>业务。支持资产及其相应身份证的清单请见<a href="https://developers.fireblocks.com/reference/list-supported-assets">这里</a>。</td>
+</tr>
+<tr>
+<td><code>amount</code></td>
+<td><code>string</code></td>
+<td>为转账申请的实际数额。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="tocollateral">toCollateral</h3>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>txId</code></td>
+<td><code>string</code></td>
+<td>交易 ID(在主要工作区范围内)。</td>
+</tr>
+<tr>
+<td><code>assetId</code></td>
+<td><code>string</code></td>
+<td>交易的资产号身份证适用于<code>TRANSFER</code>、<code>MINT, BURN</code>或<code>ENABLE_ASSET</code>业务。支持资产及其相应身份证的清单请见<a href="https://developers.fireblocks.com/reference/list-supported-assets">这里</a>。</td>
+</tr>
+<tr>
+<td><code>amount</code></td>
+<td><code>string</code></td>
+<td>为转账申请的实际数额。</td>
+</tr>
+</tbody>
+</table>

@@ -1,0 +1,18 @@
+<p>Fireblocks 提供按单笔参数模拟和按网络查询两种估费接口。前者回答“这笔操作可能花多少”，后者提供当前网络各档位的价格或费率因子。</p>
+<h2 id="estimate-transaction-fee">估算单笔费用</h2>
+<p><a href="/api-reference/transactions/estimate-transaction-fee"><code>POST /transactions/estimate_fee</code></a> 使用拟提交的来源、目的地、金额和操作数据模拟交易。对 UTXO 链，还要考虑实际输入输出。来源金库需有目标资产钱包及适用余额，目的地须有效。</p>
+<p>发送同类 EVM 交易时，所需 Gas 数量可能接近，而网络单位价格会变化。金额、合约调用或链上状态会改变执行结果，应在影响执行的条件变化时重新估算。</p>
+<h2 id="estimate-network-fee">查询网络费率</h2>
+<p><a href="/api-reference/transactions/estimate-the-required-fee-for-an-asset"><code>GET /estimate_network_fee</code></a> 返回指定资产的网络报价，可用于展示或结合交易规模估算总费。服务端缓存 30 秒，短于这一时间的轮询通常只能拿到同一份结果。</p>
+<h2 id="fee-levels">费用档位</h2>
+<p>两个接口均提供低、中、高三个档位。控制台显示的慢、中、快对应处理优先级预期，实际确认时间由网络决定。</p>
+<h3 id="evm-based-transactions">EVM 交易</h3>
+<p>平台按近期区块的 Gas 价格分布评估各档费率。源指南说明每分钟读取近期区块，并结合节点模拟估算执行消耗。<strong>Gas 是工作量单位，Gwei 是 ETH 的计价单位</strong>。1 Gwei 等于 10⁻⁹ ETH，实际 ETH 费用要结合消耗的 Gas 与生效的单位价格，部分网络还有单列费用。</p>
+<h3 id="utxo-based-transactions">UTXO 交易</h3>
+<p>按该指南的取样说明，高档参考上一个区块，中档参考近两个区块平均值，低档参考近四个区块平均值。对比特币，费用规模由虚拟大小与费率决定，<code>vB × sat/vB = sat</code>。同一费率下，输入或输出增多通常会增加总费用。</p>
+<h2 id="best-practices">估费策略</h2>
+<h3 id="calling-the-fee-estimation-endpoint">控制模拟频率</h3>
+<p>依业务情况选择调用频率。像 Stellar 这类费用更多取决于网络情况和操作数量的链，可按适用规则使用网络费率并短期缓存。EVM 合约调用、UTXO 输入变化等更可能影响整笔费用，适合按实际参数模拟。</p>
+<aside class="callout">报价只反映查询时的情况。网络突然拥堵、出现新充值或实际选中不同 UTXO，都可能使创建交易时的费用变化。费用档位、预计确认速度和实际到账要分别展示。</aside>
+<h2 id="learn-more-about-fees">按网络核对费用模型</h2>
+<p>官方帮助中心分别列出 <a href="https://support.fireblocks.io/hc/en-us/articles/10615179965596-EVM-fees-Overview">EVM 费用</a>、<a href="https://support.fireblocks.io/hc/en-us/articles/10616193193756-UTXO-fees-Overview">UTXO 费用</a>与<a href="https://support.fireblocks.io/hc/en-us/articles/13995244288412-Solana-priority-fee">Solana 优先费</a>。设置自定义费率的参数见<a href="/reference/estimate-transaction-fee">估算交易手续费</a>。</p>

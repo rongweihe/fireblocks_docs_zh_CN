@@ -1,0 +1,58 @@
+
+<h2 id="what-is-typed-message-signing">什么是输入信件签名?</h2>
+<p>输入信件签名是区块链生态系统中的一个关键功能，旨在确保安全性、透明度和用户在与各种区块链应用程序互动时的信任。</p>
+<p>输入的信件签名是指创建和签名结构化数据的过程，机器和人类都可以理解和验证。</p>
+<p>与处理任意数据的传统信件签名不同，输入信件签名按预设格式构建了数据，使其在签名前可以读取和理解。 这个过程确保签名者能够充分理解他们同意的内容，从而加强区块链交易的安全和清晰度。</p>
+<h2 id="what-are-the-use-cases-for-typed-message-signing">键入信件签名的用例是什么?</h2>
+<ul>
+<li><strong>所有权证明:</strong> 用户可签名信件以证明对特定区块链地址或资产的拥有权，而无需制作任何链上交易，这对身份验证程序至关重要。</li>
+<li><strong>准备金证明:</strong>金融机构可使用打字信息签名证明拥有充足资金或资产透明，从而加强用户或监管机构之间的信任。</li>
+<li><strong>遵守条例的情况:</strong> 在诸如旅行规则和<a href="https://www.coinbase.com/blog/introducing-the-travel-rule-universal-solution-technology-trust">TRUST 平台</a>的加密货币空间中，企业必须与监管机构分享某些交易的细节。输入信息签名可以确保安全、可核查地交换这些信息。</li>
+<li><strong>智能合约和各项法律协定:</strong> 在复杂的协议或智能合约中，可使用打字电文签字明确和可靠地确认术语、条件和任何其他合同义务。</li>
+<li><strong>元交易:</strong> 通过类型化消息签名，用户可以授权其他人向网络提交交易。这样可减轻 dApp 用户支付 Gas 费的负担。</li>
+<li><strong>身份验证:</strong> 用户可以签名打印信件以证明区块链地址的所有权而无需做交易。 此方法可用于安全地登录到分散应用程序( dApps )。</li>
+</ul>
+<h2 id="how-does-typed-message-signing-work">如何输入信件签名?</h2>
+<ul>
+<li><strong>数据结构:</strong> 初始时，要签名的数据结构为预定义的格式。该结构包括定义类型、字段和显示字段的顺序。该数据格式通常在智能合约或协议规格中定义。</li>
+<li><strong>用户确认:</strong> 签署前，结构化数据以人可读的形式呈送用户。 此步骤至关重要，因为它允许用户验证他们将要签名的数据细节，确保透明度和知情同意。</li>
+<li><strong>签名:</strong> 用户将数据与其私钥签名。 这个签名程序涉及加密算法，安全地将签名者的身份与他们批准的数据联系起来。</li>
+<li><strong>验证:</strong> 然后，任何人，凡能查阅签名者的公钥的签名，证实具体数据是由私钥的所有人签字的，而且自签署以来没有被篡改。</li>
+</ul>
+<h2 id="typed-message-signing-in-fireblocks">在 Fireblocks 键入信件签名</h2>
+<h3 id="how-to-enable-typed-message-signing">如何启用已输入的信件签名</h3>
+<p>要签名打印信件，<a href="https://support.fireblocks.io/hc/en-us/articles/29214070429468-Typed-Message-policy-rules#h_01KYS7A7105NFG84PGP6WRD5C5">创建已键入的信件策略规则</a>。</p>
+<h3 id="supported-assets-and-methods">支持的资产和方法</h3>
+<p>在 Fireblocks 中输入的信息签名得到几个资产的支持，并可以通过各种方法执行:</p>
+<p><strong>支持资产:</strong></p>
+<ul>
+<li><a href="https://developers.fireblocks.com/reference/sign-typed-messages-for-ethereum-and-evm-networks.md">以 EVM 为基础的区块链 (EIP191 &amp; EIP712)</a></li>
+<li><a href="https://developers.fireblocks.com/reference/signing-typed-messages-in-bitcoin.md">Bitcoin</a></li>
+<li><a href="https://developers.fireblocks.com/reference/signing-typed-messages-in-tron.md">Tron(TIP191)</a></li>
+</ul>
+<p><strong>创建输入信件签名请求的方法:</strong></p>
+<ul>
+<li>通过使用<a href="https://support.fireblocks.io/hc/en-us/articles/5403962226332-Connecting-to-Web3-using-the-Fireblocks-Chrome-Extension">Fireblocks 浏览器扩展</a>或<a href="https://support.fireblocks.io/hc/en-us/articles/5403817784732-Connecting-to-Web3-using-WalletConnect">钱包连接整合</a>的分散应用程序(dApps)</li>
+<li>通过 Fireblocks API, 使用 <a href="https://developers.fireblocks.com/reference/createtransaction.md">创建交易</a> ATI 呼叫</li>
+</ul>
+<h3 id="via-the-browser-extension-or-wallet-connect">通过浏览扩展或钱包连接</h3>
+<p>在通过 Fireblocks 浏览器扩展或钱包连接整合连接时，输入的信件签名请求由分权应用程序创建(dApps),其目的包括(但不限于):</p>
+<ul>
+<li><strong>第身份验证次会议:</strong> 类似于传统的网络应用程序，dApps 可以使用信件签名来管理会话。 一旦用户在信件上签名以证明对地址的所有权，dAAP 可以为用户创建一个会话，而不必通过用户名和密码等传统方法签名</li>
+<li><strong>证明所有权:</strong> dApps 通常需要核实用户是否控制了特定的区块链地址。 输入的信件签名使用户能够证明所有权而不必进行交易，这可以节省交易的费用</li>
+<li><strong>元交易:</strong> 用户可以签署由另一方支付并提交的交易份(如 dApp)。 这可用于改善用户经验，允许用户与区块链份用户互动，而无需花费Ether Gas份。</li>
+</ul>
+<p><img alt="文档示意图" loading="lazy" src="/assets/media/79bb02d13eda43b7.jpg"/></p>
+<p>EIP712、EIP191和dApp 身份验证签名请求示例</p>
+<h3 id="via-the-fireblocks-api">通过 Fireblocks API</h3>
+<p>输入的信件签名请求也可以通过 API 使用 Create 交易 API启动。 这些请求通常是针对下列(但不限于)情形提出的:</p>
+<ul>
+<li><strong>所有权证明:</strong> 用户可签名信件以证明对特定区块链地址或资产的拥有权，而不制作任何链上交易，这对身份验证程序至关重要</li>
+<li><strong>遵守条例的情况:</strong> 在诸如旅行规则和<a href="https://www.coinbase.com/blog/introducing-the-travel-rule-universal-solution-technology-trust">TRUST 平台</a>的加密货币空间中，企业必须分享某些交易的细节和监管机构。</li>
+<li><strong>准备金证明:</strong> 金融机构可以使用打字信息签名证明拥有足够资金或资产个透明信息，加强用户或监管机构之间的信任</li>
+</ul>
+<aside class="callout">
+<strong>说明</strong>
+<p>在以下 <a href="https://developers.fireblocks.com/reference/typed-message-signing-2.md">指南</a> 中通过 API 键入信件签名，学习更多!</p>
+</aside>
+<p>要构建请求本身，请参见<a href="https://developers.fireblocks.com/transactions/typed-messages.md">创建已输入的信件交易</a>, 其中显示每个支持的信件类型的 SDK、 API 和 CLI 示例。</p>

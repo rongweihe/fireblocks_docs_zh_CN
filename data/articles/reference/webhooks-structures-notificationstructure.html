@@ -1,0 +1,128 @@
+
+<p>下表显示Fireblocks Webhook服务产生的每份Webhook通知的结构。</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td><code>UUID</code></td>
+<td>对象的独特标识符。</td>
+</tr>
+<tr>
+<td><code>resourceId</code></td>
+<td><code>string</code></td>
+<td>可选:触发该事件的实体的ID个(例如，txId个)。</td>
+</tr>
+<tr>
+<td><code>webhookId</code></td>
+<td><code>UUID</code></td>
+<td>客户方ID 端点</td>
+</tr>
+<tr>
+<td><code>workspaceId</code></td>
+<td><code>UUID</code></td>
+<td>生成Webhook份通知的工作区份通知中的ID份。</td>
+</tr>
+<tr>
+<td><code>eventType</code></td>
+<td>字符串( 单位)</td>
+<td>触发 Webhook 通知的事件类型。</td>
+</tr>
+<tr>
+<td><code>createdAt</code></td>
+<td><code>timestamp</code></td>
+<td>自 Unix 时代以来，以毫秒测量对象创建的时间。</td>
+</tr>
+<tr>
+<td><code>data</code></td>
+<td><code>object</code></td>
+<td>包含该事件相关数据的对象。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="example-notifications">示例通知</h2>
+<h3 id="vault_accountassetadded-notification">金库账户资产. 附加通知</h3>
+<pre><code class="language-json">{
+  "id": "........-....-....-....-............",
+  "workspaceId": "........-....-....-....-............",
+  "eventType": "vault_account.asset.added",
+  "createdAt": 1754494189479,
+  "data": {
+    "accountId": "21",
+    "accountName": "test6",
+    "assetId": "XRP_TEST"
+  }
+}
+</code></pre>
+<h3 id="transactioncreated-notification-with-resourceid">交易. 生成的通知(加上resourceId)</h3>
+<pre><code class="language-json">{
+  "id": "........-....-....-....-............",
+  "resourceId": "........-....-....-....-............",
+  "webhookId": "........-....-....-....-............",
+  "workspaceId": "........-....-....-....-............",
+  "eventType": "transaction.created",
+  "createdAt": 1754229343763,
+  "data": {
+    "id": "........-....-....-....-............",
+    "createdAt": 1754229343505,
+    "lastUpdated": 1754229343505,
+    "assetId": "USDC_ETH_TEST5_0GER",
+    "source": {
+      "id": "0",
+      "type": "VAULT_ACCOUNT",
+      "name": "Default",
+      "subType": ""
+    },
+    "destination": {
+      "id": "1",
+      "type": "VAULT_ACCOUNT",
+      "name": "1",
+      "subType": ""
+    },
+    "amount": 0.1,
+    "fee": -1,
+    "networkFee": 0.000054578251011702,
+    "netAmount": 0.1,
+    "sourceAddress": "",
+    "destinationAddress": "",
+    "destinationAddressDescription": "",
+    "destinationTag": "",
+    "status": "SUBMITTED",
+    "txHash": "",
+    "subStatus": "",
+    "signedBy": [],
+    "createdBy": "........-....-....-....-............",
+    "rejectedBy": "",
+    "amountUSD": 0.0999805,
+    "addressType": "",
+    "note": "",
+    "exchangeTxId": "",
+    "requestedAmount": 11,
+    "feeCurrency": "ETH_TEST5",
+    "operation": "TRANSFER",
+    "customerRefId": null,
+    "amountInfo": {
+      "amount": "0.1",
+      "requestedAmount": "0.1",
+      "amountUSD": "0.0999805"
+    },
+    "feeInfo": {
+	  "networkFee": 0.000054578251011702
+	},
+    "destinations": [],
+    "externalTxId": null,
+    "blockInfo": {
+	  "blockHash": null
+	},
+    "signedMessages": [],
+    "assetType": "BASE_ASSET",
+	"nonce": "87"
+  }
+}
+</code></pre>

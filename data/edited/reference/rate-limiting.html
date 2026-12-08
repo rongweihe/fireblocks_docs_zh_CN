@@ -1,0 +1,20 @@
+<p>Fireblocks 通过工作区级限流维持 API 可用性。设计调用队列时，应按每个端点在繁忙时段的实际请求量规划吞吐。</p>
+<h2 id="how-rate-limiting-works">限流如何计算</h2>
+<p>系统按工作区、端点和滚动一分钟窗口统计请求数。某个端点达到工作区额度后，新请求在相应窗口内收到 HTTP 429；各个端点独立计量。</p>
+<ul><li>同一工作区的 API 用户、密钥及联合签名器共享额度，增加密钥不会提高可用吞吐。</li><li>一分钟内集中发出请求，即使日均调用量较低，也可能触发限流。</li><li>报告、导出等高开销操作和简单查询的配额不同。工作区额度受许可级别影响，需要扩容时可向客户团队核对。</li></ul>
+<h2 id="rate-limits-are-not-transaction-limits">API 调用额度与交易数量额度</h2>
+<p>请求限流衡量每分钟的 API 吞吐，合同中的交易笔数额度则从商业角度计量交易。一次交易的创建与后续查询会分别产生接口请求。</p>
+<h2 id="handling-a-429-response">处理 HTTP 429</h2>
+<p>收到 429 时，先读取响应头。下面是文档中的一组示例数值；实际额度和等待时间取自本次响应。</p>
+<figure class="code-example"><figcaption>HTTP · 限流示例</figcaption><pre><code class="language-http">HTTP/1.1 429 Too Many Requests
+Retry-After: 31
+X-RateLimit-Limit: 5
+X-RateLimit-WindowSize: 60</code></pre></figure>
+<table><thead><tr><th scope="col">响应头</th><th scope="col">含义</th></tr></thead><tbody><tr><td><code>Retry-After</code></td><td>再次尝试前需要等待的秒数。</td></tr><tr><td><code>X-RateLimit-Limit</code></td><td>该端点在当前窗口内允许的最大请求数。</td></tr><tr><td><code>X-RateLimit-WindowSize</code></td><td>限流窗口长度，单位为秒。</td></tr></tbody></table>
+<p>原文指出，这组限流头由 429 响应给出。成功响应不携带剩余额度，应用不宜依赖成功响应推算全工作区的剩余配额。</p>
+<h2 id="recommended-retry-strategy">重试与退避</h2>
+<ol><li>遇到 429，先等到 Retry-After 指示的时间；缺少该字段时，官方给出的初始退避参考值约为一秒。</li><li>后续仍失败时逐次增加延迟，加入随机抖动，避免多个实例同时再度请求。</li><li>为最大等待和重试次数设置边界。如果客户端已经实现退避，核对其策略以避免重叠重试。</li><li>5xx 或网络超时可能对应不确定结果。重试写操作前应核查原请求，创建交易时用相同业务 externalTxId 检查结果。</li></ol>
+<h2 id="best-practices-to-stay-within-limits">降低单位时间请求量</h2>
+<ul><li>用 <a href="/reference/webhooks-overview">Webhook 通知</a>驱动状态更新，只在需要时查询详情。</li><li>通过队列将一批请求均匀分布在窗口内，避免定时任务同时启动带来尖峰。</li><li>检查高频写操作是否必要。支持批处理的请求可在符合业务语义的前提下合并。</li><li>适度缓存变动较少的资产目录、金库结构和网络连接信息，并在需要时刷新。</li></ul>
+<h2 id="frequently-asked-questions">常见问题</h2>
+<table><thead><tr><th scope="col">问题</th><th scope="col">说明</th></tr></thead><tbody><tr><td>增加 API 用户能否提高限额？</td><td>限额按工作区和端点共享，额外密钥使用同一额度。</td></tr><tr><td>平均使用量不高，为什么仍收到 429？</td><td>限流窗口关注峰值，应查看繁忙分钟内的并发与批量任务。</td></tr><tr><td>怎样提高额度？</td><td>联系客户团队核对许可级别与实际工作负载。</td></tr><tr><td>触发限流会减少合同中的交易额度吗？</td><td>两者分别计量，应分别关注请求吞吐与商业用量。</td></tr></tbody></table>
